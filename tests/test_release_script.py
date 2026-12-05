@@ -193,5 +193,37 @@ def test_lint_refuses_subsections_out_of_order(repo):
         release.check(repo)
 
 
+ISSUE = "https://github.com/o/r/issues/79"
+
+
+@pytest.mark.parametrize(
+    ("ref", "match"),
+    [
+        ("(#79)", "bare #79"),
+        ("Fixes #79.", "bare #79"),
+        ("([#79](https://github.com/o/r/issues/80))", "must point at"),
+        ("([#79](https://github.com/other/r/issues/79))", "must point at"),
+    ],
+)
+def test_lint_refuses_a_bare_or_mismatched_reference(repo, ref, match):
+    text = UNRELEASED.replace("itself.", f"itself {ref}", 1)
+    (repo / "CHANGELOG.md").write_text(text)
+    with pytest.raises(release.ReleaseError, match=match):
+        release.check(repo)
+
+
+def test_lint_accepts_linked_references(repo):
+    text = UNRELEASED.replace(
+        "itself.",
+        f"itself ([#79]({ISSUE}), [#78](https://github.com/o/r/pull/78)). "
+        "See [README](README.md#1-install) and C#2 &#38;.",
+        1,
+    )
+    # A bare number in a released section is history, not checked.
+    text = text.replace("old free-form style.", "old style (#74).")
+    (repo / "CHANGELOG.md").write_text(text)
+    assert release.check(repo) == "0.9.3"
+
+
 def test_the_repository_itself_passes_the_lint():
     assert release.check(ROOT)

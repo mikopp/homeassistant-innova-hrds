@@ -36,6 +36,8 @@ Do not restate ADR content in this file.
   and mirrors the devices (main / setup / installer). Change it in the same
   commit as any entity, group or device change; `wiring_check.py` fails on a
   difference (ADR-0036).
+* A bug in a released version gets an issue; its fix PR says `Fixes #N` and
+  its CHANGELOG entry links the issue (ADR-0037).
 * Never merge a PR or publish a release (ADR-0020).
 
 ## Code map

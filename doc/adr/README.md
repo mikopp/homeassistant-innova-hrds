@@ -63,6 +63,7 @@ describes the format and how agents use it. In short:
 | [0034](../../.claude/rules/adr/0034-the-fan-is-the-units-home-assistant-reads-it.md) | The fan is the unit's; Home Assistant shows it and sets only the band | `climate.py`, `config_flow.py`, `__init__.py`, `const.py`, `tests/sim/device.py` |
 | [0035](../../.claude/rules/adr/0035-pr-test-runs-skip-when-no-code-changed.md) | A pull request that changes no code skips the test runs, and the checks still pass | `.github/workflows/{tests,e2e}.yaml`, `.github/test-paths` |
 | [0036](../../.claude/rules/adr/0036-entity-reference-follows-home-assistants-documentation-pattern.md) | The entity reference follows Home Assistant's documentation pattern and is checked | `const.py`, `entity_common.py`, `installer_params.py`, `translations/*.json`, `doc/entity-reference.md` |
+| [0037](../../.claude/rules/adr/0037-a-bug-in-a-released-version-gets-an-issue.md) | A bug in a released version gets an issue; its fix closes it and the notes link it | `CHANGELOG.md`, `.claude/rules/changelog.md`, `scripts/release.py` |
 
 Not in force and not loaded; read only when recording an ADR (ADR-0029): [superseded (5)](superseded/README.md).
 <!-- adr-index:end -->
