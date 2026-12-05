@@ -4,7 +4,7 @@
 # this one pin is the Home Assistant the tests run. Keep it on the latest
 # release (Dependabot bumps it together with .github/ha-versions/Dockerfile).
 # Never install pytest-homeassistant-custom-component next to it.
-pytest-homeassistant==2026.11.1
+pytest-homeassistant==2026.12.0
 # Not pulled in by pytest-homeassistant (the custom-component package did):
 # tests.yaml passes --timeout and --cov, pyproject.toml sets timeout_func_only.
 pytest-timeout==2.4.0
