@@ -43,7 +43,7 @@ class HubBackedEntity(Entity):
         self.entity_description = description
 
         entry_id = platform_name
-        for dom, ident in device_info.get("identifiers") or ():
+        for dom, ident in _identifiers(device_info):
             if dom == DOMAIN:
                 # The child devices only change where the entity is listed;
                 # its unique id stays keyed on the config entry.
@@ -96,15 +96,30 @@ class HubBackedEntity(Entity):
         """Map the hub payload onto entity attributes (override in subclasses)."""
 
 
-def build_device_infos(
+def _identifiers(device_info) -> set:
+    """The identifiers of a device info, whatever its type.
+
+    ``DeviceInfo`` is a TypedDict up to Home Assistant 2026.11 and a dataclass
+    from 2026.12, where reading it like a dict is deprecated.
+    """
+    if isinstance(device_info, dict):
+        return device_info.get("identifiers") or set()
+    return getattr(device_info, "identifiers", None) or set()
+
+
+def device_registry_kwargs(
     entry, hub, main_device_id: str | None = None
-) -> tuple[DeviceInfo, DeviceInfo, DeviceInfo]:
-    """Return (main, setup, installer) device infos for a config entry.
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """Return (main, setup, installer) device fields as plain keyword dicts.
 
     ``main_device_id`` is the registry id of the main device; the two child
     devices link to it with ``via_device_id`` (``via_device`` is deprecated and
     goes away in Home Assistant 2027.8). Leave it out only to build the main
     device itself, before there is an id.
+
+    The dicts go straight to ``DeviceRegistry.async_get_or_create`` and into
+    ``DeviceInfo(**fields)``, so no code reads or changes a ``DeviceInfo``
+    like a dict (deprecated since Home Assistant 2026.12).
 
     The device page then separates: the operational surface and post-setup
     configuration on the main device; everything the user must check once
@@ -113,31 +128,39 @@ def build_device_infos(
     """
     identity = hub.identity
     name = entry.data.get(CONF_NAME, DEFAULT_NAME)
-    main = DeviceInfo(
-        identifiers={(DOMAIN, entry.entry_id)},
-        name=name,
-        manufacturer=ATTR_MANUFACTURER,
-        model="HRDS+",
+    main: dict[str, Any] = {
+        "identifiers": {(DOMAIN, entry.entry_id)},
+        "name": name,
+        "manufacturer": ATTR_MANUFACTURER,
+        "model": "HRDS+",
         # The controller's own identification, as read by the identity check.
-        model_id=identity.product_code,
-        sw_version=identity.revision,
-    )
-    setup = DeviceInfo(
-        identifiers={(DOMAIN, entry.entry_id + SETUP_DEVICE_SUFFIX)},
-        name=f"{name} setup",
-        manufacturer=ATTR_MANUFACTURER,
-        model="Setup and installer configuration",
-    )
-    installer = DeviceInfo(
-        identifiers={(DOMAIN, entry.entry_id + INSTALLER_DEVICE_SUFFIX)},
-        name=f"{name} installer",
-        manufacturer=ATTR_MANUFACTURER,
-        model="Installer menu parameters",
-    )
+        "model_id": identity.product_code,
+        "sw_version": identity.revision,
+    }
+    setup: dict[str, Any] = {
+        "identifiers": {(DOMAIN, entry.entry_id + SETUP_DEVICE_SUFFIX)},
+        "name": f"{name} setup",
+        "manufacturer": ATTR_MANUFACTURER,
+        "model": "Setup and installer configuration",
+    }
+    installer: dict[str, Any] = {
+        "identifiers": {(DOMAIN, entry.entry_id + INSTALLER_DEVICE_SUFFIX)},
+        "name": f"{name} installer",
+        "manufacturer": ATTR_MANUFACTURER,
+        "model": "Installer menu parameters",
+    }
     if main_device_id is not None:
         setup["via_device_id"] = main_device_id
         installer["via_device_id"] = main_device_id
     return main, setup, installer
+
+
+def build_device_infos(
+    entry, hub, main_device_id: str | None = None
+) -> tuple[DeviceInfo, DeviceInfo, DeviceInfo]:
+    """Return (main, setup, installer) device infos for a config entry."""
+    main, setup, installer = device_registry_kwargs(entry, hub, main_device_id)
+    return DeviceInfo(**main), DeviceInfo(**setup), DeviceInfo(**installer)
 
 
 def get_hub_and_device_info(hass, entry) -> tuple:

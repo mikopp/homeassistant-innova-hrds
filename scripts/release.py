@@ -206,6 +206,32 @@ def check_structure(section: Section) -> None:
         )
 
 
+# ADR-0037: an issue or PR number is a link to this repository whose text
+# matches its target; GitHub does not link a bare #N in CHANGELOG.md.
+REFERENCE_LINK = re.compile(r"\[#(\d+)\]\((\S+?)/(issues|pull)/(\d+)\)")
+BARE_REFERENCE = re.compile(r"(?<![\w/&#\[])#(\d+)\b")
+
+
+def check_references(section: Section, url: str) -> None:
+    """ADR-0037: no bare or mismatched #N in the section."""
+    for line in section.body:
+        for match in REFERENCE_LINK.finditer(line):
+            number, target, _, target_number = match.groups()
+            if target != url or number != target_number:
+                raise ReleaseError(
+                    f"{CHANGELOG} '{section.heading}': {match.group(0)} must "
+                    f"point at {url}/issues/{number} or {url}/pull/{number}"
+                )
+        bare = BARE_REFERENCE.search(REFERENCE_LINK.sub("", line))
+        if bare:
+            number = bare.group(1)
+            raise ReleaseError(
+                f"{CHANGELOG} '{section.heading}': bare #{number}; write it as "
+                f"[#{number}]({url}/issues/{number}) (or /pull/{number}), "
+                "GitHub does not link a bare number in CHANGELOG.md (ADR-0037)"
+            )
+
+
 def top_section(root: pathlib.Path) -> tuple[Section, list[Section]]:
     _, found = sections(read(root, CHANGELOG))
     if not found:
@@ -274,6 +300,8 @@ def check(root: pathlib.Path, tag: str | None = None) -> str:
             "never set a version; scripts/release.py does (ADR-0032)"
         )
     check_structure(top)
+    if top.unreleased:
+        check_references(top, repo_url(root))
 
     if tag is not None:
         match = TAG_RE.match(tag)

@@ -9,6 +9,19 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 `### ✨ Highlights`, `### 🛠️ Fixes and other changes`, `### 📚 Documentation`,
 `### 🧪 Tests and CI`. Sections before 0.9.4 use the older free-form style.
 
+## Unreleased
+
+### 🛠️ Fixes and other changes
+
+- **Ready for Home Assistant 2026.12.** Home Assistant 2026.12 turned device information into a dataclass and warns about integrations that read or change it like a dictionary (it stops working in 2027.12). On 2026.12 the integration logged such warnings at every setup; it no longer does and still works with 2026.11 ([#79](https://github.com/mikopp/homeassistant-innova-hrds/issues/79)).
+
+### 🧪 Tests and CI
+
+- **The e2e restarts stop Home Assistant through its own `homeassistant.stop` service instead of `docker stop`.** On `docker stop` the image's s6 tear-down could send SIGTERM twice; Home Assistant drops its handler after the first, so the second killed it before it wrote its registries, and `test_setup_survives_restart` failed with missing entities (nightly run of 2026-12-04). A restart that does not exit cleanly now fails at once with the container's exit code.
+- **A bug in a released version now gets a GitHub issue, closed by the PR that fixes it and linked from the release notes.** The changelog check refuses a bare `#N` in Unreleased, since GitHub links it in the release notes but not in `CHANGELOG.md`.
+
+---
+
 ## 0.9.7 (2026-11-13): Home Assistant 2026.11 and firmware sensor
 
 ### ⚠️ Breaking changes

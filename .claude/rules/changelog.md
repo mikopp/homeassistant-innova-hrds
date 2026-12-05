@@ -5,8 +5,9 @@ paths:
 
 # Writing a CHANGELOG entry
 
-Decision behind this: ADR-0032. The release notes are cut from this file by
-`scripts/release.py notes`, so write each entry as a release note.
+Decisions behind this: ADR-0032, ADR-0037 (issue links). The release notes
+are cut from this file by `scripts/release.py notes`, so write each entry as a
+release note.
 
 1. Add to `## Unreleased`, the first section. Create it (above the newest
    version, followed by `---`) if it is missing. Never write a version
@@ -32,9 +33,14 @@ Decision behind this: ADR-0032. The release notes are cut from this file by
      "update automations, scripts and dashboards";
    * register numbers, test names and internals go under Documentation or
      Tests and CI, or into the PR, not into Highlights.
-4. A change already listed in Unreleased: edit that bullet instead of adding
+4. A fix of a bug in a released version ends with its issue as a link,
+   `([#N](https://github.com/mikopp/homeassistant-innova-hrds/issues/N))`;
+   open the issue first if there is none (ADR-0037). Any `#N` in Unreleased
+   must be such a link (`/issues/N` or `/pull/N`): the check refuses a bare
+   one, since GitHub does not link it in this file.
+5. A change already listed in Unreleased: edit that bullet instead of adding
    a second one.
-5. Check: `python3 scripts/release.py check` (runs in lint).
+6. Check: `python3 scripts/release.py check` (runs in lint).
 
 Example (from the v0.9.3 notes):
 
