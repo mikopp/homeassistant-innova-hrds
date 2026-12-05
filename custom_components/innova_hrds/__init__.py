@@ -145,7 +145,7 @@ from .const import (
     is_entity_switch,
     is_probe_sentinel,
 )
-from .entity_common import build_device_infos
+from .entity_common import device_registry_kwargs
 from .identity import CannotConnect, DeviceIdentity, WrongDevice, verify_device
 from .installer_params import installer_key
 
@@ -286,11 +286,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Register the devices up front, parent first: the setup and installer
     # devices point at the main one via `via_device_id`, which needs its id.
     registry = dr.async_get(hass)
-    main_info, _, _ = build_device_infos(entry, hub)
+    main_info, _, _ = device_registry_kwargs(entry, hub)
     main_device = registry.async_get_or_create(
         config_entry_id=entry.entry_id, **main_info
     )
-    _, setup_info, installer_info = build_device_infos(entry, hub, main_device.id)
+    _, setup_info, installer_info = device_registry_kwargs(entry, hub, main_device.id)
     registry.async_get_or_create(config_entry_id=entry.entry_id, **setup_info)
     if installer_enabled:
         registry.async_get_or_create(config_entry_id=entry.entry_id, **installer_info)

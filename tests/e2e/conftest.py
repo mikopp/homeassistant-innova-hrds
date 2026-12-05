@@ -210,11 +210,44 @@ def restart_ha(ha):
 
     ``while_down`` runs while the container is stopped, so a test can change the
     unit (power-cycle it, switch it off) without racing Home Assistant's polls.
+
+    Home Assistant is stopped through its own ``homeassistant.stop`` service,
+    not ``docker stop``: on ``docker stop`` the image's s6 tear-down can send
+    SIGTERM twice, and Home Assistant drops its SIGTERM handler after the
+    first, so the second kills it before it writes the registries and config
+    entries it saves with a delay (seen as exit code 143, "finish process
+    received signal 15", in the container log). With its own stop it exits 0
+    and the image's finish script halts the container. A shutdown that still
+    did not end cleanly fails here, not later as missing entities.
     """
 
-    def _restart(while_down=None) -> None:
+    def _stop() -> None:
+        try:
+            ha.call_service("homeassistant", "stop")
+        except Exception:  # noqa: BLE001
+            pass  # the websocket may close before the reply; the wait decides
         ha.close()
-        _docker("stop", "--timeout", "60", CONTAINER)
+        try:
+            subprocess.run(
+                ["docker", "wait", CONTAINER],
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=120,
+            )
+        except subprocess.TimeoutExpired:
+            _docker("stop", "--timeout", "60", CONTAINER)
+        code = _docker(
+            "inspect", "--format", "{{.State.ExitCode}}", CONTAINER
+        ).stdout.strip()
+        if code != "0":
+            pytest.fail(
+                f"Home Assistant did not shut down cleanly (container exit code "
+                f"{code}): its storage may not have been written before the stop"
+            )
+
+    def _restart(while_down=None) -> None:
+        _stop()
         if while_down is not None:
             while_down()
         _docker("start", CONTAINER)
