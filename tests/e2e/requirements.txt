@@ -3,6 +3,6 @@
 # listed: e2e.yaml installs the version that image's Home Assistant ships.
 pytest==9.2.0
 pytest-timeout==2.4.0
-pytest-github-actions-annotate-failures==0.4.2
+pytest-github-actions-annotate-failures==0.4.3
 requests==2.34.2
 websocket-client==1.9.2
