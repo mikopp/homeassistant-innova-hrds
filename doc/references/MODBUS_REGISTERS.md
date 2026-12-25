@@ -745,7 +745,7 @@ function 19 or 20) [MB p.20], [PF26](#pf26) ([1637](#reg-1637), run-on). Behavio
 | `0x075C` | 1884 | <a id="reg-1884"></a><a id="pe29"></a>`PE29_Frequency_Level2` | R/W | ×1 | 0…200 rps | Compressor step 2 speed |
 | `0x075D` | 1885 | <a id="pe30"></a><a id="reg-1885"></a>`PE30_Time_Level1` | R/W | ×1 | 0…255 s | Minimum time at step 1 |
 | `0x075E` | 1886 | <a id="pe31"></a><a id="reg-1886"></a>`PE31_Time_Level2` | R/W | ×1 | 0…255 s | Minimum time at step 2 |
-| `0x075F` | 1887 | <a id="pe32"></a><a id="reg-1887"></a>`PE32_MaxTime_UnderLevel1` | R/W | ×1 | 0…255 s | Maximum time below step 1 |
+| `0x075F` | 1887 | <a id="pe32"></a><a id="reg-1887"></a>`PE32_MaxTime_UnderLevel1` | R/W | ×1 | 0…255 min | Maximum time below step 1 |
 | `0x0760` | 1888 | <a id="pe33"></a><a id="reg-1888"></a>`PE33_EnableRPSControl` | R/W | ×1 | 0…1 | Compressor speed (rps) control |
 
 ### 7.4 Water valves (Pb)
