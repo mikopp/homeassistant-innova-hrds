@@ -110,7 +110,7 @@ Factory serial defaults:
     [PE23](#pe23), [PE29](#pe29), [PT05](#pt05)–[PT11](#pt11), [PH31](#ph31)–[PH35](#ph35), [PA61](#pa61), [PA62](#pa62).
   * **[PE24](#pe24)–[PE26](#pe26) scale.** The Modbus manual gives raw 0…200 for the
     handbook's 0…20 rps range, which fits ×0.1 (the reference unit's raw
-    2 / 12 / 8 = 0.2 / 1.2 / 0.8 rps). The technical handbook (Sept. 2026)
+    2 / 12 / 8 = 0.2 / 1.2 / 0.8 rps). The technical handbook (Dec. 2026)
     and the EVCO parameter driver show the raw values as rps without a
     decimal. The vendor gives the real ramps of [PE24](#pe24) and [PE26](#pe26) as 0.2 and
     0.8 per second, which fits ×0.1; for [PE25](#pe25) he is not sure (1.2 or 12).
@@ -729,7 +729,7 @@ function 19 or 20) [MB p.20], [PF26](#pf26) ([1637](#reg-1637), run-on). Behavio
 | `0x068B` | 1675 | <a id="reg-1675"></a><a id="pe13"></a>`PE13_DrippingTime` | R/W | ×1 | 0…15 min | Dripping time |
 | `0x068C` | 1676 | <a id="reg-1676"></a><a id="pe14"></a>`PE14_DefrostCountingType` | R/W | ×1 | 0…2 | Defrost interval counting |
 | `0x068D` | 1677 | <a id="reg-1677"></a><a id="pe15"></a>`PE15_SetpointDefrostCount` | R/W | ×0.1 | -15…70 °C | Defrost counting setpoint |
-| `0x068E` | 1678 | <a id="reg-1678"></a><a id="pe16"></a>`PE16_SwitchTimeCondValve` | R/W | ×1 | 0…999 s | Condenser valve switch time |
+| `0x068E` | 1678 | <a id="reg-1678"></a><a id="pe16"></a>`PE16_SwitchTimeCondValve` | R/W | ×0.1 | 0…99.9 s | Condenser valve switch time; not used on the HRDS+ (the handbook's "msec" is wrong, [vendor, 2026-12-25](https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10)) |
 | `0x068F` | 1679 | <a id="reg-1679"></a><a id="pe17"></a>`PE17_Setpoint_HPprealarm` | R/W | ×0.1 | 16…42 bar | High-pressure pre-alarm setpoint |
 | `0x0690` | 1680 | <a id="reg-1680"></a><a id="pe18"></a>`PE18_Diff_HPprealarm` | R/W | ×0.1 | 0.1…10 bar | High-pressure pre-alarm differential |
 | `0x0691` | 1681 | <a id="reg-1681"></a><a id="pe19"></a>`PE19_IncDecPerc_HPprealarm` | R/W | ×0.01 | 0…100 % | Compressor step at high-pressure pre-alarm |
@@ -745,7 +745,7 @@ function 19 or 20) [MB p.20], [PF26](#pf26) ([1637](#reg-1637), run-on). Behavio
 | `0x075C` | 1884 | <a id="reg-1884"></a><a id="pe29"></a>`PE29_Frequency_Level2` | R/W | ×1 | 0…200 rps | Compressor step 2 speed |
 | `0x075D` | 1885 | <a id="pe30"></a><a id="reg-1885"></a>`PE30_Time_Level1` | R/W | ×1 | 0…255 s | Minimum time at step 1 |
 | `0x075E` | 1886 | <a id="pe31"></a><a id="reg-1886"></a>`PE31_Time_Level2` | R/W | ×1 | 0…255 s | Minimum time at step 2 |
-| `0x075F` | 1887 | <a id="pe32"></a><a id="reg-1887"></a>`PE32_MaxTime_UnderLevel1` | R/W | ×1 | 0…255 s | Maximum time below step 1 |
+| `0x075F` | 1887 | <a id="pe32"></a><a id="reg-1887"></a>`PE32_MaxTime_UnderLevel1` | R/W | ×1 | 0…255 min | Maximum time below step 1 |
 | `0x0760` | 1888 | <a id="pe33"></a><a id="reg-1888"></a>`PE33_EnableRPSControl` | R/W | ×1 | 0…1 | Compressor speed (rps) control |
 
 ### 7.4 Water valves (Pb)
@@ -805,7 +805,7 @@ humidity setpoint [PU01](#pu01) is in [§5.2](#52-setpoints).
 | `0x06AC` | 1708 | <a id="reg-1708"></a><a id="pr02"></a>`Pr02_Diff_Recover` | R/W | ×0.1 | 0…20 °C | Rotary exchanger differential |
 | `0x06AD` | 1709 | <a id="reg-1709"></a><a id="pr03"></a>`Pr03_SetPoint_RecoverDefrost` | R/W | ×0.1 | -15…70 °C | Exchanger defrost setpoint |
 | `0x06AE` | 1710 | <a id="reg-1710"></a><a id="pr04"></a>`Pr04_DeadZone_DefrostRecover` | R/W | ×0.1 | 0…20 °C | Exchanger defrost dead band |
-| `0x06AF` | 1711 | <a id="reg-1711"></a><a id="pr05"></a>`Pr05_TimeByPass_Recover` | R/W | ×1 | 1…99 s | Cross-flow bypass cycle time |
+| `0x06AF` | 1711 | <a id="reg-1711"></a><a id="pr05"></a>`Pr05_TimeByPass_Recover` | R/W | ×1 | 1…99 min | Cross-flow bypass cycle time |
 | `0x06B0` | 1712 | <a id="reg-1712"></a><a id="pr06"></a>`Pr06_Setpoint_RecoverStop` | R/W | ×0.1 | -15…70 °C | Exchanger stop setpoint |
 | `0x06B1` | 1713 | <a id="reg-1713"></a><a id="pr07"></a>`Pr07_Diff_RecoverStop` | R/W | ×0.1 | 0…20 °C | Exchanger stop differential |
 | `0x06B2` | 1714 | <a id="reg-1714"></a><a id="pr08"></a>`Pr08_SpeedDefrost_RotaryHE` | R/W | ×0.01 | 0…100 % | Rotary exchanger defrost step |

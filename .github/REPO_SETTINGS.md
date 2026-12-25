@@ -16,6 +16,11 @@ this page; it can go stale.
   `radiant-cooling`, `vmc`.
 * Optional: a social preview image (Settings -> General).
 
+## Labels (Issues -> Labels)
+
+* The issue templates set `bug` and `hardware-report`; GitHub drops a label
+  that does not exist, without a message.
+
 ## Pull requests (Settings -> General -> Pull Requests)
 
 * Allow squash merging only, with the default commit message **Pull request

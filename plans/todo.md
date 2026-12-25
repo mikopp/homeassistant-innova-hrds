@@ -43,10 +43,6 @@ Data: `tests/devices/runs/` and T11–T22, T32–T38. Log at 5 s with
       the fan, not from the last compressor event, and `CmpStatus` reads OFF
       during it (T32); [PE01](../doc/references/MODBUS_REGISTERS.md#pe01) is the off time after a stop (T33). Log [1122](../doc/references/MODBUS_REGISTERS.md#reg-1122) and
       [1119](../doc/references/MODBUS_REGISTERS.md#reg-1119) every 5 s through a start, against [PS01](../doc/references/MODBUS_REGISTERS.md#ps01) + [PE04](../doc/references/MODBUS_REGISTERS.md#pe04) and [PE03](../doc/references/MODBUS_REGISTERS.md#pe03).
-- [ ] **Does [PE32](../doc/references/MODBUS_REGISTERS.md#pe32) count minutes?** The compressor stops by itself after
-      92–94 min (T34); [PE32](../doc/references/MODBUS_REGISTERS.md#pe32) reads 90 and is listed in seconds. Log the
-      compressor output against [PE28](../doc/references/MODBUS_REGISTERS.md#pe28) (52 rps) through a run over 90 min. If
-      it holds, correct the unit in [`MODBUS_REGISTERS.md` §7.3](../doc/references/MODBUS_REGISTERS.md#73-compressor-pe).
 - [ ] **Stop sequence at 5 s.** Three stops at 1-minute resolution (T19, T36,
       T38). Still to log: compressor stop against [PE02](../doc/references/MODBUS_REGISTERS.md#pe02), the ramp-down
       ([PE25](../doc/references/MODBUS_REGISTERS.md#pe25)), V3V + PM closing against [Pb01](../doc/references/MODBUS_REGISTERS.md#pb01), fan run-on against [PF03](../doc/references/MODBUS_REGISTERS.md#pf03).
@@ -93,7 +89,7 @@ are in that file under *Dropped tests*.
       to propose a speed control by pinning the band ([PF28](../doc/references/MODBUS_REGISTERS.md#pf28) = [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) = target;
       raise the minimum first, lower the maximum first; tests G and B). It costs EEPROM writes per change (ADR-0023) and needs an ADR.
 - [ ] **Fan = 0 during dehumidification, and keeping the damper closed.**
-      Background: `UNIT_BEHAVIOUR.md` §9.3, forum F#77–#79, F#93. Untested and
+      Background: `UNIT_BEHAVIOUR.md` §9.3. Untested and
       expected not to work; listed so it is run once and recorded, not
       because any option is recommended.
       **Do not run it yet:** the recirculated air cools the inverter's heat sink
@@ -113,17 +109,18 @@ are in that file under *Dropped tests*.
 
       Options to keep the damper closed with the fan off (Modbus only):
       * **A.** [PF28](../doc/references/MODBUS_REGISTERS.md#pf28) ← 0, [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) ← 100 and a low fan request. Likely not
-        working: HB 6.5 opens the damper on every request; V#78; F#77 could
-        not go below 30 %.
-      * **B.** [HD01](../doc/references/MODBUS_REGISTERS.md#hd01) ([1838](../doc/references/MODBUS_REGISTERS.md#reg-1838)) 10 → 9 (damper NO → NC, F#79). Moves the open
-        period to standby; whether it applies without a restart is unknown.
-      * **C.** [HD01](../doc/references/MODBUS_REGISTERS.md#hd01) ← 0 (V#78). F#79: the compressor then does not start.
+        working: HB 6.5 opens the damper on every request; V#78.
+      * **B.** [HD01](../doc/references/MODBUS_REGISTERS.md#hd01) ([1838](../doc/references/MODBUS_REGISTERS.md#reg-1838)) 10 → 9 (damper NO → NC). Check when the
+        damper is open then, and whether it applies without a restart.
+      * **C.** [HD01](../doc/references/MODBUS_REGISTERS.md#hd01) ← 0 (V#78). Check whether the compressor still
+        starts.
       * **D.** With B: [HC04](../doc/references/MODBUS_REGISTERS.md#hc04) ([1832](../doc/references/MODBUS_REGISTERS.md#reg-1832)) 1 → 0 and [HC03](../doc/references/MODBUS_REGISTERS.md#hc03) ([1831](../doc/references/MODBUS_REGISTERS.md#reg-1831)) 0 → 1, so the
-        controller drives a "fan" on the empty AO3 (F#79, F#93 on an
-        HRDS+ 50). [HC04](../doc/references/MODBUS_REGISTERS.md#hc04) ← 0 alone stops the compressor from starting.
+        controller drives a "fan" on the empty AO3. Check whether the compressor
+        still starts. With no request active, write [HC03](../doc/references/MODBUS_REGISTERS.md#hc03) before [HC04](../doc/references/MODBUS_REGISTERS.md#hc04), and never leave
+        [HC04](../doc/references/MODBUS_REGISTERS.md#hc04) = 0 alone: no output is then allocated to the supply fan.
 
       Side effects: after D, [639](../doc/references/MODBUS_REGISTERS.md#reg-639), [1119](../doc/references/MODBUS_REGISTERS.md#reg-1119), [1112](../doc/references/MODBUS_REGISTERS.md#reg-1112) and [*Supply fan airflow*](../doc/entity-reference.md#supply-fan-airflow)
-      report a fan that is not turning. Whether HC/HD writes wear memory is
+      are to be checked against what the fan really does. Whether HC/HD writes wear memory is
       unknown: do not toggle them per run. Restore the values afterwards.
 
 ## 4. Integration request (INT) and cooling
@@ -166,7 +163,9 @@ No INT request has been run yet. One summer INT run answers most of these.
       the heat pump compressor on. Until then avoid long requests while it
       runs. First check that the hydraulic plan's spring-loaded check valve 15
       and non-return flap 12 are fitted and work: hej.luft names both as
-      required for variant 6 (`UNIT_BEHAVIOUR.md` §2.2).
+      required for variant 6 (`UNIT_BEHAVIOUR.md` §2.2). The handbook wants the
+      extra pump's speed step or throttle valve 14 set so that the unit keeps its
+      minimum flow with both pumps running [HB 3.8.7]: check that setting too.
 - [ ] **Passive path (water below [PU08](../doc/references/MODBUS_REGISTERS.md#pu08)).** With water ([501](../doc/references/MODBUS_REGISTERS.md#reg-501)) below [PU08](../doc/references/MODBUS_REGISTERS.md#pu08) ([1695](../doc/references/MODBUS_REGISTERS.md#reg-1695),
       10 °C) and a DEU or INT request in summer: `compressor_status` ([1122](../doc/references/MODBUS_REGISTERS.md#reg-1122))
       stays off, `water_valve_pump` ([1126](../doc/references/MODBUS_REGISTERS.md#reg-1126)) is On, supply air colder and drier.

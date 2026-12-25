@@ -73,6 +73,16 @@ DEFAULT_BRINE_MIN_TEMPERATURE = 8.0
 # offers. The setup check then stops reporting the unit's own heating.
 AUTO_HEATING_NEGLIGIBLE_BELOW = 5.0
 BRINE_GUARD_MAX_AGE_HOURS = 24
+
+# Water check "evaporator_above_target", from the handbook's commissioning check
+# (8.2): after 10 minutes of compressor operation while dehumidifying the
+# evaporator should settle at 5 to 7 degC. Only judged at the default PU11.
+EVAPORATOR_CHECK_SETPOINT = 6.0  # degC, PU11 default
+EVAPORATOR_CHECK_MAX = 7.0  # degC; PU11 + PU12 when that is higher
+EVAPORATOR_CHECK_RUN_SECONDS = 600
+# Our choice, not the handbook's: how long it must read too warm without a
+# break, so that one reading (e.g. taken across a compressor stop) is not enough.
+EVAPORATOR_CHECK_WARM_SECONDS = 120
 # The unit is driven over Modbus; a wired CNU2 display is the exception.
 DEFAULT_HAS_DISPLAY = False
 # Opt-in: the installer device (installer_params.py). Its registers are never
@@ -1053,7 +1063,8 @@ TACHOMETER_ALLOCATION_KEYS: frozenset[str] = frozenset(
 )
 INSTALLER_LOGIC_KEYS: frozenset[str] = (
     frozenset(
-        installer_key(code) for code in ("PC07", "PC08", "PU08", "PF12", "PH09", "PH10")
+        installer_key(code)
+        for code in ("PC07", "PC08", "PU08", "PF12", "PH09", "PH10", "PU11", "PU12")
     )
     | TACHOMETER_ALLOCATION_KEYS
 )

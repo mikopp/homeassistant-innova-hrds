@@ -122,6 +122,16 @@ async def test_pu11_is_limited_to_the_vendor_range(hass, sim, clock):
     assert s.device.holding[1873] == 110
 
 
+async def test_pe32_counts_minutes(hass, sim):
+    """The handbook gives PE32 in minutes, its neighbours PE30/PE31 in seconds."""
+    s = await add_entry(hass, sim, installer_device=True)
+    state = s.state("number", "inst_pe32")
+    assert state.attributes["unit_of_measurement"] == "min"
+    assert float(state.state) == s.device.holding[1887]
+    await s.service("number", "set_value", "inst_pe32", value=120)
+    assert s.device.holding[1887] == 120
+
+
 async def test_turning_the_option_on_and_off(hass, sim):
     s = await add_entry(hass, sim)
     assert installer_device(s) is None
@@ -147,6 +157,19 @@ async def test_failed_refresh_raises(setup, clock):
     with pytest.raises(Exception, match="installer parameters"):
         await s.service("button", "press", "refresh_installer")
     await s.sim.start()
+
+
+def test_pr05_counts_minutes():
+    """Disabled by default, so checked in the register table."""
+    props = ENTITIES_DICT["inst_pr05"]
+    assert (props["UNIT"], props["FAKTOR"]) == ("min", 1)
+
+
+def test_pe16_counts_tenths_of_a_second():
+    """The vendor's correction of the handbook's "msec"; not used on the HRDS+."""
+    props = ENTITIES_DICT["inst_pe16"]
+    assert (props["UNIT"], props["FAKTOR"], props["MAX"]) == ("s", 0.1, 99.9)
+    assert props["ENABLED"] is False
 
 
 async def test_water_check_uses_pc07_without_the_installer_device(hass, sim, clock):

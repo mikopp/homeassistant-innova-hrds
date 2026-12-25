@@ -65,6 +65,8 @@ simulator seed (`devices/README.md`).
 ```
 # in-process + model + consistency (fresh venv; Python 3.14)
 pip install -r requirements_test.txt
+pip install -r requirements_test.txt \
+  -c "$(python -c "import homeassistant; print(homeassistant.__path__[0])")/package_constraints.txt"
 pytest tests/sim tests/ha tests/test_wiring.py tests/test_release_script.py
 
 # real HA (needs Docker; logs in tests/e2e/.artifacts/)
@@ -72,6 +74,9 @@ pip install -r tests/e2e/requirements.txt
 pip install "pymodbus==<the version the image's HA ships>"   # for the simulator
 pytest tests/e2e -p no:homeassistant
 ```
+
+The second install applies the dependency versions Home Assistant ships, as `tests.yaml` does.
+
 `tests/e2e/requirements.txt` does not list `pymodbus` on purpose: the simulator
 on the host must run the pymodbus Home Assistant ships, so `e2e.yaml` reads it
 from the image's modbus manifest and installs that. A bare `pytest` skips
