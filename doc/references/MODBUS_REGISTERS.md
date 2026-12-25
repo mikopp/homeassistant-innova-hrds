@@ -742,9 +742,9 @@ function 19 or 20) [MB p.20], [PF26](#pf26) ([1637](#reg-1637), run-on). Behavio
 | `0x0759` | 1881 | <a id="pe26"></a><a id="reg-1881"></a>`PE26_RampSpeedMinStep_RPS` | R/W | ×0.1 | 0…20 rps | Ramp to and from minimum step |
 | `0x075A` | 1882 | <a id="pe27"></a><a id="reg-1882"></a>`PE27_MaxRPS_Cmp` | R/W | ×1 | 0…200 rps | Compressor max speed, the speed 100 % output stands for (fixed at 115 rps, never change) |
 | `0x075B` | 1883 | <a id="pe28"></a><a id="reg-1883"></a>`PE28_Frequency_Level1` | R/W | ×1 | 0…200 rps | Compressor step 1 speed (fixed at 52 rps, never change) |
-| `0x075C` | 1884 | <a id="reg-1884"></a><a id="pe29"></a>`PE29_Frequency_Level2` | R/W | ×1 | 0…200 rps | Compressor step 2 speed (fixed value, 80 rps) |
+| `0x075C` | 1884 | <a id="reg-1884"></a><a id="pe29"></a>`PE29_Frequency_Level2` | R/W | ×1 | 0…200 rps | Compressor step 2 speed (fixed value, 80 rps); step 2 is not used on the HRDS+ ([vendor, 2026-12-25](https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#947520)) |
 | `0x075D` | 1885 | <a id="pe30"></a><a id="reg-1885"></a>`PE30_Time_Level1` | R/W | ×1 | 0…255 s | Minimum time at step 1 |
-| `0x075E` | 1886 | <a id="pe31"></a><a id="reg-1886"></a>`PE31_Time_Level2` | R/W | ×1 | 0…255 s | Minimum time at step 2 |
+| `0x075E` | 1886 | <a id="pe31"></a><a id="reg-1886"></a>`PE31_Time_Level2` | R/W | ×1 | 0…255 s | Minimum time at step 2; not used on the HRDS+ (see [PE29](#pe29)) |
 | `0x075F` | 1887 | <a id="pe32"></a><a id="reg-1887"></a>`PE32_MaxTime_UnderLevel1` | R/W | ×1 | 0…255 min | Maximum time below step 1 |
 | `0x0760` | 1888 | <a id="pe33"></a><a id="reg-1888"></a>`PE33_EnableRPSControl` | R/W | ×1 | 0…1 | Compressor speed (rps) control |
 

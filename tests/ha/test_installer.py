@@ -252,6 +252,11 @@ def test_pe16_counts_tenths_of_a_second():
     assert props["ENABLED"] is False
 
 
+def test_pe31_is_disabled_by_default():
+    """The vendor: the HRDS+ does not use the compressor's step 2."""
+    assert ENTITIES_DICT["inst_pe31"]["ENABLED"] is False
+
+
 async def test_water_check_uses_pc07_without_the_installer_device(hass, sim, clock):
     s = await add_entry(hass, sim)
     assert s.device.holding[R.PC07_MAX_WATER] == 300  # 30.0 degC, read at setup

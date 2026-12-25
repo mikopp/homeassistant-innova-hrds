@@ -28,6 +28,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 - **The installer numbers for the compressor's minimum output keep to the vendor's range.** *PE06* and *PE21* accept 20 to 40 %. Below 20 % the compressor's oil supply is at risk ([#103](https://github.com/mikopp/homeassistant-innova-hrds/issues/103)).
 - **The installer number *Pr05 Cross-flow bypass cycle time* is now shown in minutes instead of seconds.** The handbook gives it in minutes; the value itself does not change ([#82](https://github.com/mikopp/homeassistant-innova-hrds/issues/82)).
 - **The installer number *PE16 Condenser valve switch time* now shows the right time.** It counts tenths of a second, so a unit that showed 10 s now shows 1.0 s; the unit's setting does not change. The HRDS+ does not use this parameter, so on new installations the entity is disabled by default ([#102](https://github.com/mikopp/homeassistant-innova-hrds/issues/102)).
+- **The installer number *PE31 Minimum time at step 2* is disabled by default on new installations.** The vendor says the HRDS+ does not use the compressor's step 2; existing entities stay as they are ([#103](https://github.com/mikopp/homeassistant-innova-hrds/issues/103)).
 
 ### 📚 Documentation
 
