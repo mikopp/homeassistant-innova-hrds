@@ -116,7 +116,7 @@ How to tell them apart from the controller: no register states size or `R`
   |---------|-------|-------|
   | 4.7 and lower | 2025 models | No CNU2 display support; the recirculation damper sometimes closes too early |
   | 9.2 | 2026 models | CNU2 support, new parameter sets; the same damper fault |
-  | 9.3 | none: never shipped from the factory and will not be | No known faults |
+  | 9.3 | units upgraded to it; as far as we know, none shipped with it from the factory | No known faults; differences from 9.2 below |
   | 9.4 | built from November 2026 | Same functions as 9.3, for a new controller board with plug-in connectors; does not run on the older board |
 
   9.3 is the last version for boards built before November 2026 [VC]. The version
