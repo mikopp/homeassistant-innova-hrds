@@ -30,13 +30,17 @@ Scope rules:
 | `[HB 6.3]` | Technical handbook `HRDS+_Technisches_Handbuch_DE.pdf` (text: `.txt`), section number. The end-user handbook (`HRDS+_Benutzerhandbuch_DE.pdf`) is a word-for-word subset of HB §2.4, §5.2, §7 and §9, so it is cited as HB. |
 | `[MB p.7]` | Modbus manual `HRDS+_Modbus_RTU_RS485_DE.pdf`, page. |
 | `[V#76]` | Statement by the vendor side (user Murphy08) in the energiesparhaus.at HRDS+ forum thread, post number. |
+| `[V79219#358]` | The same user in another energiesparhaus.at thread: thread number, post number. |
+| `[WEB dwf-hrds-details]` | hej.luft's website, page `https://www.hejluft.at/<name>`. |
 | `[VC]` | Confirmed by the vendor (hej.luft), November 2026. |
 | `[FW]` | Parameter files and update guide provided by hej.luft. The parameter files and what they contain: [`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md). |
 | `[F#79]` | Field report by another user in the same thread (not verified here). |
 | `[T7]` | **Tested**: seen on the reference unit by the repository owner. Each `T` number is an entry in the [evidence log](#13-evidence-log-what-was-seen-on-real-hardware) with date and source. |
 | `[INFERRED]` | **Not backed by a source or a test.** Our reading or extrapolation. Open checks are in [`../../plans/todo.md`](../../plans/todo.md). |
 
-When two sources disagree, both are given and the conflict is marked.
+When two sources disagree, both are given and the conflict is marked. A newer
+vendor document overrides an older vendor post; the dates of the posts are in
+[§13](#13-evidence-log-what-was-seen-on-real-hardware) (ADR-0027).
 
 ### Quick index for agents
 

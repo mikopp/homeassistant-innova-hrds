@@ -19,7 +19,15 @@ paths:
   `CLAUDE.md`); other files link to it and MUST NOT restate it.
 - `doc/references/UNIT_BEHAVIOUR.md` MUST describe only the unit, never the
   integration, and tag every statement: `[HB 6.3]`, `[MB p.7]`, `[V#76]` /
-  `[F#79]`, `[T7]` or `[INFERRED]`.
+  `[F#79]`, `[T7]` or `[INFERRED]`. A vendor post in another forum thread is
+  `[V79219#358]` (thread, post), a page of the vendor's website `[WEB page]`.
+- Every cited forum post MUST have a row with its date in the post table of
+  `UNIT_BEHAVIOUR.md` §13. Where a newer vendor document (handbook, manual,
+  hydraulic plans, website) disagrees with an older vendor post, the document
+  wins and the statement MUST follow it.
+- A vendor post MUST NOT back a fact as proven when it was worded as a guess,
+  or when newer firmware or hardware may have changed the fact and no newer
+  source or test confirms it. It goes to an issue or `plans/todo.md`.
 - `doc/references/MODBUS_REGISTERS.md` MUST define registers only (no
   behaviour) in rows of the form ``| `0xHHHH` | dec | name |``, and MUST
   have a row for every `REG` in `const.py`.
@@ -42,6 +50,9 @@ Unit behaviour was described in four places that had started to disagree
 (PC08's default, the PH10 cap, passive airflow). Code, simulator and tests
 take their rules from these files (the simulator reads the register table),
 so a wrong statement becomes a wrong model.
+
+Vendor posts age: Murphy08 gave 7–25 °C water in June 2026, the handbook of
+December 2026 says 10–25 °C (#109).
 
 ## Consequences
 
