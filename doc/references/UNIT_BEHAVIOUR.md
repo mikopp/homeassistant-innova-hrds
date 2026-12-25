@@ -29,7 +29,7 @@ Scope rules:
 |-----|---------|
 | `[HB 6.3]` | Technical handbook `HRDS+_Technisches_Handbuch_DE.pdf` (text: `.txt`), section number. The end-user handbook (`HRDS+_Benutzerhandbuch_DE.pdf`) is a word-for-word subset of HB §2.4, §5.2, §7 and §9, so it is cited as HB. |
 | `[MB p.7]` | Modbus manual `HRDS+_Modbus_RTU_RS485_DE.pdf`, page. |
-| `[V#76]` | Statement by the vendor side (user Murphy08) in the energiesparhaus.at HRDS+ forum thread, post number. |
+| `[V#76]` | Statement by the vendor side (user ID `Murphy08`; other IDs need the owner's confirmation, ADR-0027) in the energiesparhaus.at HRDS+ forum thread, post number. |
 | `[V79219#358]` | The same user in another energiesparhaus.at thread: thread number, post number. Thread 79219: [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219). |
 | `[WEB dwf-hrds-details]` | hej.luft's website, page `https://www.hejluft.at/<name>`. |
 | `[VC]` | Confirmed by the vendor (hej.luft), November 2026. |
@@ -338,15 +338,15 @@ Each request is the **OR** of its sources; any one raises it [HB 6.1]:
   [PH29](MODBUS_REGISTERS.md#ph29)..[PH30](MODBUS_REGISTERS.md#ph30) [HB 5.3]. The reference unit shipped with limits that pin both temperature
   setpoints and narrow the humidity setpoint (§15); `Actual_Setpoint` read the
   pinned summer value [T2].
-* Default [SEtH](MODBUS_REGISTERS.md#seth): 14.0 °C [HB 5.3] vs 20.0 °C [MB p.6] — **sources disagree**.
+* Default [SEtH](MODBUS_REGISTERS.md#seth): 14.0 °C [HB 5.3] vs 20.0 °C [MB p.6] — **sources
+  disagree**, open in [#114](https://github.com/mikopp/homeassistant-innova-hrds/issues/114).
 
 ### 3.5 Fan speed
 
 See [§9](#9-fan). In short: the display (manual) request and 0–10 V feed the
-fan; the **highest** wins [HB 4.5, 6.2]. 0–10 V is scaled linearly into the
-active mode's min–max band [HB 4.5, 6.2]. The manual request behaves as an
-absolute percentage that the band clamps [T22, T24–T26], against the
-handbook's "linear skaliert" [HB 6.2]. No register takes a fan speed from the BMS:
+fan; the **highest** wins [HB 4.5, 6.2]. Both are scaled linearly into the
+active mode's min–max band [HB 4.5, 6.2]. With neither a display nor a
+voltage, the fan runs at the band minimum [T16, T18]. No register takes a fan speed from the BMS:
 [PM20](MODBUS_REGISTERS.md#pm20) mirrors the manual request, and a value written to it has no effect
 [HB 5.3; T23]. The only Modbus route proven is the band: raising the minimum above the
 running speed raises it, lowering the minimum does not lower it
@@ -621,16 +621,17 @@ Observations and consequences:
     the fan runs at [PF28](MODBUS_REGISTERS.md#pf28) [T16, T18].
   * **0–10 V:** a position scaled linearly into the band, 0 V = minimum,
     10 V = maximum [HB 4.5, 6.2]. Not tested.
-  * **Manual (display) request:** the handbook says it is scaled linearly
-    into the band too [HB 6.2]. On the headless reference unit it behaves as
-    an **absolute percentage clamped into the band**: it starts at 0, is
-    clamped up to [PF28](MODBUS_REGISTERS.md#pf28) when the fan starts [T16, T22], follows a raised
-    [PF28](MODBUS_REGISTERS.md#pf28) [T25] and keeps its value when [PF28](MODBUS_REGISTERS.md#pf28) is lowered [T24, T26]. A
-    rescaled position would have followed a lowered minimum down. [INFERRED]
-    that "linear skaliert" for the display means "stepped by [PF11](MODBUS_REGISTERS.md#pf11) between
-    minimum and maximum". **The sources disagree**; no display was tested.
-  * So with nothing else requesting, the fan does not stop on request 0: it
-    runs at the band minimum [T16, T18].
+  * **Manual (display) request:** scaled linearly into the band as well
+    [HB 6.2].
+  * The position in the band can only be set by the display or the voltage. The
+    reference unit has neither, so it runs at the band minimum [T16, T18]; the
+    fan does not stop on request 0. The owner settled this reading on
+    2026-12-25.
+  * What the reference unit shows without a request: [PM20](MODBUS_REGISTERS.md#pm20) and [1114](MODBUS_REGISTERS.md#reg-1114)
+    read the resulting speed, 0 before the start and the minimum after it
+    [T16, T22]. A minimum raised during a run raises the fan [T25], a lowered
+    one leaves it where it is [T24, T26]; no source says why. The scaling
+    itself was not tested, neither with a display nor with a voltage.
 * The Modbus map has one read-only register per request: integration
   `FanIntegration_Request` ([1112](MODBUS_REGISTERS.md#reg-1112)), air quality ([1113](MODBUS_REGISTERS.md#reg-1113)), manual / display
   ([1114](MODBUS_REGISTERS.md#reg-1114)), time bands ([1115](MODBUS_REGISTERS.md#reg-1115)), potentiometer ([1116](MODBUS_REGISTERS.md#reg-1116)), each 0–100 % [MB p.14–15].

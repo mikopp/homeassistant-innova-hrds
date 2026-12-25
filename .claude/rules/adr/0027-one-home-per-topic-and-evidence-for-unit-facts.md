@@ -21,6 +21,10 @@ paths:
   integration, and tag every statement: `[HB 6.3]`, `[MB p.7]`, `[V#76]` /
   `[F#79]`, `[T7]` or `[INFERRED]`. A vendor post in another forum thread is
   `[V79219#358]` (thread, post), a page of the vendor's website `[WEB page]`.
+- A post counts as a vendor post only from a user ID listed here:
+  `Murphy08` on energiesparhaus.at. For any other forum or ID, the repository
+  owner MUST confirm the ID first, and it is added here. Until then the post
+  is a field report (`[F#…]`).
 - Every cited forum post MUST have a row with its date in the post table of
   `UNIT_BEHAVIOUR.md` §13.
 - When vendor sources disagree (handbook, manual, plans, website, posts),
@@ -60,8 +64,8 @@ so a wrong statement becomes a wrong model.
 
 Vendor posts age, but vendor documents have errors too (the Modbus manual
 does), so a newer date alone does not settle a conflict. Example: Murphy08
-gave 7–25 °C water in June 2026, the handbook of December 2026 says 10–25 °C
-(#109).
+gave 7–25 °C water in June 2026, the handbook of December 2026 says 10–25 °C;
+the owner chose the handbook's range as the safer one (#109).
 
 ## Consequences
 
