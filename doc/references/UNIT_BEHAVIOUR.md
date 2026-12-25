@@ -29,12 +29,11 @@ Scope rules:
 |-----|---------|
 | `[HB 6.3]` | Technical handbook `HRDS+_Technisches_Handbuch_DE.pdf` (text: `.txt`), section number. The end-user handbook (`HRDS+_Benutzerhandbuch_DE.pdf`) is a word-for-word subset of HB §2.4, §5.2, §7 and §9, so it is cited as HB. |
 | `[MB p.7]` | Modbus manual `HRDS+_Modbus_RTU_RS485_DE.pdf`, page. |
-| `[V#76]` | Statement by the vendor side (user ID `Murphy08`; other IDs need the owner's confirmation, ADR-0027) in the energiesparhaus.at HRDS+ forum thread, post number. |
-| `[V79219#358]` | The same user in another energiesparhaus.at thread: thread number, post number. Thread 79219: [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219). |
-| `[WEB dwf-hrds-details]` | hej.luft's website, page `https://www.hejluft.at/<name>`. |
+| [`V#76`][V#76] | Statement by the vendor side (user ID `Murphy08`; other IDs need the owner's confirmation, ADR-0027) on energiesparhaus.at: post number, linked to the post. Most are in the thread [HRDS+](https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636); the post table in §13 names the thread of the others. |
+| [hejluft.at/dwf-hrds-details](https://www.hejluft.at/dwf-hrds-details) | A page of hej.luft's website, linked. |
 | `[VC]` | Confirmed by the vendor (hej.luft), November 2026. |
 | `[FW]` | Parameter files and update guide provided by hej.luft. The parameter files and what they contain: [`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md). |
-| `[F#79]` | Field report by another user in the same thread (not verified here). |
+| `[F#79]` | Field report by another user in the same threads (not verified here): post number. |
 | `[T7]` | **Tested**: seen on the reference unit by the repository owner. Each `T` number is an entry in the [evidence log](#13-evidence-log-what-was-seen-on-real-hardware) with date and source. |
 | `[INFERRED]` | **Not backed by a source or a test.** Our reading or extrapolation. Open checks are in [`../../plans/todo.md`](../../plans/todo.md). |
 
@@ -89,7 +88,7 @@ heating ("integration") [HB 6.1.3], which gives the same function set
 | Air connections | Supply duct from the MVHR **plus** a room-air inlet [HB 3.7.1] | Supply duct only [HB 3.7.2] |
 | Own fan, damper, filter | Yes [HB 2.1] | No [HB 2.1, 3.7.2] |
 | Airflow through the coil | MVHR supply + recirculated room air, up to the nominal 300/500 m³/h total [HB 3.7.1] | Only what the MVHR pushes [HB 3.7.2] |
-| During DEU / INT | Damper opens, fan runs — always, see [§9.3](#93-recirculation-is-coupled-to-every-request-r-variant) [HB 2.7, 6.5; V#44, V#76] | Runs on MVHR flow alone [HB 3.7.2] |
+| During DEU / INT | Damper opens, fan runs — always, see [§9.3](#93-recirculation-is-coupled-to-every-request-r-variant) [HB 2.7, 6.5; [V#44], [V#76]] | Runs on MVHR flow alone [HB 3.7.2] |
 | `VMC` contact use | Typically to **lower** the MVHR speed during requests (more recirculation share) [HB 4.5] | Typically to **raise** the MVHR speed during requests [HB 4.5] |
 | Weight (30 / 50) | 46 / 57 kg [HB 10] | 43 / 54 kg [HB 10] |
 
@@ -176,6 +175,8 @@ integration has been used in are in [`doc/tested-setups.md`](../tested-setups.md
    * A home automation can do this today by writing [PU11](MODBUS_REGISTERS.md#pu11) when the request
      changes. Keep it between 5 °C and 12 °C, so the compressor is not
      brought into unpleasant operating conditions [VC].
+   * The compressor data sheet gives −15 to +12 °C as the standard evaporating
+     temperature; the vendor says not to set the setpoint above 12 °C [V#106].
 4. Refrigerant: R410A, hermetically sealed [HB 2.6.3].
 
 ### 2.2 Water path
@@ -198,6 +199,28 @@ integration has been used in are in [`doc/tested-setups.md`](../tested-setups.md
   with the internal valve open. At the right flow the DEU supply air is slightly
   below room temperature; more flow lowers it further. The evaporator
   temperature shows whether the flow is enough (§10) [HB 3.8.5, 8.2].
+* The vendor's guide values. **The sources differ** on the minimum of the 50 and
+  on the flow for cooling, open in [#115](https://github.com/mikopp/homeassistant-innova-hrds/issues/115):
+  * Dehumidifying: 1.5–2.0 l/min is usually enough [V#118], with supply-only
+    operation or cold water such as brine [V#160]. The handbook's minimum for
+    the 50 is higher [HB 3.8.5].
+  * With recirculation and 20–21 °C water: about 2.5–3.0 l/min, more if the air
+    is also to be cooled [V#160].
+  * For additional cooling: about 4.0–5.0 l/min [V#118], at or above the
+    handbook's maximum (3.0 for the 30, 4.0 for the 50) [HB 3.8.5].
+* The pressure drop rises steeply with the flow: about 4–7 kPa at 1.5–2.0 l/min
+  and 11–17 kPa at 2.5–3.0 l/min (curve of the HRDS+ 30) [V#160]. It is higher
+  than that of an underfloor-heating or concrete-core circuit, so a plain branch
+  off the manifold very likely gets too little flow [V#149]; for the low range
+  one can be enough, depending on how the circuits are laid out [V#160].
+* The internal valve never shuts the water off: water can flow through the unit
+  in every operating state, and only in cooling mode does it bypass the register
+  in the airflow. Closing the circuit takes an external valve [V#186].
+* Too little water makes itself worse: the condenser cannot get rid of the
+  heat, the evaporator misses its setpoint, the compressor raises its output
+  and adds more heat, until the unit shuts off on high pressure
+  ([hejluft.at/dwf-hrds-details](https://www.hejluft.at/dwf-hrds-details)). Supply air warmer than the air entering the unit while
+  dehumidifying means the flow is already too low [V#358].
 
 Hydraulic installations [HB 3.8.6–3.8.8]:
 
@@ -208,6 +231,27 @@ Hydraulic installations [HB 3.8.6–3.8.8]:
 | 6b: brine circuit, in parallel, for heat pumps with an external 230 V on/off brine pump | brine | No extra pump: a relay lets the `PM` output or the heat pump switch the brine pump; the pump must keep the minimum flow of the heat pump and of the unit with the module's branch open. Same three winter notes [HB 3.8.7]. |
 | separate ground loop | brine | Fully independent; same three winter notes [HB 3.8.8]. |
 | several (see the variant) | — | Where the module relies on the heat pump's own circulation or brine pump, that pump must run at a constant speed; ΔT or other automatic pump control does not suit it [HB 3.8.6, 3.8.7]. |
+
+The vendor on these connections:
+
+* On a heating/cooling circuit, dehumidifying does not work while the heat pump
+  heats or makes hot water: the unit sooner or later shuts off with a
+  high-pressure alarm [V#130].
+* For brine, the parallel branch with its own pump is the "safest" connection,
+  with the fewest problems from brine temperature or heat-pump pump control
+  [V#172]. Both pumps running together is usually no problem for the heat pump,
+  as long as its own brine pump runs at a fixed speed [V#162]; on the reference
+  unit it cost the HRDS+ its flow (§11.4) [T38].
+* Series connection in the heating circuit with the unit's own pump (variant 2):
+  fit at least a gravity brake as non-return valve 12, better a spring-loaded
+  check valve, so that no water flows through the branch while its pump is off
+  [V#191].
+* Series connection with a heat pump that controls its pump by ΔT: a strong
+  extra pump can make the heat pump slow its own down, and when the extra pump
+  stops the heat pump's flow stays too low for a while, on brine up to its
+  low-pressure alarm. Run the heat pump's pump at a fixed speed or throttle the
+  extra pump more [V#356]; the handbook also rules out ΔT control
+  [HB 3.8.6, 3.8.7].
 
 ### 2.3 Terminals (inputs and outputs)
 
@@ -220,7 +264,7 @@ Hydraulic installations [HB 3.8.6–3.8.8]:
 | `FAN+`/`FAN−` | input 0–10 V | Fan speed request, linear across the active mode's band (0 V = band minimum, 10 V = band maximum); the higher of 0–10 V and display wins; > 10 V disables the signal. | [HB 4.5] |
 | `V3V` | output 230 V | External 2-point valve; opens on a request; anti-stagnation pulses. | [HB 4.5, 6.4] |
 | `PM` | output 230 V | Pump; **always switched together with V3V**. | [HB 4.5] |
-| `VMC` | potential-free | Closed on every DEU or INT request, opens when the request ends. For the MVHR speed or the heat pump's cooling mode. | [HB 2.7, 4.5] |
+| `VMC` | potential-free | Closed on every DEU or INT request, opens when the request ends. For the MVHR speed or the heat pump's cooling mode. It is output DO3 (relay K3), allocated as a second recirculation-damper output ([HD03](MODBUS_REGISTERS.md#hd03) = 10). By the vendor's sequence it opens together with the damper, after the valve run-on [Pb01](MODBUS_REGISTERS.md#pb01): **the sources differ** on the moment, open in [#93](https://github.com/mikopp/homeassistant-innova-hrds/issues/93). | [HB 2.7, 4.5, 5.3; FW; [V#68], [V#76]] |
 | `ALL` | potential-free | Closed while at least one alarm is active. | [HB 4.5] |
 | `RS+`/`RS−` | Modbus RTU | Address, baud, parity, stop bits only settable at the display or service software; power-cycle after a change. | [MB p.5, p.11] |
 | `12 0 C+ D−` | CAN | CNU2 display (A+/B− for the older CNU). | [HB 4.5, 4.6] |
@@ -240,6 +284,9 @@ optional expansion board ([PG05](MODBUS_REGISTERS.md#pg05) "Enable expansion", f
 [HB 5.3]. The allocation range is 0–60 for AI1 to AI3, 0–52 for AI4 to AI7 and
 0–46 for the digital inputs; the digital functions are 1–44, the probe and
 potentiometer functions 45–62 [HB 5.3, input functions].
+
+The analog outputs AO2 and AO3 are unallocated ([HC02](MODBUS_REGISTERS.md#hc02) = [HC03](MODBUS_REGISTERS.md#hc03) = 0)
+[HB 5.3; FW].
 
 ---
 
@@ -264,6 +311,10 @@ terminals and Modbus [HB 2.2, 5.1]. How they combine:
   `off_by_display`; the first Modbus ON switched it on at once [T7]. A later
   Modbus OFF reads `off_by_bms` [T14]. The Modbus on/off state is kept across
   a power cycle [T30].
+* [PH01](MODBUS_REGISTERS.md#ph01) = 0 only stops the display from switching the unit off: a fitted
+  display still raises its automatic requests. Stopping those takes setpoints
+  that raise none, or [HA00](MODBUS_REGISTERS.md#ha00) = 0 (register [1803](MODBUS_REGISTERS.md#reg-1803)), which switches its
+  temperature and humidity sensors off [V#136].
 * OFF: the unit reacts to no request; Modbus and monitoring stay active
   [HB 2.7].
 
@@ -306,9 +357,8 @@ Each request is the **OR** of its sources; any one raises it [HB 6.1]:
 | INT | Summer: room T > [SEtC](MODBUS_REGISTERS.md#setc) + [PF12](MODBUS_REGISTERS.md#pf12) → on, < [SEtC](MODBUS_REGISTERS.md#setc) − [PF12](MODBUS_REGISTERS.md#pf12) → off. Winter: room T < [SEtH](MODBUS_REGISTERS.md#seth) − [PF12](MODBUS_REGISTERS.md#pf12) → on, > [SEtH](MODBUS_REGISTERS.md#seth) + [PF12](MODBUS_REGISTERS.md#pf12) → off [HB 6.1.2] | `INT` contact [HB 6.1.2] | `Status_Integ_byBMS` with [PH27](MODBUS_REGISTERS.md#ph27) = 1 [HB 6.1.2] | — |
 
 * [PG02](MODBUS_REGISTERS.md#pg02) = 0 disables INT in both seasons [HB 6.1.3].
-* The automatic requests cannot be cleared over Modbus; only switching the
-  unit off stops them [INFERRED from HB 6.1: no Modbus point disables the
-  automatic logic].
+* No request register clears an automatic request. It stops with the unit off,
+  with setpoints that raise none, or with [HA00](MODBUS_REGISTERS.md#ha00) = 0 (§3.1) [HB 6.1; [V#136]].
 * Readability: the **effective** DEU request is `DehumRequest` ([1121](MODBUS_REGISTERS.md#reg-1121)) [MB
   p.9]; the effective INT request is not readable — only the Modbus request
   ([1139](MODBUS_REGISTERS.md#reg-1139)) and the digital input bits (`Packed_logicDI1`) [MB p.6, p.8;
@@ -413,7 +463,7 @@ Sources: HB 2.7 (OFF, ON-standby, DEU, INT), HB 6.2–6.5 (sequences), HB 7.3
 
 1. Request raised (any source) [HB 6.1].
 2. External water valve V3V + pump PM open, damper opens, `VMC` closes
-   [HB 6.4, 6.5, 4.5; V#76 gives this order].
+   [HB 6.4, 6.5, 4.5; [V#76] gives this order].
 3. Fan starts after the damper pre-start time [PS01](MODBUS_REGISTERS.md#ps01) (§15) [HB 6.2, 6.5]. Seen:
    the fan came on 32 to 120 s after the damper opened, [PS01](MODBUS_REGISTERS.md#ps01) shipped at 90 s
    [T11].
@@ -436,8 +486,10 @@ time program blocks it, room T < [PU13](MODBUS_REGISTERS.md#pu13), or (summer) w
 ### 4.4 Stop sequence
 
 1. Request ends (all sources clear) [HB 6.3].
-2. Compressor stops once its minimum on time [PE02](MODBUS_REGISTERS.md#pe02) has passed; on an OFF or a
-   blocking alarm it ramps down via [PE25](MODBUS_REGISTERS.md#pe25) [HB 6.3].
+2. Compressor stops once its minimum on time [PE02](MODBUS_REGISTERS.md#pe02) has passed: it ramps down
+   at [PE24](MODBUS_REGISTERS.md#pe24) to its minimum speed ([PE06](MODBUS_REGISTERS.md#pe06) / [PE21](MODBUS_REGISTERS.md#pe21)), then at [PE26](MODBUS_REGISTERS.md#pe26) to zero
+   [[V#76]; HB 6.3]. On an OFF or a blocking alarm it ramps to the minimum speed
+   at [PE25](MODBUS_REGISTERS.md#pe25) instead [HB 6.3].
 3. V3V + PM stay open for the run-on [Pb01](MODBUS_REGISTERS.md#pb01) (§15), so water keeps flowing while the compressor ramps down [HB 6.4].
 4. Fan runs on for [PF03](MODBUS_REGISTERS.md#pf03) at speed [PF26](MODBUS_REGISTERS.md#pf26), keeps its minimum run time [PF01](MODBUS_REGISTERS.md#pf01),
    and **in any case until V3V has closed** [HB 6.2].
@@ -545,6 +597,20 @@ Notes:
 * Neither the passive path nor [PU05](MODBUS_REGISTERS.md#pu05) = 0 has been seen on the reference unit
   [`plans/todo.md`].
 
+Supply-air temperatures the vendor measured with a dehumidify request on,
+evaporator at 5.8 °C, fan at 70 % and damper open; flow rates not given
+[V#116]:
+
+| Case | Air before the coil | Water inlet | Supply air |
+|------|---------------------|-------------|------------|
+| Dehumidifying, internal valve open, limited flow | 24.2 °C | 18.5 °C | 22.6 °C |
+| Dehumidifying, internal valve open, much higher flow | 24.2 °C | 17.5 °C | 17.0 °C |
+| Cooling, internal valve closed | 23.3 °C | 17.5 °C | 10.7 °C |
+
+With a high flow the supply air reaches about the water inlet temperature or
+slightly less. With the valve closed it is a few K above the evaporator, whatever
+the flow [V#116].
+
 ## 7. Winter operation
 
 | Request | Condition | What happens | Source |
@@ -642,7 +708,9 @@ Observations and consequences:
   [MB p.18; INFERRED from HB 5.2.4]; [PF23](MODBUS_REGISTERS.md#pf23) ([1660](MODBUS_REGISTERS.md#reg-1660)) is the speed forced by a
   digital input [MB p.20].
 * **No register takes a fan-speed request from the BMS.** The "by BMS"
-  registers are on/off, DEU, INT and holiday only [MB p.5, p.14–15]. The
+  registers are on/off, DEU, INT and holiday only [MB p.5, p.14–15]; the vendor
+  confirms that the speed cannot be set over Modbus, only the minimums
+  ([1852](MODBUS_REGISTERS.md#reg-1852), [1853](MODBUS_REGISTERS.md#reg-1853)) raised [V#132]. The
   Modbus function enables are [PH01](MODBUS_REGISTERS.md#ph01), [PH02](MODBUS_REGISTERS.md#ph02), [PH27](MODBUS_REGISTERS.md#ph27) and [PH28](MODBUS_REGISTERS.md#ph28)
   (and [HA00](MODBUS_REGISTERS.md#ha00) for the probe source); none concerns the fan, and without an
   enable the unit ignores the written register [MB p.5]. [PM20](MODBUS_REGISTERS.md#pm20)
@@ -734,6 +802,11 @@ Observations and consequences:
   dehumidification is strictly coupled to recirculation; start order water
   valve, damper and VMC, then fan after a delay, then compressor [V#76];
   setting the fan to 0 does not help, the damper opens anyway [V#78].
+* **The recirculated air cools the inverter.** On an `R` unit the inverter's
+  heat sink sits in the recirculation section, and it always gets air because
+  recirculation always runs with the compressor [V#44]. Whether the
+  compressor may run without that air is open: ask the vendor before trying it
+  ([#96](https://github.com/mikopp/homeassistant-innova-hrds/issues/96)).
 * No register selects "dehumidify without recirculation" [MB].
 * No single register reports "recirculating": recirculation is the damper
   output ([1134](MODBUS_REGISTERS.md#reg-1134)) on with the fan running. `FanIntegration_Request` ([1112](MODBUS_REGISTERS.md#reg-1112))
@@ -752,8 +825,8 @@ Observations and consequences:
 
 ### 9.4 Non-`R` variant
 
-No own fan; airflow comes from the MVHR only [HB 3.7.2]. The `VMC` contact
-can raise the MVHR speed during requests [HB 4.5]. That this proves the
+No own fan; airflow comes from the MVHR only [HB 3.7.2]. The inverter's heat
+sink sits permanently in that airflow [V#44]. The `VMC` contact can raise the MVHR speed during requests [HB 4.5]. That this proves the
 refrigerant circuit works on MVHR flow alone follows from the design
 [HB 3.7.2]; what a non-`R` controller reports for fan and damper is
 [INFERRED], no unit read.
@@ -772,7 +845,7 @@ refrigerant circuit works on MVHR flow alone follows from the design
 * Inverter: start speed [PE28](MODBUS_REGISTERS.md#pe28) for [PE30](MODBUS_REGISTERS.md#pe30); below
   [PE28](MODBUS_REGISTERS.md#pe28) for longer than [PE32](MODBUS_REGISTERS.md#pe32) → off; ramps [PE24](MODBUS_REGISTERS.md#pe24)/[PE25](MODBUS_REGISTERS.md#pe25)/[PE26](MODBUS_REGISTERS.md#pe26) (enabled by
   [PE33](MODBUS_REGISTERS.md#pe33)) [HB 6.3].
-* Speed limits: 100 % output stands for [PE27](MODBUS_REGISTERS.md#pe27) = 115 rps [HB 6.3; V#91]. The
+* Speed limits: 100 % output stands for [PE27](MODBUS_REGISTERS.md#pe27) = 115 rps [HB 6.3; [V#91]]. The
   vendor's table [V#91]:
 
   | Output | Speed | What | Parameter |
@@ -810,6 +883,9 @@ refrigerant circuit works on MVHR flow alone follows from the design
   [PE04](MODBUS_REGISTERS.md#pe04) fan-to-compressor delay [HB 6.3].
 * No active defrost; a frost thermostat on the low-pressure input stops the
   compressor via AL11 [HB 6.3].
+* The minimum airflow is set by icing of the evaporator, not by the condenser,
+  which is cooled by water. Icing only comes at very low airflow, because the
+  compressor can reduce its output far ([hejluft.at/dwf-hrds-details](https://www.hejluft.at/dwf-hrds-details); [V#341]).
 * Commissioning check: after at least 10 minutes of compressor operation in
   DEU the evaporator should settle at 5.0–7.0 °C. If it stays above, the
   water/brine flow is too low, the water/brine too warm, or the airflow too
@@ -854,10 +930,12 @@ refrigerant circuit works on MVHR flow alone follows from the design
   dehumidify/open position, which is also the standby position [INFERRED].
   It read 1 as well while dehumidifying with the compressor on [T11], as
   expected for the open position. Not yet read while cooling [`plans/todo.md`].
+  The vendor's user-menu screenshot of an idle unit (no request, compressor
+  off) shows "H2O Cond. Valve ON" too [V#68]; the output is allocated as
+  "water condensation valve NC" ([HD04](MODBUS_REGISTERS.md#hd04) = 13) [HB 5.3; FW].
 * With the unit OFF or in standby the valve is in the open position, so warm
   water circulating through the unit warms the ventilation air that passes
-  it, unless an external valve on V3V closes the circuit [INFERRED from
-  HB 2.7].
+  it, unless an external valve on V3V closes the circuit [[V#186]; HB 2.7].
 
 ### 11.2 External valve V3V and pump PM (relay K5)
 
@@ -1013,17 +1091,35 @@ configuration, the HRDS+ 50 and non-`R` units. The test
 plans are in [`plans/todo.md`](../../plans/todo.md). When a test is done, add a
 `T` row here and replace the `[INFERRED]` tag where it applies.
 
-Vendor posts (energiesparhaus.at HRDS+ thread):
+Vendor posts (energiesparhaus.at):
 
 | # | Who | What |
 |---|-----|------|
-| V#44 | vendor side, 2025-12-04 | "Immer wenn der Kompressor läuft, ist auch der Umluftbetrieb aktiv." |
-| V#76 | vendor side, 2026-05-08 | Dehumidification strictly coupled to recirculation; start order water valve, damper and VMC output, fan after a delay, then compressor |
-| V#78 | vendor side, 2026-05-08 | Fan 0 "bringt ja nichts, weil die Klappe dann trotzdem aufgeht"; unsure whether [HD01](MODBUS_REGISTERS.md#hd01) = 0 works without a restart |
-| V#91 | vendor side, 2026-05-25 | "Über 69,5% bzw. 80Hz bitte auf keinen Fall gehen."; table of compressor speeds and limits (§10); HRDS+ 30 limited to 55 % because of its smaller coils |
-| V#116 | vendor side, 2026-06-20 | [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) can be lowered to limit the output, "aber erstmal nicht unter 45,2%", the speed of every compressor start (oil lubrication) |
-| V#198 | vendor side, 2026-12-25 | [PE27](MODBUS_REGISTERS.md#pe27) and [PE28](MODBUS_REGISTERS.md#pe28): "Bitte keine Änderungen zulassen."; [PE06](MODBUS_REGISTERS.md#pe06) / [PE21](MODBUS_REGISTERS.md#pe21): "min.20% max. 40%"; [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22): "min. 46% max. 69,5%"; upper limit of the compressor 80 Hz |
-| V#200 | vendor side, 2026-12-25 | Asked whether [PE29](MODBUS_REGISTERS.md#pe29) is a fixed value like [PE28](MODBUS_REGISTERS.md#pe28): "ja, bzw. hat der Level2 eigentlich keine Verwendung bei den HRDS Geräten." Differs from HB 6.3; the owner follows the vendor (2026-12-25) |
+| [V#1] | vendor side, 2025-08-24 | HRDS+ 30 and 50 use the same compressor, limited differently by parameters |
+| [V#44] | vendor side, 2025-12-04 | "Immer wenn der Kompressor läuft, ist auch der Umluftbetrieb aktiv"; the inverter's heat sink sits in the recirculation section and is cooled by that air, without recirculation it sits permanently in the airflow |
+| [V#68] | vendor side, 2026-05-03 | Firmware current from March 2026; user-menu screenshot with the outputs and their relays |
+| [V#74] | vendor side, 2026-05-07 | Measured power draw of an HRDS+ 30 |
+| [V#76] | vendor side, 2026-05-08 | Dehumidification strictly coupled to recirculation; start order water valve, damper and VMC output, fan after a delay, then compressor |
+| [V#78] | vendor side, 2026-05-08 | Fan 0 "bringt ja nichts, weil die Klappe dann trotzdem aufgeht"; unsure whether [HD01](MODBUS_REGISTERS.md#hd01) = 0 works without a restart |
+| [V#91] | vendor side, 2026-05-25 | "Über 69,5% bzw. 80Hz bitte auf keinen Fall gehen."; table of compressor speeds and limits (§10); HRDS+ 30 limited to 55 % because of its smaller coils |
+| [V#106] | vendor side, 2026-05-31 | Evaporator setpoint not above 12 °C; compressor data sheet: −15 to +12 °C |
+| [V#116] | vendor side, 2026-06-20 | Measured supply-air temperatures in three cases; [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) can be lowered to limit the output, "aber erstmal nicht unter 45,2%", the speed of every compressor start (oil lubrication) |
+| [V#118] | vendor side, 2026-06-21 | 1.5–2.0 l/min for dehumidifying, about 4.0–5.0 l/min for additional cooling |
+| [V#126] | vendor side, 2026-06-29 | Allowed water temperature 7–25 °C; differs from the handbook of December 2026, 10–25 °C [HB 10]. The owner chose the handbook's range on 2026-12-25, as the safer one |
+| [V#130] | vendor side, 2026-08-01 | No dehumidifying while the heat pump heats or makes hot water: high-pressure alarm |
+| [V#132] | vendor side, 2026-08-04 | Fan speed cannot be set over Modbus; the minimums can be raised |
+| [V#136] | vendor side, 2026-08-13 | [PH01](MODBUS_REGISTERS.md#ph01) = 0 does not stop the display raising requests; [HA00](MODBUS_REGISTERS.md#ha00) = 0 does |
+| [V#149] | vendor side, 2026-08-27 | A plain manifold branch likely starves the unit of water |
+| [V#160] | vendor side, 2026-09-15 | Water flow and pressure drop per kind of installation |
+| [V#162] | vendor side, 2026-09-21 | Unit's pump and heat pump's pump together on brine is usually no problem for the heat pump, if its own pump runs at a fixed speed |
+| [V#172] | vendor side, 2026-09-30 | For brine, the parallel branch with its own pump is the "safest" |
+| [V#186] | vendor side, 2026-10-18 | The internal valve shuts nothing off; water can always flow through the unit |
+| [V#191] | vendor side, 2026-12-07 | Non-return valve in variant 2: gravity brake at least, better spring-loaded |
+| [V#198] | vendor side, 2026-12-25 | [PE27](MODBUS_REGISTERS.md#pe27) and [PE28](MODBUS_REGISTERS.md#pe28): "Bitte keine Änderungen zulassen."; [PE06](MODBUS_REGISTERS.md#pe06) / [PE21](MODBUS_REGISTERS.md#pe21): "min.20% max. 40%"; [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22): "min. 46% max. 69,5%"; upper limit of the compressor 80 Hz |
+| [V#200] | vendor side, 2026-12-25 | Asked whether [PE29](MODBUS_REGISTERS.md#pe29) is a fixed value like [PE28](MODBUS_REGISTERS.md#pe28): "ja, bzw. hat der Level2 eigentlich keine Verwendung bei den HRDS Geräten." Differs from HB 6.3; the owner follows the vendor (2026-12-25) |
+| [V#341] | vendor side, 2025-10-18, thread [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219) | Minimum airflow of the HRDS+: frost protection of the evaporator, not overheating of the condenser |
+| [V#356] | vendor side, 2026-06-28, thread [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219) | Series connection and a heat pump with ΔT pump control |
+| [V#358] | vendor side, 2026-06-28, thread [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219) | What too little and very much water flow do |
 
 ---
 
@@ -1127,3 +1223,29 @@ hej.luft has asked Innova why [VC].
 | [Pb07](MODBUS_REGISTERS.md#pb07) / [Pb08](MODBUS_REGISTERS.md#pb08) | HB 5.3, 6.4 | 60 s / 99 min | 60 s / 60 min | Pulse every 61 min instead of every 100 min ([Pb08](MODBUS_REGISTERS.md#pb08) is minutes in the handbook's parameter table) |
 | [PH19](MODBUS_REGISTERS.md#ph19) | HB 5.3 | 16 (HRDS+ 30), 18 (HRDS+ 50) | 15 | Size code of an older size; no effect on operation (no air-quality probe) |
 | [HD05](MODBUS_REGISTERS.md#hd05) | HB 5.3 | not checked | water valve | Water valve allocated to its output |
+
+[V#341]: https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219_17#901680
+[V#356]: https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219_18#931560
+[V#358]: https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219_18#931566
+[V#1]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_1#894751
+[V#44]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_3#907283
+[V#68]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#926662
+[V#74]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#927145
+[V#76]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#927205
+[V#78]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#927224
+[V#91]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_5#928787
+[V#106]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_6#929229
+[V#116]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_6#930842
+[V#118]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_6#930885
+[V#126]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_7#931665
+[V#130]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_7#935024
+[V#132]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_7#935362
+[V#136]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_7#936360
+[V#149]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_8#937749
+[V#160]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_8#939137
+[V#162]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_9#939726
+[V#172]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_9#940362
+[V#186]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#941901
+[V#191]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#946044
+[V#198]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#947511
+[V#200]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#947520

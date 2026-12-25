@@ -18,13 +18,15 @@ paths:
 - Each topic MUST have exactly one home (the "Where to find what" table in
   `CLAUDE.md`); other files link to it and MUST NOT restate it.
 - `doc/references/UNIT_BEHAVIOUR.md` MUST describe only the unit, never the
-  integration, and tag every statement: `[HB 6.3]`, `[MB p.7]`, `[V#76]` /
-  `[F#79]`, `[T7]` or `[INFERRED]`. A vendor post in another forum thread is
-  `[V79219#358]` (thread, post), a page of the vendor's website `[WEB page]`.
+  integration, and tag every statement: `[HB 6.3]`, `[MB p.7]`, `[T7]`,
+  `[INFERRED]`, a link to the page of the vendor's website, or for a forum post its
+  number: `[V#76]` (vendor), `[F#79]` (field report). A `V` tag MUST link to the
+  post itself; its address is listed at the end of the file. One number MUST NOT
+  stand for posts of two threads.
 - A post counts as a vendor post only from a user ID listed here:
   `Murphy08` on energiesparhaus.at. For any other forum or ID, the repository
   owner MUST confirm the ID first, and it is added here. Until then the post
-  is a field report (`[F#…]`).
+  is a field report.
 - Every cited forum post MUST have a row with its date in the post table of
   `UNIT_BEHAVIOUR.md` §13.
 - When vendor sources disagree (handbook, manual, plans, website, posts),
@@ -75,7 +77,8 @@ the owner chose the handbook's range as the safer one (#109).
 
 ## Confirmation
 
-- `tests/wiring_check.py` "register addresses match the reference doc"
+- `tests/wiring_check.py` "register addresses match the reference doc", "vendor
+  posts are linked"
 
 ```sh
 grep -q "Only the unit" doc/references/UNIT_BEHAVIOUR.md

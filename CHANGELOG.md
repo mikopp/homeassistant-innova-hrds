@@ -34,6 +34,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 - **The technical handbook and the hydraulic plans are the December 2026 editions.** New in them: the brine and heating circuit variants must keep the unit's own minimum water flow too, not only the heat pump's ([#107](https://github.com/mikopp/homeassistant-innova-hrds/issues/107)).
 - **The unit documentation no longer carries untested forum reports about the HRDS+ 50.** What it says about the HRDS+ 50 comes from the handbook, hej.luft's files and the vendor ([#88](https://github.com/mikopp/homeassistant-innova-hrds/issues/88)).
+- **The unit documentation has more of what the vendor confirms.** Water temperature and flow, what too little water or air does, measured power draw and supply-air temperatures, hydraulic advice, the `VMC` contact, what stops a display's requests, and what cools the inverter ([#108](https://github.com/mikopp/homeassistant-innova-hrds/issues/108)).
 - **The compressor's speed limits are documented.** The [unit behaviour reference](doc/references/UNIT_BEHAVIOUR.md#10-compressor) has the vendor's table of output, speed and the parameters behind them.
 
 ### 🧪 Tests and CI
