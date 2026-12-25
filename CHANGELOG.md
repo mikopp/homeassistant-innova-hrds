@@ -11,11 +11,17 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ## Unreleased
 
+### ⚠️ Breaking changes
+
+- **The installer numbers *PE27 Compressor max speed* and *PE28 Compressor step 1 speed* are now read-only sensors.** They are fixed values chosen for the compressor, and the vendor asks to allow no changes ([#103](https://github.com/mikopp/homeassistant-innova-hrds/issues/103)).
+  - The old `number` entities are removed at the first start. Update automations, scripts and dashboards that use them to the new `sensor` entities.
+
 ### 🛠️ Fixes and other changes
 
 - **The installer number *PE32 Maximum time below step 1* is now shown in minutes instead of seconds.** The unit has always counted it in minutes; the value itself does not change, so a unit that showed 90 s now shows 90 min ([#81](https://github.com/mikopp/homeassistant-innova-hrds/issues/81)).
 - **Ready for Home Assistant 2026.12.** Home Assistant 2026.12 turned device information into a dataclass and warns about integrations that read or change it like a dictionary (it stops working in 2027.12). On 2026.12 the integration logged such warnings at every setup; it no longer does and still works with 2026.11 ([#79](https://github.com/mikopp/homeassistant-innova-hrds/issues/79)).
 - **The installer numbers for the compressor's maximum output keep to the vendor's limits.** *PE07* and *PE22* accept 45.2 to 69.5 %. Until now a value beyond the compressor's design limit of 80 rps (69.5 %) could be set. The values units ship with stay valid, and a value outside the range that the unit already holds is still shown and not changed ([#83](https://github.com/mikopp/homeassistant-innova-hrds/issues/83)).
+- **The installer numbers for the compressor's minimum output keep to the vendor's range.** *PE06* and *PE21* accept 20 to 40 %. Below 20 % the compressor's oil supply is at risk ([#103](https://github.com/mikopp/homeassistant-innova-hrds/issues/103)).
 
 ### 📚 Documentation
 

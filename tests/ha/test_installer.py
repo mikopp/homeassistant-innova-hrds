@@ -131,6 +131,11 @@ async def test_pu11_is_limited_to_the_vendor_range(hass, sim, clock):
             (key, address, 100, 45.2, 69.5, (0, 45.1, 69.6, 100), (50, 55, 62, 68))
             for key, address in (("inst_pe07", 1669), ("inst_pe22", 1871))
         ),
+        # The vendor's range for the lower limit; 20 % is the shipped value.
+        *(
+            (key, address, 100, 20, 40, (0, 13, 19.9, 40.1, 100), (30,))
+            for key, address in (("inst_pe06", 1668), ("inst_pe21", 1851))
+        ),
     ],
 )
 async def test_compressor_speed_is_limited_to_the_vendor_range(
@@ -155,6 +160,8 @@ async def test_compressor_speed_is_limited_to_the_vendor_range(
     [
         ("inst_pe07", 1669, 10000, 100),
         ("inst_pe22", 1871, 2000, 20),
+        ("inst_pe06", 1668, 1300, 13),
+        ("inst_pe21", 1851, 5000, 50),
     ],
 )
 async def test_compressor_value_outside_the_range_is_shown_as_read(
@@ -166,6 +173,33 @@ async def test_compressor_value_outside_the_range_is_shown_as_read(
     await s.service("button", "press", "refresh_installer")
     assert float(s.state("number", key).state) == shown
     assert s.device.holding[address] == raw, "nothing corrects it"
+
+
+@pytest.mark.parametrize(
+    ("key", "address", "rps"), [("inst_pe27", 1882, 115), ("inst_pe28", 1883, 52)]
+)
+async def test_fixed_compressor_speeds_are_read_only(
+    hass, sim, clock, key, address, rps
+):
+    """Fixed values of the compressor: shown, and no number is left to set them."""
+    s = await add_entry(hass, sim, installer_device=True)
+    s.device.set_holding(address, rps)
+    await s.service("button", "press", "refresh_installer")
+    assert float(s.state("sensor", key).state) == rps
+
+    # A number entity left from 0.9.7 is dropped at the next setup.
+    registry = er.async_get(hass)
+    old = registry.async_get_or_create(
+        "number",
+        DOMAIN,
+        f"{s.entry.entry_id}-{key}",
+        config_entry=s.entry,
+    )
+    await hass.config_entries.async_reload(s.entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get(old.entity_id) is None
+    assert s.entity_id("number", key) is None
+    assert s.entity_id("sensor", key) is not None
 
 
 async def test_pe32_counts_minutes(hass, sim):

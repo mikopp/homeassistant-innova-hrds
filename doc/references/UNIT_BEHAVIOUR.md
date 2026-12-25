@@ -793,6 +793,16 @@ refrigerant circuit works on MVHR flow alone follows from the design
   * [PE07](MODBUS_REGISTERS.md#pe07) and [PE22](MODBUS_REGISTERS.md#pe22) can be lowered to limit the output (the unit gets
     quieter), but not below 45.2 % for now: the compressor goes to that speed
     at every start to secure its oil lubrication quickly [V#116].
+  * [PE27](MODBUS_REGISTERS.md#pe27) and [PE28](MODBUS_REGISTERS.md#pe28) are fixed values chosen for this compressor and
+    must not be changed [V#198].
+  * [PE06](MODBUS_REGISTERS.md#pe06) and [PE21](MODBUS_REGISTERS.md#pe21) are the lower limit of the modulation: the
+    compressor does not run slower, even when less is needed. The vendor
+    recommends 20 to 40 %. The data sheet allows 15 rps (13 %) under ideal
+    conditions, but that is neither recommended nor released: the oil supply
+    and oil return are at risk [V#198].
+  * At 20 % the compressor can vibrate a little, depending on how the unit is
+    mounted; the vendor set 30 % on one installation to make it run smoother
+    [V#198].
 * Safety times [PE01](MODBUS_REGISTERS.md#pe01) min off, [PE02](MODBUS_REGISTERS.md#pe02) min on, [PE03](MODBUS_REGISTERS.md#pe03) min between starts,
   [PE04](MODBUS_REGISTERS.md#pe04) fan-to-compressor delay [HB 6.3].
 * No active defrost; a frost thermostat on the low-pressure input stops the
@@ -1009,6 +1019,7 @@ Third-party field reports (energiesparhaus.at HRDS+ thread):
 | V#78 | vendor side, 2026-05-08 | Fan 0 "bringt ja nichts, weil die Klappe dann trotzdem aufgeht"; unsure whether [HD01](MODBUS_REGISTERS.md#hd01) = 0 works without a restart |
 | V#91 | vendor side, 2026-05-25 | "Über 69,5% bzw. 80Hz bitte auf keinen Fall gehen."; table of compressor speeds and limits (§10); HRDS+ 30 limited to 55 % because of its smaller coils |
 | V#116 | vendor side, 2026-06-20 | [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) can be lowered to limit the output, "aber erstmal nicht unter 45,2%", the speed of every compressor start (oil lubrication) |
+| V#198 | vendor side, 2026-12-25 | [PE27](MODBUS_REGISTERS.md#pe27) and [PE28](MODBUS_REGISTERS.md#pe28): "Bitte keine Änderungen zulassen."; [PE06](MODBUS_REGISTERS.md#pe06) / [PE21](MODBUS_REGISTERS.md#pe21): "min.20% max. 40%"; upper limit of the compressor 80 Hz |
 | F#77–#79 | user manuon, 2026-05 | Fan not below 30 %; AO4 or DO1 disabled → no compressor start; [HD01](MODBUS_REGISTERS.md#hd01) NO → NC inverts the damper |
 | F#93 | user manuon, 2026-05 | AO3 fan reassignment + [HD01](MODBUS_REGISTERS.md#hd01) NC on an HRDS+ 50: MVHR supply only, 368 m³/h, about 1.7 l/h condensate |
 

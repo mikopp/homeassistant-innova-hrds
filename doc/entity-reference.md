@@ -257,7 +257,9 @@ addresses and scaling is
   ([PH11](references/MODBUS_REGISTERS.md#ph11)–[PH17](references/MODBUS_REGISTERS.md#ph17);
   changing them would cut the connection), the I/O allocation (HA, HB, HC, HD;
   manufacturer level), refrigerant and pressure-probe ranges, the compressor
-  safety-time bypass ([PE05](references/MODBUS_REGISTERS.md#pe05)), forced
+  safety-time bypass ([PE05](references/MODBUS_REGISTERS.md#pe05)), the
+  compressor's fixed speeds ([PE27](references/MODBUS_REGISTERS.md#pe27),
+  [PE28](references/MODBUS_REGISTERS.md#pe28)), forced
   compressor ([PM21](references/MODBUS_REGISTERS.md#pm21)) and test mode (PT).
 * Parameters the HRDS+ does not use (return fan, air quality, heat-recovery
   defrost, external damper, rotary exchanger, expansion I/O) exist but are

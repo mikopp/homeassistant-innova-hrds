@@ -275,6 +275,12 @@
       "inst_pe05": {
         "name": "PE05 Compressor safety-time bypass"
       },
+      "inst_pe27": {
+        "name": "PE27 Compressor max speed"
+      },
+      "inst_pe28": {
+        "name": "PE28 Compressor step 1 speed"
+      },
       "inst_ph11": {
         "name": "PH11 Modbus address"
       },
@@ -870,12 +876,6 @@
       },
       "inst_pe26": {
         "name": "PE26 Ramp to and from minimum step"
-      },
-      "inst_pe27": {
-        "name": "PE27 Compressor max speed"
-      },
-      "inst_pe28": {
-        "name": "PE28 Compressor step 1 speed"
       },
       "inst_pe30": {
         "name": "PE30 Minimum time at step 1"
