@@ -1176,8 +1176,8 @@ in* names the handbook parameter table (`HB 5.3`) and the section that says what
 the parameter does. *Shipped* is what the reference unit held in the factory dump
 [T2]. Scaling is already applied (the dump holds raw registers).
 
-The reference unit did not ship with the handbook's values everywhere. The
-distributor presumably pre-configures units [INFERRED]. Do not assume the handbook
+The reference unit did not ship with the handbook's values everywhere, and the
+differing values are not the ones hej.luft intends either (below) [FW, VC]. Do not assume the handbook
 default on a real unit; read it. Where behaviour could be checked (§13) it
 followed the handbook with the shipped value ([PS01](MODBUS_REGISTERS.md#ps01), [Pb07](MODBUS_REGISTERS.md#pb07)/[Pb08](MODBUS_REGISTERS.md#pb08), [PF28](MODBUS_REGISTERS.md#pf28),
 [PU11](MODBUS_REGISTERS.md#pu11)); the compressor start delay is not yet explained (§4.3).
