@@ -735,8 +735,7 @@ Observations and consequences:
   115 m³/h for about a minute and then recovered [T18]: the running
   recirculation fan changes the pressure in the MVHR supply duct.
 * Relay DO1 can be allocated to the recirculation damper as NO
-  ([HD01](MODBUS_REGISTERS.md#hd01) = 10) or NC (9) [HB 5.3]; with NC the damper would be open in
-  standby [INFERRED].
+  ([HD01](MODBUS_REGISTERS.md#hd01) = 10) or NC (9) [HB 5.3].
 * With the damper open and the fan slow or stopped, the recirculation inlet is
   connected to the supply chamber; if the inlet is teed into the MVHR extract
   duct, supply air short-circuits into the extract [INFERRED from HB 3.7.1
