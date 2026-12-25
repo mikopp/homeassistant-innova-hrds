@@ -5,7 +5,11 @@ names, defaults and ranges are the technical handbook's parameter list (§5.3).
 Scaling was checked against a real unit's raw read-back: temperatures,
 pressures and rps are x0.1, fan/compressor/damper percentages x0.01, times and
 codes x1. Where the vendor gives a tighter safe limit than the controller,
-the row uses it: PU11 from 5 to 12 °C (the controller accepts 0 to 68).
+the row uses it: PU11 from 5 to 12 °C (the controller accepts 0 to 68); PE07
+and PE22 from 45.2 to 69.5 % (0 to 100), the compressor's start speed and its
+design limit; PE27 up to 115 rps (200), the speed 100 % stands for, since a
+higher one would raise the speed behind every percentage. The vendor names no
+lower limit for PE27, so the controller's stays.
 
 Parameters that already have an entity of their own (setup or configuration)
 are not repeated here. Registers above 1900 (PT05-PT11 test relays, display
@@ -96,7 +100,7 @@ INSTALLER_PARAMS: list[tuple] = [
     ("PE04", 1666, "n", 1, 0, 999, "s", "PE04 Delay fan start to compressor start", "PE04 Verzögerung Ventilator bis Kompressorstart", True),
     ("PE05", 1667, "r", 1, 0, 1, None, "PE05 Compressor safety-time bypass", "PE05 Umgehung Kompressor-Sicherheitszeiten", True),
     ("PE06", 1668, "n", P, 0, 100, "%", "PE06 Compressor min output (dehumidify)", "PE06 Min. Kompressorleistung (Entfeuchtung)", True),
-    ("PE07", 1669, "n", P, 0, 100, "%", "PE07 Compressor max output (dehumidify)", "PE07 Max. Kompressorleistung (Entfeuchtung)", True),
+    ("PE07", 1669, "n", P, 45.2, 69.5, "%", "PE07 Compressor max output (dehumidify)", "PE07 Max. Kompressorleistung (Entfeuchtung)", True),
     ("PE08", 1670, "n", P, 1, 100, "%", "PE08 Compressor output step", "PE08 Schrittweite Kompressorleistung", True),
     ("PE09", 1671, "n", 1, 1, 100, "s", "PE09 Compressor output step interval", "PE09 Zeitintervall Kompressorschritt", True),
     ("PE10", 1672, "n", 1, 1, 99, "h", "PE10 Defrost interval", "PE10 Abtauintervall", False),
@@ -111,11 +115,11 @@ INSTALLER_PARAMS: list[tuple] = [
     ("PE19", 1681, "n", P, 0, 100, "%", "PE19 Compressor step at high-pressure pre-alarm", "PE19 Kompressorschritt bei Vorwarnung Hochdruck", True),
     ("PE20", 1682, "n", 1, 1, 999, "s", "PE20 Step interval at high-pressure pre-alarm", "PE20 Zeitintervall bei Vorwarnung Hochdruck", True),
     ("PE21", 1851, "n", P, 0, 100, "%", "PE21 Compressor min output (integration)", "PE21 Min. Kompressorleistung (Integration)", True),
-    ("PE22", 1871, "n", P, 0, 100, "%", "PE22 Compressor max output (integration)", "PE22 Max. Kompressorleistung (Integration)", True),
+    ("PE22", 1871, "n", P, 45.2, 69.5, "%", "PE22 Compressor max output (integration)", "PE22 Max. Kompressorleistung (Integration)", True),
     ("PE24", 1879, "n", T, 0, 20, "rps", "PE24 Compressor speed ramp", "PE24 Drehzahl-Änderungsrate Kompressor", True),
     ("PE25", 1880, "n", T, 0, 20, "rps", "PE25 Compressor ramp-down on alarm or off", "PE25 Absenkrate bei Alarm oder Abschaltung", True),
     ("PE26", 1881, "n", T, 0, 20, "rps", "PE26 Ramp to and from minimum step", "PE26 Rampe bis zur Mindeststufe", True),
-    ("PE27", 1882, "n", 1, 0, 200, "rps", "PE27 Compressor max speed", "PE27 Max. Drehzahl Kompressor", True),
+    ("PE27", 1882, "n", 1, 0, 115, "rps", "PE27 Compressor max speed", "PE27 Max. Drehzahl Kompressor", True),
     ("PE28", 1883, "n", 1, 0, 200, "rps", "PE28 Compressor step 1 speed", "PE28 Drehzahl Kompressorstufe 1", True),
     ("PE30", 1885, "n", 1, 0, 255, "s", "PE30 Minimum time at step 1", "PE30 Mindestlaufzeit Stufe 1", True),
     ("PE31", 1886, "n", 1, 0, 255, "s", "PE31 Minimum time at step 2", "PE31 Mindestlaufzeit Stufe 2", True),

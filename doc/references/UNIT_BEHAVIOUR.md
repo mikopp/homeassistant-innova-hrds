@@ -773,6 +773,26 @@ refrigerant circuit works on MVHR flow alone follows from the design
 * Inverter: start speed [PE28](MODBUS_REGISTERS.md#pe28) for [PE30](MODBUS_REGISTERS.md#pe30); hold at [PE29](MODBUS_REGISTERS.md#pe29) for [PE31](MODBUS_REGISTERS.md#pe31); below
   [PE28](MODBUS_REGISTERS.md#pe28) for longer than [PE32](MODBUS_REGISTERS.md#pe32) → off; ramps [PE24](MODBUS_REGISTERS.md#pe24)/[PE25](MODBUS_REGISTERS.md#pe25)/[PE26](MODBUS_REGISTERS.md#pe26) (enabled by
   [PE33](MODBUS_REGISTERS.md#pe33)) [HB 6.3].
+* Speed limits: 100 % output stands for [PE27](MODBUS_REGISTERS.md#pe27) = 115 rps [HB 6.3; V#91]. The
+  vendor's table [V#91]:
+
+  | Output | Speed | What | Parameter |
+  |--------|-------|------|-----------|
+  | 100 % | 115 rps | Reference maximum | [PE27](MODBUS_REGISTERS.md#pe27) |
+  | 69.5 % | 80 rps | Level 2, upper design limit | [PE29](MODBUS_REGISTERS.md#pe29) |
+  | 68 % | 78.2 rps | Maximum of the HRDS+ 50 | [PE07](MODBUS_REGISTERS.md#pe07), [PE22](MODBUS_REGISTERS.md#pe22) |
+  | 55 % | 63.3 rps | Maximum of the HRDS+ 30 | [PE07](MODBUS_REGISTERS.md#pe07), [PE22](MODBUS_REGISTERS.md#pe22) |
+  | 45.2 % | 52 rps | Level 1, start speed | [PE28](MODBUS_REGISTERS.md#pe28) |
+  | 20 % | 23 rps | Minimum of both sizes | [PE06](MODBUS_REGISTERS.md#pe06), [PE21](MODBUS_REGISTERS.md#pe21) |
+  | 13 % | 15 rps | Lower design limit | — |
+
+  * Never go above 69.5 % (80 rps), the limit in the compressor's data sheet
+    [V#91].
+  * The HRDS+ 30 is limited to 55 % because its coils are much smaller, which
+    can become marginal at low airflow [V#91].
+  * [PE07](MODBUS_REGISTERS.md#pe07) and [PE22](MODBUS_REGISTERS.md#pe22) can be lowered to limit the output (the unit gets
+    quieter), but not below 45.2 % for now: the compressor goes to that speed
+    at every start to secure its oil lubrication quickly [V#116].
 * Safety times [PE01](MODBUS_REGISTERS.md#pe01) min off, [PE02](MODBUS_REGISTERS.md#pe02) min on, [PE03](MODBUS_REGISTERS.md#pe03) min between starts,
   [PE04](MODBUS_REGISTERS.md#pe04) fan-to-compressor delay [HB 6.3].
 * No active defrost; a frost thermostat on the low-pressure input stops the
@@ -987,6 +1007,8 @@ Third-party field reports (energiesparhaus.at HRDS+ thread):
 | V#44 | vendor side, 2025-12-04 | "Immer wenn der Kompressor läuft, ist auch der Umluftbetrieb aktiv." |
 | V#76 | vendor side, 2026-05-08 | Dehumidification strictly coupled to recirculation; start order water valve, damper and VMC output, fan after a delay, then compressor |
 | V#78 | vendor side, 2026-05-08 | Fan 0 "bringt ja nichts, weil die Klappe dann trotzdem aufgeht"; unsure whether [HD01](MODBUS_REGISTERS.md#hd01) = 0 works without a restart |
+| V#91 | vendor side, 2026-05-25 | "Über 69,5% bzw. 80Hz bitte auf keinen Fall gehen."; table of compressor speeds and limits (§10); HRDS+ 30 limited to 55 % because of its smaller coils |
+| V#116 | vendor side, 2026-06-20 | [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) can be lowered to limit the output, "aber erstmal nicht unter 45,2%", the speed of every compressor start (oil lubrication) |
 | F#77–#79 | user manuon, 2026-05 | Fan not below 30 %; AO4 or DO1 disabled → no compressor start; [HD01](MODBUS_REGISTERS.md#hd01) NO → NC inverts the damper |
 | F#93 | user manuon, 2026-05 | AO3 fan reassignment + [HD01](MODBUS_REGISTERS.md#hd01) NC on an HRDS+ 50: MVHR supply only, 368 m³/h, about 1.7 l/h condensate |
 

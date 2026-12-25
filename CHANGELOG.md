@@ -14,6 +14,11 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 ### 🛠️ Fixes and other changes
 
 - **Ready for Home Assistant 2026.12.** Home Assistant 2026.12 turned device information into a dataclass and warns about integrations that read or change it like a dictionary (it stops working in 2027.12). On 2026.12 the integration logged such warnings at every setup; it no longer does and still works with 2026.11 ([#79](https://github.com/mikopp/homeassistant-innova-hrds/issues/79)).
+- **The installer numbers for the compressor's maximum speed stop at the vendor's limits.** *PE07* and *PE22* (maximum output) accept 45.2 to 69.5 %, *PE27* (the speed 100 % stands for) at most 115 rps. Until now a value beyond the compressor's design limit of 80 rps (69.5 %) could be set. The values units ship with stay valid, and a value outside the range that the unit already holds is still shown and not changed ([#83](https://github.com/mikopp/homeassistant-innova-hrds/issues/83)).
+
+### 📚 Documentation
+
+- **The compressor's speed limits are documented.** The [unit behaviour reference](doc/references/UNIT_BEHAVIOUR.md#10-compressor) has the vendor's table of output, speed and the parameters behind them.
 
 ### 🧪 Tests and CI
 

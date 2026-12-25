@@ -122,6 +122,55 @@ async def test_pu11_is_limited_to_the_vendor_range(hass, sim, clock):
     assert s.device.holding[1873] == 110
 
 
+@pytest.mark.parametrize(
+    ("key", "address", "scale", "low", "high", "refused", "accepted"),
+    [
+        # The compressor's start speed and design limit; 50, 55, 62 and 68 % are
+        # the values units ship with.
+        *(
+            (key, address, 100, 45.2, 69.5, (0, 45.1, 69.6, 100), (50, 55, 62, 68))
+            for key, address in (("inst_pe07", 1669), ("inst_pe22", 1871))
+        ),
+        # The speed 100 % stands for.
+        ("inst_pe27", 1882, 1, 0, 115, (116, 200), ()),
+    ],
+)
+async def test_compressor_speed_is_limited_to_the_vendor_range(
+    hass, sim, clock, key, address, scale, low, high, refused, accepted
+):
+    s = await add_entry(hass, sim, installer_device=True)
+    assert s.state("number", key).attributes["min"] == low
+    assert s.state("number", key).attributes["max"] == high
+    before = s.device.holding[address]
+    for value in refused:
+        with pytest.raises(ServiceValidationError):
+            await s.service("number", "set_value", key, value=value)
+    assert s.device.holding[address] == before
+    for value in (low, *accepted, high):
+        await s.service("number", "set_value", key, value=value)
+        assert s.device.holding[address] == round(value * scale)
+        assert float(s.state("number", key).state) == pytest.approx(value)
+
+
+@pytest.mark.parametrize(
+    ("key", "address", "raw", "shown"),
+    [
+        ("inst_pe07", 1669, 10000, 100),
+        ("inst_pe22", 1871, 2000, 20),
+        ("inst_pe27", 1882, 200, 200),
+    ],
+)
+async def test_compressor_value_outside_the_range_is_shown_as_read(
+    hass, sim, clock, key, address, raw, shown
+):
+    """The limits bound what can be set, not what the unit reports."""
+    s = await add_entry(hass, sim, installer_device=True)
+    s.device.set_holding(address, raw)
+    await s.service("button", "press", "refresh_installer")
+    assert float(s.state("number", key).state) == shown
+    assert s.device.holding[address] == raw, "nothing corrects it"
+
+
 async def test_turning_the_option_on_and_off(hass, sim):
     s = await add_entry(hass, sim)
     assert installer_device(s) is None
