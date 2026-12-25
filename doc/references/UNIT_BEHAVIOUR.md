@@ -228,8 +228,9 @@ The vendor on these connections:
   high-pressure alarm [V#130].
 * For brine, the parallel branch with its own pump is the "safest" connection,
   with the fewest problems from brine temperature or heat-pump pump control
-  [V#172]. Both pumps running together is usually no problem [V#162]; on the
-  reference unit it cost the unit its flow (§11.4) [T38].
+  [V#172]. Both pumps running together is usually no problem for the heat pump,
+  as long as its own brine pump runs at a fixed speed [V#162]; on the reference
+  unit it cost the HRDS+ its flow (§11.4) [T38].
 * Series connection in the heating circuit with the unit's own pump (variant 2):
   fit at least a gravity brake as non-return valve 12, better a spring-loaded
   check valve, so that no water flows through the branch while its pump is off
@@ -1059,7 +1060,7 @@ Third-party field reports (energiesparhaus.at HRDS+ thread):
 | V#136 | vendor side, 2026-08-13 | [PH01](MODBUS_REGISTERS.md#ph01) = 0 does not stop the display raising requests; [HA00](MODBUS_REGISTERS.md#ha00) = 0 does |
 | V#149 | vendor side, 2026-08-27 | A plain manifold branch likely starves the unit of water |
 | V#160 | vendor side, 2026-09-15 | Water flow and pressure drop per kind of installation |
-| V#162 | vendor side, 2026-09-21 | Unit's pump and heat pump's pump together on brine is usually no problem |
+| V#162 | vendor side, 2026-09-21 | Unit's pump and heat pump's pump together on brine is usually no problem for the heat pump, if its own pump runs at a fixed speed |
 | V#172 | vendor side, 2026-09-30 | For brine, the parallel branch with its own pump is the "safest" |
 | V#186 | vendor side, 2026-10-18 | The internal valve shuts nothing off; water can always flow through the unit |
 | V#191 | vendor side, 2026-12-07 | Non-return valve in variant 2: gravity brake at least, better spring-loaded |
