@@ -14,8 +14,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 ### 🛠️ Fixes and other changes
 
 - **Ready for Home Assistant 2026.12.** Home Assistant 2026.12 turned device information into a dataclass and warns about integrations that read or change it like a dictionary (it stops working in 2027.12). On 2026.12 the integration logged such warnings at every setup; it no longer does and still works with 2026.11 ([#79](https://github.com/mikopp/homeassistant-innova-hrds/issues/79)).
-- **The installer numbers *PE16 Condenser valve switch time* and *Pr05 Cross-flow bypass cycle time* now show the right time.** PE16 counts tenths of a second, so the factory value reads 1.0 s instead of 10 s; Pr05 counts minutes, not seconds. The settings on the unit do not change ([#82](https://github.com/mikopp/homeassistant-innova-hrds/issues/82)).
-  - If an automation or script sets PE16, divide its value by ten.
+- **The installer number *Pr05 Cross-flow bypass cycle time* is now shown in minutes instead of seconds.** The unit has always counted it in minutes; the value itself does not change ([#82](https://github.com/mikopp/homeassistant-innova-hrds/issues/82)).
 
 ### 🧪 Tests and CI
 

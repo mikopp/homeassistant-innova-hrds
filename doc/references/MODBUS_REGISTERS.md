@@ -115,12 +115,6 @@ Factory serial defaults:
     decimal. The vendor gives the real ramps of [PE24](#pe24) and [PE26](#pe26) as 0.2 and
     0.8 per second, which fits ×0.1; for [PE25](#pe25) he is not sure (1.2 or 12).
     The rows below use ×0.1 (`plans/todo.md`).
-  * **[PE16](#pe16) scale.** The sources disagree on the unit of the raw range
-    0…999: hej.luft's parameter list
-    ([`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md#every-parameter)) gives
-    ×0.1 s (raw 10 = 1.0 s), the technical handbook "msec" (raw 10 = 10 ms) and
-    the Modbus manual no unit. The row below uses the vendor's ×0.1 s; it has not
-    been measured on a unit.
   * [PE23](#pe23) and [PA22](#pa22) are not in hej.luft's parameter definitions `AA09`
     ([`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md#parameter-definitions)).
   * The parameters named "differential" here (for example [PE18](#pe18),
@@ -735,7 +729,7 @@ function 19 or 20) [MB p.20], [PF26](#pf26) ([1637](#reg-1637), run-on). Behavio
 | `0x068B` | 1675 | <a id="reg-1675"></a><a id="pe13"></a>`PE13_DrippingTime` | R/W | ×1 | 0…15 min | Dripping time |
 | `0x068C` | 1676 | <a id="reg-1676"></a><a id="pe14"></a>`PE14_DefrostCountingType` | R/W | ×1 | 0…2 | Defrost interval counting |
 | `0x068D` | 1677 | <a id="reg-1677"></a><a id="pe15"></a>`PE15_SetpointDefrostCount` | R/W | ×0.1 | -15…70 °C | Defrost counting setpoint |
-| `0x068E` | 1678 | <a id="reg-1678"></a><a id="pe16"></a>`PE16_SwitchTimeCondValve` | R/W | ×0.1 | 0…99.9 s | Condenser valve switch time |
+| `0x068E` | 1678 | <a id="reg-1678"></a><a id="pe16"></a>`PE16_SwitchTimeCondValve` | R/W | ×1 | 0…999 s | Condenser valve switch time |
 | `0x068F` | 1679 | <a id="reg-1679"></a><a id="pe17"></a>`PE17_Setpoint_HPprealarm` | R/W | ×0.1 | 16…42 bar | High-pressure pre-alarm setpoint |
 | `0x0690` | 1680 | <a id="reg-1680"></a><a id="pe18"></a>`PE18_Diff_HPprealarm` | R/W | ×0.1 | 0.1…10 bar | High-pressure pre-alarm differential |
 | `0x0691` | 1681 | <a id="reg-1681"></a><a id="pe19"></a>`PE19_IncDecPerc_HPprealarm` | R/W | ×0.01 | 0…100 % | Compressor step at high-pressure pre-alarm |
