@@ -124,7 +124,7 @@ INSTALLER_PARAMS: list[tuple] = [
     ("PE28", 1883, "n", 1, 0, 200, "rps", "PE28 Compressor step 1 speed", "PE28 Drehzahl Kompressorstufe 1", True),
     ("PE30", 1885, "n", 1, 0, 255, "s", "PE30 Minimum time at step 1", "PE30 Mindestlaufzeit Stufe 1", True),
     ("PE31", 1886, "n", 1, 0, 255, "s", "PE31 Minimum time at step 2", "PE31 Mindestlaufzeit Stufe 2", True),
-    ("PE32", 1887, "n", 1, 0, 255, "s", "PE32 Maximum time below step 1", "PE32 Max. Zeit unter Stufe 1", True),
+    ("PE32", 1887, "n", 1, 0, 255, "min", "PE32 Maximum time below step 1", "PE32 Max. Zeit unter Stufe 1", True),
     ("PE33", 1888, "s", 1, 0, 1, None, "PE33 Compressor speed (rps) control", "PE33 Drehzahlregelung Kompressor", True),
     # --- Pb: water valves ----------------------------------------------------
     ("Pb01", 1683, "n", 1, 0, 999, "s", "Pb01 Water valve close delay", "Pb01 Verzögerung Schließung Wasserventil", True),

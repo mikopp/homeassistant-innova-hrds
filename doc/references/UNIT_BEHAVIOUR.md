@@ -811,10 +811,10 @@ refrigerant circuit works on MVHR flow alone follows from the design
   the shortest start-to-start was 361 to 480 s [T33].
 * It stops by itself during a long request: 92, 94 and 93 minutes after each
   start, with no alarm, at 24 to 31 % output, and restarts about 6 minutes
-  later; the evaporator rises to about 15 °C in between [T34]. That fits
-  [PE32](MODBUS_REGISTERS.md#pe32) (below [PE28](MODBUS_REGISTERS.md#pe28) for too long → off [HB 6.3]) if its value counts
-  minutes, not the seconds the parameter table gives [INFERRED;
-  `plans/todo.md`].
+  later; the evaporator rises to about 15 °C in between [T34]. [PE32](MODBUS_REGISTERS.md#pe32) counts
+  minutes [HB 5.3] and reads 90 there [T34]; it switches the compressor off
+  after that long below [PE28](MODBUS_REGISTERS.md#pe28) [HB 6.3]. That this is what stops it
+  fits the times but was not measured against the speed [INFERRED].
 * Seen on the reference unit [T12]: output 15.7 %, then 32.8 %, then 44.0 %
   (about the [PE28](MODBUS_REGISTERS.md#pe28) step against [PE27](MODBUS_REGISTERS.md#pe27)); the evaporator fell from 18 °C to
   −3.1 °C in two polls; the output then stepped down about 6 % per minute
