@@ -66,9 +66,16 @@ jobs:
           python-version: "3.14"
           cache: pip
           cache-dependency-path: requirements_test.txt
+      # Second pass under the installed Home Assistant's package_constraints.txt:
+      # the versions it ships with, so a new release of an unpinned transitive
+      # dependency (habluetooth 10) cannot break the test fixtures. The file
+      # comes with the pinned release, so it follows every bump.
       - name: Install test requirements
         if: steps.changes.outputs.run == 'true'
-        run: pip install -r requirements_test.txt
+        run: |
+          pip install -r requirements_test.txt
+          constraints=$(python -c "import homeassistant; print(homeassistant.__path__[0])")/package_constraints.txt
+          pip install -r requirements_test.txt -c "$constraints"
       - name: Run tests
         if: steps.changes.outputs.run == 'true'
         run: >-
