@@ -200,8 +200,8 @@ integration has been used in are in [`doc/tested-setups.md`](../tested-setups.md
     the 50 is higher [HB 3.8.5].
   * With recirculation and 20–21 °C water: about 2.5–3.0 l/min, more if the air
     is also to be cooled [V#160].
-  * For additional cooling: about 4.0–5.0 l/min [V#118], above the handbook's
-    maximum for both sizes [HB 3.8.5].
+  * For additional cooling: about 4.0–5.0 l/min [V#118], at or above the
+    handbook's maximum (3.0 for the 30, 4.0 for the 50) [HB 3.8.5].
 * The pressure drop rises steeply with the flow: about 4–7 kPa at 1.5–2.0 l/min
   and 11–17 kPa at 2.5–3.0 l/min (curve of the HRDS+ 30) [V#160]. It is higher
   than that of an underfloor-heating or concrete-core circuit, so a plain branch
@@ -269,9 +269,7 @@ optional expansion board ([PG05](MODBUS_REGISTERS.md#pg05) "Enable expansion", f
 potentiometer functions 45–62 [HB 5.3, input functions].
 
 The analog outputs AO2 and AO3 are unallocated ([HC02](MODBUS_REGISTERS.md#hc02) = [HC03](MODBUS_REGISTERS.md#hc03) = 0)
-[HB 5.3; FW]. The vendor expects that they could be allocated as an external air
-damper 0–10 V and a return fan 0–10 V, with the values given over Modbus, but
-has not tested it [V#60].
+[HB 5.3; FW].
 
 ---
 
@@ -789,10 +787,9 @@ Observations and consequences:
   setting the fan to 0 does not help, the damper opens anyway [V#78].
 * **The recirculated air cools the inverter.** On an `R` unit the inverter's
   heat sink sits in the recirculation section, and it always gets air because
-  recirculation always runs with the compressor [V#44]. With the damper kept
-  closed or the fan stopped while the compressor runs, the inverter can
-  overheat [INFERRED]. Do not try it before the vendor has answered
-  [#96](https://github.com/mikopp/homeassistant-innova-hrds/issues/96).
+  recirculation always runs with the compressor [V#44]. Whether the
+  compressor may run without that air is open: ask the vendor before trying it
+  ([#96](https://github.com/mikopp/homeassistant-innova-hrds/issues/96)).
 * No register selects "dehumidify without recirculation" [MB].
 * No single register reports "recirculating": recirculation is the damper
   output ([1134](MODBUS_REGISTERS.md#reg-1134)) on with the fan running. `FanIntegration_Request` ([1112](MODBUS_REGISTERS.md#reg-1112))
@@ -1053,7 +1050,6 @@ Third-party field reports (energiesparhaus.at HRDS+ thread):
 |---|-----|------|
 | V#1 | vendor side, 2025-08-24 | HRDS+ 30 and 50 use the same compressor, limited differently by parameters |
 | V#44 | vendor side, 2025-12-04 | "Immer wenn der Kompressor läuft, ist auch der Umluftbetrieb aktiv"; the inverter's heat sink sits in the recirculation section and is cooled by that air, without recirculation it sits permanently in the airflow |
-| V#60 | vendor side, 2026-02-25 | Two analog outputs are free; external air damper and return fan 0–10 V "should" work, untested |
 | V#68 | vendor side, 2026-05-03 | Firmware current from March 2026; user-menu screenshot with the outputs and their relays |
 | V#74 | vendor side, 2026-05-07 | Measured power draw of an HRDS+ 30 |
 | V#76 | vendor side, 2026-05-08 | Dehumidification strictly coupled to recirculation; start order water valve, damper and VMC output, fan after a delay, then compressor |
