@@ -239,7 +239,7 @@ fan ran for a dehumidify request ([UNIT_BEHAVIOUR T16](UNIT_BEHAVIOUR.md#13-evid
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0630` | 1584 | <a id="reg-1584"></a><a id="setc"></a>`SEtC_SummerSetpoint` | R/W | ×0.1 | 15.0…158.0 °C | Summer (cooling) room setpoint. Default 24.0 °C. |
-| `0x0631` | 1585 | <a id="reg-1585"></a><a id="seth"></a>`SEtH_WinterSetpoint` | R/W | ×0.1 | 15.0…158.0 °C | Winter (heating) room setpoint. Default 20.0 °C. |
+| `0x0631` | 1585 | <a id="reg-1585"></a><a id="seth"></a>`SEtH_WinterSetpoint` | R/W | ×0.1 | 15.0…158.0 °C | Winter (heating) room setpoint. Default 20.0 °C; the handbook says 14.0 °C ([#114](https://github.com/mikopp/homeassistant-innova-hrds/issues/114)). |
 | `0x0632` | 1586 | <a id="reg-1586"></a><a id="pu01"></a>`PU01_Humidity_Setpoint` | R/W | ×1 | 0…100 %RH | Humidity setpoint of the unit's own dehumidifying. Default 55 %RH. |
 | `0x0457` | 1111 | <a id="reg-1111"></a>`Actual_Setpoint` | R/O | INT16 ×0.1 °C | — | Active room setpoint in use |
 | `0x0633` | 1587 | <a id="reg-1587"></a><a id="scc"></a>`SCC_Comfort_SetpointCold` | R/W | — | −15.0…158.0 °C (×0.1) | Comfort band cooling setpoint |
@@ -699,9 +699,9 @@ fan registers (output, status, requests) are in [§5.3](#53-fan-compressor-dampe
 > ([UNIT_BEHAVIOUR T19](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)).
 
 **How the bands apply.** The min/max pairs are per-mode bands; the handbook
-scales display and 0–10 V requests linearly into the active band (§6.2). On a
-real unit the manual (display) request mirrored in [1114](#reg-1114)/[1614](#reg-1614) is instead
-clamped into the band: a raised minimum raises it, a lowered one leaves it
+scales display and 0–10 V requests linearly into the active band (§6.2). A unit
+with neither runs at the band minimum; there, a minimum raised during a run
+raises [1114](#reg-1114)/[1614](#reg-1614), a lowered one leaves them
 ([UNIT_BEHAVIOUR T24–T26](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)). No register takes a fan-speed request from the BMS;
 the band registers are the only fan-speed registers the Modbus manual's fan
 chapter lists as writable [MB p.7]. Other writable fan setpoints, each tied to
