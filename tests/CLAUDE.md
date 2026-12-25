@@ -64,6 +64,7 @@ simulator seed (`devices/README.md`).
 ## Running
 ```
 # in-process + model + consistency (fresh venv; Python 3.14)
+pip install -r requirements_test.txt
 pip install -r requirements_test.txt \
   -c "$(python -c "import homeassistant; print(homeassistant.__path__[0])")/package_constraints.txt"
 pytest tests/sim tests/ha tests/test_wiring.py tests/test_release_script.py
