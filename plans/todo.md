@@ -107,21 +107,21 @@ are in that file under *Dropped tests*.
          drawn in at the recirculation grille.
       5. Restore the recorded values.
 
-      Options to keep the damper closed with the fan off (Modbus only):
-      * **A.** [PF28](../doc/references/MODBUS_REGISTERS.md#pf28) ← 0, [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) ← 100 and a low fan request. Likely not
-        working: HB 6.5 opens the damper on every request; [V#78].
-      * **B.** [HD01](../doc/references/MODBUS_REGISTERS.md#hd01) ([1838](../doc/references/MODBUS_REGISTERS.md#reg-1838)) 10 → 9 (damper NO → NC). Check when the
-        damper is open then, and whether it applies without a restart.
-      * **C.** [HD01](../doc/references/MODBUS_REGISTERS.md#hd01) ← 0 ([V#78]). Check whether the compressor still
-        starts.
-      * **D.** With B: [HC04](../doc/references/MODBUS_REGISTERS.md#hc04) ([1832](../doc/references/MODBUS_REGISTERS.md#reg-1832)) 1 → 0 and [HC03](../doc/references/MODBUS_REGISTERS.md#hc03) ([1831](../doc/references/MODBUS_REGISTERS.md#reg-1831)) 0 → 1, so the
-        controller drives a "fan" on the empty AO3. Check whether the compressor
-        still starts. With no request active, write [HC03](../doc/references/MODBUS_REGISTERS.md#hc03) before [HC04](../doc/references/MODBUS_REGISTERS.md#hc04), and never leave
-        [HC04](../doc/references/MODBUS_REGISTERS.md#hc04) = 0 alone: no output is then allocated to the supply fan.
+  Options to keep the damper closed with the fan off (Modbus only):
+  * **A.** [PF28](../doc/references/MODBUS_REGISTERS.md#pf28) ← 0, [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) ← 100 and a low fan request. Likely not
+    working: HB 6.5 opens the damper on every request; [V#78].
+  * **B.** [HD01](../doc/references/MODBUS_REGISTERS.md#hd01) ([1838](../doc/references/MODBUS_REGISTERS.md#reg-1838)) 10 → 9 (damper NO → NC). Check when the
+    damper is open then, and whether it applies without a restart.
+  * **C.** [HD01](../doc/references/MODBUS_REGISTERS.md#hd01) ← 0 ([V#78]). Check whether the compressor still
+    starts.
+  * **D.** With B: [HC04](../doc/references/MODBUS_REGISTERS.md#hc04) ([1832](../doc/references/MODBUS_REGISTERS.md#reg-1832)) 1 → 0 and [HC03](../doc/references/MODBUS_REGISTERS.md#hc03) ([1831](../doc/references/MODBUS_REGISTERS.md#reg-1831)) 0 → 1, so the
+    controller drives a "fan" on the empty AO3. Check whether the compressor
+    still starts. With no request active, write [HC03](../doc/references/MODBUS_REGISTERS.md#hc03) before [HC04](../doc/references/MODBUS_REGISTERS.md#hc04), and never leave
+    [HC04](../doc/references/MODBUS_REGISTERS.md#hc04) = 0 alone: no output is then allocated to the supply fan.
 
-      Side effects: after D, [639](../doc/references/MODBUS_REGISTERS.md#reg-639), [1119](../doc/references/MODBUS_REGISTERS.md#reg-1119), [1112](../doc/references/MODBUS_REGISTERS.md#reg-1112) and [*Supply fan airflow*](../doc/entity-reference.md#supply-fan-airflow)
-      are to be checked against what the fan really does. Whether HC/HD writes wear memory is
-      unknown: do not toggle them per run. Restore the values afterwards.
+  Side effects: after D, [639](../doc/references/MODBUS_REGISTERS.md#reg-639), [1119](../doc/references/MODBUS_REGISTERS.md#reg-1119), [1112](../doc/references/MODBUS_REGISTERS.md#reg-1112) and [*Supply fan airflow*](../doc/entity-reference.md#supply-fan-airflow)
+  are to be checked against what the fan really does. Whether HC/HD writes wear memory is
+  unknown: do not toggle them per run. Restore the values afterwards.
 
 ## 4. Integration request (INT) and cooling
 
