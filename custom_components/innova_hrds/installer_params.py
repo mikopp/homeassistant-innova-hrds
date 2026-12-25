@@ -7,9 +7,10 @@ pressures and rps are x0.1, fan/compressor/damper percentages x0.01, times and
 codes x1. Where the vendor gives a tighter safe limit than the controller,
 the row uses it: PU11 from 5 to 12 °C (the controller accepts 0 to 68); PE07
 and PE22 from 45.2 to 69.5 % (0 to 100), the compressor's start speed and its
-design limit; PE27 up to 115 rps (200), the speed 100 % stands for, since a
-higher one would raise the speed behind every percentage. The vendor names no
-lower limit for PE27, so the controller's stays.
+design limit. PE27, the speed 100 % stands for, stops at 115 rps (200): that is
+the integration's own safety limit, not the vendor's. 115 is the vendor's
+reference value, and a higher one would raise the speed behind every
+percentage. The vendor names no lower limit for it, so the controller's stays.
 
 Parameters that already have an entity of their own (setup or configuration)
 are not repeated here. Registers above 1900 (PT05-PT11 test relays, display
