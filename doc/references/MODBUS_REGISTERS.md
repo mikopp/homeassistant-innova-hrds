@@ -239,7 +239,7 @@ fan ran for a dehumidify request ([UNIT_BEHAVIOUR T16](UNIT_BEHAVIOUR.md#13-evid
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0630` | 1584 | <a id="reg-1584"></a><a id="setc"></a>`SEtC_SummerSetpoint` | R/W | ×0.1 | 15.0…158.0 °C | Summer (cooling) room setpoint. Default 24.0 °C. |
-| `0x0631` | 1585 | <a id="reg-1585"></a><a id="seth"></a>`SEtH_WinterSetpoint` | R/W | ×0.1 | 15.0…158.0 °C | Winter (heating) room setpoint. Default 20.0 °C. |
+| `0x0631` | 1585 | <a id="reg-1585"></a><a id="seth"></a>`SEtH_WinterSetpoint` | R/W | ×0.1 | 15.0…158.0 °C | Winter (heating) room setpoint. Default 20.0 °C; the handbook says 14.0 °C ([#114](https://github.com/mikopp/homeassistant-innova-hrds/issues/114)). |
 | `0x0632` | 1586 | <a id="reg-1586"></a><a id="pu01"></a>`PU01_Humidity_Setpoint` | R/W | ×1 | 0…100 %RH | Humidity setpoint of the unit's own dehumidifying. Default 55 %RH. |
 | `0x0457` | 1111 | <a id="reg-1111"></a>`Actual_Setpoint` | R/O | INT16 ×0.1 °C | — | Active room setpoint in use |
 | `0x0633` | 1587 | <a id="reg-1587"></a><a id="scc"></a>`SCC_Comfort_SetpointCold` | R/W | — | −15.0…158.0 °C (×0.1) | Comfort band cooling setpoint |
@@ -699,9 +699,9 @@ fan registers (output, status, requests) are in [§5.3](#53-fan-compressor-dampe
 > ([UNIT_BEHAVIOUR T19](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)).
 
 **How the bands apply.** The min/max pairs are per-mode bands; the handbook
-scales display and 0–10 V requests linearly into the active band (§6.2). On a
-real unit the manual (display) request mirrored in [1114](#reg-1114)/[1614](#reg-1614) is instead
-clamped into the band: a raised minimum raises it, a lowered one leaves it
+scales display and 0–10 V requests linearly into the active band (§6.2). A unit
+with neither runs at the band minimum; there, a minimum raised during a run
+raises [1114](#reg-1114)/[1614](#reg-1614), a lowered one leaves them
 ([UNIT_BEHAVIOUR T24–T26](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)). No register takes a fan-speed request from the BMS;
 the band registers are the only fan-speed registers the Modbus manual's fan
 chapter lists as writable [MB p.7]. Other writable fan setpoints, each tied to
@@ -719,8 +719,8 @@ function 19 or 20) [MB p.20], [PF26](#pf26) ([1637](#reg-1637), run-on). Behavio
 | `0x0681` | 1665 | <a id="pe03"></a><a id="reg-1665"></a>`PE03_TonOnCmp` | R/W | ×1 | 0…999 s | Minimum time between compressor starts |
 | `0x0682` | 1666 | <a id="pe04"></a><a id="reg-1666"></a>`PE04_TminFanCmp` | R/W | ×1 | 0…999 s | Delay fan start to compressor start |
 | `0x0683` | 1667 | <a id="pe05"></a><a id="reg-1667"></a>`PE05_Enable_SecuBypass` | R/W | ×1 | 0…1 | Compressor safety-time bypass |
-| `0x0684` | 1668 | <a id="pe06"></a><a id="reg-1668"></a>`PE06_CmpMod_MinPerc` | R/W | ×0.01 | 0…100 % | Compressor min output (dehumidify) |
-| `0x0685` | 1669 | <a id="pe07"></a><a id="reg-1669"></a>`PE07_CmpMod_MaxPerc` | R/W | ×0.01 | 0…100 % | Compressor max output (dehumidify) |
+| `0x0684` | 1668 | <a id="pe06"></a><a id="reg-1668"></a>`PE06_CmpMod_MinPerc` | R/W | ×0.01 | 0…100 % | Compressor min output (dehumidify) (vendor advice: 20 to 40 %) |
+| `0x0685` | 1669 | <a id="pe07"></a><a id="reg-1669"></a>`PE07_CmpMod_MaxPerc` | R/W | ×0.01 | 0…100 % | Compressor max output (dehumidify) (vendor advice: 46 to 69.5 %) |
 | `0x0686` | 1670 | <a id="pe08"></a><a id="reg-1670"></a>`PE08_PercIncDec_CmpMod` | R/W | ×0.01 | 1…100 % | Compressor output step |
 | `0x0687` | 1671 | <a id="pe09"></a><a id="reg-1671"></a>`PE09_TimeIncDec_CmpMod` | R/W | ×1 | 1…100 s | Compressor output step interval |
 | `0x0688` | 1672 | <a id="reg-1672"></a><a id="pe10"></a>`PE10_DefrostTimeout` | R/W | ×1 | 1…99 h | Defrost interval |
@@ -734,17 +734,17 @@ function 19 or 20) [MB p.20], [PF26](#pf26) ([1637](#reg-1637), run-on). Behavio
 | `0x0690` | 1680 | <a id="reg-1680"></a><a id="pe18"></a>`PE18_Diff_HPprealarm` | R/W | ×0.1 | 0.1…10 bar | High-pressure pre-alarm differential |
 | `0x0691` | 1681 | <a id="reg-1681"></a><a id="pe19"></a>`PE19_IncDecPerc_HPprealarm` | R/W | ×0.01 | 0…100 % | Compressor step at high-pressure pre-alarm |
 | `0x0692` | 1682 | <a id="reg-1682"></a><a id="pe20"></a>`PE20_TimeIncDec_HPprealarm` | R/W | ×1 | 1…999 s | Step interval at high-pressure pre-alarm |
-| `0x073B` | 1851 | <a id="pe21"></a><a id="reg-1851"></a>`PE21_MinPerc_CmpIntegration` | R/W | ×0.01 | 0…100 % | Compressor min output (integration) |
-| `0x074F` | 1871 | <a id="pe22"></a><a id="reg-1871"></a>`PE22_MaxPerc_CmpIntegration` | R/W | ×0.01 | 0…100 % | Compressor max output (integration) |
+| `0x073B` | 1851 | <a id="pe21"></a><a id="reg-1851"></a>`PE21_MinPerc_CmpIntegration` | R/W | ×0.01 | 0…100 % | Compressor min output (integration) (vendor advice: 20 to 40 %) |
+| `0x074F` | 1871 | <a id="pe22"></a><a id="reg-1871"></a>`PE22_MaxPerc_CmpIntegration` | R/W | ×0.01 | 0…100 % | Compressor max output (integration) (vendor advice: 46 to 69.5 %) |
 | `0x0750` | 1872 | <a id="reg-1872"></a><a id="pe23"></a>`PE23_CmpMod_DiffIntegration` | R/W | ×0.1 | 0.1…36.0 | Modulating compressor integration differential |
 | `0x0757` | 1879 | <a id="pe24"></a><a id="reg-1879"></a>`PE24_RampSpeed_RPS` | R/W | ×0.1 | 0…20 rps | Compressor speed ramp |
 | `0x0758` | 1880 | <a id="pe25"></a><a id="reg-1880"></a>`PE25_RampSpeedAlarmOFF_RPS` | R/W | ×0.1 | 0…20 rps | Compressor ramp-down on alarm or off |
 | `0x0759` | 1881 | <a id="pe26"></a><a id="reg-1881"></a>`PE26_RampSpeedMinStep_RPS` | R/W | ×0.1 | 0…20 rps | Ramp to and from minimum step |
-| `0x075A` | 1882 | <a id="pe27"></a><a id="reg-1882"></a>`PE27_MaxRPS_Cmp` | R/W | ×1 | 0…200 rps | Compressor max speed |
-| `0x075B` | 1883 | <a id="pe28"></a><a id="reg-1883"></a>`PE28_Frequency_Level1` | R/W | ×1 | 0…200 rps | Compressor step 1 speed |
-| `0x075C` | 1884 | <a id="reg-1884"></a><a id="pe29"></a>`PE29_Frequency_Level2` | R/W | ×1 | 0…200 rps | Compressor step 2 speed |
+| `0x075A` | 1882 | <a id="pe27"></a><a id="reg-1882"></a>`PE27_MaxRPS_Cmp` | R/W | ×1 | 0…200 rps | Compressor max speed, the speed 100 % output stands for (fixed at 115 rps, never change) |
+| `0x075B` | 1883 | <a id="pe28"></a><a id="reg-1883"></a>`PE28_Frequency_Level1` | R/W | ×1 | 0…200 rps | Compressor step 1 speed (fixed at 52 rps, never change) |
+| `0x075C` | 1884 | <a id="reg-1884"></a><a id="pe29"></a>`PE29_Frequency_Level2` | R/W | ×1 | 0…200 rps | Compressor step 2 speed (fixed value, 80 rps); step 2 is not used on the HRDS+ ([vendor, 2026-12-25](https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#947520)) |
 | `0x075D` | 1885 | <a id="pe30"></a><a id="reg-1885"></a>`PE30_Time_Level1` | R/W | ×1 | 0…255 s | Minimum time at step 1 |
-| `0x075E` | 1886 | <a id="pe31"></a><a id="reg-1886"></a>`PE31_Time_Level2` | R/W | ×1 | 0…255 s | Minimum time at step 2 |
+| `0x075E` | 1886 | <a id="pe31"></a><a id="reg-1886"></a>`PE31_Time_Level2` | R/W | ×1 | 0…255 s | Minimum time at step 2; not used on the HRDS+ (see [PE29](#pe29)) |
 | `0x075F` | 1887 | <a id="pe32"></a><a id="reg-1887"></a>`PE32_MaxTime_UnderLevel1` | R/W | ×1 | 0…255 min | Maximum time below step 1 |
 | `0x0760` | 1888 | <a id="pe33"></a><a id="reg-1888"></a>`PE33_EnableRPSControl` | R/W | ×1 | 0…1 | Compressor speed (rps) control |
 

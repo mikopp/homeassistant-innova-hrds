@@ -275,6 +275,12 @@
       "inst_pe05": {
         "name": "PE05 Umgehung Kompressor-Sicherheitszeiten"
       },
+      "inst_pe27": {
+        "name": "PE27 Max. Drehzahl Kompressor"
+      },
+      "inst_pe28": {
+        "name": "PE28 Drehzahl Kompressorstufe 1"
+      },
       "inst_ph11": {
         "name": "PH11 Modbus-Adresse"
       },
@@ -870,12 +876,6 @@
       },
       "inst_pe26": {
         "name": "PE26 Rampe bis zur Mindeststufe"
-      },
-      "inst_pe27": {
-        "name": "PE27 Max. Drehzahl Kompressor"
-      },
-      "inst_pe28": {
-        "name": "PE28 Drehzahl Kompressorstufe 1"
       },
       "inst_pe30": {
         "name": "PE30 Mindestlaufzeit Stufe 1"

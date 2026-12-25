@@ -4,8 +4,10 @@ Addresses are the parameter table of the Modbus RTU manual (0x0640-0x077A);
 names, defaults and ranges are the technical handbook's parameter list (§5.3).
 Scaling was checked against a real unit's raw read-back: temperatures,
 pressures and rps are x0.1, fan/compressor/damper percentages x0.01, times and
-codes x1 (PE16 counts 0.1 s). Where the vendor gives a tighter safe limit than the controller,
-the row uses it: PU11 from 5 to 12 °C (the controller accepts 0 to 68).
+codes x1 (PE16 counts 0.1 s). Where the vendor gives a tighter safe limit
+than the controller, the row uses it: PU11 from 5 to 12 °C (the controller
+accepts 0 to 68); PE07 and PE22 from 46 to 69.5 % (0 to 100), just above the
+start speed up to the design limit; PE06 and PE21 from 20 to 40 % (0 to 100).
 
 Parameters that already have an entity of their own (setup or configuration)
 are not repeated here. Registers above 1900 (PT05-PT11 test relays, display
@@ -20,10 +22,13 @@ German name, enabled by default).
 kind: "n" writable number, "s" writable 0/1 switch, "r" read-only sensor.
 Read-only rows are things that must not be changed from Home Assistant: the
 serial/CAN link settings (changing them cuts the connection), refrigerant and
-pressure-probe calibration, the compressor safety-time bypass and test mode.
+pressure-probe calibration, the compressor safety-time bypass and test mode,
+and PE27/PE28, fixed values matched to the compressor (the vendor asks to allow
+no changes).
 Rows the HRDS+ does not use (greyed out in the handbook: return fan, air
 quality, heat-recovery defrost, external damper, rotary exchanger, expansion
-I/O) or that the vendor says it does not use (PE16) are created but disabled by default.
+I/O) or that the vendor says it does not use (PE16, PE31) are created but
+disabled by default.
 """
 
 from __future__ import annotations
@@ -95,8 +100,8 @@ INSTALLER_PARAMS: list[tuple] = [
     ("PE03", 1665, "n", 1, 0, 999, "s", "PE03 Minimum time between compressor starts", "PE03 Mindestzeit zwischen Kompressorstarts", True),
     ("PE04", 1666, "n", 1, 0, 999, "s", "PE04 Delay fan start to compressor start", "PE04 Verzögerung Ventilator bis Kompressorstart", True),
     ("PE05", 1667, "r", 1, 0, 1, None, "PE05 Compressor safety-time bypass", "PE05 Umgehung Kompressor-Sicherheitszeiten", True),
-    ("PE06", 1668, "n", P, 0, 100, "%", "PE06 Compressor min output (dehumidify)", "PE06 Min. Kompressorleistung (Entfeuchtung)", True),
-    ("PE07", 1669, "n", P, 0, 100, "%", "PE07 Compressor max output (dehumidify)", "PE07 Max. Kompressorleistung (Entfeuchtung)", True),
+    ("PE06", 1668, "n", P, 20, 40, "%", "PE06 Compressor min output (dehumidify)", "PE06 Min. Kompressorleistung (Entfeuchtung)", True),
+    ("PE07", 1669, "n", P, 46, 69.5, "%", "PE07 Compressor max output (dehumidify)", "PE07 Max. Kompressorleistung (Entfeuchtung)", True),
     ("PE08", 1670, "n", P, 1, 100, "%", "PE08 Compressor output step", "PE08 Schrittweite Kompressorleistung", True),
     ("PE09", 1671, "n", 1, 1, 100, "s", "PE09 Compressor output step interval", "PE09 Zeitintervall Kompressorschritt", True),
     ("PE10", 1672, "n", 1, 1, 99, "h", "PE10 Defrost interval", "PE10 Abtauintervall", False),
@@ -110,15 +115,15 @@ INSTALLER_PARAMS: list[tuple] = [
     ("PE18", 1680, "n", T, 0.1, 10, "bar", "PE18 High-pressure pre-alarm differential", "PE18 Differenz Vorwarnung Hochdruck", True),
     ("PE19", 1681, "n", P, 0, 100, "%", "PE19 Compressor step at high-pressure pre-alarm", "PE19 Kompressorschritt bei Vorwarnung Hochdruck", True),
     ("PE20", 1682, "n", 1, 1, 999, "s", "PE20 Step interval at high-pressure pre-alarm", "PE20 Zeitintervall bei Vorwarnung Hochdruck", True),
-    ("PE21", 1851, "n", P, 0, 100, "%", "PE21 Compressor min output (integration)", "PE21 Min. Kompressorleistung (Integration)", True),
-    ("PE22", 1871, "n", P, 0, 100, "%", "PE22 Compressor max output (integration)", "PE22 Max. Kompressorleistung (Integration)", True),
+    ("PE21", 1851, "n", P, 20, 40, "%", "PE21 Compressor min output (integration)", "PE21 Min. Kompressorleistung (Integration)", True),
+    ("PE22", 1871, "n", P, 46, 69.5, "%", "PE22 Compressor max output (integration)", "PE22 Max. Kompressorleistung (Integration)", True),
     ("PE24", 1879, "n", T, 0, 20, "rps", "PE24 Compressor speed ramp", "PE24 Drehzahl-Änderungsrate Kompressor", True),
     ("PE25", 1880, "n", T, 0, 20, "rps", "PE25 Compressor ramp-down on alarm or off", "PE25 Absenkrate bei Alarm oder Abschaltung", True),
     ("PE26", 1881, "n", T, 0, 20, "rps", "PE26 Ramp to and from minimum step", "PE26 Rampe bis zur Mindeststufe", True),
-    ("PE27", 1882, "n", 1, 0, 200, "rps", "PE27 Compressor max speed", "PE27 Max. Drehzahl Kompressor", True),
-    ("PE28", 1883, "n", 1, 0, 200, "rps", "PE28 Compressor step 1 speed", "PE28 Drehzahl Kompressorstufe 1", True),
+    ("PE27", 1882, "r", 1, 0, 200, "rps", "PE27 Compressor max speed", "PE27 Max. Drehzahl Kompressor", True),
+    ("PE28", 1883, "r", 1, 0, 200, "rps", "PE28 Compressor step 1 speed", "PE28 Drehzahl Kompressorstufe 1", True),
     ("PE30", 1885, "n", 1, 0, 255, "s", "PE30 Minimum time at step 1", "PE30 Mindestlaufzeit Stufe 1", True),
-    ("PE31", 1886, "n", 1, 0, 255, "s", "PE31 Minimum time at step 2", "PE31 Mindestlaufzeit Stufe 2", True),
+    ("PE31", 1886, "n", 1, 0, 255, "s", "PE31 Minimum time at step 2", "PE31 Mindestlaufzeit Stufe 2", False),
     ("PE32", 1887, "n", 1, 0, 255, "min", "PE32 Maximum time below step 1", "PE32 Max. Zeit unter Stufe 1", True),
     ("PE33", 1888, "s", 1, 0, 1, None, "PE33 Compressor speed (rps) control", "PE33 Drehzahlregelung Kompressor", True),
     # --- Pb: water valves ----------------------------------------------------

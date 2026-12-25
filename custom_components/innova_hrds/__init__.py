@@ -310,10 +310,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _migrate_renamed_keys(hass, entry)
 
     # Same unique id on another platform: HA02/HA03 were numbers up to 0.9.1
-    # and are selects now, PM20 was a number up to 0.9.4 and is a sensor now.
+    # and are selects now, PM20 was a number up to 0.9.4 and is a sensor now,
+    # PE27/PE28 were numbers up to 0.9.7 and are sensors now.
     # Drop the orphaned number entities.
     ent_registry = er.async_get(hass)
-    for key in (C_AI2_ALLOCATION, C_AI3_ALLOCATION, C_FAN_MANUAL):
+    for key in (
+        C_AI2_ALLOCATION,
+        C_AI3_ALLOCATION,
+        C_FAN_MANUAL,
+        installer_key("PE27"),
+        installer_key("PE28"),
+    ):
         if old_id := ent_registry.async_get_entity_id(
             Platform.NUMBER, DOMAIN, f"{entry.entry_id}-{key}"
         ):

@@ -29,7 +29,7 @@ Scope rules:
 |-----|---------|
 | `[HB 6.3]` | Technical handbook `HRDS+_Technisches_Handbuch_DE.pdf` (text: `.txt`), section number. The end-user handbook (`HRDS+_Benutzerhandbuch_DE.pdf`) is a word-for-word subset of HB §2.4, §5.2, §7 and §9, so it is cited as HB. |
 | `[MB p.7]` | Modbus manual `HRDS+_Modbus_RTU_RS485_DE.pdf`, page. |
-| `[V#76]` | Statement by the vendor side (user Murphy08) in the energiesparhaus.at HRDS+ forum thread, post number. |
+| `[V#76]` | Statement by the vendor side (user ID `Murphy08`; other IDs need the owner's confirmation, ADR-0027) in the energiesparhaus.at HRDS+ forum thread, post number. |
 | `[V79219#358]` | The same user in another energiesparhaus.at thread: thread number, post number. Thread 79219: [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219). |
 | `[WEB dwf-hrds-details]` | hej.luft's website, page `https://www.hejluft.at/<name>`. |
 | `[VC]` | Confirmed by the vendor (hej.luft), November 2026. |
@@ -38,7 +38,10 @@ Scope rules:
 | `[T7]` | **Tested**: seen on the reference unit by the repository owner. Each `T` number is an entry in the [evidence log](#13-evidence-log-what-was-seen-on-real-hardware) with date and source. |
 | `[INFERRED]` | **Not backed by a source or a test.** Our reading or extrapolation. Open checks are in [`../../plans/todo.md`](../../plans/todo.md). |
 
-When two sources disagree, both are given and the conflict is marked.
+When two sources disagree, both are given and the conflict is marked as open
+until it is resolved; the newer source does not win by its date. Only a newer
+vendor post that clearly says it corrects a document overrides it, and its row
+in [§13](#13-evidence-log-what-was-seen-on-real-hardware) says so (ADR-0027).
 
 ### Quick index for agents
 
@@ -197,7 +200,8 @@ integration has been used in are in [`doc/tested-setups.md`](../tested-setups.md
   with the internal valve open. At the right flow the DEU supply air is slightly
   below room temperature; more flow lowers it further. The evaporator
   temperature shows whether the flow is enough (§10) [HB 3.8.5, 8.2].
-* The vendor's guide values:
+* The vendor's guide values. **The sources differ** on the minimum of the 50 and
+  on the flow for cooling, open in [#115](https://github.com/mikopp/homeassistant-innova-hrds/issues/115):
   * Dehumidifying: 1.5–2.0 l/min is usually enough [V#118], with supply-only
     operation or cold water such as brine [V#160]. The handbook's minimum for
     the 50 is higher [HB 3.8.5].
@@ -261,7 +265,7 @@ The vendor on these connections:
 | `FAN+`/`FAN−` | input 0–10 V | Fan speed request, linear across the active mode's band (0 V = band minimum, 10 V = band maximum); the higher of 0–10 V and display wins; > 10 V disables the signal. | [HB 4.5] |
 | `V3V` | output 230 V | External 2-point valve; opens on a request; anti-stagnation pulses. | [HB 4.5, 6.4] |
 | `PM` | output 230 V | Pump; **always switched together with V3V**. | [HB 4.5] |
-| `VMC` | potential-free | Closed on every DEU or INT request, opens when the request ends. For the MVHR speed or the heat pump's cooling mode. It is output DO3 (relay K3), allocated as a second recirculation-damper output ([HD03](MODBUS_REGISTERS.md#hd03) = 10). By the vendor's sequence it opens together with the damper, after the valve run-on [Pb01](MODBUS_REGISTERS.md#pb01): **the sources differ** on the moment. | [HB 2.7, 4.5, 5.3; FW; V#68, V#76] |
+| `VMC` | potential-free | Closed on every DEU or INT request, opens when the request ends. For the MVHR speed or the heat pump's cooling mode. It is output DO3 (relay K3), allocated as a second recirculation-damper output ([HD03](MODBUS_REGISTERS.md#hd03) = 10). By the vendor's sequence it opens together with the damper, after the valve run-on [Pb01](MODBUS_REGISTERS.md#pb01): **the sources differ** on the moment, open in [#93](https://github.com/mikopp/homeassistant-innova-hrds/issues/93). | [HB 2.7, 4.5, 5.3; FW; V#68, V#76] |
 | `ALL` | potential-free | Closed while at least one alarm is active. | [HB 4.5] |
 | `RS+`/`RS−` | Modbus RTU | Address, baud, parity, stop bits only settable at the display or service software; power-cycle after a change. | [MB p.5, p.11] |
 | `12 0 C+ D−` | CAN | CNU2 display (A+/B− for the older CNU). | [HB 4.5, 4.6] |
@@ -385,15 +389,15 @@ Each request is the **OR** of its sources; any one raises it [HB 6.1]:
   [PH29](MODBUS_REGISTERS.md#ph29)..[PH30](MODBUS_REGISTERS.md#ph30) [HB 5.3]. The reference unit shipped with limits that pin both temperature
   setpoints and narrow the humidity setpoint (§15); `Actual_Setpoint` read the
   pinned summer value [T2].
-* Default [SEtH](MODBUS_REGISTERS.md#seth): 14.0 °C [HB 5.3] vs 20.0 °C [MB p.6] — **sources disagree**.
+* Default [SEtH](MODBUS_REGISTERS.md#seth): 14.0 °C [HB 5.3] vs 20.0 °C [MB p.6] — **sources
+  disagree**, open in [#114](https://github.com/mikopp/homeassistant-innova-hrds/issues/114).
 
 ### 3.5 Fan speed
 
 See [§9](#9-fan). In short: the display (manual) request and 0–10 V feed the
-fan; the **highest** wins [HB 4.5, 6.2]. 0–10 V is scaled linearly into the
-active mode's min–max band [HB 4.5, 6.2]. The manual request behaves as an
-absolute percentage that the band clamps [T22, T24–T26], against the
-handbook's "linear skaliert" [HB 6.2]. No register takes a fan speed from the BMS:
+fan; the **highest** wins [HB 4.5, 6.2]. Both are scaled linearly into the
+active mode's min–max band [HB 4.5, 6.2]. With neither a display nor a
+voltage, the fan runs at the band minimum [T16, T18]. No register takes a fan speed from the BMS:
 [PM20](MODBUS_REGISTERS.md#pm20) mirrors the manual request, and a value written to it has no effect
 [HB 5.3; T23]. The only Modbus route proven is the band: raising the minimum above the
 running speed raises it, lowering the minimum does not lower it
@@ -684,16 +688,17 @@ Observations and consequences:
     the fan runs at [PF28](MODBUS_REGISTERS.md#pf28) [T16, T18].
   * **0–10 V:** a position scaled linearly into the band, 0 V = minimum,
     10 V = maximum [HB 4.5, 6.2]. Not tested.
-  * **Manual (display) request:** the handbook says it is scaled linearly
-    into the band too [HB 6.2]. On the headless reference unit it behaves as
-    an **absolute percentage clamped into the band**: it starts at 0, is
-    clamped up to [PF28](MODBUS_REGISTERS.md#pf28) when the fan starts [T16, T22], follows a raised
-    [PF28](MODBUS_REGISTERS.md#pf28) [T25] and keeps its value when [PF28](MODBUS_REGISTERS.md#pf28) is lowered [T24, T26]. A
-    rescaled position would have followed a lowered minimum down. [INFERRED]
-    that "linear skaliert" for the display means "stepped by [PF11](MODBUS_REGISTERS.md#pf11) between
-    minimum and maximum". **The sources disagree**; no display was tested.
-  * So with nothing else requesting, the fan does not stop on request 0: it
-    runs at the band minimum [T16, T18].
+  * **Manual (display) request:** scaled linearly into the band as well
+    [HB 6.2].
+  * The position in the band can only be set by the display or the voltage. The
+    reference unit has neither, so it runs at the band minimum [T16, T18]; the
+    fan does not stop on request 0. The owner settled this reading on
+    2026-12-25.
+  * What the reference unit shows without a request: [PM20](MODBUS_REGISTERS.md#pm20) and [1114](MODBUS_REGISTERS.md#reg-1114)
+    read the resulting speed, 0 before the start and the minimum after it
+    [T16, T22]. A minimum raised during a run raises the fan [T25], a lowered
+    one leaves it where it is [T24, T26]; no source says why. The scaling
+    itself was not tested, neither with a display nor with a voltage.
 * The Modbus map has one read-only register per request: integration
   `FanIntegration_Request` ([1112](MODBUS_REGISTERS.md#reg-1112)), air quality ([1113](MODBUS_REGISTERS.md#reg-1113)), manual / display
   ([1114](MODBUS_REGISTERS.md#reg-1114)), time bands ([1115](MODBUS_REGISTERS.md#reg-1115)), potentiometer ([1116](MODBUS_REGISTERS.md#reg-1116)), each 0–100 % [MB p.14–15].
@@ -838,9 +843,43 @@ refrigerant circuit works on MVHR flow alone follows from the design
 * Modulation: incremental neutral-zone control on the evaporator temperature:
   above [PU11](MODBUS_REGISTERS.md#pu11) + [PU12](MODBUS_REGISTERS.md#pu12) step up by [PE08](MODBUS_REGISTERS.md#pe08) every [PE09](MODBUS_REGISTERS.md#pe09), below [PU11](MODBUS_REGISTERS.md#pu11) − [PU12](MODBUS_REGISTERS.md#pu12) step
   down [HB 6.3]. Output limits: DEU [PE06](MODBUS_REGISTERS.md#pe06)..[PE07](MODBUS_REGISTERS.md#pe07), INT [PE21](MODBUS_REGISTERS.md#pe21)..[PE22](MODBUS_REGISTERS.md#pe22) [HB 6.3].
-* Inverter: start speed [PE28](MODBUS_REGISTERS.md#pe28) for [PE30](MODBUS_REGISTERS.md#pe30); hold at [PE29](MODBUS_REGISTERS.md#pe29) for [PE31](MODBUS_REGISTERS.md#pe31); below
+* Inverter: start speed [PE28](MODBUS_REGISTERS.md#pe28) for [PE30](MODBUS_REGISTERS.md#pe30); below
   [PE28](MODBUS_REGISTERS.md#pe28) for longer than [PE32](MODBUS_REGISTERS.md#pe32) → off; ramps [PE24](MODBUS_REGISTERS.md#pe24)/[PE25](MODBUS_REGISTERS.md#pe25)/[PE26](MODBUS_REGISTERS.md#pe26) (enabled by
   [PE33](MODBUS_REGISTERS.md#pe33)) [HB 6.3].
+* Speed limits: 100 % output stands for [PE27](MODBUS_REGISTERS.md#pe27) = 115 rps [HB 6.3; V#91]. The
+  vendor's table [V#91]:
+
+  | Output | Speed | What | Parameter |
+  |--------|-------|------|-----------|
+  | 100 % | 115 rps | Reference maximum | [PE27](MODBUS_REGISTERS.md#pe27) |
+  | 69.5 % | 80 rps | Level 2, upper design limit | [PE29](MODBUS_REGISTERS.md#pe29) |
+  | 68 % | 78.2 rps | Maximum of the HRDS+ 50 | [PE07](MODBUS_REGISTERS.md#pe07), [PE22](MODBUS_REGISTERS.md#pe22) |
+  | 55 % | 63.3 rps | Maximum of the HRDS+ 30 | [PE07](MODBUS_REGISTERS.md#pe07), [PE22](MODBUS_REGISTERS.md#pe22) |
+  | 45.2 % | 52 rps | Level 1, start speed | [PE28](MODBUS_REGISTERS.md#pe28) |
+  | 20 % | 23 rps | Minimum of both sizes | [PE06](MODBUS_REGISTERS.md#pe06), [PE21](MODBUS_REGISTERS.md#pe21) |
+  | 13 % | 15 rps | Lower design limit | — |
+
+  * Never go above 69.5 % (80 rps), the limit in the compressor's data sheet
+    [V#91].
+  * The HRDS+ 30 is limited to 55 % because its coils are much smaller, which
+    can become marginal at low airflow [V#91].
+  * [PE07](MODBUS_REGISTERS.md#pe07) and [PE22](MODBUS_REGISTERS.md#pe22) can be lowered to limit the output (the unit gets
+    quieter). The vendor recommends 46 to 69.5 % [V#198]: the compressor goes
+    to 45.2 % at every start to secure its oil lubrication quickly [V#116].
+  * [PE27](MODBUS_REGISTERS.md#pe27) and [PE28](MODBUS_REGISTERS.md#pe28) are fixed values chosen for this compressor and
+    must not be changed [V#198].
+  * [PE29](MODBUS_REGISTERS.md#pe29) is a fixed value like [PE28](MODBUS_REGISTERS.md#pe28). Level 2
+    is not used on the HRDS units [V#200], so [PE31](MODBUS_REGISTERS.md#pe31) should have no effect
+    [INFERRED]. The handbook describes a hold at [PE29](MODBUS_REGISTERS.md#pe29) for [PE31](MODBUS_REGISTERS.md#pe31)
+    [HB 6.3]; the owner decided on 2026-12-25 to follow the vendor. Not tested.
+  * [PE06](MODBUS_REGISTERS.md#pe06) and [PE21](MODBUS_REGISTERS.md#pe21) are the lower limit of the modulation: the
+    compressor does not run slower, even when less is needed. The vendor
+    recommends 20 to 40 %. The data sheet allows 15 rps (13 %) under ideal
+    conditions, but that is neither recommended nor released: the oil supply
+    and oil return are at risk [V#198].
+  * At 20 % the compressor can vibrate a little, depending on how the unit is
+    mounted; the vendor set 30 % on one installation to make it run smoother
+    [V#198].
 * Safety times [PE01](MODBUS_REGISTERS.md#pe01) min off, [PE02](MODBUS_REGISTERS.md#pe02) min on, [PE03](MODBUS_REGISTERS.md#pe03) min between starts,
   [PE04](MODBUS_REGISTERS.md#pe04) fan-to-compressor delay [HB 6.3].
 * No active defrost; a frost thermostat on the low-pressure input stops the
@@ -1062,8 +1101,10 @@ Vendor posts (energiesparhaus.at HRDS+ thread):
 | V#68 | vendor side, 2026-05-03 | Firmware current from March 2026; user-menu screenshot with the outputs and their relays |
 | V#74 | vendor side, 2026-05-07 | Measured power draw of an HRDS+ 30 |
 | V#76 | vendor side, 2026-05-08 | Dehumidification strictly coupled to recirculation; start order water valve, damper and VMC output, fan after a delay, then compressor |
+| V#78 | vendor side, 2026-05-08 | Fan 0 "bringt ja nichts, weil die Klappe dann trotzdem aufgeht"; unsure whether [HD01](MODBUS_REGISTERS.md#hd01) = 0 works without a restart |
+| V#91 | vendor side, 2026-05-25 | "Über 69,5% bzw. 80Hz bitte auf keinen Fall gehen."; table of compressor speeds and limits (§10); HRDS+ 30 limited to 55 % because of its smaller coils |
 | V#106 | vendor side, 2026-05-31 | Evaporator setpoint not above 12 °C; compressor data sheet: −15 to +12 °C |
-| V#116 | vendor side, 2026-06-20 | Measured supply-air temperatures in three cases |
+| V#116 | vendor side, 2026-06-20 | Measured supply-air temperatures in three cases; [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) can be lowered to limit the output, "aber erstmal nicht unter 45,2%", the speed of every compressor start (oil lubrication) |
 | V#118 | vendor side, 2026-06-21 | 1.5–2.0 l/min for dehumidifying, about 4.0–5.0 l/min for additional cooling |
 | V#126 | vendor side, 2026-06-29 | Allowed water temperature 7–25 °C; differs from the handbook of December 2026, 10–25 °C [HB 10]. The owner chose the handbook's range on 2026-12-25, as the safer one |
 | V#130 | vendor side, 2026-08-01 | No dehumidifying while the heat pump heats or makes hot water: high-pressure alarm |
@@ -1075,7 +1116,8 @@ Vendor posts (energiesparhaus.at HRDS+ thread):
 | V#172 | vendor side, 2026-09-30 | For brine, the parallel branch with its own pump is the "safest" |
 | V#186 | vendor side, 2026-10-18 | The internal valve shuts nothing off; water can always flow through the unit |
 | V#191 | vendor side, 2026-12-07 | Non-return valve in variant 2: gravity brake at least, better spring-loaded |
-| V#78 | vendor side, 2026-05-08 | Fan 0 "bringt ja nichts, weil die Klappe dann trotzdem aufgeht"; unsure whether [HD01](MODBUS_REGISTERS.md#hd01) = 0 works without a restart |
+| V#198 | vendor side, 2026-12-25 | [PE27](MODBUS_REGISTERS.md#pe27) and [PE28](MODBUS_REGISTERS.md#pe28): "Bitte keine Änderungen zulassen."; [PE06](MODBUS_REGISTERS.md#pe06) / [PE21](MODBUS_REGISTERS.md#pe21): "min.20% max. 40%"; [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22): "min. 46% max. 69,5%"; upper limit of the compressor 80 Hz |
+| V#200 | vendor side, 2026-12-25 | Asked whether [PE29](MODBUS_REGISTERS.md#pe29) is a fixed value like [PE28](MODBUS_REGISTERS.md#pe28): "ja, bzw. hat der Level2 eigentlich keine Verwendung bei den HRDS Geräten." Differs from HB 6.3; the owner follows the vendor (2026-12-25) |
 | V79219#341 | vendor side, 2025-10-18 | Minimum airflow of the HRDS+: frost protection of the evaporator, not overheating of the condenser |
 | V79219#356 | vendor side, 2026-06-28 | Series connection and a heat pump with ΔT pump control |
 | V79219#358 | vendor side, 2026-06-28 | What too little and very much water flow do |

@@ -101,8 +101,8 @@ R410A 0.44 kg, maximum water pressure 10 bar and maximum refrigerant pressure
 
 ³ Handbook of December 2026 [HB 10]. The vendor's post of June 2026 gives
 7–25 °C [V#126]. The owner chose the handbook's range on 2026-12-25, as the
-safer one. The recommended
-water flow is in [UNIT_BEHAVIOUR §2.2](UNIT_BEHAVIOUR.md#22-water-path).
+safer one. The recommended water flow is in
+[UNIT_BEHAVIOUR §2.2](UNIT_BEHAVIOUR.md#22-water-path).
 
 Both sizes use the same compressor, limited differently by parameters [V#1].
 
