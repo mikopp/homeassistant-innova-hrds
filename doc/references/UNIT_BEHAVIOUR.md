@@ -31,7 +31,7 @@ Scope rules:
 | `[MB p.7]` | Modbus manual `HRDS+_Modbus_RTU_RS485_DE.pdf`, page. |
 | [`V#76`][V#76] | Statement by the vendor side (user ID `Murphy08`; other IDs need the owner's confirmation, ADR-0027) on energiesparhaus.at: post number, linked to the post. Most are in the thread [HRDS+](https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636); the post table in §13 names the thread of the others. |
 | [hejluft.at/dwf-hrds-details](https://www.hejluft.at/dwf-hrds-details) | A page of hej.luft's website, linked. |
-| `[VC]` | Confirmed by the vendor (hej.luft), November 2026. |
+| `[VC]` | Confirmed by the vendor (hej.luft), November and December 2026. |
 | `[FW]` | Parameter files and update guide provided by hej.luft. The parameter files and what they contain: [`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md). |
 | `[F#79]` | Field report by another user in the same threads (not verified here): post number. |
 | `[T7]` | **Tested**: seen on the reference unit by the repository owner. Each `T` number is an entry in the [evidence log](#13-evidence-log-what-was-seen-on-real-hardware) with date and source. |
@@ -116,10 +116,12 @@ How to tell them apart from the controller: no register states size or `R`
   |---------|-------|-------|
   | 4.7 and lower | 2025 models | No CNU2 display support; the recirculation damper sometimes closes too early |
   | 9.2 | 2026 models | CNU2 support, new parameter sets; the same damper fault |
-  | 9.3 | none (not in production) | No known faults; available from the vendor on request |
+  | 9.3 | units upgraded to it; as far as we know, none shipped with it from the factory | No known faults; differences from 9.2 below |
   | 9.4 | built from November 2026 | Same functions as 9.3, for a new controller board with plug-in connectors; does not run on the older board |
 
-  9.3 is the last version for boards built before November 2026 [VC]. The
+  9.3 is the last version for boards built before November 2026 [VC]. The version
+  "from March 2026" with the damper fix that the vendor describes as in the field
+  [V#68] is therefore read as 9.3 installed as an update [INFERRED]. The
   reference unit's revision `V01.00.09.02` [T1] is read as firmware 9.2
   [INFERRED]. Whether 9.4 changes registers is open [`plans/todo.md`].
 * **Registers across firmware:** no parameter changes its Modbus address
@@ -199,15 +201,16 @@ integration has been used in are in [`doc/tested-setups.md`](../tested-setups.md
   with the internal valve open. At the right flow the DEU supply air is slightly
   below room temperature; more flow lowers it further. The evaporator
   temperature shows whether the flow is enough (§10) [HB 3.8.5, 8.2].
-* The vendor's guide values. **The sources differ** on the minimum of the 50 and
-  on the flow for cooling, open in [#115](https://github.com/mikopp/homeassistant-innova-hrds/issues/115):
+* The handbook's range is a recommendation, and going above it on purpose lowers
+  the supply air further while dehumidifying [HB 3.8.5]. The vendor's guide values
+  are read as the HRDS+ 30's, because the vendor calls 2.5–3.0 l/min the upper end
+  of the recommended range [V#160]; the owner settled this on 2026-12-25 ([#115](https://github.com/mikopp/homeassistant-innova-hrds/issues/115)):
   * Dehumidifying: 1.5–2.0 l/min is usually enough [V#118], with supply-only
-    operation or cold water such as brine [V#160]. The handbook's minimum for
-    the 50 is higher [HB 3.8.5].
-  * With recirculation and 20–21 °C water: about 2.5–3.0 l/min, more if the air
-    is also to be cooled [V#160].
-  * For additional cooling: about 4.0–5.0 l/min [V#118], at or above the
-    handbook's maximum (3.0 for the 30, 4.0 for the 50) [HB 3.8.5].
+    operation or cold water such as brine [V#160].
+  * With recirculation and 20–21 °C water: about 2.5–3.0 l/min [V#160].
+  * To cool the air as well: more than that [V#160], about 4.0–5.0 l/min [V#118].
+  * For the 50 the handbook's range applies [HB 3.8.5]. No source gives a hard
+    upper limit for either size.
 * The pressure drop rises steeply with the flow: about 4–7 kPa at 1.5–2.0 l/min
   and 11–17 kPa at 2.5–3.0 l/min (curve of the HRDS+ 30) [V#160]. It is higher
   than that of an underfloor-heating or concrete-core circuit, so a plain branch
@@ -388,8 +391,10 @@ Each request is the **OR** of its sources; any one raises it [HB 6.1]:
   [PH29](MODBUS_REGISTERS.md#ph29)..[PH30](MODBUS_REGISTERS.md#ph30) [HB 5.3]. The reference unit shipped with limits that pin both temperature
   setpoints and narrow the humidity setpoint (§15); `Actual_Setpoint` read the
   pinned summer value [T2].
-* Default [SEtH](MODBUS_REGISTERS.md#seth): 14.0 °C [HB 5.3] vs 20.0 °C [MB p.6] — **sources
-  disagree**, open in [#114](https://github.com/mikopp/homeassistant-innova-hrds/issues/114).
+* Default [SEtH](MODBUS_REGISTERS.md#seth): 14.0 °C [HB 5.3, 6.1.2; FW]; the reference unit was
+  delivered with it [T2]. The Modbus manual's 20.0 °C, with a range from 15.0 °C
+  [MB p.6], does not fit the HRDS+; the owner settled this on 2026-12-25
+  ([#114](https://github.com/mikopp/homeassistant-innova-hrds/issues/114)).
 
 ### 3.5 Fan speed
 
@@ -1171,8 +1176,8 @@ in* names the handbook parameter table (`HB 5.3`) and the section that says what
 the parameter does. *Shipped* is what the reference unit held in the factory dump
 [T2]. Scaling is already applied (the dump holds raw registers).
 
-The reference unit did not ship with the handbook's values everywhere. The
-distributor presumably pre-configures units [INFERRED]. Do not assume the handbook
+The reference unit did not ship with the handbook's values everywhere, and the
+differing values are not the ones hej.luft intends either (below) [FW, VC]. Do not assume the handbook
 default on a real unit; read it. Where behaviour could be checked (§13) it
 followed the handbook with the shipped value ([PS01](MODBUS_REGISTERS.md#ps01), [Pb07](MODBUS_REGISTERS.md#pb07)/[Pb08](MODBUS_REGISTERS.md#pb08), [PF28](MODBUS_REGISTERS.md#pf28),
 [PU11](MODBUS_REGISTERS.md#pu11)); the compressor start delay is not yet explained (§4.3).

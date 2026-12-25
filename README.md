@@ -639,6 +639,12 @@ exhaust, supply air, air quality, the probe-OK flags) show **unknown**, and the
 climate entity shows no current temperature or humidity. That is expected, not
 an error. The factory-wired water and evaporator temperatures keep working.
 
+**With a display**, turning *Enable on/off via display* ([PH01](doc/references/MODBUS_REGISTERS.md#ph01)) off only stops the
+display from switching the unit off. It still raises dehumidify and cooling
+requests from its own sensors. To stop those, choose setpoints that raise none, or
+set *T/H probe source* ([HA00](doc/references/MODBUS_REGISTERS.md#ha00)) to *None / external probes*; the display's room
+temperature and humidity are then missing in Home Assistant too.
+
 What each display and probe configuration does:
 [UNIT_BEHAVIOUR §8](doc/references/UNIT_BEHAVIOUR.md#8-display-and-probe-configurations).
 The inputs, probe types and [HA00](doc/references/MODBUS_REGISTERS.md#ha00) values:
