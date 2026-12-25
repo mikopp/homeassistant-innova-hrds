@@ -190,16 +190,17 @@ integration has been used in are in [`doc/tested-setups.md`](../tested-setups.md
 * The unit has **no heat source** and no electric heater: warming is only
   possible with warm water from the building [HB 2.6.2, 2.7].
 * Water flow: 1.5–3.0 l/min (30) / 2.5–4.0 l/min (50) at 16 °C inlet, set
-  with the internal valve open; more flow lowers the DEU supply temperature
-  [HB 3.8.5].
+  with the internal valve open. At the right flow the DEU supply air is slightly
+  below room temperature; more flow lowers it further. The evaporator
+  temperature shows whether the flow is enough (§10) [HB 3.8.5, 8.2].
 
 Hydraulic installations [HB 3.8.6–3.8.8]:
 
 | Variant | Water | Notes |
 |---------|-------|-------|
-| 1–3: heating/cooling circuit of a heat pump | 16–20 °C in cooling mode [INFERRED typical] | The heat pump must be in cooling mode for summer DEU/INT; the `VMC` contact can request it [HB 3.8.6]. With domestic hot water priority, open the `OFF` input during DHW [HB 3.8.6]. |
-| 4–6: brine circuit of a ground-source heat pump (4: in series on the brine inlet side, 5: in series on the outlet side, 6: in a branch parallel to the heat pump) | brine | Independent of the heat pump's mode. **No winter heating possible; active winter dehumidification forbidden (coil freezing); anti-stagnation pulses can blow cold air → switch the unit OFF in winter or drive the brine pump separately** [HB 3.8.7]. In variant 6 the spring-loaded check valve 15 keeps brine from flowing through the module while its pump is off (cold supply air in winter), and the non-return flap 12 prevents wrong circulation when only the module's pump runs [VC]. |
-| 6b: brine circuit, in parallel, for heat pumps with an external 230 V on/off brine pump | brine | No extra pump: a relay lets the `PM` output or the heat pump switch the brine pump; the pump flow must keep the heat pump's minimum flow with the module's branch open. Same three winter notes [HB 3.8.7]. |
+| 1–3: heating/cooling circuit of a heat pump | 16–20 °C in cooling mode [INFERRED typical] | The heat pump must be in cooling mode for summer DEU/INT; the `VMC` contact can request it [HB 3.8.6]. With domestic hot water priority, open the `OFF` input during DHW [HB 3.8.6]. Variant 1 (parallel to the surface cooling, no extra pump): if the unit's circuit has the higher pressure drop it can get too little water; throttle the surface cooling and adapt the pump, or use variant 2 [HB 3.8.6]. |
+| 4–6: brine circuit of a ground-source heat pump (4: in series on the brine inlet side, 5: in series on the outlet side, 6: in a branch parallel to the heat pump) | brine | Independent of the heat pump's mode. **No winter heating possible; active winter dehumidification forbidden (coil freezing); anti-stagnation pulses can blow cold air → switch the unit OFF in winter or drive the brine pump separately** [HB 3.8.7]. In variant 6 the spring-loaded check valve 15 keeps brine from flowing through the module while its pump is off (cold supply air in winter), and the non-return flap 12 prevents wrong circulation when only the module's pump runs [VC]. Set the extra pump (speed step, throttle valve 14) so that the heat pump **and** the unit keep their minimum flow while both pumps run [HB 3.8.7]. |
+| 6b: brine circuit, in parallel, for heat pumps with an external 230 V on/off brine pump | brine | No extra pump: a relay lets the `PM` output or the heat pump switch the brine pump; the pump must keep the minimum flow of the heat pump and of the unit with the module's branch open. Same three winter notes [HB 3.8.7]. |
 | separate ground loop | brine | Fully independent; same three winter notes [HB 3.8.8]. |
 | several (see the variant) | — | Where the module relies on the heat pump's own circulation or brine pump, that pump must run at a constant speed; ΔT or other automatic pump control does not suit it [HB 3.8.6, 3.8.7]. |
 

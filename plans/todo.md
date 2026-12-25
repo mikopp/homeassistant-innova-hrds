@@ -158,7 +158,9 @@ No INT request has been run yet. One summer INT run answers most of these.
       the heat pump compressor on. Until then avoid long requests while it
       runs. First check that the hydraulic plan's spring-loaded check valve 15
       and non-return flap 12 are fitted and work: hej.luft names both as
-      required for variant 6 (`UNIT_BEHAVIOUR.md` §2.2).
+      required for variant 6 (`UNIT_BEHAVIOUR.md` §2.2). The handbook wants the
+      extra pump's speed step or throttle valve 14 set so that the unit keeps its
+      minimum flow with both pumps running [HB 3.8.7]: check that setting too.
 - [ ] **Passive path (water below [PU08](../doc/references/MODBUS_REGISTERS.md#pu08)).** With water ([501](../doc/references/MODBUS_REGISTERS.md#reg-501)) below [PU08](../doc/references/MODBUS_REGISTERS.md#pu08) ([1695](../doc/references/MODBUS_REGISTERS.md#reg-1695),
       10 °C) and a DEU or INT request in summer: `compressor_status` ([1122](../doc/references/MODBUS_REGISTERS.md#reg-1122))
       stays off, `water_valve_pump` ([1126](../doc/references/MODBUS_REGISTERS.md#reg-1126)) is On, supply air colder and drier.

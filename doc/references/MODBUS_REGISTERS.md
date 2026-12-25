@@ -110,7 +110,7 @@ Factory serial defaults:
     [PE23](#pe23), [PE29](#pe29), [PT05](#pt05)–[PT11](#pt11), [PH31](#ph31)–[PH35](#ph35), [PA61](#pa61), [PA62](#pa62).
   * **[PE24](#pe24)–[PE26](#pe26) scale.** The Modbus manual gives raw 0…200 for the
     handbook's 0…20 rps range, which fits ×0.1 (the reference unit's raw
-    2 / 12 / 8 = 0.2 / 1.2 / 0.8 rps). The technical handbook (Sept. 2026)
+    2 / 12 / 8 = 0.2 / 1.2 / 0.8 rps). The technical handbook (Dec. 2026)
     and the EVCO parameter driver show the raw values as rps without a
     decimal. The vendor gives the real ramps of [PE24](#pe24) and [PE26](#pe26) as 0.2 and
     0.8 per second, which fits ×0.1; for [PE25](#pe25) he is not sure (1.2 or 12).

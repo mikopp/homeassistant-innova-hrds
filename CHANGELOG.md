@@ -7,7 +7,11 @@ Pull requests add their entries under `## Unreleased` and never set a version;
 are cut from it (ADR-0032, style in `.claude/rules/changelog.md`). Subsections,
 in this order, empty ones left out: `### ⚠️ Breaking changes`,
 `### ✨ Highlights`, `### 🛠️ Fixes and other changes`, `### 📚 Documentation`,
-`### 🧪 Tests and CI`. Sections before 0.9.4 use the older free-form style.
+`### 📚 Documentation
+
+- **The technical handbook and the hydraulic plans are the December 2026 editions.** New in them: the brine and heating circuit variants must keep the unit's own minimum water flow too, not only the heat pump's ([#107](https://github.com/mikopp/homeassistant-innova-hrds/issues/107)).
+
+### 🧪 Tests and CI`. Sections before 0.9.4 use the older free-form style.
 
 ## Unreleased
 

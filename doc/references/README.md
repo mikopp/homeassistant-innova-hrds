@@ -22,11 +22,11 @@ it.
 
 | File | What it is | Cited as |
 |------|------------|----------|
-| [HRDS+_Technisches_Handbuch_DE.pdf](HRDS+_Technisches_Handbuch_DE.pdf) | Technical handbook (German, 89 pp, Stand Sept. 2026): operating modes (§2.7), terminals (§4.4–4.5), parameter list with defaults (§5.3), control logic (§6), alarms (§7), commissioning (§8), technical data (§10). Search the `.txt`, check tables here. | `[HB n]` |
+| [HRDS+_Technisches_Handbuch_DE.pdf](HRDS+_Technisches_Handbuch_DE.pdf) | Technical handbook (German, 89 pp, Stand Dez. 2026): operating modes (§2.7), terminals (§4.4–4.5), parameter list with defaults (§5.3), control logic (§6), alarms (§7), commissioning (§8), technical data (§10). Search the `.txt`, check tables here. | `[HB n]` |
 | [HRDS+_Technisches_Handbuch_DE.txt](HRDS+_Technisches_Handbuch_DE.txt) | Full text of the handbook (`pdftotext`), for searching. Tables are flattened; check the PDF for column alignment. | `[HB n]` |
 | [HRDS+_Modbus_RTU_RS485_DE.pdf](HRDS+_Modbus_RTU_RS485_DE.pdf) | Modbus RTU/RS-485 connection and register manual (German, Stand Mai 2026). Source of every register address. | `[MB p.n]` |
 | [HRDS+_Benutzerhandbuch_DE.pdf](HRDS+_Benutzerhandbuch_DE.pdf) | End-user handbook (German, 12 pp, Stand August 2026); a subset of the technical handbook. | `[HB n]` |
-| [HRDS+_Hydraulikplaene_DE.pdf](HRDS+_Hydraulikplaene_DE.pdf) | Hydraulic plans (German, 13 pp, Stand Aug. 2026): decision tree and the integration variants 1–9 (heating/cooling circuit, brine circuit, special cases); the same variants as HB §3.8. | `[HB 3.8]` |
+| [HRDS+_Hydraulikplaene_DE.pdf](HRDS+_Hydraulikplaene_DE.pdf) | Hydraulic plans (German, 13 pp, Stand Dez. 2026): decision tree and the integration variants 1–9 (heating/cooling circuit, brine circuit, special cases); the same variants as HB §3.8. | `[HB 3.8]` |
 | [parameter-files/](parameter-files/) | hej.luft's parameter files for the HRDS+ 30 and 50, with and without display: firmware 9.3 / 9.4 and 9.2. See [`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md). | `[FW]` |
 | [HRDS_CE_Konformitaetserklaerung_Innova.pdf](HRDS_CE_Konformitaetserklaerung_Innova.pdf) | EU declaration of conformity by INNOVA S.r.l. (Storo, 20 Jan 2024) for the dehumidification units HRDS (codes DHAD…) and HRDS+ (codes DHAI…). | — |
 | [Vortice_HRDS_Libretto_IT-EN_2024.pdf](Vortice_HRDS_Libretto_IT-EN_2024.pdf), [Vortice_CNU_21607_Libretto_IT-EN_2019.pdf](Vortice_CNU_21607_Libretto_IT-EN_2019.pdf) | Vortice HRDS 30 / 50 (R) DC instruction booklet (Italian/English, 23 Feb 2024) and the manual of its CNU wall panel, code 21607 (2019). The same unit with an on/off compressor, see [the same unit under other names](../tested-setups.md#the-same-unit-under-other-names). Background only. | — |
