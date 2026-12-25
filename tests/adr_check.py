@@ -486,13 +486,14 @@ def check_topic_map(adrs: dict[str, Adr], fix: bool) -> None:
 def check_references(adrs: dict[str, Adr]) -> None:
     """Instruction files cite accepted ADRs only; every ADR cites real ones."""
     adr_files = {a.path for a in adrs.values()}
-    instruction_files = [
-        p
-        for p in ROOT.rglob("*.md")
-        if ".git" not in p.parts
-        and (p.name == "CLAUDE.md" or ".claude" in p.parts)
-        and p not in adr_files
-    ]
+    instruction_files = []
+    for path in ROOT.rglob("*.md"):
+        # Relative: the checkout itself may lie under a .claude/ directory.
+        parts = path.relative_to(ROOT).parts
+        if ".git" in parts or parts[:2] == (".claude", "worktrees"):
+            continue  # worktrees are other checkouts, checked on their own
+        if (path.name == "CLAUDE.md" or ".claude" in parts) and path not in adr_files:
+            instruction_files.append(path)
     for path in instruction_files:
         for number in ADR_REF.findall(path.read_text(encoding="utf-8")):
             adr = adrs.get(number)

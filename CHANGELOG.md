@@ -7,20 +7,35 @@ Pull requests add their entries under `## Unreleased` and never set a version;
 are cut from it (ADR-0032, style in `.claude/rules/changelog.md`). Subsections,
 in this order, empty ones left out: `### ⚠️ Breaking changes`,
 `### ✨ Highlights`, `### 🛠️ Fixes and other changes`, `### 📚 Documentation`,
-`### 🧪 Tests and CI`. Sections before 0.9.4 use the older free-form style.
+`### 📚 Documentation
+
+- **The technical handbook and the hydraulic plans are the December 2026 editions.** New in them: the brine and heating circuit variants must keep the unit's own minimum water flow too, not only the heat pump's ([#107](https://github.com/mikopp/homeassistant-innova-hrds/issues/107)).
+
+### 🧪 Tests and CI`. Sections before 0.9.4 use the older free-form style.
 
 ## Unreleased
+
+### ✨ Highlights
+
+- **The [*Water circuit check*](doc/entity-reference.md#water-circuit-check) now reports an evaporator that stays too warm while dehumidifying.** The new issue `evaporator_above_target` points to a possible cause before an alarm: the water flow may be too low, the water too warm, or the airflow too high for the unit. It only reports and changes nothing on the unit ([#110](https://github.com/mikopp/homeassistant-innova-hrds/issues/110)).
 
 ### 🛠️ Fixes and other changes
 
 - **The installer number *PE32 Maximum time below step 1* is now shown in minutes instead of seconds.** The unit has always counted it in minutes; the value itself does not change, so a unit that showed 90 s now shows 90 min ([#81](https://github.com/mikopp/homeassistant-innova-hrds/issues/81)).
 - **Ready for Home Assistant 2026.12.** Home Assistant 2026.12 turned device information into a dataclass and warns about integrations that read or change it like a dictionary (it stops working in 2027.12). On 2026.12 the integration logged such warnings at every setup; it no longer does and still works with 2026.11 ([#79](https://github.com/mikopp/homeassistant-innova-hrds/issues/79)).
+- **The installer number *Pr05 Cross-flow bypass cycle time* is now shown in minutes instead of seconds.** The handbook gives it in minutes; the value itself does not change ([#82](https://github.com/mikopp/homeassistant-innova-hrds/issues/82)).
+- **The installer number *PE16 Condenser valve switch time* now shows the right time.** It counts tenths of a second, so a unit that showed 10 s now shows 1.0 s; the unit's setting does not change. The HRDS+ does not use this parameter, so on new installations the entity is disabled by default ([#102](https://github.com/mikopp/homeassistant-innova-hrds/issues/102)).
+
+### 📚 Documentation
+
+- **The unit documentation no longer carries untested forum reports about the HRDS+ 50.** What it says about the HRDS+ 50 comes from the handbook, hej.luft's files and the vendor ([#88](https://github.com/mikopp/homeassistant-innova-hrds/issues/88)).
 
 ### 🧪 Tests and CI
 
 - **The e2e restarts stop Home Assistant through its own `homeassistant.stop` service instead of `docker stop`.** On `docker stop` the image's s6 tear-down could send SIGTERM twice; Home Assistant drops its handler after the first, so the second killed it before it wrote its registries, and `test_setup_survives_restart` failed with missing entities (nightly run of 2026-12-04). A restart that does not exit cleanly now fails at once with the container's exit code.
 - **A bug in a released version now gets a GitHub issue, closed by the PR that fixes it and linked from the release notes.** The changelog check refuses a bare `#N` in Unreleased, since GitHub links it in the release notes but not in `CHANGELOG.md`.
 - **The in-process tests install the dependency versions Home Assistant ships.** Its `package_constraints.txt` now applies to the test install; without it, pip picked `habluetooth` 10.0.1 instead of 7.2.1 and every test failed in setup.
+- **The changelog check refuses an entry or a subsection heading in the intro, and the ADR check works in a checkout under `.claude/`.** An entry pasted into the intro passed the first; the second reported false failures in a git worktree there.
 
 ---
 

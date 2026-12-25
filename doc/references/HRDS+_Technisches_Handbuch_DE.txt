@@ -1466,10 +1466,12 @@ Betriebszustand werden der Plattenwärmetauscher und das Nachheizregister in Rei
 durchströmt.
 Hinweis zum Wasserdurchsatz im Entfeuchtungsmodus:
 Der Wasserdurchsatz beeinflusst die Luftauslasstemperatur im Entfeuchtungsmodus.
-Ein begrenzter Wasserdurchsatz erzeugt die notwendige Temperaturspreizung im
-Plattenwärmetauscher und gewährleistet eine ausreichende Nachheizung der Luft. Bei
-korrekter Einstellung liegt die Luftauslasstemperatur etwa auf Raumtemperaturniveau.
-Es erfolgt somit eine reine Entfeuchtung ohne zusätzliche Abkühlung der Zuluft.
+Ein begrenzter Wasserdurchsatz erzeugt die erforderliche Temperaturspreizung im
+Plattenwärmetauscher und ermöglicht eine ausreichende Nachheizung der Luft. Bei
+korrekter Einstellung liegt die Luftauslasstemperatur leicht unter
+Raumtemperaturniveau.
+Die korrekte Einstellung des empfohlenen Mindestwasserdurchsatzes kann anhand der Verdampfertemperatur überprüft werden. Die
+Vorgehensweise ist unter Punkt 8.2 „Erstinbetriebnahme“ beschrieben.
 Eine Überhöhung des kühlen Wasserdurchsatzes kann gezielt eingesetzt werden, um auch im Entfeuchtungsmodus eine leichte Absenkung
 der Zulufttemperatur zu erreichen.
 
@@ -1528,8 +1530,11 @@ Umwälzpumpe aktiviert wird und die Wärmepumpe in den aktiven Kühlmodus wechse
 Bei Anforderung durch das HRDS+ Gerät (Entfeuchtungs-, Kühl- oder Heizbetrieb) schließt der potentialfreie Ausgang „VMC“ und gibt damit
 das Signal an die Wärmepumpe, um den Kühlbetrieb zu aktivieren und den erforderlichen Wasserdurchsatz sowie die Kühlleistung
 bereitzustellen.
-Das HRDS+ Modul wird parallel in den Hauptstrang des Wärmepumpen-Heiz-/Kühlkreises eingebunden – hydraulisch vergleichbar mit einem
-zusätzlichen Heizkreisverteiler. Berücksichtigen Sie bei der Auslegung den Druckverlust des HRDS+ Moduls gemäß Kapitel 10.3.6.
+Das HRDS+ Modul wird parallel in den Hauptstrang des Wärmepumpen-Heiz-/Kühlkreises eingebunden. Bei der Auslegung und dem
+hydraulischen Abgleich ist der Druckverlust des HRDS+ Moduls gemäß Kapitel 10.3.6 zu berücksichtigen. Ist der Druckverlust im HRDS+
+Wasserkreis höher als im parallel angeschlossenen Flächenkühlsystem, kann dies zu einer unzureichenden Durchströmung des HRDS+
+führen. In diesem Fall ist das Flächenkühlsystem hydraulisch einzudrosseln und die Pumpenleistung entsprechend anzupassen. Alternativ
+kann beispielsweise Hydraulik-Variante 2 gewählt werden.
 Im ausgeschalteten Zustand des HRDS+ verhindert das 2-Wege-Zonenventil (Pos. 11) eine Fehlzirkulation. Das Ventil öffnet bei aktiviertem
 Entfeuchtungs-, Kühl- oder Heizbetrieb des HRDS+ und gibt den Durchfluss durch das Modul frei.
 * Hinweis:
@@ -1695,10 +1700,10 @@ Seite 33
 Hydraulik Variante 6: im Solekreis – mit Zusatzpumpe, parallel zur Wärmepumpe:
 Eine weitere Möglichkeit zur Einbindung im Solekreis ist ein Anschluss parallel zur Wärmepumpe. Dies hat den Vorteil, dass sowohl die
 Flächenkühlung als auch das HRDS+ Gerät gleichmäßig mit kühler Sole versorgt werden.
-Der Durchsatz der Zusatz-Solepumpe ist bei der Inbetriebnahme so einzustellen, dass der Mindestdurchfluss der Wärmepumpe auch bei
-gleichzeitigem Betrieb beider Solepumpen jederzeit gewährleistet bleibt. Dies kann durch eine reduzierte Drehzahlstufe der Zusatzpumpe
-und/oder eine Justierung des Drosselventils (Pos. 14) erfolgen. Weitere Details zur Einstellung des Soledurchsatzes finden Sie unter Punkt
-3.8.5.
+Der Durchsatz der Zusatz-Solepumpe ist bei der Inbetriebnahme so einzustellen, dass die erforderlichen Mindestvolumenströme der
+Wärmepumpe und des HRDS+ auch bei gleichzeitigem Betrieb beider Solepumpen jederzeit gewährleistet sind.
+Die Einstellung erfolgt über die Drehzahlstufe der Zusatzpumpe und/oder das Drosselventil (Pos. 14).
+Weitere Details zur Einstellung des Soledurchsatzes finden Sie unter Punkt 3.8.5.
 Hinweise zur Anbindung im Solekreis:
 Für diese Einbindung ist die Solepumpe der WP mit konstanter Drehzahl zu betreiben. Automatische Regelungen (z.B. ΔT-Regelung) sind nicht geeignet.
 Mit dieser Variante ist eine Heizungsunterstützung über die Lüftung im Winter nicht möglich.
@@ -1729,9 +1734,10 @@ Durch die parallele Anbindung werden sowohl die Flächenkühlung als auch das HR
 zusätzliche Pumpe für das HRDS+ ist nicht erforderlich.
 Für die Ansteuerung der Solepumpe muss bei dieser Variante eine Relais-Schaltung vorgesehen werden, damit die Solepumpe unabhängig
 vom Entfeuchtungsmodul und/oder der Wärmepumpe eingeschaltet werden kann.
-Der Durchsatz der Solepumpe ist bei der Inbetriebnahme so einzustellen, dass der erforderliche Mindestdurchfluss der Wärmepumpe auch
-bei geöffnetem Entfeuchterkreis jederzeit gewährleistet ist. Hierfür kann gegebenenfalls eine höhere Drehzahlstufe der Pumpe erforderlich
-sein. Weitere Details zur Einstellung des erforderlichen Soledurchsatzes durch das Entfeuchtungsmodul finden Sie unter Punkt 3.8.5.
+Der Durchsatz der Solepumpe ist bei der Inbetriebnahme so einzustellen, dass die erforderlichen Mindestvolumenströme der Wärmepumpe
+und des HRDS+ auch bei bei geöffnetem Entfeuchterkreis jederzeit gewährleistet sind. Hierfür kann gegebenenfalls eine höhere
+Drehzahlstufe der Pumpe erforderlich sein. Weitere Details zur Einstellung des erforderlichen Soledurchsatzes durch das Entfeuchtungsmodul
+finden Sie unter Punkt 3.8.5.
 Hinweise zur Anbindung im Solekreis:
 Mit dieser Variante ist eine Heizungsunterstützung über die Lüftung im Winter nicht möglich.
 Aktive Entfeuchtung im Winter ist untersagt – Einfriergefahr der Register!
@@ -8075,7 +8081,7 @@ Kühlbetrieb Limits
 20÷40 °C
 18÷30 °C
 40÷90 %
-7÷25 °C
+10÷25 °C
 
 (1) KWL-Zuluft: 26°C, 75%rF (Anteil 50%); Raumluft: 25°C, 50%rF (Anteil 50%); Wasser-Einlasstemperatur 16°C; Nennluftdurchsatz
 (2) KWL-Zuluft: 17,5°C, 36%rF (Anteil 50%); Raumluft: 20°C, 60%rF (Anteil 50%); Wasser-Einlasstemperatur 35°C; Nennluftdurchsatz
@@ -8661,7 +8667,7 @@ hej.Luft e.U.
 Hauptstraße 36b
 7301 Deutschkreutz, Österreich
 office@hejluft.at
-Stand: Sept.2026
+Stand: Dez.2026
 
 Seite 89
 
