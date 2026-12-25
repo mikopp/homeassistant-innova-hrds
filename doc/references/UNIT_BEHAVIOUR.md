@@ -30,7 +30,7 @@ Scope rules:
 | `[HB 6.3]` | Technical handbook `HRDS+_Technisches_Handbuch_DE.pdf` (text: `.txt`), section number. The end-user handbook (`HRDS+_Benutzerhandbuch_DE.pdf`) is a word-for-word subset of HB §2.4, §5.2, §7 and §9, so it is cited as HB. |
 | `[MB p.7]` | Modbus manual `HRDS+_Modbus_RTU_RS485_DE.pdf`, page. |
 | [`V#76`][V#76] | Statement by the vendor side (user ID `Murphy08`; other IDs need the owner's confirmation, ADR-0027) on energiesparhaus.at: post number, linked to the post. Most are in the thread [HRDS+](https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636); the post table in §13 names the thread of the others. |
-| `[WEB dwf-hrds-details]` | hej.luft's website, page `https://www.hejluft.at/<name>`. |
+| [hejluft.at/dwf-hrds-details](https://www.hejluft.at/dwf-hrds-details) | A page of hej.luft's website, linked. |
 | `[VC]` | Confirmed by the vendor (hej.luft), November 2026. |
 | `[FW]` | Parameter files and update guide provided by hej.luft. The parameter files and what they contain: [`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md). |
 | `[F#79]` | Field report by another user in the same threads (not verified here): post number. |
@@ -219,7 +219,7 @@ integration has been used in are in [`doc/tested-setups.md`](../tested-setups.md
 * Too little water makes itself worse: the condenser cannot get rid of the
   heat, the evaporator misses its setpoint, the compressor raises its output
   and adds more heat, until the unit shuts off on high pressure
-  [WEB dwf-hrds-details]. Supply air warmer than the air entering the unit while
+  ([hejluft.at/dwf-hrds-details](https://www.hejluft.at/dwf-hrds-details)). Supply air warmer than the air entering the unit while
   dehumidifying means the flow is already too low [V#358].
 
 Hydraulic installations [HB 3.8.6–3.8.8]:
@@ -885,7 +885,7 @@ refrigerant circuit works on MVHR flow alone follows from the design
   compressor via AL11 [HB 6.3].
 * The minimum airflow is set by icing of the evaporator, not by the condenser,
   which is cooled by water. Icing only comes at very low airflow, because the
-  compressor can reduce its output far [WEB dwf-hrds-details; [V#341]].
+  compressor can reduce its output far ([hejluft.at/dwf-hrds-details](https://www.hejluft.at/dwf-hrds-details); [V#341]).
 * Commissioning check: after at least 10 minutes of compressor operation in
   DEU the evaporator should settle at 5.0–7.0 °C. If it stays above, the
   water/brine flow is too low, the water/brine too warm, or the airflow too

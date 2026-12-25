@@ -19,7 +19,7 @@ paths:
   `CLAUDE.md`); other files link to it and MUST NOT restate it.
 - `doc/references/UNIT_BEHAVIOUR.md` MUST describe only the unit, never the
   integration, and tag every statement: `[HB 6.3]`, `[MB p.7]`, `[T7]`,
-  `[WEB page]` (vendor's website), `[INFERRED]`, or for a forum post its
+  `[INFERRED]`, a link to the page of the vendor's website, or for a forum post its
   number: `[V#76]` (vendor), `[F#79]` (field report). A `V` tag MUST link to the
   post itself; its address is listed at the end of the file. One number MUST NOT
   stand for posts of two threads.
