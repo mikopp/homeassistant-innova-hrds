@@ -125,10 +125,10 @@ async def test_pu11_is_limited_to_the_vendor_range(hass, sim, clock):
 @pytest.mark.parametrize(
     ("key", "address", "scale", "low", "high", "refused", "accepted"),
     [
-        # The compressor's start speed and design limit; 50, 55, 62 and 68 % are
+        # The vendor's range up to the design limit; 50, 55, 62 and 68 % are
         # the values units ship with.
         *(
-            (key, address, 100, 45.2, 69.5, (0, 45.1, 69.6, 100), (50, 55, 62, 68))
+            (key, address, 100, 46, 69.5, (0, 45.9, 69.6, 100), (50, 55, 62, 68))
             for key, address in (("inst_pe07", 1669), ("inst_pe22", 1871))
         ),
         # The vendor's range for the lower limit; 20 % is the shipped value.

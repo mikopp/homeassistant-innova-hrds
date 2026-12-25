@@ -720,7 +720,7 @@ function 19 or 20) [MB p.20], [PF26](#pf26) ([1637](#reg-1637), run-on). Behavio
 | `0x0682` | 1666 | <a id="pe04"></a><a id="reg-1666"></a>`PE04_TminFanCmp` | R/W | ×1 | 0…999 s | Delay fan start to compressor start |
 | `0x0683` | 1667 | <a id="pe05"></a><a id="reg-1667"></a>`PE05_Enable_SecuBypass` | R/W | ×1 | 0…1 | Compressor safety-time bypass |
 | `0x0684` | 1668 | <a id="pe06"></a><a id="reg-1668"></a>`PE06_CmpMod_MinPerc` | R/W | ×0.01 | 0…100 % | Compressor min output (dehumidify) (vendor advice: 20 to 40 %) |
-| `0x0685` | 1669 | <a id="pe07"></a><a id="reg-1669"></a>`PE07_CmpMod_MaxPerc` | R/W | ×0.01 | 0…100 % | Compressor max output (dehumidify) (vendor advice: 45.2 to 69.5 %) |
+| `0x0685` | 1669 | <a id="pe07"></a><a id="reg-1669"></a>`PE07_CmpMod_MaxPerc` | R/W | ×0.01 | 0…100 % | Compressor max output (dehumidify) (vendor advice: 46 to 69.5 %) |
 | `0x0686` | 1670 | <a id="pe08"></a><a id="reg-1670"></a>`PE08_PercIncDec_CmpMod` | R/W | ×0.01 | 1…100 % | Compressor output step |
 | `0x0687` | 1671 | <a id="pe09"></a><a id="reg-1671"></a>`PE09_TimeIncDec_CmpMod` | R/W | ×1 | 1…100 s | Compressor output step interval |
 | `0x0688` | 1672 | <a id="reg-1672"></a><a id="pe10"></a>`PE10_DefrostTimeout` | R/W | ×1 | 1…99 h | Defrost interval |
@@ -735,7 +735,7 @@ function 19 or 20) [MB p.20], [PF26](#pf26) ([1637](#reg-1637), run-on). Behavio
 | `0x0691` | 1681 | <a id="reg-1681"></a><a id="pe19"></a>`PE19_IncDecPerc_HPprealarm` | R/W | ×0.01 | 0…100 % | Compressor step at high-pressure pre-alarm |
 | `0x0692` | 1682 | <a id="reg-1682"></a><a id="pe20"></a>`PE20_TimeIncDec_HPprealarm` | R/W | ×1 | 1…999 s | Step interval at high-pressure pre-alarm |
 | `0x073B` | 1851 | <a id="pe21"></a><a id="reg-1851"></a>`PE21_MinPerc_CmpIntegration` | R/W | ×0.01 | 0…100 % | Compressor min output (integration) (vendor advice: 20 to 40 %) |
-| `0x074F` | 1871 | <a id="pe22"></a><a id="reg-1871"></a>`PE22_MaxPerc_CmpIntegration` | R/W | ×0.01 | 0…100 % | Compressor max output (integration) (vendor advice: 45.2 to 69.5 %) |
+| `0x074F` | 1871 | <a id="pe22"></a><a id="reg-1871"></a>`PE22_MaxPerc_CmpIntegration` | R/W | ×0.01 | 0…100 % | Compressor max output (integration) (vendor advice: 46 to 69.5 %) |
 | `0x0750` | 1872 | <a id="reg-1872"></a><a id="pe23"></a>`PE23_CmpMod_DiffIntegration` | R/W | ×0.1 | 0.1…36.0 | Modulating compressor integration differential |
 | `0x0757` | 1879 | <a id="pe24"></a><a id="reg-1879"></a>`PE24_RampSpeed_RPS` | R/W | ×0.1 | 0…20 rps | Compressor speed ramp |
 | `0x0758` | 1880 | <a id="pe25"></a><a id="reg-1880"></a>`PE25_RampSpeedAlarmOFF_RPS` | R/W | ×0.1 | 0…20 rps | Compressor ramp-down on alarm or off |
