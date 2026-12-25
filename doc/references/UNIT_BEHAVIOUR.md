@@ -30,7 +30,7 @@ Scope rules:
 | `[HB 6.3]` | Technical handbook `HRDS+_Technisches_Handbuch_DE.pdf` (text: `.txt`), section number. The end-user handbook (`HRDS+_Benutzerhandbuch_DE.pdf`) is a word-for-word subset of HB §2.4, §5.2, §7 and §9, so it is cited as HB. |
 | `[MB p.7]` | Modbus manual `HRDS+_Modbus_RTU_RS485_DE.pdf`, page. |
 | `[V#76]` | Statement by the vendor side (user Murphy08) in the energiesparhaus.at HRDS+ forum thread, post number. |
-| `[V79219#358]` | The same user in another energiesparhaus.at thread: thread number, post number. |
+| `[V79219#358]` | The same user in another energiesparhaus.at thread: thread number, post number. Thread 79219: [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219). |
 | `[WEB dwf-hrds-details]` | hej.luft's website, page `https://www.hejluft.at/<name>`. |
 | `[VC]` | Confirmed by the vendor (hej.luft), November 2026. |
 | `[FW]` | Parameter files and update guide provided by hej.luft. The parameter files and what they contain: [`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md). |
@@ -212,7 +212,6 @@ integration has been used in are in [`doc/tested-setups.md`](../tested-setups.md
 * The internal valve never shuts the water off: water can flow through the unit
   in every operating state, and only in cooling mode does it bypass the register
   in the airflow. Closing the circuit takes an external valve [V#186].
-
 * Too little water makes itself worse: the condenser cannot get rid of the
   heat, the evaporator misses its setpoint, the compressor raises its output
   and adds more heat, until the unit shuts off on high pressure
@@ -1061,8 +1060,7 @@ configuration, the HRDS+ 50 and non-`R` units. The test
 plans are in [`plans/todo.md`](../../plans/todo.md). When a test is done, add a
 `T` row here and replace the `[INFERRED]` tag where it applies.
 
-Third-party field reports (energiesparhaus.at HRDS+ thread; `V79219` is the
-thread [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219_18)):
+Third-party field reports (energiesparhaus.at HRDS+ thread):
 
 | # | Who | What |
 |---|-----|------|
