@@ -676,7 +676,6 @@ Observations and consequences:
 * Display manual control works while no time programs are enabled ([PH03](MODBUS_REGISTERS.md#ph03))
   and a DEU request, or an INT request with [PF31](MODBUS_REGISTERS.md#pf31) ≠ 0, is active [HB 6.2]. [PF31](MODBUS_REGISTERS.md#pf31) = 0: INT fan follows the
   room temperature ([PF12](MODBUS_REGISTERS.md#pf12), [PF13](MODBUS_REGISTERS.md#pf13)) [HB 5.3 PF31].
-* One user could not get the fan below 30 % [F#77].
 * [PF07](MODBUS_REGISTERS.md#pf07)..[PF08](MODBUS_REGISTERS.md#pf08) ("VMC" band) bounds the post-run speed [PF26](MODBUS_REGISTERS.md#pf26) [HB 5.3 PF26] and is
   the range of the time-band setpoints [FSC](MODBUS_REGISTERS.md#fsc)/[FSE](MODBUS_REGISTERS.md#fse)/[FSN](MODBUS_REGISTERS.md#fsn) [HB 5.3]. The HRDS+ has
   no ventilation-only mode with its fan [HB 2.7].
@@ -735,15 +734,9 @@ Observations and consequences:
 * When the fan started, the MVHR's constant-flow supply dropped from 163 to
   115 m³/h for about a minute and then recovered [T18]: the running
   recirculation fan changes the pressure in the MVHR supply duct.
-* Field reports (unofficial, not tried here) [F#77–#79, #93]:
-  * Disabling the fan output (AO4) or the damper output (DO1) stops the
-    compressor from starting.
-  * Fan output moved to the spare AO3 ([HC03](MODBUS_REGISTERS.md#hc03) = 1, [HC04](MODBUS_REGISTERS.md#hc04) = 0) plus damper
-    relay inverted ([HD01](MODBUS_REGISTERS.md#hd01) 10 → 9, NO → NC): an HRDS+ 50 ran on MVHR supply air
-    alone at 368 m³/h with about 1.7 l/h of condensate. The inverted damper is
-    then **open in standby** [INFERRED from the NO/NC meaning].
-  * After moving the fan output, the controller reports a fan that is not
-    turning (`outAO_SupplyFan`, `SupplyFan_Status`) [INFERRED].
+* Relay DO1 can be allocated to the recirculation damper as NO
+  ([HD01](MODBUS_REGISTERS.md#hd01) = 10) or NC (9) [HB 5.3]; with NC the damper would be open in
+  standby [INFERRED].
 * With the damper open and the fan slow or stopped, the recirculation inlet is
   connected to the supply chamber; if the inlet is teed into the MVHR extract
   duct, supply air short-circuits into the extract [INFERRED from HB 3.7.1
@@ -980,15 +973,13 @@ configuration, the HRDS+ 50 and non-`R` units. The test
 plans are in [`plans/todo.md`](../../plans/todo.md). When a test is done, add a
 `T` row here and replace the `[INFERRED]` tag where it applies.
 
-Third-party field reports (energiesparhaus.at HRDS+ thread):
+Vendor posts (energiesparhaus.at HRDS+ thread):
 
 | # | Who | What |
 |---|-----|------|
 | V#44 | vendor side, 2025-12-04 | "Immer wenn der Kompressor läuft, ist auch der Umluftbetrieb aktiv." |
 | V#76 | vendor side, 2026-05-08 | Dehumidification strictly coupled to recirculation; start order water valve, damper and VMC output, fan after a delay, then compressor |
 | V#78 | vendor side, 2026-05-08 | Fan 0 "bringt ja nichts, weil die Klappe dann trotzdem aufgeht"; unsure whether [HD01](MODBUS_REGISTERS.md#hd01) = 0 works without a restart |
-| F#77–#79 | user manuon, 2026-05 | Fan not below 30 %; AO4 or DO1 disabled → no compressor start; [HD01](MODBUS_REGISTERS.md#hd01) NO → NC inverts the damper |
-| F#93 | user manuon, 2026-05 | AO3 fan reassignment + [HD01](MODBUS_REGISTERS.md#hd01) NC on an HRDS+ 50: MVHR supply only, 368 m³/h, about 1.7 l/h condensate |
 
 ---
 

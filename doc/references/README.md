@@ -40,8 +40,8 @@ the edition (Stand) instead. The Vortice and VMC Group manuals come from
 and [vmcgroup.it/download](https://www.vmcgroup.it/download). Online EVCO controller manuals do not match the
 Innova firmware of the unit and are not used.
 
-The vendor's and other users' statements from the energiesparhaus.at HRDS+
-forum thread are quoted with their post numbers in
+The vendor's statements from the energiesparhaus.at HRDS+ forum thread are
+quoted with their post numbers in
 [`UNIT_BEHAVIOUR.md` §13](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware).
 
 ## Who makes and sells the unit
