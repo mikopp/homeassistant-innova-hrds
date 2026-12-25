@@ -131,8 +131,6 @@ async def test_pu11_is_limited_to_the_vendor_range(hass, sim, clock):
             (key, address, 100, 45.2, 69.5, (0, 45.1, 69.6, 100), (50, 55, 62, 68))
             for key, address in (("inst_pe07", 1669), ("inst_pe22", 1871))
         ),
-        # The speed 100 % stands for.
-        ("inst_pe27", 1882, 1, 0, 115, (116, 200), ()),
     ],
 )
 async def test_compressor_speed_is_limited_to_the_vendor_range(
@@ -157,7 +155,6 @@ async def test_compressor_speed_is_limited_to_the_vendor_range(
     [
         ("inst_pe07", 1669, 10000, 100),
         ("inst_pe22", 1871, 2000, 20),
-        ("inst_pe27", 1882, 200, 200),
     ],
 )
 async def test_compressor_value_outside_the_range_is_shown_as_read(

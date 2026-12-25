@@ -7,10 +7,7 @@ pressures and rps are x0.1, fan/compressor/damper percentages x0.01, times and
 codes x1. Where the vendor gives a tighter safe limit than the controller,
 the row uses it: PU11 from 5 to 12 °C (the controller accepts 0 to 68); PE07
 and PE22 from 45.2 to 69.5 % (0 to 100), the compressor's start speed and its
-design limit. PE27, the speed 100 % stands for, stops at 115 rps (200): that is
-the integration's own safety limit, not the vendor's. 115 is the vendor's
-reference value, and a higher one would raise the speed behind every
-percentage. The vendor names no lower limit for it, so the controller's stays.
+design limit.
 
 Parameters that already have an entity of their own (setup or configuration)
 are not repeated here. Registers above 1900 (PT05-PT11 test relays, display
@@ -120,7 +117,7 @@ INSTALLER_PARAMS: list[tuple] = [
     ("PE24", 1879, "n", T, 0, 20, "rps", "PE24 Compressor speed ramp", "PE24 Drehzahl-Änderungsrate Kompressor", True),
     ("PE25", 1880, "n", T, 0, 20, "rps", "PE25 Compressor ramp-down on alarm or off", "PE25 Absenkrate bei Alarm oder Abschaltung", True),
     ("PE26", 1881, "n", T, 0, 20, "rps", "PE26 Ramp to and from minimum step", "PE26 Rampe bis zur Mindeststufe", True),
-    ("PE27", 1882, "n", 1, 0, 115, "rps", "PE27 Compressor max speed", "PE27 Max. Drehzahl Kompressor", True),
+    ("PE27", 1882, "n", 1, 0, 200, "rps", "PE27 Compressor max speed", "PE27 Max. Drehzahl Kompressor", True),
     ("PE28", 1883, "n", 1, 0, 200, "rps", "PE28 Compressor step 1 speed", "PE28 Drehzahl Kompressorstufe 1", True),
     ("PE30", 1885, "n", 1, 0, 255, "s", "PE30 Minimum time at step 1", "PE30 Mindestlaufzeit Stufe 1", True),
     ("PE31", 1886, "n", 1, 0, 255, "s", "PE31 Minimum time at step 2", "PE31 Mindestlaufzeit Stufe 2", True),
