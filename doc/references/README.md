@@ -100,11 +100,11 @@ R410A 0.44 kg, maximum water pressure 10 bar and maximum refrigerant pressure
 42 bar.
 
 ³ Handbook of December 2026 [HB 10]. The vendor's post of June 2026 gives
-7–25 °C [V83636#126]. The owner chose the handbook's range on 2026-12-25, as the
+7–25 °C [V#126]. The owner chose the handbook's range on 2026-12-25, as the
 safer one. The recommended water flow is in
 [UNIT_BEHAVIOUR §2.2](UNIT_BEHAVIOUR.md#22-water-path).
 
-Both sizes use the same compressor, limited differently by parameters [V83636#1].
+Both sizes use the same compressor, limited differently by parameters [V#1].
 
 The handbook table prints the pressure drop as kPa; its curve (§10.3.1, p.83)
 shows about 31 Pa at 300 m³/h and 38 Pa at 500 m³/h, so the unit is Pa.
@@ -132,7 +132,7 @@ conditions):
 
 ### Measured power draw (HRDS+ 30)
 
-The vendor's measurements, dated 2025-06-08 [V83636#74]. Standby: 3.5–4.0 W.
+The vendor's measurements, dated 2025-06-08 [V#74]. Standby: 3.5–4.0 W.
 
 | Fan output | Fan, including electronics |
 |-----------:|---------------------------:|
@@ -184,6 +184,6 @@ available-pressure curves, p.81). For better accuracy, fit a line through two
 known balanced flows from the MVHR commissioning report. Treat the result as
 indicative, not metered.
 
-[V83636#1]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_1#894751
-[V83636#74]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#927145
-[V83636#126]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_7#931665
+[V#1]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_1#894751
+[V#74]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#927145
+[V#126]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_7#931665

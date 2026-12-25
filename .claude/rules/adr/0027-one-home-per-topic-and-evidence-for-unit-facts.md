@@ -19,9 +19,10 @@ paths:
   `CLAUDE.md`); other files link to it and MUST NOT restate it.
 - `doc/references/UNIT_BEHAVIOUR.md` MUST describe only the unit, never the
   integration, and tag every statement: `[HB 6.3]`, `[MB p.7]`, `[T7]`,
-  `[WEB page]` (vendor's website), `[INFERRED]`, or for a forum post, thread and
-  post number: `[V83636#76]` (vendor), `[F83636#79]` (field report). A `V` tag
-  MUST link to the post itself; its address is listed at the end of the file.
+  `[WEB page]` (vendor's website), `[INFERRED]`, or for a forum post its
+  number: `[V#76]` (vendor), `[F#79]` (field report). A `V` tag MUST link to the
+  post itself; its address is listed at the end of the file. One number MUST NOT
+  stand for posts of two threads.
 - A post counts as a vendor post only from a user ID listed here:
   `Murphy08` on energiesparhaus.at. For any other forum or ID, the repository
   owner MUST confirm the ID first, and it is added here. Until then the post

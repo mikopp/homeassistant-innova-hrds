@@ -34,7 +34,7 @@ connects. A wrong IP or a wrong unit id behind a shared RS-485 gateway would
 write them into another device. The reference unit reports `EVCO` /
 `EPB9ORSINDEU` / `V01.00.09.02`; other variants are unconfirmed
 (`plans/todo.md`). At least three firmware states are in the field (vendor,
-[V83636#68](https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#926662)), so the revision is shown where users see it
+[V#68](https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#926662)), so the revision is shown where users see it
 and can report it.
 
 ## Consequences

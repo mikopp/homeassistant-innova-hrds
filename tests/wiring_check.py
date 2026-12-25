@@ -354,19 +354,25 @@ def check_entity_reference(const) -> None:
     )
 
 
+VENDOR_POST_LINK = re.compile(
+    r"^\[(V#\d+)\]: (https://www\.energiesparhaus\.at/[^\s#]+/\d+_\d+#\d+)$", re.M
+)
+
+
 def vendor_post_problems(text: str) -> list[str]:
-    """Vendor post tags of a page that are malformed or do not link to the post."""
-    link = r"^\[(V(\d+)#\d+)\]: https://www\.energiesparhaus\.at/[^\s#]+/\2_\d+#\d+$"
-    linked = {match[1] for match in re.finditer(link, text, re.M)}
-    body = re.sub(r"^\[V\d*#\d+\]: .*$", "", text, flags=re.M)
-    problems = [
-        f"{tag} is not [V<thread>#<post>]"
-        for tag in re.findall(r"(?<![\[`\w])V\d*#\d+|\[V#\d+", body)
+    """Vendor post tags of a page that do not link to the post."""
+    linked = {tag for tag, _ in VENDOR_POST_LINK.findall(text)}
+    body = re.sub(r"^\[V#\d+\]: .*$", "", text, flags=re.M)
+    used = set(re.findall(r"\[(V#\d+)\]", body))
+    return [
+        *(
+            f"{tag} is not in brackets"
+            for tag in re.findall(r"(?<![\[`\w])V#\d+", body)
+        ),
+        *(f"{tag} is not [V#<post>]" for tag in re.findall(r"\bV\d+#\d+", body)),
+        *(f"{tag} has no link to the post" for tag in sorted(used - linked)),
+        *(f"{tag} is linked but not cited" for tag in sorted(linked - used)),
     ]
-    used = set(re.findall(r"\[(V\d+#\d+)\]", body))
-    problems += [f"{tag} has no link to the post" for tag in sorted(used - linked)]
-    problems += [f"{tag} is linked but not cited" for tag in sorted(linked - used)]
-    return problems
 
 
 def check_vendor_posts() -> None:
@@ -374,24 +380,25 @@ def check_vendor_posts() -> None:
     print("== vendor posts are linked ==")
     behaviour = (ROOT / "doc/references/UNIT_BEHAVIOUR.md").read_text("utf-8")
     listed = set(
-        re.findall(r"^\| \[(V\d+#\d+)\] \| [^|]*\d{4}-\d\d-\d\d \|", behaviour, re.M)
+        re.findall(r"^\| \[(V#\d+)\] \| [^|]*\d{4}-\d\d-\d\d[^|]*\|", behaviour, re.M)
     )
+    targets: dict[str, str] = {}
     for path in sorted(
         [*ROOT.glob("doc/**/*.md"), *ROOT.glob("plans/*.md"), *ROOT.glob("README*.md")]
     ):
-        if "adr" in path.relative_to(ROOT).parts:
-            continue
         text = path.read_text("utf-8")
+        if "adr" in path.relative_to(ROOT).parts or not re.search(r"\bV\d*#\d", text):
+            continue
         problems = vendor_post_problems(text)
-        problems += [
-            f"{tag} has no dated row in UNIT_BEHAVIOUR.md §13"
-            for tag in sorted(set(re.findall(r"\[(V\d+#\d+)\]", text)) - listed)
-        ]
-        if problems or re.search(r"\[V\d+#", text):
-            check(
-                not problems,
-                f"{path.relative_to(ROOT)}: vendor posts {problems or 'linked'}",
-            )
+        for tag, url in VENDOR_POST_LINK.findall(text):
+            if tag not in listed:
+                problems.append(f"{tag} has no dated row in UNIT_BEHAVIOUR.md §13")
+            if targets.setdefault(tag, url) != url:
+                problems.append(f"{tag} stands for two posts")
+        check(
+            not problems,
+            f"{path.relative_to(ROOT)}: vendor posts {problems or 'linked'}",
+        )
 
 
 def entity_slug(name: str) -> str:
