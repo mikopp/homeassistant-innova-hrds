@@ -6,14 +6,14 @@ Pull requests add their entries under `## Unreleased` and never set a version;
 `scripts/release.py` turns it into the release heading, and the release notes
 are cut from it (ADR-0032, style in `.claude/rules/changelog.md`). Subsections,
 in this order, empty ones left out: `### ⚠️ Breaking changes`,
-`### ✨ Highlights`, `### 🛠️ Fixes and other changes`, `### 🛠️ Fixes and other changes
-
-- **Ready for Home Assistant 2026.12.** Home Assistant 2026.12 turned device information into a dataclass and warns about integrations that read or change it like a dictionary (it stops working in 2027.12). On 2026.12 the integration logged such warnings at every setup; it no longer does and still works with 2026.11 ([#79](https://github.com/mikopp/homeassistant-innova-hrds/issues/79)).
-
-### 📚 Documentation`,
+`### ✨ Highlights`, `### 🛠️ Fixes and other changes`, `### 📚 Documentation`,
 `### 🧪 Tests and CI`. Sections before 0.9.4 use the older free-form style.
 
 ## Unreleased
+
+### 🛠️ Fixes and other changes
+
+- **Ready for Home Assistant 2026.12.** Home Assistant 2026.12 turned device information into a dataclass and warns about integrations that read or change it like a dictionary (it stops working in 2027.12). On 2026.12 the integration logged such warnings at every setup; it no longer does and still works with 2026.11 ([#79](https://github.com/mikopp/homeassistant-innova-hrds/issues/79)).
 
 ### 📚 Documentation
 
