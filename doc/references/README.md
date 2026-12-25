@@ -82,6 +82,8 @@ From the technical handbook §10, p.80 ("Leistungsdaten Luftaufbereitung" /
 | Usable dehumidification capacity ¹ | 56 L/24h | 89 L/24h |
 | Total cooling capacity ¹ | 2.59 kW | 3.95 kW |
 | Compressor frequency range | 23–63 Hz | 23–78 Hz |
+| Water flow temperature, cooling mode ³ | 7–25 °C | 7–25 °C |
+| Water flow temperature, heating mode | 25–35 °C | 25–35 °C |
 | Max. current for sizing the supply | 6.0 A ² | 7.5 A |
 | **Max. electrical power (operating)** | **800 W** | **1110 W** |
 | — compressor max. | 690 W | 950 W |
@@ -96,6 +98,11 @@ From the technical handbook §10, p.80 ("Leistungsdaten Luftaufbereitung" /
 supply for the plate value. The plate also gives 230 V / 50 Hz, 300 m³/h,
 R410A 0.44 kg, maximum water pressure 10 bar and maximum refrigerant pressure
 42 bar.
+
+³ The vendor gives the same range for dehumidifying [V#126]. The recommended
+water flow is in [UNIT_BEHAVIOUR §2.2](UNIT_BEHAVIOUR.md#22-water-path).
+
+Both sizes use the same compressor, limited differently by parameters [V#1].
 
 The handbook table prints the pressure drop as kPa; its curve (§10.3.1, p.83)
 shows about 31 Pa at 300 m³/h and 38 Pa at 500 m³/h, so the unit is Pa.
@@ -120,6 +127,33 @@ conditions):
 | 300 m³/h | 54.4 L/d | 62.4 L/d |
 | 400 m³/h | — | 81.1 L/d |
 | 500 m³/h | — | 83.2 L/d |
+
+### Measured power draw (HRDS+ 30)
+
+The vendor's measurements, dated 2025-06-08 [V#74]. Standby: 3.5–4.0 W.
+
+| Fan output | Fan, including electronics |
+|-----------:|---------------------------:|
+| 30 % | 15.5 W |
+| 40 % | 20 W |
+| 50 % | 29 W |
+| 57 % | 36.5 W |
+| 60 % | 41.5 W |
+| 70 % | 64 W |
+| 80 % | 94 W |
+| 85 % | 110 W |
+
+| Compressor output | Compressor, without the fan |
+|------------------:|----------------------------:|
+| 20 % | 87.5 W |
+| 23 % | 98.5 W |
+| 31 % | 203.5 W |
+| 35 % | 258.5 W |
+| 40 % | 341.5 W |
+| 45 % | 438.5 W |
+| 50 % | 536.5 W |
+| 51 % | 561.5 W |
+| 52 % | 583.5 W |
 
 ## Translating fan speed to airflow
 

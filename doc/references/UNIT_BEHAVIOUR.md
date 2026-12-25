@@ -171,6 +171,8 @@ integration has been used in are in [`doc/tested-setups.md`](../tested-setups.md
    * A home automation can do this today by writing [PU11](MODBUS_REGISTERS.md#pu11) when the request
      changes. Keep it between 5 °C and 12 °C, so the compressor is not
      brought into unpleasant operating conditions [VC].
+   * The compressor data sheet gives −15 to +12 °C as the standard evaporating
+     temperature; the vendor says not to set the setpoint above 12 °C [V#106].
 4. Refrigerant: R410A, hermetically sealed [HB 2.6.3].
 
 ### 2.2 Water path
@@ -192,6 +194,22 @@ integration has been used in are in [`doc/tested-setups.md`](../tested-setups.md
 * Water flow: 1.5–3.0 l/min (30) / 2.5–4.0 l/min (50) at 16 °C inlet, set
   with the internal valve open; more flow lowers the DEU supply temperature
   [HB 3.8.5].
+* The vendor's guide values:
+  * Dehumidifying: 1.5–2.0 l/min is usually enough [V#118], with supply-only
+    operation or cold water such as brine [V#160]. The handbook's minimum for
+    the 50 is higher [HB 3.8.5].
+  * With recirculation and 20–21 °C water: about 2.5–3.0 l/min, more if the air
+    is also to be cooled [V#160].
+  * For additional cooling: about 4.0–5.0 l/min [V#118], above the handbook's
+    maximum for both sizes [HB 3.8.5].
+* The pressure drop rises steeply with the flow: about 4–7 kPa at 1.5–2.0 l/min
+  and 11–17 kPa at 2.5–3.0 l/min (curve of the HRDS+ 30) [V#160]. It is higher
+  than that of an underfloor-heating or concrete-core circuit, so a plain branch
+  off the manifold very likely gets too little flow [V#149]; for the low range
+  one can be enough, depending on how the circuits are laid out [V#160].
+* The internal valve never shuts the water off: water can flow through the unit
+  in every operating state, and only in cooling mode does it bypass the register
+  in the airflow. Closing the circuit takes an external valve [V#186].
 
 Hydraulic installations [HB 3.8.6–3.8.8]:
 
@@ -202,6 +220,20 @@ Hydraulic installations [HB 3.8.6–3.8.8]:
 | 6b: brine circuit, in parallel, for heat pumps with an external 230 V on/off brine pump | brine | No extra pump: a relay lets the `PM` output or the heat pump switch the brine pump; the pump flow must keep the heat pump's minimum flow with the module's branch open. Same three winter notes [HB 3.8.7]. |
 | separate ground loop | brine | Fully independent; same three winter notes [HB 3.8.8]. |
 | several (see the variant) | — | Where the module relies on the heat pump's own circulation or brine pump, that pump must run at a constant speed; ΔT or other automatic pump control does not suit it [HB 3.8.6, 3.8.7]. |
+
+The vendor on these connections:
+
+* On a heating/cooling circuit, dehumidifying does not work while the heat pump
+  heats or makes hot water: the unit sooner or later shuts off with a
+  high-pressure alarm [V#130].
+* For brine, the parallel branch with its own pump is the "safest" connection,
+  with the fewest problems from brine temperature or heat-pump pump control
+  [V#172]. Both pumps running together is usually no problem [V#162]; on the
+  reference unit it cost the unit its flow (§11.4) [T38].
+* Series connection in the heating circuit with the unit's own pump (variant 2):
+  fit at least a gravity brake as non-return valve 12, better a spring-loaded
+  check valve, so that no water flows through the branch while its pump is off
+  [V#191].
 
 ### 2.3 Terminals (inputs and outputs)
 
@@ -214,7 +246,7 @@ Hydraulic installations [HB 3.8.6–3.8.8]:
 | `FAN+`/`FAN−` | input 0–10 V | Fan speed request, linear across the active mode's band (0 V = band minimum, 10 V = band maximum); the higher of 0–10 V and display wins; > 10 V disables the signal. | [HB 4.5] |
 | `V3V` | output 230 V | External 2-point valve; opens on a request; anti-stagnation pulses. | [HB 4.5, 6.4] |
 | `PM` | output 230 V | Pump; **always switched together with V3V**. | [HB 4.5] |
-| `VMC` | potential-free | Closed on every DEU or INT request, opens when the request ends. For the MVHR speed or the heat pump's cooling mode. | [HB 2.7, 4.5] |
+| `VMC` | potential-free | Closed on every DEU or INT request, opens when the request ends. For the MVHR speed or the heat pump's cooling mode. It is output DO3 (relay K3), allocated as a second recirculation-damper output ([HD03](MODBUS_REGISTERS.md#hd03) = 10). By the vendor's sequence it opens together with the damper, after the valve run-on [Pb01](MODBUS_REGISTERS.md#pb01): **the sources differ** on the moment. | [HB 2.7, 4.5, 5.3; FW; V#68, V#76] |
 | `ALL` | potential-free | Closed while at least one alarm is active. | [HB 4.5] |
 | `RS+`/`RS−` | Modbus RTU | Address, baud, parity, stop bits only settable at the display or service software; power-cycle after a change. | [MB p.5, p.11] |
 | `12 0 C+ D−` | CAN | CNU2 display (A+/B− for the older CNU). | [HB 4.5, 4.6] |
@@ -234,6 +266,11 @@ optional expansion board ([PG05](MODBUS_REGISTERS.md#pg05) "Enable expansion", f
 [HB 5.3]. The allocation range is 0–60 for AI1 to AI3, 0–52 for AI4 to AI7 and
 0–46 for the digital inputs; the digital functions are 1–44, the probe and
 potentiometer functions 45–62 [HB 5.3, input functions].
+
+The analog outputs AO2 and AO3 are unallocated ([HC02](MODBUS_REGISTERS.md#hc02) = [HC03](MODBUS_REGISTERS.md#hc03) = 0)
+[HB 5.3; FW]. The vendor expects that they could be allocated as an external air
+damper 0–10 V and a return fan 0–10 V, with the values given over Modbus, but
+has not tested it [V#60].
 
 ---
 
@@ -258,6 +295,10 @@ terminals and Modbus [HB 2.2, 5.1]. How they combine:
   `off_by_display`; the first Modbus ON switched it on at once [T7]. A later
   Modbus OFF reads `off_by_bms` [T14]. The Modbus on/off state is kept across
   a power cycle [T30].
+* [PH01](MODBUS_REGISTERS.md#ph01) = 0 only stops the display from switching the unit off: a fitted
+  display still raises its automatic requests. Stopping those takes setpoints
+  that raise none, or [HA00](MODBUS_REGISTERS.md#ha00) = 0 (register [1803](MODBUS_REGISTERS.md#reg-1803)), which switches its
+  temperature and humidity sensors off [V#136].
 * OFF: the unit reacts to no request; Modbus and monitoring stay active
   [HB 2.7].
 
@@ -300,9 +341,8 @@ Each request is the **OR** of its sources; any one raises it [HB 6.1]:
 | INT | Summer: room T > [SEtC](MODBUS_REGISTERS.md#setc) + [PF12](MODBUS_REGISTERS.md#pf12) → on, < [SEtC](MODBUS_REGISTERS.md#setc) − [PF12](MODBUS_REGISTERS.md#pf12) → off. Winter: room T < [SEtH](MODBUS_REGISTERS.md#seth) − [PF12](MODBUS_REGISTERS.md#pf12) → on, > [SEtH](MODBUS_REGISTERS.md#seth) + [PF12](MODBUS_REGISTERS.md#pf12) → off [HB 6.1.2] | `INT` contact [HB 6.1.2] | `Status_Integ_byBMS` with [PH27](MODBUS_REGISTERS.md#ph27) = 1 [HB 6.1.2] | — |
 
 * [PG02](MODBUS_REGISTERS.md#pg02) = 0 disables INT in both seasons [HB 6.1.3].
-* The automatic requests cannot be cleared over Modbus; only switching the
-  unit off stops them [INFERRED from HB 6.1: no Modbus point disables the
-  automatic logic].
+* No request register clears an automatic request. It stops with the unit off,
+  with setpoints that raise none, or with [HA00](MODBUS_REGISTERS.md#ha00) = 0 (§3.1) [HB 6.1; V#136].
 * Readability: the **effective** DEU request is `DehumRequest` ([1121](MODBUS_REGISTERS.md#reg-1121)) [MB
   p.9]; the effective INT request is not readable — only the Modbus request
   ([1139](MODBUS_REGISTERS.md#reg-1139)) and the digital input bits (`Packed_logicDI1`) [MB p.6, p.8;
@@ -430,8 +470,10 @@ time program blocks it, room T < [PU13](MODBUS_REGISTERS.md#pu13), or (summer) w
 ### 4.4 Stop sequence
 
 1. Request ends (all sources clear) [HB 6.3].
-2. Compressor stops once its minimum on time [PE02](MODBUS_REGISTERS.md#pe02) has passed; on an OFF or a
-   blocking alarm it ramps down via [PE25](MODBUS_REGISTERS.md#pe25) [HB 6.3].
+2. Compressor stops once its minimum on time [PE02](MODBUS_REGISTERS.md#pe02) has passed: it ramps down
+   at [PE24](MODBUS_REGISTERS.md#pe24) to its minimum speed ([PE06](MODBUS_REGISTERS.md#pe06) / [PE21](MODBUS_REGISTERS.md#pe21)), then at [PE26](MODBUS_REGISTERS.md#pe26) to zero
+   [V#76; HB 6.3]. On an OFF or a blocking alarm it ramps to the minimum speed
+   at [PE25](MODBUS_REGISTERS.md#pe25) instead [HB 6.3].
 3. V3V + PM stay open for the run-on [Pb01](MODBUS_REGISTERS.md#pb01) (§15), so water keeps flowing while the compressor ramps down [HB 6.4].
 4. Fan runs on for [PF03](MODBUS_REGISTERS.md#pf03) at speed [PF26](MODBUS_REGISTERS.md#pf26), keeps its minimum run time [PF01](MODBUS_REGISTERS.md#pf01),
    and **in any case until V3V has closed** [HB 6.2].
@@ -539,6 +581,20 @@ Notes:
 * Neither the passive path nor [PU05](MODBUS_REGISTERS.md#pu05) = 0 has been seen on the reference unit
   [`plans/todo.md`].
 
+Supply-air temperatures the vendor measured with a dehumidify request on,
+evaporator at 5.8 °C, fan at 70 % and damper open; flow rates not given
+[V#116]:
+
+| Case | Air before the coil | Water inlet | Supply air |
+|------|---------------------|-------------|------------|
+| Dehumidifying, internal valve open, limited flow | 24.2 °C | 18.5 °C | 22.6 °C |
+| Dehumidifying, internal valve open, much higher flow | 24.2 °C | 17.5 °C | 17.0 °C |
+| Cooling, internal valve closed | 23.3 °C | 17.5 °C | 10.7 °C |
+
+With a high flow the supply air reaches about the water inlet temperature or
+slightly less. With the valve closed it is a few K above the evaporator, whatever
+the flow [V#116].
+
 ## 7. Winter operation
 
 | Request | Condition | What happens | Source |
@@ -635,7 +691,9 @@ Observations and consequences:
   [MB p.18; INFERRED from HB 5.2.4]; [PF23](MODBUS_REGISTERS.md#pf23) ([1660](MODBUS_REGISTERS.md#reg-1660)) is the speed forced by a
   digital input [MB p.20].
 * **No register takes a fan-speed request from the BMS.** The "by BMS"
-  registers are on/off, DEU, INT and holiday only [MB p.5, p.14–15]. The
+  registers are on/off, DEU, INT and holiday only [MB p.5, p.14–15]; the vendor
+  confirms that the speed cannot be set over Modbus, only the minimums
+  ([1852](MODBUS_REGISTERS.md#reg-1852), [1853](MODBUS_REGISTERS.md#reg-1853)) raised [V#132]. The
   Modbus function enables are [PH01](MODBUS_REGISTERS.md#ph01), [PH02](MODBUS_REGISTERS.md#ph02), [PH27](MODBUS_REGISTERS.md#ph27) and [PH28](MODBUS_REGISTERS.md#ph28)
   (and [HA00](MODBUS_REGISTERS.md#ha00) for the probe source); none concerns the fan, and without an
   enable the unit ignores the written register [MB p.5]. [PM20](MODBUS_REGISTERS.md#pm20)
@@ -821,10 +879,12 @@ refrigerant circuit works on MVHR flow alone follows from the design
   dehumidify/open position, which is also the standby position [INFERRED].
   It read 1 as well while dehumidifying with the compressor on [T11], as
   expected for the open position. Not yet read while cooling [`plans/todo.md`].
+  The vendor's user-menu screenshot of an idle unit (no request, compressor
+  off) shows "H2O Cond. Valve ON" too [V#68]; the output is allocated as
+  "water condensation valve NC" ([HD04](MODBUS_REGISTERS.md#hd04) = 13) [HB 5.3; FW].
 * With the unit OFF or in standby the valve is in the open position, so warm
   water circulating through the unit warms the ventilation air that passes
-  it, unless an external valve on V3V closes the circuit [INFERRED from
-  HB 2.7].
+  it, unless an external valve on V3V closes the circuit [V#186; HB 2.7].
 
 ### 11.2 External valve V3V and pump PM (relay K5)
 
@@ -984,8 +1044,25 @@ Third-party field reports (energiesparhaus.at HRDS+ thread):
 
 | # | Who | What |
 |---|-----|------|
+| V#1 | vendor side, 2025-08-24 | HRDS+ 30 and 50 use the same compressor, limited differently by parameters |
 | V#44 | vendor side, 2025-12-04 | "Immer wenn der Kompressor läuft, ist auch der Umluftbetrieb aktiv." |
+| V#60 | vendor side, 2026-02-25 | Two analog outputs are free; external air damper and return fan 0–10 V "should" work, untested |
+| V#68 | vendor side, 2026-05-03 | Firmware current from March 2026; user-menu screenshot with the outputs and their relays |
+| V#74 | vendor side, 2026-05-07 | Measured power draw of an HRDS+ 30 |
 | V#76 | vendor side, 2026-05-08 | Dehumidification strictly coupled to recirculation; start order water valve, damper and VMC output, fan after a delay, then compressor |
+| V#106 | vendor side, 2026-05-31 | Evaporator setpoint not above 12 °C; compressor data sheet: −15 to +12 °C |
+| V#116 | vendor side, 2026-06-20 | Measured supply-air temperatures in three cases |
+| V#118 | vendor side, 2026-06-21 | 1.5–2.0 l/min for dehumidifying, about 4.0–5.0 l/min for additional cooling |
+| V#126 | vendor side, 2026-06-29 | Allowed water temperature 7–25 °C |
+| V#130 | vendor side, 2026-08-01 | No dehumidifying while the heat pump heats or makes hot water: high-pressure alarm |
+| V#132 | vendor side, 2026-08-04 | Fan speed cannot be set over Modbus; the minimums can be raised |
+| V#136 | vendor side, 2026-08-13 | [PH01](MODBUS_REGISTERS.md#ph01) = 0 does not stop the display raising requests; [HA00](MODBUS_REGISTERS.md#ha00) = 0 does |
+| V#149 | vendor side, 2026-08-27 | A plain manifold branch likely starves the unit of water |
+| V#160 | vendor side, 2026-09-15 | Water flow and pressure drop per kind of installation |
+| V#162 | vendor side, 2026-09-21 | Unit's pump and heat pump's pump together on brine is usually no problem |
+| V#172 | vendor side, 2026-09-30 | For brine, the parallel branch with its own pump is the "safest" |
+| V#186 | vendor side, 2026-10-18 | The internal valve shuts nothing off; water can always flow through the unit |
+| V#191 | vendor side, 2026-12-07 | Non-return valve in variant 2: gravity brake at least, better spring-loaded |
 | V#78 | vendor side, 2026-05-08 | Fan 0 "bringt ja nichts, weil die Klappe dann trotzdem aufgeht"; unsure whether [HD01](MODBUS_REGISTERS.md#hd01) = 0 works without a restart |
 | F#77–#79 | user manuon, 2026-05 | Fan not below 30 %; AO4 or DO1 disabled → no compressor start; [HD01](MODBUS_REGISTERS.md#hd01) NO → NC inverts the damper |
 | F#93 | user manuon, 2026-05 | AO3 fan reassignment + [HD01](MODBUS_REGISTERS.md#hd01) NC on an HRDS+ 50: MVHR supply only, 368 m³/h, about 1.7 l/h condensate |

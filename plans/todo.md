@@ -225,6 +225,11 @@ No INT request has been run yet. One summer INT run answers most of these.
 - [ ] **PE25 scale.** The vendor confirms 0.2 / 0.8 per second for
       [PE24](../doc/references/MODBUS_REGISTERS.md#pe24) / [PE26](../doc/references/MODBUS_REGISTERS.md#pe26) (×0.1); for [PE25](../doc/references/MODBUS_REGISTERS.md#pe25) (raw 12) he is not sure whether it
       is 1.2 or 12 and will check. The row uses ×0.1 until then.
+- [ ] **Which firmware is current?** A vendor post of 2026-05-03 names a
+      current version from March 2026, with a new menu layout and the fix for
+      the damper that closes early (V#68). The vendor's information of November
+      2026 calls 9.3 not in production (`UNIT_BEHAVIOUR.md` §1.2). Ask hej.luft
+      which version the post means and what new units are built with.
 - [ ] **Firmware 9.4 registers.** 9.4 runs only on the board built from
       November 2026. Does its register map match? A diagnostic dump from a
       9.4 unit answers it.
@@ -261,10 +266,11 @@ No INT request has been run yet. One summer INT run answers most of these.
       temperature should settle in the target range in both cases. If not,
       reduce the brine flow and/or [PF09](../doc/references/MODBUS_REGISTERS.md#pf09) / [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) (hej.luft).
 - [ ] **Supply-air temperature.** The unit's supply probe ([503](../doc/references/MODBUS_REGISTERS.md#reg-503)) is not fitted,
-      so "DEU gives dry air at about room temperature" (HB 2.6.1) is
-      unverified. Log an external sensor downstream of the HRDS through a run;
-      that also shows what K4 does to the air. With about 16.5 °C brine expect
-      below room temperature (HB 3.8.5).
+      so none has been read on the reference unit. The vendor's measurements
+      (V#116) are in `UNIT_BEHAVIOUR.md` §6. Log an external sensor downstream
+      of the HRDS through a run to check them here; that also shows what K4 does
+      to the air. With about 16.5 °C brine expect below room temperature
+      (HB 3.8.5).
 - [ ] **Room probe or display: humidity and setpoints.**
       * Room humidity ([505](../doc/references/MODBUS_REGISTERS.md#reg-505)) and the setpoint [PU01](../doc/references/MODBUS_REGISTERS.md#pu01) ([1586](../doc/references/MODBUS_REGISTERS.md#reg-1586)) are whole %RH, no
         ×0.1 (the clamps [PH29](../doc/references/MODBUS_REGISTERS.md#ph29)/[PH30](../doc/references/MODBUS_REGISTERS.md#ph30) read raw 55/65).

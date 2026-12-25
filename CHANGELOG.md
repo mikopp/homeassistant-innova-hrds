@@ -15,6 +15,10 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 - **Ready for Home Assistant 2026.12.** Home Assistant 2026.12 turned device information into a dataclass and warns about integrations that read or change it like a dictionary (it stops working in 2027.12). On 2026.12 the integration logged such warnings at every setup; it no longer does and still works with 2026.11 ([#79](https://github.com/mikopp/homeassistant-innova-hrds/issues/79)).
 
+### 📚 Documentation
+
+- **The unit documentation has more of what the vendor confirms.** Water temperature and flow, measured power draw and supply-air temperatures, hydraulic advice, the `VMC` contact and what stops a display's requests.
+
 ### 🧪 Tests and CI
 
 - **The e2e restarts stop Home Assistant through its own `homeassistant.stop` service instead of `docker stop`.** On `docker stop` the image's s6 tear-down could send SIGTERM twice; Home Assistant drops its handler after the first, so the second killed it before it wrote its registries, and `test_setup_survives_restart` failed with missing entities (nightly run of 2026-12-04). A restart that does not exit cleanly now fails at once with the container's exit code.
