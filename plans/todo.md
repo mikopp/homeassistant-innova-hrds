@@ -261,6 +261,8 @@ No INT request has been run yet. One summer INT run answers most of these.
       the unit's pump and once with both pumps running; the evaporator
       temperature should settle in the target range in both cases. If not,
       reduce the brine flow and/or [PF09](../doc/references/MODBUS_REGISTERS.md#pf09) / [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) (hej.luft).
+      Since 0.10.0 [*Water circuit check*](../doc/entity-reference.md#water-circuit-check) shows `evaporator_above_target`
+      when it stays too warm.
 - [ ] **Supply-air temperature.** The unit's supply probe ([503](../doc/references/MODBUS_REGISTERS.md#reg-503)) is not fitted,
       so none has been read on the reference unit. The vendor's measurements
       ([V#116]) are in `UNIT_BEHAVIOUR.md` §6. Log an external sensor downstream

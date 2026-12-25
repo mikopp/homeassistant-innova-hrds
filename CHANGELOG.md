@@ -9,12 +9,12 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 `### ✨ Highlights`, `### 🛠️ Fixes and other changes`, `### 📚 Documentation`,
 `### 🧪 Tests and CI`. Sections before 0.9.4 use the older free-form style.
 
-## Unreleased
+## 0.10.0 (2026-12-25): Evaporator check and vendor limits for the compressor
 
 ### ⚠️ Breaking changes
 
 - **The installer numbers *PE27 Compressor max speed* and *PE28 Compressor step 1 speed* are now read-only sensors.** They are fixed values chosen for the compressor, and the vendor asks to allow no changes ([#103](https://github.com/mikopp/homeassistant-innova-hrds/issues/103)).
-  - The old `number` entities are removed at the first start. Update automations, scripts and dashboards that use them to the new `sensor` entities.
+  - This concerns only setups with the optional installer device. The old `number` entities are removed at the first start; update automations, scripts and dashboards that use them to the new `sensor` entities.
 
 ### ✨ Highlights
 
@@ -23,8 +23,8 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 ### 🛠️ Fixes and other changes
 
 - **The installer number *PE32 Maximum time below step 1* is now shown in minutes instead of seconds.** The unit has always counted it in minutes; the value itself does not change, so a unit that showed 90 s now shows 90 min ([#81](https://github.com/mikopp/homeassistant-innova-hrds/issues/81)).
-- **Ready for Home Assistant 2026.12.** Home Assistant 2026.12 turned device information into a dataclass and warns about integrations that read or change it like a dictionary (it stops working in 2027.12). On 2026.12 the integration logged such warnings at every setup; it no longer does and still works with 2026.11 ([#79](https://github.com/mikopp/homeassistant-innova-hrds/issues/79)).
-- **The installer numbers for the compressor's maximum output keep to the vendor's limits.** *PE07* and *PE22* accept 46 to 69.5 %. Until now a value beyond the compressor's design limit of 80 rps (69.5 %) could be set. The values units ship with stay valid, and a value outside the range that the unit already holds is still shown and not changed ([#83](https://github.com/mikopp/homeassistant-innova-hrds/issues/83)).
+- **Ready for Home Assistant 2026.12.** On 2026.12 the integration logged deprecation warnings about device information at every setup, for something that stops working in 2027.12. It no longer does, and still works with 2026.11 ([#79](https://github.com/mikopp/homeassistant-innova-hrds/issues/79)).
+- **The installer numbers for the compressor's maximum output keep to the vendor's limits.** *PE07* and *PE22* accept 46 to 69.5 %. Before, a value beyond the compressor's design limit (69.5 %, 80 rps) could be set. A value outside the range that the unit already holds is still shown and not changed ([#83](https://github.com/mikopp/homeassistant-innova-hrds/issues/83)).
 - **The installer numbers for the compressor's minimum output keep to the vendor's range.** *PE06* and *PE21* accept 20 to 40 %. Below 20 % the compressor's oil supply is at risk ([#103](https://github.com/mikopp/homeassistant-innova-hrds/issues/103)).
 - **The installer number *Pr05 Cross-flow bypass cycle time* is now shown in minutes instead of seconds.** The handbook gives it in minutes; the value itself does not change ([#82](https://github.com/mikopp/homeassistant-innova-hrds/issues/82)).
 - **The installer number *PE16 Condenser valve switch time* now shows the right time.** It counts tenths of a second, so a unit that showed 10 s now shows 1.0 s; the unit's setting does not change. The HRDS+ does not use this parameter, so on new installations the entity is disabled by default ([#102](https://github.com/mikopp/homeassistant-innova-hrds/issues/102)).
