@@ -787,6 +787,12 @@ Observations and consequences:
   dehumidification is strictly coupled to recirculation; start order water
   valve, damper and VMC, then fan after a delay, then compressor [V#76];
   setting the fan to 0 does not help, the damper opens anyway [V#78].
+* **The recirculated air cools the inverter.** On an `R` unit the inverter's
+  heat sink sits in the recirculation section, and it always gets air because
+  recirculation always runs with the compressor [V#44]. With the damper kept
+  closed or the fan stopped while the compressor runs, the inverter can
+  overheat [INFERRED]. Do not try it before the vendor has answered
+  [#96](https://github.com/mikopp/homeassistant-innova-hrds/issues/96).
 * No register selects "dehumidify without recirculation" [MB].
 * No single register reports "recirculating": recirculation is the damper
   output ([1134](MODBUS_REGISTERS.md#reg-1134)) on with the fan running. `FanIntegration_Request` ([1112](MODBUS_REGISTERS.md#reg-1112))
@@ -812,8 +818,8 @@ Observations and consequences:
 
 ### 9.4 Non-`R` variant
 
-No own fan; airflow comes from the MVHR only [HB 3.7.2]. The `VMC` contact
-can raise the MVHR speed during requests [HB 4.5]. That this proves the
+No own fan; airflow comes from the MVHR only [HB 3.7.2]. The inverter's heat
+sink sits permanently in that airflow [V#44]. The `VMC` contact can raise the MVHR speed during requests [HB 4.5]. That this proves the
 refrigerant circuit works on MVHR flow alone follows from the design
 [HB 3.7.2]; what a non-`R` controller reports for fan and damper is
 [INFERRED], no unit read.
@@ -1046,7 +1052,7 @@ Third-party field reports (energiesparhaus.at HRDS+ thread):
 | # | Who | What |
 |---|-----|------|
 | V#1 | vendor side, 2025-08-24 | HRDS+ 30 and 50 use the same compressor, limited differently by parameters |
-| V#44 | vendor side, 2025-12-04 | "Immer wenn der Kompressor läuft, ist auch der Umluftbetrieb aktiv." |
+| V#44 | vendor side, 2025-12-04 | "Immer wenn der Kompressor läuft, ist auch der Umluftbetrieb aktiv"; the inverter's heat sink sits in the recirculation section and is cooled by that air, without recirculation it sits permanently in the airflow |
 | V#60 | vendor side, 2026-02-25 | Two analog outputs are free; external air damper and return fan 0–10 V "should" work, untested |
 | V#68 | vendor side, 2026-05-03 | Firmware current from March 2026; user-menu screenshot with the outputs and their relays |
 | V#74 | vendor side, 2026-05-07 | Measured power draw of an HRDS+ 30 |

@@ -96,6 +96,10 @@ are in that file under *Dropped tests*.
       Background: `UNIT_BEHAVIOUR.md` §9.3, forum F#77–#79, F#93. Untested and
       expected not to work; listed so it is run once and recorded, not
       because any option is recommended.
+      **Do not run it yet:** the recirculated air cools the inverter's heat sink
+      (V#44, `UNIT_BEHAVIOUR.md` §9.3). First hej.luft has to say whether the
+      compressor may run without it
+      ([#96](https://github.com/mikopp/homeassistant-innova-hrds/issues/96)).
       1. Record [1614](../doc/references/MODBUS_REGISTERS.md#reg-1614), [1853](../doc/references/MODBUS_REGISTERS.md#reg-1853) ([PF28](../doc/references/MODBUS_REGISTERS.md#pf28)), [1647](../doc/references/MODBUS_REGISTERS.md#reg-1647) ([PF10](../doc/references/MODBUS_REGISTERS.md#pf10)), [1698](../doc/references/MODBUS_REGISTERS.md#reg-1698) ([PS01](../doc/references/MODBUS_REGISTERS.md#ps01)), [1831](../doc/references/MODBUS_REGISTERS.md#reg-1831) ([HC03](../doc/references/MODBUS_REGISTERS.md#hc03)),
          [1832](../doc/references/MODBUS_REGISTERS.md#reg-1832) ([HC04](../doc/references/MODBUS_REGISTERS.md#hc04)), [1838](../doc/references/MODBUS_REGISTERS.md#reg-1838) ([HD01](../doc/references/MODBUS_REGISTERS.md#hd01)) to restore them afterwards.
       2. Run the MVHR at 150 m³/h or more, start DEU (enables on, INT off).
