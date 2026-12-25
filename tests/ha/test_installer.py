@@ -122,6 +122,16 @@ async def test_pu11_is_limited_to_the_vendor_range(hass, sim, clock):
     assert s.device.holding[1873] == 110
 
 
+async def test_pe32_counts_minutes(hass, sim):
+    """The handbook gives PE32 in minutes, its neighbours PE30/PE31 in seconds."""
+    s = await add_entry(hass, sim, installer_device=True)
+    state = s.state("number", "inst_pe32")
+    assert state.attributes["unit_of_measurement"] == "min"
+    assert float(state.state) == s.device.holding[1887]
+    await s.service("number", "set_value", "inst_pe32", value=120)
+    assert s.device.holding[1887] == 120
+
+
 async def test_turning_the_option_on_and_off(hass, sim):
     s = await add_entry(hass, sim)
     assert installer_device(s) is None
