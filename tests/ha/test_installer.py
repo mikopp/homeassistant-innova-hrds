@@ -122,6 +122,86 @@ async def test_pu11_is_limited_to_the_vendor_range(hass, sim, clock):
     assert s.device.holding[1873] == 110
 
 
+@pytest.mark.parametrize(
+    ("key", "address", "scale", "low", "high", "refused", "accepted"),
+    [
+        # The vendor's range up to the design limit; 50, 55, 62 and 68 % are
+        # the values units ship with.
+        *(
+            (key, address, 100, 46, 69.5, (0, 45.9, 69.6, 100), (50, 55, 62, 68))
+            for key, address in (("inst_pe07", 1669), ("inst_pe22", 1871))
+        ),
+        # The vendor's range for the lower limit; 20 % is the shipped value.
+        *(
+            (key, address, 100, 20, 40, (0, 13, 19.9, 40.1, 100), (30,))
+            for key, address in (("inst_pe06", 1668), ("inst_pe21", 1851))
+        ),
+    ],
+)
+async def test_compressor_speed_is_limited_to_the_vendor_range(
+    hass, sim, clock, key, address, scale, low, high, refused, accepted
+):
+    s = await add_entry(hass, sim, installer_device=True)
+    assert s.state("number", key).attributes["min"] == low
+    assert s.state("number", key).attributes["max"] == high
+    before = s.device.holding[address]
+    for value in refused:
+        with pytest.raises(ServiceValidationError):
+            await s.service("number", "set_value", key, value=value)
+    assert s.device.holding[address] == before
+    for value in (low, *accepted, high):
+        await s.service("number", "set_value", key, value=value)
+        assert s.device.holding[address] == round(value * scale)
+        assert float(s.state("number", key).state) == pytest.approx(value)
+
+
+@pytest.mark.parametrize(
+    ("key", "address", "raw", "shown"),
+    [
+        ("inst_pe07", 1669, 10000, 100),
+        ("inst_pe22", 1871, 2000, 20),
+        ("inst_pe06", 1668, 1300, 13),
+        ("inst_pe21", 1851, 5000, 50),
+    ],
+)
+async def test_compressor_value_outside_the_range_is_shown_as_read(
+    hass, sim, clock, key, address, raw, shown
+):
+    """The limits bound what can be set, not what the unit reports."""
+    s = await add_entry(hass, sim, installer_device=True)
+    s.device.set_holding(address, raw)
+    await s.service("button", "press", "refresh_installer")
+    assert float(s.state("number", key).state) == shown
+    assert s.device.holding[address] == raw, "nothing corrects it"
+
+
+@pytest.mark.parametrize(
+    ("key", "address", "rps"), [("inst_pe27", 1882, 115), ("inst_pe28", 1883, 52)]
+)
+async def test_fixed_compressor_speeds_are_read_only(
+    hass, sim, clock, key, address, rps
+):
+    """Fixed values of the compressor: shown, and no number is left to set them."""
+    s = await add_entry(hass, sim, installer_device=True)
+    s.device.set_holding(address, rps)
+    await s.service("button", "press", "refresh_installer")
+    assert float(s.state("sensor", key).state) == rps
+
+    # A number entity left from 0.9.7 is dropped at the next setup.
+    registry = er.async_get(hass)
+    old = registry.async_get_or_create(
+        "number",
+        DOMAIN,
+        f"{s.entry.entry_id}-{key}",
+        config_entry=s.entry,
+    )
+    await hass.config_entries.async_reload(s.entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get(old.entity_id) is None
+    assert s.entity_id("number", key) is None
+    assert s.entity_id("sensor", key) is not None
+
+
 async def test_pe32_counts_minutes(hass, sim):
     """The handbook gives PE32 in minutes, its neighbours PE30/PE31 in seconds."""
     s = await add_entry(hass, sim, installer_device=True)
@@ -170,6 +250,11 @@ def test_pe16_counts_tenths_of_a_second():
     props = ENTITIES_DICT["inst_pe16"]
     assert (props["UNIT"], props["FAKTOR"], props["MAX"]) == ("s", 0.1, 99.9)
     assert props["ENABLED"] is False
+
+
+def test_pe31_is_disabled_by_default():
+    """The vendor: the HRDS+ does not use the compressor's step 2."""
+    assert ENTITIES_DICT["inst_pe31"]["ENABLED"] is False
 
 
 async def test_water_check_uses_pc07_without_the_installer_device(hass, sim, clock):
