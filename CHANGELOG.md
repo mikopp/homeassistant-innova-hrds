@@ -11,6 +11,10 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ## Unreleased
 
+### ✨ Highlights
+
+- **The [*Water circuit check*](doc/entity-reference.md#water-circuit-check) now reports an evaporator that stays too warm while dehumidifying.** The new issue `evaporator_above_target` points to a possible cause before an alarm: the water flow may be too low, the water too warm, or the airflow too high for the unit. It only reports and changes nothing on the unit ([#110](https://github.com/mikopp/homeassistant-innova-hrds/issues/110)).
+
 ### 🛠️ Fixes and other changes
 
 - **The installer number *PE32 Maximum time below step 1* is now shown in minutes instead of seconds.** The unit has always counted it in minutes; the value itself does not change, so a unit that showed 90 s now shows 90 min ([#81](https://github.com/mikopp/homeassistant-innova-hrds/issues/81)).
