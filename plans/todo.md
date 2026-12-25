@@ -225,14 +225,11 @@ No INT request has been run yet. One summer INT run answers most of these.
       not forward FC 43 return?
       The revision string of a 9.3 or 4.7 unit would confirm that
       `V01.00.09.02` is firmware 9.2; the diagnostic sensor [*Firmware*](../doc/entity-reference.md#firmware) shows it.
+      With the strings known, the setup check could hint at a [Pb01](../doc/references/MODBUS_REGISTERS.md#pb01) that does not
+      fit the firmware.
 - [ ] **PE25 scale.** The vendor confirms 0.2 / 0.8 per second for
       [PE24](../doc/references/MODBUS_REGISTERS.md#pe24) / [PE26](../doc/references/MODBUS_REGISTERS.md#pe26) (×0.1); for [PE25](../doc/references/MODBUS_REGISTERS.md#pe25) (raw 12) he is not sure whether it
       is 1.2 or 12 and will check. The row uses ×0.1 until then.
-- [ ] **Which firmware is current?** A vendor post of 2026-05-03 names a
-      current version from March 2026, with a new menu layout and the fix for
-      the damper that closes early ([V#68]). The vendor's information of November
-      2026 calls 9.3 not in production (`UNIT_BEHAVIOUR.md` §1.2). Ask hej.luft
-      which version the post means and what new units are built with.
 - [ ] **Firmware 9.4 registers.** 9.4 runs only on the board built from
       November 2026. Does its register map match? A diagnostic dump from a
       9.4 unit answers it.
@@ -321,6 +318,5 @@ No INT request has been run yet. One summer INT run answers most of these.
       request ([1114](../doc/references/MODBUS_REGISTERS.md#reg-1114)) is ([*Manual fan request (display)*](../doc/entity-reference.md#manual-fan-request-display)). Expose it?
 
 [V#44]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_3#907283
-[V#68]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#926662
 [V#78]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#927224
 [V#116]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_6#930842
