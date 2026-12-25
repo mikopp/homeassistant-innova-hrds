@@ -22,9 +22,16 @@ paths:
   `[F#79]`, `[T7]` or `[INFERRED]`. A vendor post in another forum thread is
   `[V79219#358]` (thread, post), a page of the vendor's website `[WEB page]`.
 - Every cited forum post MUST have a row with its date in the post table of
-  `UNIT_BEHAVIOUR.md` §13. Where a newer vendor document (handbook, manual,
-  hydraulic plans, website) disagrees with an older vendor post, the document
-  wins and the statement MUST follow it.
+  `UNIT_BEHAVIOUR.md` §13.
+- When vendor sources disagree (handbook, manual, plans, website, posts),
+  neither wins by its date or kind. The conflict MUST be raised in an issue
+  and resolved with the repository owner. Until then the statement MUST give
+  both values with source and date, marked as an open conflict, and nothing
+  may rest on either value as proven. The evidence MUST record the outcome
+  and its reason.
+- Exception: a vendor post newer than the document overrides it when the post
+  says clearly that it corrects it. The post's row MUST say "corrects" and
+  name the document and section. A newer post that only differs is a conflict.
 - A vendor post MUST NOT back a fact as proven when it was worded as a guess,
   or when newer firmware or hardware may have changed the fact and no newer
   source or test confirms it. It goes to an issue or `plans/todo.md`.
@@ -51,13 +58,16 @@ Unit behaviour was described in four places that had started to disagree
 take their rules from these files (the simulator reads the register table),
 so a wrong statement becomes a wrong model.
 
-Vendor posts age: Murphy08 gave 7–25 °C water in June 2026, the handbook of
-December 2026 says 10–25 °C (#109).
+Vendor posts age, but vendor documents have errors too (the Modbus manual
+does), so a newer date alone does not settle a conflict. Example: Murphy08
+gave 7–25 °C water in June 2026, the handbook of December 2026 says 10–25 °C
+(#109).
 
 ## Consequences
 
 - Good: one edit per fact; every claim can be traced or is marked a guess.
-- Bad: answering a question can take a hop through a link.
+- Bad: answering a question can take a hop through a link; a conflict waits
+  for the owner's decision.
 
 ## Confirmation
 

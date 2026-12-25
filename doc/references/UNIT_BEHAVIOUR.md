@@ -38,9 +38,10 @@ Scope rules:
 | `[T7]` | **Tested**: seen on the reference unit by the repository owner. Each `T` number is an entry in the [evidence log](#13-evidence-log-what-was-seen-on-real-hardware) with date and source. |
 | `[INFERRED]` | **Not backed by a source or a test.** Our reading or extrapolation. Open checks are in [`../../plans/todo.md`](../../plans/todo.md). |
 
-When two sources disagree, both are given and the conflict is marked. A newer
-vendor document overrides an older vendor post; the dates of the posts are in
-[§13](#13-evidence-log-what-was-seen-on-real-hardware) (ADR-0027).
+When two sources disagree, both are given and the conflict is marked as open
+until it is resolved; the newer source does not win by its date. Only a newer
+vendor post that clearly says it corrects a document overrides it, and its row
+in [§13](#13-evidence-log-what-was-seen-on-real-hardware) says so (ADR-0027).
 
 ### Quick index for agents
 
