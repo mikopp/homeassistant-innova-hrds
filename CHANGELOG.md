@@ -21,6 +21,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 - **The e2e restarts stop Home Assistant through its own `homeassistant.stop` service instead of `docker stop`.** On `docker stop` the image's s6 tear-down could send SIGTERM twice; Home Assistant drops its handler after the first, so the second killed it before it wrote its registries, and `test_setup_survives_restart` failed with missing entities (nightly run of 2026-12-04). A restart that does not exit cleanly now fails at once with the container's exit code.
 - **A bug in a released version now gets a GitHub issue, closed by the PR that fixes it and linked from the release notes.** The changelog check refuses a bare `#N` in Unreleased, since GitHub links it in the release notes but not in `CHANGELOG.md`.
 - **The in-process tests install the dependency versions Home Assistant ships.** Its `package_constraints.txt` now applies to the test install; without it, pip picked `habluetooth` 10.0.1 instead of 7.2.1 and every test failed in setup.
+- **The changelog check refuses an entry or a subsection heading in the intro, and the ADR check works in a checkout under `.claude/`.** An entry pasted into the intro passed the first; the second reported false failures in a git worktree there.
 
 ---
 

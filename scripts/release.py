@@ -206,6 +206,22 @@ def check_structure(section: Section) -> None:
         )
 
 
+# A "###" heading or a list bullet: what only a section may hold.
+ENTRY_LINE = re.compile(r"\s*(#{2,}|[-*+])\s")
+
+
+def check_intro(text: str) -> None:
+    """ADR-0032: no entry and no subsection above the first ``## `` section."""
+    lines, found = sections(text)
+    for number, line in enumerate(lines[: found[0].start], 1):
+        if ENTRY_LINE.match(line):
+            raise ReleaseError(
+                f"{CHANGELOG} line {number}: a subsection heading or an entry "
+                f"sits in the intro, above the first '## ' section: {line[:60]!r}; "
+                f"move it under '{UNRELEASED}'"
+            )
+
+
 # ADR-0037: an issue or PR number is a link to this repository whose text
 # matches its target; GitHub does not link a bare #N in CHANGELOG.md.
 REFERENCE_LINK = re.compile(r"\[#(\d+)\]\((\S+?)/(issues|pull)/(\d+)\)")
@@ -280,6 +296,7 @@ def check(root: pathlib.Path, tag: str | None = None) -> str:
                 )
 
     top, found = top_section(root)
+    check_intro(read(root, CHANGELOG))
     for section in found[1:]:
         if section.unreleased:
             raise ReleaseError(f"{CHANGELOG}: '{UNRELEASED}' must be the first section")
