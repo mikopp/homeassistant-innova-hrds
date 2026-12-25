@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from types import SimpleNamespace
 
 import pytest
 from homeassistant.config_entries import ConfigEntryState
@@ -207,6 +208,221 @@ async def test_water_circuit_problems(setup, clock):
         s.device.clear_alarm(alarm)
     await clock.poll()
     assert s.state("sensor", "water_check").state == "ok"
+
+
+# ---- evaporator_above_target (water check) --------------------------------
+
+
+@pytest.fixture
+def poll_minutes(clock, monkeypatch):
+    """Poll once a minute, with the hub's clock moving along.
+
+    Only the integration's own ``time`` is shifted; pymodbus and the event loop
+    keep the real one.
+    """
+    monkeypatch.setattr(
+        "custom_components.innova_hrds.time",
+        SimpleNamespace(
+            monotonic=lambda: time.monotonic() + clock.offset.total_seconds()
+        ),
+    )
+
+    async def _poll(minutes: int) -> None:
+        for _ in range(minutes):
+            await clock.advance(60)
+
+    return _poll
+
+
+def set_evaporator(s, celsius: float) -> None:
+    s.device.set_input(R.EVAPORATOR_TEMP, round(celsius * 10))
+
+
+def evaporator_issue(s) -> bool:
+    state = s.state("sensor", "water_check")
+    found = "evaporator_above_target" in state.attributes.get("issues", [])
+    if found:
+        assert state.state == "attention"
+    return found
+
+
+async def start_dehumidifying(s, clock, evaporator: float = 12.0) -> None:
+    """Compressor on, first seen by the refresh this call ends with."""
+    await allow_operation(s)
+    set_evaporator(s, evaporator)
+    await set_hvac_mode(s, clock, "dry")
+    assert s.state("sensor", "compressor_status").state == "on"
+
+
+async def test_evaporator_normal_run_is_no_problem(setup, clock, poll_minutes):
+    """The start and settled values recorded on the reference unit (T12, T18)."""
+    s = setup
+    await start_dehumidifying(s, clock, 18.2)
+    for celsius in (6.2, -9.6, -6.7, 1.2, 4.7, 6.5, *(6.3, 6.7) * 6):
+        set_evaporator(s, celsius)
+        await poll_minutes(1)
+        assert not evaporator_issue(s)
+    assert s.state("sensor", "water_check").state == "ok"
+
+
+async def test_evaporator_too_warm_after_ten_minutes(setup, clock, poll_minutes):
+    s = setup
+    await start_dehumidifying(s, clock)
+    s.device.clear_write_log()
+    await poll_minutes(9)
+    assert not evaporator_issue(s), "still settling"
+    await poll_minutes(1)
+    assert evaporator_issue(s)
+
+    set_evaporator(s, 6.5)
+    await poll_minutes(1)
+    assert not evaporator_issue(s), "cooled down"
+
+    # Late in the run it has to stay warm: one reading is not enough.
+    set_evaporator(s, 12.0)
+    await poll_minutes(2)
+    assert not evaporator_issue(s)
+    await poll_minutes(1)
+    assert evaporator_issue(s)
+    assert s.device.write_log == [], "report only"
+
+    await set_hvac_mode(s, clock, "off")
+    assert not evaporator_issue(s), "compressor stopped"
+
+
+@pytest.mark.parametrize("break_by", ["stop", "unknown", "offline"])
+async def test_evaporator_time_starts_over_after_a_break(
+    setup, clock, poll_minutes, break_by
+):
+    s = setup
+    await start_dehumidifying(s, clock)
+    await poll_minutes(8)
+    if break_by == "stop":
+        s.device.force_input(R.COMPRESSOR_STATUS, 3)  # Wait ON
+    elif break_by == "unknown":
+        s.device.force_input(R.COMPRESSOR_STATUS, 99)
+    else:
+        await s.sim.stop()
+    await poll_minutes(1)
+    s.device.force_input(R.COMPRESSOR_STATUS, None)
+    if break_by == "offline":
+        await s.sim.start()
+    await poll_minutes(10)  # the first of them sees it on again
+    assert not evaporator_issue(s)
+    await poll_minutes(1)
+    assert evaporator_issue(s)
+
+
+async def test_evaporator_not_judged_with_an_integration_request(
+    setup, clock, poll_minutes
+):
+    s = setup
+    await start_dehumidifying(s, clock)
+    s.device.set_holding(R.INT_REQUEST, 1)
+    await poll_minutes(15)
+    assert s.state("binary_sensor", "dehumidify_request").state == "on"
+    assert not evaporator_issue(s)
+    # The ten minutes count dehumidifying only.
+    s.device.set_holding(R.INT_REQUEST, 0)
+    await poll_minutes(10)
+    assert not evaporator_issue(s)
+    await poll_minutes(1)
+    assert evaporator_issue(s)
+
+
+@pytest.mark.parametrize("sim_options", [{"overlays": ("display_with_probes",)}])
+@pytest.mark.parametrize("entry_options", [{"has_display": True}])
+@pytest.mark.parametrize(("room", "judged"), [(300, False), (180, True)])
+async def test_evaporator_not_judged_while_the_unit_may_cool_by_itself(
+    setup, clock, poll_minutes, room, judged
+):
+    """The unit's own INT is not readable, only the room temperature is."""
+    s = setup
+    s.device.set_input(R.ROOM_TEMP, room)
+    await start_dehumidifying(s, clock)
+    await poll_minutes(11)
+    assert evaporator_issue(s) is judged
+
+
+@pytest.mark.parametrize("entry_options", [{"installer_device": True}])
+async def test_evaporator_not_judged_with_another_setpoint(setup, clock, poll_minutes):
+    s = setup
+    await start_dehumidifying(s, clock)
+    await poll_minutes(10)
+    assert evaporator_issue(s)
+    # Changed from Home Assistant: seen at once, no refresh of the menu needed.
+    await s.service("number", "set_value", "inst_pu11", value=11)
+    assert not evaporator_issue(s)
+    await poll_minutes(12)
+    assert not evaporator_issue(s)
+    # Back at the default the evaporator gets its ten minutes to settle again.
+    await s.service("number", "set_value", "inst_pu11", value=6)
+    await poll_minutes(9)
+    assert not evaporator_issue(s)
+    await poll_minutes(1)
+    assert evaporator_issue(s)
+
+
+@pytest.mark.parametrize(
+    ("band", "evaporator", "expected"),
+    [
+        (15, 7.5, False),  # PU11 + PU12 = 7.5, the reference unit
+        (15, 7.6, True),
+        (5, 7.0, False),  # never below the handbook's 7.0
+        (5, 7.1, True),
+        (30, 8.9, False),
+        (30, 9.1, True),
+    ],
+)
+async def test_evaporator_limit_follows_the_dead_band(
+    hass, sim, clock, poll_minutes, band, evaporator, expected
+):
+    sim.device.set_holding(R.PU12_EVAPORATOR_BAND, band)
+    s = await add_entry(hass, sim)
+    await start_dehumidifying(s, clock, evaporator)
+    await poll_minutes(11)
+    assert evaporator_issue(s) is expected
+    await hass.config_entries.async_unload(s.entry.entry_id)
+
+
+@pytest.mark.parametrize(
+    "missing",
+    [
+        R.PU11_EVAPORATOR_SETPOINT,
+        R.PU12_EVAPORATOR_BAND,
+        R.EVAPORATOR_TEMP,
+        R.DEHUM_REQUEST,
+        R.INT_REQUEST,
+    ],
+)
+async def test_evaporator_not_judged_on_unknown_values(
+    hass, sim, clock, poll_minutes, missing
+):
+    s = await add_entry(hass, sim)
+    await start_dehumidifying(s, clock)
+    if missing == R.EVAPORATOR_TEMP:
+        sim.device.unplug_probe(missing)
+    else:
+        sim.illegal_addresses = {missing}
+    await hass.config_entries.async_reload(s.entry.entry_id)
+    await hass.async_block_till_done()
+    await poll_minutes(12)
+    assert s.state("sensor", "compressor_status").state == "on"
+    assert not evaporator_issue(s)
+    await hass.config_entries.async_unload(s.entry.entry_id)
+
+
+async def test_evaporator_time_starts_over_after_a_restart(setup, clock, poll_minutes):
+    s = setup
+    await start_dehumidifying(s, clock)
+    await poll_minutes(10)
+    assert evaporator_issue(s)
+    await s.hass.config_entries.async_reload(s.entry.entry_id)
+    await s.hass.async_block_till_done()
+    await poll_minutes(9)
+    assert not evaporator_issue(s)
+    await poll_minutes(1)
+    assert evaporator_issue(s)
 
 
 async def test_gateway_that_drops_large_reads(hass, sim, clock, caplog):

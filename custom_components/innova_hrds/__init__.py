@@ -55,6 +55,7 @@ from .const import (
     C_DT_INT16,
     C_ENABLE_FREE_COOLING,
     C_ENABLE_INT_BMS,
+    C_EVAPORATOR_TEMPERATURE,
     C_FAN_ENTITY,
     C_FAN_MANUAL,
     C_FIRMWARE,
@@ -76,6 +77,7 @@ from .const import (
     C_ROOM_TEMPERATURE,
     C_SEASON,
     C_SETUP_CHECK,
+    C_SUMMER_SETPOINT,
     C_SUPPLY_FAN_AIRFLOW,
     C_SUPPLY_FAN_MAX_AIRFLOW,
     C_SUPPLY_FAN_OUTPUT,
@@ -112,6 +114,10 @@ from .const import (
     DEFAULT_WATER_CIRCUIT,
     DOMAIN,
     ENTITIES_DICT,
+    EVAPORATOR_CHECK_MAX,
+    EVAPORATOR_CHECK_RUN_SECONDS,
+    EVAPORATOR_CHECK_SETPOINT,
+    EVAPORATOR_CHECK_WARM_SECONDS,
     FAN_KEYS,
     FAN_RUNNING_STATUSES,
     HEADLESS_SETTINGS,
@@ -496,6 +502,12 @@ class HrdsModbusHub:
         self.operation_allowed = False
         self.setup_issues: list[str] = []
         self.water_issues: list[str] = []
+        # Evaporator check: when the last poll succeeded (None after a failed
+        # one), and since which poll the compressor has been dehumidifying and
+        # the evaporator has been too warm without a break.
+        self._poll_time: Optional[float] = None
+        self._evaporator_run_since: Optional[float] = None
+        self._evaporator_warm_since: Optional[float] = None
         # Setpoint entities not created because nothing makes them act.
         self.hidden_keys: frozenset[str] = frozenset()
         # R variant (recirculation fan); decided in update_hidden_keys.
@@ -1106,7 +1118,7 @@ class HrdsModbusHub:
         with self._lock:
             if not self._client.connect():
                 _LOGGER.warning("Modbus connect to HRDS+ failed")
-                self.last_update_success = False
+                self._poll_failed()
                 return False
             try:
                 raw = self._read_keys_locked(self._poll_keys)
@@ -1123,11 +1135,19 @@ class HrdsModbusHub:
                 self._client.close()
 
         if raw is None:
-            self.last_update_success = False
+            self._poll_failed()
             return False
+        self._poll_time = time.monotonic()
         self._compute_derived()
         self.last_update_success = True
         return True
+
+    def _poll_failed(self) -> None:
+        """Nothing is known since the last poll: the evaporator check starts over."""
+        self.last_update_success = False
+        self._poll_time = None
+        self._evaporator_run_since = None
+        self._evaporator_warm_since = None
 
     def _do_read_keys(self, keys: frozenset[str]) -> bool:
         """Read just these entity keys (installer menu, a write read-back)."""
@@ -1509,6 +1529,69 @@ class HrdsModbusHub:
             issues.append("winter_heating_without_integration")
         return issues
 
+    def _integration_may_run(self) -> bool:
+        """Whether an integration (INT) request is, or may be, active.
+
+        The unit's own INT is not readable: it may stand while the room
+        temperature is on the requesting side of the band, hysteresis included
+        (handbook 6.1.2). Anything unknown counts as active.
+        """
+        d = self.data
+        if self.modbus_enabled(C_INTEGRATION_REQUEST) and (
+            d.get(C_INTEGRATION_REQUEST) != "off"
+        ):
+            return True
+        if not self._auto_sources()[1]:
+            return False
+        room = d[C_ROOM_TEMPERATURE]
+        band = d.get(installer_key("PF12")) or 0.0
+        if self.active_season == "summer":
+            setpoint = d.get(C_SUMMER_SETPOINT)
+            return setpoint is None or room >= setpoint - band
+        setpoint = d.get(C_WINTER_SETPOINT)
+        return setpoint is None or room <= setpoint + band
+
+    def _evaporator_above_target(self) -> bool:
+        """Whether the evaporator stays too warm while dehumidifying.
+
+        The handbook's commissioning check (8.2): after 10 minutes of compressor
+        operation while dehumidifying it should settle at 5 to 7 °C. The time
+        runs from the first poll that sees the compressor on, dehumidifying
+        only, at the default setpoint; any poll that does not, or cannot tell,
+        starts it over. The setpoint's own dead band (PU12) can widen the limit.
+        """
+        d = self.data
+        now = self._poll_time
+        evaporator = d.get(C_EVAPORATOR_TEMPERATURE)
+        setpoint = d.get(installer_key("PU11"))
+        band = d.get(installer_key("PU12"))
+        if (
+            now is None
+            or evaporator is None
+            or setpoint is None
+            or band is None
+            # One decimal, like the registers: no float noise at the limit.
+            or round(setpoint, 1) != EVAPORATOR_CHECK_SETPOINT
+            or d.get(C_COMPRESSOR_STATUS) != "on"
+            or d.get(C_DEHUM_REQUEST) != "on"
+            or self._integration_may_run()
+        ):
+            self._evaporator_run_since = None
+            self._evaporator_warm_since = None
+            return False
+        if self._evaporator_run_since is None:
+            self._evaporator_run_since = now
+        limit = max(EVAPORATOR_CHECK_MAX, round(setpoint + band, 1))
+        if round(evaporator, 1) <= limit:
+            self._evaporator_warm_since = None
+            return False
+        if self._evaporator_warm_since is None:
+            self._evaporator_warm_since = now
+        return (
+            now - self._evaporator_run_since >= EVAPORATOR_CHECK_RUN_SECONDS
+            and now - self._evaporator_warm_since >= EVAPORATOR_CHECK_WARM_SECONDS
+        )
+
     def _compute_water_issues(self) -> list[str]:
         """Water-circuit diagnostics. Read-only: the unit runs valve and pump.
 
@@ -1528,6 +1611,8 @@ class HrdsModbusHub:
             cold_only = d.get(installer_key("PU08"))
             if cold_only is not None and water < cold_only:
                 issues.append("water_below_compressor_limit")
+        if self._evaporator_above_target():
+            issues.append("evaporator_above_target")
         if d.get(C_ALARM_HIGH_WATER_TEMP) == "on":
             issues.append("high_water_temperature_alarm")
         if d.get(C_ALARM_LOW_WATER_TEMP) == "on":

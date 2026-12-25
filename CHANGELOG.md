@@ -16,15 +16,23 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 - **The installer numbers *PE27 Compressor max speed* and *PE28 Compressor step 1 speed* are now read-only sensors.** They are fixed values chosen for the compressor, and the vendor asks to allow no changes ([#103](https://github.com/mikopp/homeassistant-innova-hrds/issues/103)).
   - The old `number` entities are removed at the first start. Update automations, scripts and dashboards that use them to the new `sensor` entities.
 
+### ✨ Highlights
+
+- **The [*Water circuit check*](doc/entity-reference.md#water-circuit-check) now reports an evaporator that stays too warm while dehumidifying.** The new issue `evaporator_above_target` points to a possible cause before an alarm: the water flow may be too low, the water too warm, or the airflow too high for the unit. It only reports and changes nothing on the unit ([#110](https://github.com/mikopp/homeassistant-innova-hrds/issues/110)).
+
 ### 🛠️ Fixes and other changes
 
 - **The installer number *PE32 Maximum time below step 1* is now shown in minutes instead of seconds.** The unit has always counted it in minutes; the value itself does not change, so a unit that showed 90 s now shows 90 min ([#81](https://github.com/mikopp/homeassistant-innova-hrds/issues/81)).
 - **Ready for Home Assistant 2026.12.** Home Assistant 2026.12 turned device information into a dataclass and warns about integrations that read or change it like a dictionary (it stops working in 2027.12). On 2026.12 the integration logged such warnings at every setup; it no longer does and still works with 2026.11 ([#79](https://github.com/mikopp/homeassistant-innova-hrds/issues/79)).
 - **The installer numbers for the compressor's maximum output keep to the vendor's limits.** *PE07* and *PE22* accept 46 to 69.5 %. Until now a value beyond the compressor's design limit of 80 rps (69.5 %) could be set. The values units ship with stay valid, and a value outside the range that the unit already holds is still shown and not changed ([#83](https://github.com/mikopp/homeassistant-innova-hrds/issues/83)).
 - **The installer numbers for the compressor's minimum output keep to the vendor's range.** *PE06* and *PE21* accept 20 to 40 %. Below 20 % the compressor's oil supply is at risk ([#103](https://github.com/mikopp/homeassistant-innova-hrds/issues/103)).
+- **The installer number *Pr05 Cross-flow bypass cycle time* is now shown in minutes instead of seconds.** The handbook gives it in minutes; the value itself does not change ([#82](https://github.com/mikopp/homeassistant-innova-hrds/issues/82)).
+- **The installer number *PE16 Condenser valve switch time* now shows the right time.** It counts tenths of a second, so a unit that showed 10 s now shows 1.0 s; the unit's setting does not change. The HRDS+ does not use this parameter, so on new installations the entity is disabled by default ([#102](https://github.com/mikopp/homeassistant-innova-hrds/issues/102)).
 
 ### 📚 Documentation
 
+- **The technical handbook and the hydraulic plans are the December 2026 editions.** New in them: the brine and heating circuit variants must keep the unit's own minimum water flow too, not only the heat pump's ([#107](https://github.com/mikopp/homeassistant-innova-hrds/issues/107)).
+- **The unit documentation no longer carries untested forum reports about the HRDS+ 50.** What it says about the HRDS+ 50 comes from the handbook, hej.luft's files and the vendor ([#88](https://github.com/mikopp/homeassistant-innova-hrds/issues/88)).
 - **The compressor's speed limits are documented.** The [unit behaviour reference](doc/references/UNIT_BEHAVIOUR.md#10-compressor) has the vendor's table of output, speed and the parameters behind them.
 
 ### 🧪 Tests and CI
@@ -32,6 +40,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 - **The e2e restarts stop Home Assistant through its own `homeassistant.stop` service instead of `docker stop`.** On `docker stop` the image's s6 tear-down could send SIGTERM twice; Home Assistant drops its handler after the first, so the second killed it before it wrote its registries, and `test_setup_survives_restart` failed with missing entities (nightly run of 2026-12-04). A restart that does not exit cleanly now fails at once with the container's exit code.
 - **A bug in a released version now gets a GitHub issue, closed by the PR that fixes it and linked from the release notes.** The changelog check refuses a bare `#N` in Unreleased, since GitHub links it in the release notes but not in `CHANGELOG.md`.
 - **The in-process tests install the dependency versions Home Assistant ships.** Its `package_constraints.txt` now applies to the test install; without it, pip picked `habluetooth` 10.0.1 instead of 7.2.1 and every test failed in setup.
+- **The changelog check refuses an entry or a subsection heading in the intro, and the ADR check works in a checkout under `.claude/`.** An entry pasted into the intro passed the first; the second reported false failures in a git worktree there.
 
 ---
 

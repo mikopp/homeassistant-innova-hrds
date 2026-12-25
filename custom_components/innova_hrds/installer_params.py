@@ -4,10 +4,10 @@ Addresses are the parameter table of the Modbus RTU manual (0x0640-0x077A);
 names, defaults and ranges are the technical handbook's parameter list (§5.3).
 Scaling was checked against a real unit's raw read-back: temperatures,
 pressures and rps are x0.1, fan/compressor/damper percentages x0.01, times and
-codes x1. Where the vendor gives a tighter safe limit than the controller,
-the row uses it: PU11 from 5 to 12 °C (the controller accepts 0 to 68); PE07
-and PE22 from 46 to 69.5 % (0 to 100), just above the start speed up to the
-design limit; PE06 and PE21 from 20 to 40 % (0 to 100).
+codes x1 (PE16 counts 0.1 s). Where the vendor gives a tighter safe limit
+than the controller, the row uses it: PU11 from 5 to 12 °C (the controller
+accepts 0 to 68); PE07 and PE22 from 46 to 69.5 % (0 to 100), just above the
+start speed up to the design limit; PE06 and PE21 from 20 to 40 % (0 to 100).
 
 Parameters that already have an entity of their own (setup or configuration)
 are not repeated here. Registers above 1900 (PT05-PT11 test relays, display
@@ -27,12 +27,12 @@ and PE27/PE28, fixed values matched to the compressor (the vendor asks to allow
 no changes).
 Rows the HRDS+ does not use (greyed out in the handbook: return fan, air
 quality, heat-recovery defrost, external damper, rotary exchanger, expansion
-I/O) are created but disabled by default.
+I/O) or that the vendor says it does not use (PE16) are created but disabled by default.
 """
 
 from __future__ import annotations
 
-T = 0.1  # temperature, pressure, rps
+T = 0.1  # temperature, pressure, rps, PE16
 P = 0.01  # fan / compressor / damper percentage
 
 INSTALLER_PREFIX = "inst_"
@@ -109,7 +109,7 @@ INSTALLER_PARAMS: list[tuple] = [
     ("PE13", 1675, "n", 1, 0, 15, "min", "PE13 Dripping time", "PE13 Abtropfdauer", False),
     ("PE14", 1676, "n", 1, 0, 2, None, "PE14 Defrost interval counting", "PE14 Zählung Abtauintervall", False),
     ("PE15", 1677, "n", T, -15, 70, "°C", "PE15 Defrost counting setpoint", "PE15 Sollwert Abtauzählung", False),
-    ("PE16", 1678, "n", 1, 0, 999, "s", "PE16 Condenser valve switch time", "PE16 Umschaltzeit Kondensationsventile", True),
+    ("PE16", 1678, "n", T, 0, 99.9, "s", "PE16 Condenser valve switch time", "PE16 Umschaltzeit Kondensationsventile", False),
     ("PE17", 1679, "n", T, 16, 42, "bar", "PE17 High-pressure pre-alarm setpoint", "PE17 Sollwert Vorwarnung Hochdruck", True),
     ("PE18", 1680, "n", T, 0.1, 10, "bar", "PE18 High-pressure pre-alarm differential", "PE18 Differenz Vorwarnung Hochdruck", True),
     ("PE19", 1681, "n", P, 0, 100, "%", "PE19 Compressor step at high-pressure pre-alarm", "PE19 Kompressorschritt bei Vorwarnung Hochdruck", True),
@@ -155,7 +155,7 @@ INSTALLER_PARAMS: list[tuple] = [
     ("Pr02", 1708, "n", T, 0, 20, "°C", "Pr02 Rotary exchanger differential", "Pr02 Differenz Rotationswärmetauscher", False),
     ("Pr03", 1709, "n", T, -15, 70, "°C", "Pr03 Exchanger defrost setpoint", "Pr03 Sollwert Abtauung Wärmetauscher", False),
     ("Pr04", 1710, "n", T, 0, 20, "°C", "Pr04 Exchanger defrost dead band", "Pr04 Totband Abtauung Wärmetauscher", False),
-    ("Pr05", 1711, "n", 1, 1, 99, "s", "Pr05 Cross-flow bypass cycle time", "Pr05 Zykluszeit Bypass Kreuzstrom", False),
+    ("Pr05", 1711, "n", 1, 1, 99, "min", "Pr05 Cross-flow bypass cycle time", "Pr05 Zykluszeit Bypass Kreuzstrom", False),
     ("Pr06", 1712, "n", T, -15, 70, "°C", "Pr06 Exchanger stop setpoint", "Pr06 Sollwert Stillstand Wärmetauscher", False),
     ("Pr07", 1713, "n", T, 0, 20, "°C", "Pr07 Exchanger stop differential", "Pr07 Differenz Stillstand Wärmetauscher", False),
     ("Pr08", 1714, "n", P, 0, 100, "%", "Pr08 Rotary exchanger defrost step", "Pr08 Schritt Rotationswärmetauscher Abtauung", False),

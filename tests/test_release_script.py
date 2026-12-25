@@ -186,6 +186,39 @@ def test_lint_refuses_a_broken_structure(repo, old, new, match):
         release.check(repo)
 
 
+INTRO = (
+    "Intro, wrapped as in the real file. Subsections, in this order:\n"
+    "`### ⚠️ Breaking changes`,\n"
+    "`### ✨ Highlights`, `### 📚 Documentation`.\n"
+)
+
+
+@pytest.mark.parametrize(
+    "intro",
+    [
+        # an entry pasted into the middle of the sentence that names them
+        INTRO.replace(
+            "`### 📚 Documentation`",
+            "`### 🛠️ Fixes and other changes\n\n- **A fix.**\n\n### 📚 Documentation`",
+        ),
+        INTRO + "\n### 📚 Documentation\n",
+        INTRO + "\n- **A fix.**\n",
+        INTRO + "\n  * a sub-bullet\n",
+    ],
+)
+@pytest.mark.parametrize("top", ["## Unreleased", "## 0.9.3 (2026-10-21): x"])
+def test_lint_refuses_an_entry_in_the_intro(repo, intro, top):
+    text = UNRELEASED.replace("Intro.\n", intro).replace("## Unreleased", top)
+    (repo / "CHANGELOG.md").write_text(text)
+    with pytest.raises(release.ReleaseError, match="sits in the intro"):
+        release.check(repo)
+
+
+def test_lint_accepts_an_intro_that_names_the_subsections(repo):
+    (repo / "CHANGELOG.md").write_text(UNRELEASED.replace("Intro.\n", INTRO))
+    assert release.check(repo) == "0.9.3"
+
+
 def test_lint_refuses_subsections_out_of_order(repo):
     text = UNRELEASED.replace("### ⚠️ Breaking changes", "### 🧪 Tests and CI")
     (repo / "CHANGELOG.md").write_text(text)

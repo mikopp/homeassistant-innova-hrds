@@ -190,16 +190,17 @@ integration has been used in are in [`doc/tested-setups.md`](../tested-setups.md
 * The unit has **no heat source** and no electric heater: warming is only
   possible with warm water from the building [HB 2.6.2, 2.7].
 * Water flow: 1.5–3.0 l/min (30) / 2.5–4.0 l/min (50) at 16 °C inlet, set
-  with the internal valve open; more flow lowers the DEU supply temperature
-  [HB 3.8.5].
+  with the internal valve open. At the right flow the DEU supply air is slightly
+  below room temperature; more flow lowers it further. The evaporator
+  temperature shows whether the flow is enough (§10) [HB 3.8.5, 8.2].
 
 Hydraulic installations [HB 3.8.6–3.8.8]:
 
 | Variant | Water | Notes |
 |---------|-------|-------|
-| 1–3: heating/cooling circuit of a heat pump | 16–20 °C in cooling mode [INFERRED typical] | The heat pump must be in cooling mode for summer DEU/INT; the `VMC` contact can request it [HB 3.8.6]. With domestic hot water priority, open the `OFF` input during DHW [HB 3.8.6]. |
-| 4–6: brine circuit of a ground-source heat pump (4: in series on the brine inlet side, 5: in series on the outlet side, 6: in a branch parallel to the heat pump) | brine | Independent of the heat pump's mode. **No winter heating possible; active winter dehumidification forbidden (coil freezing); anti-stagnation pulses can blow cold air → switch the unit OFF in winter or drive the brine pump separately** [HB 3.8.7]. In variant 6 the spring-loaded check valve 15 keeps brine from flowing through the module while its pump is off (cold supply air in winter), and the non-return flap 12 prevents wrong circulation when only the module's pump runs [VC]. |
-| 6b: brine circuit, in parallel, for heat pumps with an external 230 V on/off brine pump | brine | No extra pump: a relay lets the `PM` output or the heat pump switch the brine pump; the pump flow must keep the heat pump's minimum flow with the module's branch open. Same three winter notes [HB 3.8.7]. |
+| 1–3: heating/cooling circuit of a heat pump | 16–20 °C in cooling mode [INFERRED typical] | The heat pump must be in cooling mode for summer DEU/INT; the `VMC` contact can request it [HB 3.8.6]. With domestic hot water priority, open the `OFF` input during DHW [HB 3.8.6]. Variant 1 (parallel to the surface cooling, no extra pump): if the unit's circuit has the higher pressure drop it can get too little water; throttle the surface cooling and adapt the pump, or use variant 2 [HB 3.8.6]. |
+| 4–6: brine circuit of a ground-source heat pump (4: in series on the brine inlet side, 5: in series on the outlet side, 6: in a branch parallel to the heat pump) | brine | Independent of the heat pump's mode. **No winter heating possible; active winter dehumidification forbidden (coil freezing); anti-stagnation pulses can blow cold air → switch the unit OFF in winter or drive the brine pump separately** [HB 3.8.7]. In variant 6 the spring-loaded check valve 15 keeps brine from flowing through the module while its pump is off (cold supply air in winter), and the non-return flap 12 prevents wrong circulation when only the module's pump runs [VC]. Set the extra pump (speed step, throttle valve 14) so that the heat pump **and** the unit keep their minimum flow while both pumps run [HB 3.8.7]. |
+| 6b: brine circuit, in parallel, for heat pumps with an external 230 V on/off brine pump | brine | No extra pump: a relay lets the `PM` output or the heat pump switch the brine pump; the pump must keep the minimum flow of the heat pump and of the unit with the module's branch open. Same three winter notes [HB 3.8.7]. |
 | separate ground loop | brine | Fully independent; same three winter notes [HB 3.8.8]. |
 | several (see the variant) | — | Where the module relies on the heat pump's own circulation or brine pump, that pump must run at a constant speed; ΔT or other automatic pump control does not suit it [HB 3.8.6, 3.8.7]. |
 
@@ -676,7 +677,6 @@ Observations and consequences:
 * Display manual control works while no time programs are enabled ([PH03](MODBUS_REGISTERS.md#ph03))
   and a DEU request, or an INT request with [PF31](MODBUS_REGISTERS.md#pf31) ≠ 0, is active [HB 6.2]. [PF31](MODBUS_REGISTERS.md#pf31) = 0: INT fan follows the
   room temperature ([PF12](MODBUS_REGISTERS.md#pf12), [PF13](MODBUS_REGISTERS.md#pf13)) [HB 5.3 PF31].
-* One user could not get the fan below 30 % [F#77].
 * [PF07](MODBUS_REGISTERS.md#pf07)..[PF08](MODBUS_REGISTERS.md#pf08) ("VMC" band) bounds the post-run speed [PF26](MODBUS_REGISTERS.md#pf26) [HB 5.3 PF26] and is
   the range of the time-band setpoints [FSC](MODBUS_REGISTERS.md#fsc)/[FSE](MODBUS_REGISTERS.md#fse)/[FSN](MODBUS_REGISTERS.md#fsn) [HB 5.3]. The HRDS+ has
   no ventilation-only mode with its fan [HB 2.7].
@@ -735,15 +735,8 @@ Observations and consequences:
 * When the fan started, the MVHR's constant-flow supply dropped from 163 to
   115 m³/h for about a minute and then recovered [T18]: the running
   recirculation fan changes the pressure in the MVHR supply duct.
-* Field reports (unofficial, not tried here) [F#77–#79, #93]:
-  * Disabling the fan output (AO4) or the damper output (DO1) stops the
-    compressor from starting.
-  * Fan output moved to the spare AO3 ([HC03](MODBUS_REGISTERS.md#hc03) = 1, [HC04](MODBUS_REGISTERS.md#hc04) = 0) plus damper
-    relay inverted ([HD01](MODBUS_REGISTERS.md#hd01) 10 → 9, NO → NC): an HRDS+ 50 ran on MVHR supply air
-    alone at 368 m³/h with about 1.7 l/h of condensate. The inverted damper is
-    then **open in standby** [INFERRED from the NO/NC meaning].
-  * After moving the fan output, the controller reports a fan that is not
-    turning (`outAO_SupplyFan`, `SupplyFan_Status`) [INFERRED].
+* Relay DO1 can be allocated to the recirculation damper as NO
+  ([HD01](MODBUS_REGISTERS.md#hd01) = 10) or NC (9) [HB 5.3].
 * With the damper open and the fan slow or stopped, the recirculation inlet is
   connected to the supply chamber; if the inlet is teed into the MVHR extract
   duct, supply air short-circuits into the extract [INFERRED from HB 3.7.1
@@ -1010,7 +1003,7 @@ configuration, the HRDS+ 50 and non-`R` units. The test
 plans are in [`plans/todo.md`](../../plans/todo.md). When a test is done, add a
 `T` row here and replace the `[INFERRED]` tag where it applies.
 
-Third-party field reports (energiesparhaus.at HRDS+ thread):
+Vendor posts (energiesparhaus.at HRDS+ thread):
 
 | # | Who | What |
 |---|-----|------|
@@ -1020,8 +1013,6 @@ Third-party field reports (energiesparhaus.at HRDS+ thread):
 | V#91 | vendor side, 2026-05-25 | "Über 69,5% bzw. 80Hz bitte auf keinen Fall gehen."; table of compressor speeds and limits (§10); HRDS+ 30 limited to 55 % because of its smaller coils |
 | V#116 | vendor side, 2026-06-20 | [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) can be lowered to limit the output, "aber erstmal nicht unter 45,2%", the speed of every compressor start (oil lubrication) |
 | V#198 | vendor side, 2026-12-25 | [PE27](MODBUS_REGISTERS.md#pe27) and [PE28](MODBUS_REGISTERS.md#pe28): "Bitte keine Änderungen zulassen."; [PE06](MODBUS_REGISTERS.md#pe06) / [PE21](MODBUS_REGISTERS.md#pe21): "min.20% max. 40%"; [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22): "min. 46% max. 69,5%"; upper limit of the compressor 80 Hz |
-| F#77–#79 | user manuon, 2026-05 | Fan not below 30 %; AO4 or DO1 disabled → no compressor start; [HD01](MODBUS_REGISTERS.md#hd01) NO → NC inverts the damper |
-| F#93 | user manuon, 2026-05 | AO3 fan reassignment + [HD01](MODBUS_REGISTERS.md#hd01) NC on an HRDS+ 50: MVHR supply only, 368 m³/h, about 1.7 l/h condensate |
 
 ---
 

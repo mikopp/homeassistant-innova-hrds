@@ -239,6 +239,19 @@ async def test_failed_refresh_raises(setup, clock):
     await s.sim.start()
 
 
+def test_pr05_counts_minutes():
+    """Disabled by default, so checked in the register table."""
+    props = ENTITIES_DICT["inst_pr05"]
+    assert (props["UNIT"], props["FAKTOR"]) == ("min", 1)
+
+
+def test_pe16_counts_tenths_of_a_second():
+    """The vendor's correction of the handbook's "msec"; not used on the HRDS+."""
+    props = ENTITIES_DICT["inst_pe16"]
+    assert (props["UNIT"], props["FAKTOR"], props["MAX"]) == ("s", 0.1, 99.9)
+    assert props["ENABLED"] is False
+
+
 async def test_water_check_uses_pc07_without_the_installer_device(hass, sim, clock):
     s = await add_entry(hass, sim)
     assert s.device.holding[R.PC07_MAX_WATER] == 300  # 30.0 degC, read at setup
