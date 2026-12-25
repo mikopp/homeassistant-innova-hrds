@@ -149,6 +149,26 @@ async def test_failed_refresh_raises(setup, clock):
     await s.sim.start()
 
 
+async def test_pe16_counts_tenths_of_a_second(hass, sim):
+    """The vendor's parameter list: raw 10 is 1.0 s, not 10 s."""
+    s = await add_entry(hass, sim, installer_device=True)
+    assert s.device.holding[1678] == 10
+    state = s.state("number", "inst_pe16")
+    assert float(state.state) == 1.0
+    assert state.attributes["unit_of_measurement"] == "s"
+    assert state.attributes["step"] == 0.1
+    for value, raw in ((2.5, 25), (99.9, 999)):
+        await s.service("number", "set_value", "inst_pe16", value=value)
+        assert s.device.holding[1678] == raw
+        assert float(s.state("number", "inst_pe16").state) == value
+
+
+def test_pr05_counts_minutes():
+    """Disabled by default, so checked in the register table."""
+    props = ENTITIES_DICT["inst_pr05"]
+    assert (props["UNIT"], props["FAKTOR"]) == ("min", 1)
+
+
 async def test_water_check_uses_pc07_without_the_installer_device(hass, sim, clock):
     s = await add_entry(hass, sim)
     assert s.device.holding[R.PC07_MAX_WATER] == 300  # 30.0 degC, read at setup
