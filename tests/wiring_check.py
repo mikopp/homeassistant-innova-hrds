@@ -354,6 +354,46 @@ def check_entity_reference(const) -> None:
     )
 
 
+def vendor_post_problems(text: str) -> list[str]:
+    """Vendor post tags of a page that are malformed or do not link to the post."""
+    link = r"^\[(V(\d+)#\d+)\]: https://www\.energiesparhaus\.at/[^\s#]+/\2_\d+#\d+$"
+    linked = {match[1] for match in re.finditer(link, text, re.M)}
+    body = re.sub(r"^\[V\d*#\d+\]: .*$", "", text, flags=re.M)
+    problems = [
+        f"{tag} is not [V<thread>#<post>]"
+        for tag in re.findall(r"(?<![\[`\w])V\d*#\d+|\[V#\d+", body)
+    ]
+    used = set(re.findall(r"\[(V\d+#\d+)\]", body))
+    problems += [f"{tag} has no link to the post" for tag in sorted(used - linked)]
+    problems += [f"{tag} is linked but not cited" for tag in sorted(linked - used)]
+    return problems
+
+
+def check_vendor_posts() -> None:
+    """Forum posts by the vendor are linked and listed in the post table (ADR-0027)."""
+    print("== vendor posts are linked ==")
+    behaviour = (ROOT / "doc/references/UNIT_BEHAVIOUR.md").read_text("utf-8")
+    listed = set(
+        re.findall(r"^\| \[(V\d+#\d+)\] \| [^|]*\d{4}-\d\d-\d\d \|", behaviour, re.M)
+    )
+    for path in sorted(
+        [*ROOT.glob("doc/**/*.md"), *ROOT.glob("plans/*.md"), *ROOT.glob("README*.md")]
+    ):
+        if "adr" in path.relative_to(ROOT).parts:
+            continue
+        text = path.read_text("utf-8")
+        problems = vendor_post_problems(text)
+        problems += [
+            f"{tag} has no dated row in UNIT_BEHAVIOUR.md §13"
+            for tag in sorted(set(re.findall(r"\[(V\d+#\d+)\]", text)) - listed)
+        ]
+        if problems or re.search(r"\[V\d+#", text):
+            check(
+                not problems,
+                f"{path.relative_to(ROOT)}: vendor posts {problems or 'linked'}",
+            )
+
+
 def entity_slug(name: str) -> str:
     """Anchor id of an entity item in the reference."""
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
@@ -577,6 +617,8 @@ def main() -> int:
             if key not in entity.get(platform, {})
         ]
         check(not missing, f"{lang}.json covers all entities (missing: {missing})")
+
+    check_vendor_posts()
 
     print("== register addresses match the reference doc ==")
     doc = (ROOT / "doc/references/MODBUS_REGISTERS.md").read_text()

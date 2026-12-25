@@ -93,7 +93,7 @@ are in that file under *Dropped tests*.
       expected not to work; listed so it is run once and recorded, not
       because any option is recommended.
       **Do not run it yet:** the recirculated air cools the inverter's heat sink
-      (V#44, `UNIT_BEHAVIOUR.md` §9.3). First hej.luft has to say whether the
+      ([V83636#44], `UNIT_BEHAVIOUR.md` §9.3). First hej.luft has to say whether the
       compressor may run without it
       ([#96](https://github.com/mikopp/homeassistant-innova-hrds/issues/96)).
       1. Record [1614](../doc/references/MODBUS_REGISTERS.md#reg-1614), [1853](../doc/references/MODBUS_REGISTERS.md#reg-1853) ([PF28](../doc/references/MODBUS_REGISTERS.md#pf28)), [1647](../doc/references/MODBUS_REGISTERS.md#reg-1647) ([PF10](../doc/references/MODBUS_REGISTERS.md#pf10)), [1698](../doc/references/MODBUS_REGISTERS.md#reg-1698) ([PS01](../doc/references/MODBUS_REGISTERS.md#ps01)), [1831](../doc/references/MODBUS_REGISTERS.md#reg-1831) ([HC03](../doc/references/MODBUS_REGISTERS.md#hc03)),
@@ -109,10 +109,10 @@ are in that file under *Dropped tests*.
 
       Options to keep the damper closed with the fan off (Modbus only):
       * **A.** [PF28](../doc/references/MODBUS_REGISTERS.md#pf28) ← 0, [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) ← 100 and a low fan request. Likely not
-        working: HB 6.5 opens the damper on every request; V#78.
+        working: HB 6.5 opens the damper on every request; [V83636#78].
       * **B.** [HD01](../doc/references/MODBUS_REGISTERS.md#hd01) ([1838](../doc/references/MODBUS_REGISTERS.md#reg-1838)) 10 → 9 (damper NO → NC). Check when the
         damper is open then, and whether it applies without a restart.
-      * **C.** [HD01](../doc/references/MODBUS_REGISTERS.md#hd01) ← 0 (V#78). Check whether the compressor still
+      * **C.** [HD01](../doc/references/MODBUS_REGISTERS.md#hd01) ← 0 ([V83636#78]). Check whether the compressor still
         starts.
       * **D.** With B: [HC04](../doc/references/MODBUS_REGISTERS.md#hc04) ([1832](../doc/references/MODBUS_REGISTERS.md#reg-1832)) 1 → 0 and [HC03](../doc/references/MODBUS_REGISTERS.md#hc03) ([1831](../doc/references/MODBUS_REGISTERS.md#reg-1831)) 0 → 1, so the
         controller drives a "fan" on the empty AO3. Check whether the compressor
@@ -230,7 +230,7 @@ No INT request has been run yet. One summer INT run answers most of these.
       is 1.2 or 12 and will check. The row uses ×0.1 until then.
 - [ ] **Which firmware is current?** A vendor post of 2026-05-03 names a
       current version from March 2026, with a new menu layout and the fix for
-      the damper that closes early (V#68). The vendor's information of November
+      the damper that closes early ([V83636#68]). The vendor's information of November
       2026 calls 9.3 not in production (`UNIT_BEHAVIOUR.md` §1.2). Ask hej.luft
       which version the post means and what new units are built with.
 - [ ] **Firmware 9.4 registers.** 9.4 runs only on the board built from
@@ -270,7 +270,7 @@ No INT request has been run yet. One summer INT run answers most of these.
       reduce the brine flow and/or [PF09](../doc/references/MODBUS_REGISTERS.md#pf09) / [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) (hej.luft).
 - [ ] **Supply-air temperature.** The unit's supply probe ([503](../doc/references/MODBUS_REGISTERS.md#reg-503)) is not fitted,
       so none has been read on the reference unit. The vendor's measurements
-      (V#116) are in `UNIT_BEHAVIOUR.md` §6. Log an external sensor downstream
+      ([V83636#116]) are in `UNIT_BEHAVIOUR.md` §6. Log an external sensor downstream
       of the HRDS through a run to check them here; that also shows what K4 does
       to the air. With about 16.5 °C brine expect below room temperature
       (HB 3.8.5).
@@ -319,3 +319,8 @@ No INT request has been run yet. One summer INT run answers most of these.
       registers ([785](../doc/references/MODBUS_REGISTERS.md#reg-785)/[786](../doc/references/MODBUS_REGISTERS.md#reg-786)/[791](../doc/references/MODBUS_REGISTERS.md#reg-791))?
 - [ ] **Remote fan request** ([1116](../doc/references/MODBUS_REGISTERS.md#reg-1116), R/O) is not exposed; the display's manual
       request ([1114](../doc/references/MODBUS_REGISTERS.md#reg-1114)) is ([*Manual fan request (display)*](../doc/entity-reference.md#manual-fan-request-display)). Expose it?
+
+[V83636#44]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_3#907283
+[V83636#68]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#926662
+[V83636#78]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#927224
+[V83636#116]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_6#930842
