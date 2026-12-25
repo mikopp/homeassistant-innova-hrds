@@ -82,7 +82,7 @@ From the technical handbook §10, p.80 ("Leistungsdaten Luftaufbereitung" /
 | Usable dehumidification capacity ¹ | 56 L/24h | 89 L/24h |
 | Total cooling capacity ¹ | 2.59 kW | 3.95 kW |
 | Compressor frequency range | 23–63 Hz | 23–78 Hz |
-| Water flow temperature, cooling mode ³ | 7–25 °C | 7–25 °C |
+| Water flow temperature, cooling mode ³ | 10–25 °C | 10–25 °C |
 | Water flow temperature, heating mode | 25–35 °C | 25–35 °C |
 | Max. current for sizing the supply | 6.0 A ² | 7.5 A |
 | **Max. electrical power (operating)** | **800 W** | **1110 W** |
@@ -99,7 +99,8 @@ supply for the plate value. The plate also gives 230 V / 50 Hz, 300 m³/h,
 R410A 0.44 kg, maximum water pressure 10 bar and maximum refrigerant pressure
 42 bar.
 
-³ The vendor gives the same range for dehumidifying [V#126]. The recommended
+³ Handbook of December 2026. The vendor's post on dehumidifying gives 7–25 °C
+[V#126]; it is older, so the handbook's lower limit applies. The recommended
 water flow is in [UNIT_BEHAVIOUR §2.2](UNIT_BEHAVIOUR.md#22-water-path).
 
 Both sizes use the same compressor, limited differently by parameters [V#1].

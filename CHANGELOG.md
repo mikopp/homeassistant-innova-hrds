@@ -17,7 +17,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ### 📚 Documentation
 
-- **The unit documentation has more of what the vendor confirms.** Water temperature and flow, measured power draw and supply-air temperatures, hydraulic advice, the `VMC` contact, what stops a display's requests, and what cools the inverter.
+- **The unit documentation has more of what the vendor confirms.** Water temperature and flow, what too little water or air does, measured power draw and supply-air temperatures, hydraulic advice, the `VMC` contact, what stops a display's requests, and what cools the inverter.
 
 ### 🧪 Tests and CI
 

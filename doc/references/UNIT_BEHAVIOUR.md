@@ -30,6 +30,8 @@ Scope rules:
 | `[HB 6.3]` | Technical handbook `HRDS+_Technisches_Handbuch_DE.pdf` (text: `.txt`), section number. The end-user handbook (`HRDS+_Benutzerhandbuch_DE.pdf`) is a word-for-word subset of HB §2.4, §5.2, §7 and §9, so it is cited as HB. |
 | `[MB p.7]` | Modbus manual `HRDS+_Modbus_RTU_RS485_DE.pdf`, page. |
 | `[V#76]` | Statement by the vendor side (user Murphy08) in the energiesparhaus.at HRDS+ forum thread, post number. |
+| `[V79219#358]` | The same user in another energiesparhaus.at thread: thread number, post number. |
+| `[WEB dwf-hrds-details]` | hej.luft's website, page `https://www.hejluft.at/<name>`. |
 | `[VC]` | Confirmed by the vendor (hej.luft), November 2026. |
 | `[FW]` | Parameter files and update guide provided by hej.luft. The parameter files and what they contain: [`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md). |
 | `[F#79]` | Field report by another user in the same thread (not verified here). |
@@ -211,6 +213,12 @@ integration has been used in are in [`doc/tested-setups.md`](../tested-setups.md
   in every operating state, and only in cooling mode does it bypass the register
   in the airflow. Closing the circuit takes an external valve [V#186].
 
+* Too little water makes itself worse: the condenser cannot get rid of the
+  heat, the evaporator misses its setpoint, the compressor raises its output
+  and adds more heat, until the unit shuts off on high pressure
+  [WEB dwf-hrds-details]. Supply air warmer than the air entering the unit while
+  dehumidifying means the flow is already too low [V79219#358].
+
 Hydraulic installations [HB 3.8.6–3.8.8]:
 
 | Variant | Water | Notes |
@@ -235,6 +243,12 @@ The vendor on these connections:
   fit at least a gravity brake as non-return valve 12, better a spring-loaded
   check valve, so that no water flows through the branch while its pump is off
   [V#191].
+* Series connection with a heat pump that controls its pump by ΔT: a strong
+  extra pump can make the heat pump slow its own down, and when the extra pump
+  stops the heat pump's flow stays too low for a while, on brine up to its
+  low-pressure alarm. Run the heat pump's pump at a fixed speed or throttle the
+  extra pump more [V79219#356]; the handbook also rules out ΔT control
+  [HB 3.8.6, 3.8.7].
 
 ### 2.3 Terminals (inputs and outputs)
 
@@ -839,6 +853,9 @@ refrigerant circuit works on MVHR flow alone follows from the design
   [PE04](MODBUS_REGISTERS.md#pe04) fan-to-compressor delay [HB 6.3].
 * No active defrost; a frost thermostat on the low-pressure input stops the
   compressor via AL11 [HB 6.3].
+* The minimum airflow is set by icing of the evaporator, not by the condenser,
+  which is cooled by water. Icing only comes at very low airflow, because the
+  compressor can reduce its output far [WEB dwf-hrds-details; V79219#341].
 * Commissioning check: after at least 10 minutes of compressor operation in
   DEU the evaporator should settle at 5.0–7.0 °C. If it stays above, the
   water/brine flow is too low, the water/brine too warm, or the airflow too
@@ -1044,7 +1061,8 @@ configuration, the HRDS+ 50 and non-`R` units. The test
 plans are in [`plans/todo.md`](../../plans/todo.md). When a test is done, add a
 `T` row here and replace the `[INFERRED]` tag where it applies.
 
-Third-party field reports (energiesparhaus.at HRDS+ thread):
+Third-party field reports (energiesparhaus.at HRDS+ thread; `V79219` is the
+thread [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219_18)):
 
 | # | Who | What |
 |---|-----|------|
@@ -1056,7 +1074,7 @@ Third-party field reports (energiesparhaus.at HRDS+ thread):
 | V#106 | vendor side, 2026-05-31 | Evaporator setpoint not above 12 °C; compressor data sheet: −15 to +12 °C |
 | V#116 | vendor side, 2026-06-20 | Measured supply-air temperatures in three cases |
 | V#118 | vendor side, 2026-06-21 | 1.5–2.0 l/min for dehumidifying, about 4.0–5.0 l/min for additional cooling |
-| V#126 | vendor side, 2026-06-29 | Allowed water temperature 7–25 °C |
+| V#126 | vendor side, 2026-06-29 | Allowed water temperature 7–25 °C; the handbook of December 2026 raises the lower limit to 10 °C [HB 10] |
 | V#130 | vendor side, 2026-08-01 | No dehumidifying while the heat pump heats or makes hot water: high-pressure alarm |
 | V#132 | vendor side, 2026-08-04 | Fan speed cannot be set over Modbus; the minimums can be raised |
 | V#136 | vendor side, 2026-08-13 | [PH01](MODBUS_REGISTERS.md#ph01) = 0 does not stop the display raising requests; [HA00](MODBUS_REGISTERS.md#ha00) = 0 does |
@@ -1067,6 +1085,9 @@ Third-party field reports (energiesparhaus.at HRDS+ thread):
 | V#186 | vendor side, 2026-10-18 | The internal valve shuts nothing off; water can always flow through the unit |
 | V#191 | vendor side, 2026-12-07 | Non-return valve in variant 2: gravity brake at least, better spring-loaded |
 | V#78 | vendor side, 2026-05-08 | Fan 0 "bringt ja nichts, weil die Klappe dann trotzdem aufgeht"; unsure whether [HD01](MODBUS_REGISTERS.md#hd01) = 0 works without a restart |
+| V79219#341 | vendor side, 2025-10-18 | Minimum airflow of the HRDS+: frost protection of the evaporator, not overheating of the condenser |
+| V79219#356 | vendor side, 2026-06-28 | Series connection and a heat pump with ΔT pump control |
+| V79219#358 | vendor side, 2026-06-28 | What too little and very much water flow do |
 | F#77–#79 | user manuon, 2026-05 | Fan not below 30 %; AO4 or DO1 disabled → no compressor start; [HD01](MODBUS_REGISTERS.md#hd01) NO → NC inverts the damper |
 | F#93 | user manuon, 2026-05 | AO3 fan reassignment + [HD01](MODBUS_REGISTERS.md#hd01) NC on an HRDS+ 50: MVHR supply only, 368 m³/h, about 1.7 l/h condensate |
 
