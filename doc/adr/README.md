@@ -64,6 +64,7 @@ describes the format and how agents use it. In short:
 | [0035](../../.claude/rules/adr/0035-pr-test-runs-skip-when-no-code-changed.md) | A pull request that changes no code skips the test runs, and the checks still pass | `.github/workflows/{tests,e2e}.yaml`, `.github/test-paths` |
 | [0036](../../.claude/rules/adr/0036-entity-reference-follows-home-assistants-documentation-pattern.md) | The entity reference follows Home Assistant's documentation pattern and is checked | `const.py`, `entity_common.py`, `installer_params.py`, `translations/*.json`, `doc/entity-reference.md` |
 | [0037](../../.claude/rules/adr/0037-a-bug-in-a-released-version-gets-an-issue.md) | A bug in a released version gets an issue; its fix closes it and the notes link it | `CHANGELOG.md`, `.claude/rules/changelog.md`, `scripts/release.py` |
+| [0038](../../.claude/rules/adr/0038-plans-hold-open-work-only-and-are-deleted-when-done.md) | A plan holds open work only, shrinks as it goes and is deleted when done | `plans/*.md`, `.claude/skills/new-plan/**`, `tests/plans_check.py` |
 
 Not in force and not loaded; read only when recording an ADR (ADR-0029): [superseded (5)](superseded/README.md).
 <!-- adr-index:end -->

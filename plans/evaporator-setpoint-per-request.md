@@ -1,14 +1,30 @@
 # Evaporator setpoint per request: implementation plan
 
-The unit has one evaporator setpoint, [PU11](../doc/references/MODBUS_REGISTERS.md#pu11), for both requests. The vendor
-suggests a low setpoint for a dehumidify (DEU) request and a higher one for
-integration (INT), and INT not below 8 °C
-([`UNIT_BEHAVIOUR.md` §2.1](../doc/references/UNIT_BEHAVIOUR.md#21-air-path)). Agreed with the vendor: PU11 is
-never set outside 5 to 12 °C, so the compressor is not brought into
-unpleasant operating conditions. The integration sets PU11 to match the
-request, when the user has turned that on with a switch, and always refuses
-INT while PU11 is below 8 °C. (The PU11 installer number already allows
-only 5 to 12 °C.)
+The unit has one evaporator setpoint, [PU11](../doc/references/MODBUS_REGISTERS.md#pu11), for both requests; the vendor
+suggests a low one for dehumidifying (DEU) and a higher one for integration
+(INT) ([`UNIT_BEHAVIOUR.md` §2.1](../doc/references/UNIT_BEHAVIOUR.md#21-air-path)). The integration sets PU11 to match the
+request, when the user has turned that on with a switch, never outside
+5 to 12 °C, and always refuses INT while PU11 is below 8 °C.
+
+## Status
+
+2026-12-26: not started; no code, no ADR. Owner approval is not recorded.
+Tracked in [#101](https://github.com/mikopp/homeassistant-innova-hrds/issues/101).
+
+Waiting for the owner's decisions:
+
+1. **The INT guard changes what works today.** PU11 is 6.0 °C by default, so
+   with the switch off every INT request from Home Assistant would be refused,
+   winter heating included. Does the guard also apply with the switch off, and
+   to winter heating (no compressor)?
+2. **11 or 12 °C** as the default for cooling.
+
+To work out before approval:
+
+* The guard needs PU11 at the moment of the request, but without the installer
+  device PU11 is read only at setup (ADR-0017).
+* The `evaporator_above_target` check (0.10.0) judges only while PU11 is
+  6.0 °C; another dehumidify setting would silently switch it off.
 
 ## Behaviour
 
@@ -72,21 +88,21 @@ request, and the 8 °C INT guard. Then `/adr check` knows both are intended.
 
 ## Steps
 
-1. ADR: setpoint per request and the INT guard, as above.
-2. `const.py`: the switch and the two numbers (integration-held, restored,
+1. [TODO] (needs the two decisions in Status) ADR: setpoint per request and the INT guard, as above.
+2. [TODO] `const.py`: the switch and the two numbers (integration-held, restored,
    setup device, in `SETUP_KEYS`), with en/de translations; the 8 °C limit as
    a constant.
-3. `__init__.py`:
+3. [TODO] `__init__.py`:
    * `check_write_allowed`: refuse INT on while PU11 is below 8 °C or
      unknown.
    * Request path (`write_entity_value` for DEU, INT and the climate modes):
      after the other guards, when the switch is on, check the setting's
      range, write PU11 through `_write_registers`, then apply the INT guard
      to the read-back.
-4. `doc/entity-reference.md`: the three entities under the setup device and
+4. [TODO] `doc/entity-reference.md`: the three entities under the setup device and
    the INT guard in the INT row. README: a short section under "Using the
    integration", and the guard where INT is described. CHANGELOG entry.
-5. Tests (`tests/ha`, simulator):
+5. [TODO] Tests (`tests/ha`, simulator):
    * DEU on, switch on: PU11 becomes the dehumidify setting, then DEU is
      written. Same request again: no second PU11 write.
    * INT on (summer and winter): PU11 becomes the integration setting, then
@@ -98,6 +114,13 @@ request, and the 8 °C INT guard. Then `/adr check` knows both are intended.
    * PU11 write fails: DEU still sent; INT sent if PU11 ≥ 8 °C, refused if
      below.
    * A request refused by another guard: no PU11 write.
+6. [TODO] Hardware (owner, summer): one cooling run with the switch on. PU11
+   reads the integration setting before INT and the dehumidify setting after
+   the next DEU request. The same run can serve
+   [#92](https://github.com/mikopp/homeassistant-innova-hrds/issues/92).
+7. [TODO] Close: per the new-plan skill. Homes: the new ADR,
+   `doc/entity-reference.md`, READMEs, CHANGELOG, a `T` row in
+   `UNIT_BEHAVIOUR.md` §13; close #101.
 
 ## Scope
 

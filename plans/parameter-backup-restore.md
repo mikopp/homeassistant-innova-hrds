@@ -19,19 +19,37 @@ integration's write rules (ADR-0010, ADR-0022, ADR-0023) do not apply to it:
 it writes what the file holds. It only reuses the repository's register
 knowledge and the device check.
 
+## Status
+
+2026-12-26: not started; no program, ADR or check exists. Owner approval is not
+recorded and no issue tracks it. Steps 1 to 5 need no hardware.
+
+To settle before approval:
+
+* Can [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to [PH13](../doc/references/MODBUS_REGISTERS.md#ph13) be written over Modbus at all? `VENDOR_PARAMETERS.md`
+  implies it, `UNIT_BEHAVIOUR.md` §14 and `MODBUS_REGISTERS.md` §7.9 say they
+  can only be changed at the display or with the service software. This decides
+  `--include-serial`.
+* "Everything in the file is written" includes the passwords (`PSd1` to `PSd4`,
+  `PSdM`) and [PH15](../doc/references/MODBUS_REGISTERS.md#ph15) (restore default). The ADR of step 1 must say whether
+  they are.
+
 ## The `.map` format
 
 What the program reads and writes, as in hej.luft's files:
 
-* XML, ISO-8859-1, CRLF, no checksum. Header: `DATE`, `LANGUAGE`, `DEVICE`
+* XML-like, ISO-8859-1, CRLF, no checksum. **Not well-formed**: PE14 holds an
+  unescaped `<` (`T.defrost < set`), so a standard XML parser refuses the file.
+  Read it with a tolerant parser and write the `<` back as it is. Header: `DATE`, `LANGUAGE`, `DEVICE`
   with `DRIVER` (`drv970AA09`) and `MODEL` (`50122_9_1`), `LISTMODE`.
 * One `ITEM key="ky…" R_map="RW"` per parameter (372), with `DESC` and a
   `VALUE` holding:
   * `USR`: the value as shown (`7`, `Unit ON`, `6h`);
   * `INTERNAL`: the raw value of an enum (149 items);
-  * `VALBLOB`: the raw value of a time (122 items; 32-bit, a Low and a High
-    register);
-  * otherwise `USR` alone, a number with the parameter's decimals.
+  * `VALBLOB`: the raw value of a time or a number shown with decimals or a
+    sign (122 items, 28 of them times): decimal (`24.0` → `240`) or hex with `$`
+    (`17h` → `$EF10`), negative as 32-bit (`-1.0` → `$FFFFFFF6`);
+  * otherwise `USR` alone, a whole number.
 * Some items carry `UNTRANSLATED`; keep it as it is.
 * The file holds **no firmware version**.
 
@@ -128,15 +146,15 @@ hold it.
 
 ## Steps
 
-1. ADR (`/adr new`): a standalone service tool, outside the integration's
+1. [TODO] ADR (`/adr new`): a standalone service tool, outside the integration's
    write rules, may write parameters when the owner runs it with `--apply`
    and confirms the firmware; dry run by default.
-2. Shared parser for the register rows of `MODBUS_REGISTERS.md` (move the
+2. [TODO] Shared parser for the register rows of `MODBUS_REGISTERS.md` (move the
    simulator's reader to a module both use) and the key rules; the new
    `wiring_check.py` check uses them.
-3. `tests/hrds_parameters.py` with `backup` and `restore`; `.map` read/write
+3. [TODO] `tests/hrds_parameters.py` with `backup` and `restore`; `.map` read/write
    in the same file.
-4. Tests (`tests/sim`):
+4. [TODO] Tests (`tests/sim`):
    * Round trip: load hej.luft's file into the simulator, back it up; the
      backup equals the file except `DATE` (byte for byte, encoding and CRLF
      included).
@@ -146,5 +164,8 @@ hold it.
    * No `y` to the firmware question: nothing written.
    * Out-of-range value, unknown key, wrong driver: refused before any write.
    * Run-time registers are never read into a backup nor written.
-5. Docs: usage in `tests/CLAUDE.md`; the parameter loading in
+5. [TODO] Docs: usage in `tests/CLAUDE.md`; the parameter loading in
    `VENDOR_PARAMETERS.md` "Firmware updates" points to it. CHANGELOG entry.
+6. [TODO] Close: per the new-plan skill. Homes: the new ADR,
+   `VENDOR_PARAMETERS.md` (the `.map` format, "Firmware updates"),
+   `tests/CLAUDE.md`, the code map in `CLAUDE.md`, CHANGELOG.

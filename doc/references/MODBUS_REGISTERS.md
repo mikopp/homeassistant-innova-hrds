@@ -103,7 +103,9 @@ Factory serial defaults:
     ([UNIT_BEHAVIOUR T29](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)). The display's "Hours x10" shows raw ÷ 10, so
     the shipped limit raw `20000` ("2000.0") is 20000 h.
   * A date or time is a 32-bit value in two words (low word at the lower
-    address); the manual gives the range but not the encoding.
+    address). The manual gives the range but not the encoding; the clock
+    ([1101](#reg-1101)/[1102](#reg-1102)) counts seconds since 2000-01-01 00:00
+    ([UNIT_BEHAVIOUR T41](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)).
   * The scale of the installer parameters (§6 to §8) was checked against a
     real unit's raw read-back, except for 22 rows that take the scale of their
     neighbours: [PF22](#pf22), [PS03](#ps03), [PA20](#pa20), [PA54](#pa54), [PH15](#ph15), [PH18](#ph18),
@@ -114,7 +116,7 @@ Factory serial defaults:
     and the EVCO parameter driver show the raw values as rps without a
     decimal. The vendor gives the real ramps of [PE24](#pe24) and [PE26](#pe26) as 0.2 and
     0.8 per second, which fits ×0.1; for [PE25](#pe25) he is not sure (1.2 or 12).
-    The rows below use ×0.1 (`plans/todo.md`).
+    The rows below use ×0.1 ([#94](https://github.com/mikopp/homeassistant-innova-hrds/issues/94)).
   * [PE23](#pe23) and [PA22](#pa22) are not in hej.luft's parameter definitions `AA09`
     ([`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md#parameter-definitions)).
   * The parameters named "differential" here (for example [PE18](#pe18),

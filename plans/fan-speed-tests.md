@@ -8,26 +8,25 @@ test below checks one open question from
 [`doc/references/UNIT_BEHAVIOUR.md` §9.1](../doc/references/UNIT_BEHAVIOUR.md#91-bands-and-sources).
 Tags (`[HB 6.2]`, `[MB p.7]`, `T23`) are explained in §0 of that file.
 
-## Proven
+## Status
 
-All on the reference unit, headless, during DEU runs.
+2026-12-26: no test run yet; the results start at T42. Owner approval of the
+test runs is not recorded.
 
-| Fact | Evidence |
-|------|----------|
-| With every fan request at 0 the fan runs at the band minimum; the unit sets [PM20](../doc/references/MODBUS_REGISTERS.md#pm20) ([1614](../doc/references/MODBUS_REGISTERS.md#reg-1614)) and the display request ([1114](../doc/references/MODBUS_REGISTERS.md#reg-1114)) from 0 to the minimum when the fan starts and back to 0 when the request ends | T16, T22 |
-| A [PM20](../doc/references/MODBUS_REGISTERS.md#pm20) write inside the band (60, 55 %) is acknowledged and changes nothing; at reads 0.5 s apart [1614](../doc/references/MODBUS_REGISTERS.md#reg-1614), [1114](../doc/references/MODBUS_REGISTERS.md#reg-1114) and [639](../doc/references/MODBUS_REGISTERS.md#reg-639) never moved | T23, T28 |
-| A [PM20](../doc/references/MODBUS_REGISTERS.md#pm20) write below the band minimum (40, 45 % against 50 %) is refused with exception 04 (FC 06). The unit therefore reads the ×0.01 scaled value and compares it with the band | T27 (with T23, T25) |
-| Raising [PF28](../doc/references/MODBUS_REGISTERS.md#pf28) during a run raises the fan, [639](../doc/references/MODBUS_REGISTERS.md#reg-639) and [PM20](../doc/references/MODBUS_REGISTERS.md#pm20) in the same poll (polls ≤ 60 s apart) | T25 |
-| Lowering [PF28](../doc/references/MODBUS_REGISTERS.md#pf28) during a run leaves the fan where it is (50 → 45 at 50 %, 55 → 50 at 55 %) | T24, T26 |
-| [1112](../doc/references/MODBUS_REGISTERS.md#reg-1112) reads 0 through every DEU run | T16, T18, T41 |
-| No input is allocated to the fan tachometer, so [1117](../doc/references/MODBUS_REGISTERS.md#reg-1117) reads 0 with the fan running | T21 |
-| Allocations on the reference unit: [HA01](../doc/references/MODBUS_REGISTERS.md#ha01) = 58 (fan potentiometer 0–10 V), [HA02](../doc/references/MODBUS_REGISTERS.md#ha02) = [HA03](../doc/references/MODBUS_REGISTERS.md#ha03) = 0, [HA06](../doc/references/MODBUS_REGISTERS.md#ha06) = 6, [HA07](../doc/references/MODBUS_REGISTERS.md#ha07) = 8, [HB01](../doc/references/MODBUS_REGISTERS.md#hb01) = 27, [HB02](../doc/references/MODBUS_REGISTERS.md#hb02) = 26, [HB03](../doc/references/MODBUS_REGISTERS.md#hb03) = 2, [HB04](../doc/references/MODBUS_REGISTERS.md#hb04) = 4, [HB05](../doc/references/MODBUS_REGISTERS.md#hb05)..[HB07](../doc/references/MODBUS_REGISTERS.md#hb07) = 0 | T21 |
-| [HB04](../doc/references/MODBUS_REGISTERS.md#hb04) can be written over Modbus to switch the season; no contact is wired to M9 | T31 |
+* All tests need summer and a request run by the owner. The unit has been in
+  winter since 2026-10-30, and the switch back to summer is itself untested
+  ([`todo.md`](todo.md) section 6).
+* Blocked on hardware: E (room probe), D (0–10 V source), J (relay contact).
+* Next, summer 2027: G, B, J0, A and F in one or two dehumidify runs. G
+  decides whether a speed control through the band is worth proposing (step 10).
+
+What is proven so far (band, [PM20](../doc/references/MODBUS_REGISTERS.md#pm20), terminal allocations) is in
+[`UNIT_BEHAVIOUR.md` §9.1](../doc/references/UNIT_BEHAVIOUR.md#91-bands-and-sources), rows T16 to T31 and T41.
 
 ## How to scale the fan
 
 Hypotheses, each with the test that decides it. Nothing here is proven yet
-beyond what the Proven table says.
+beyond what `UNIT_BEHAVIOUR.md` §9.1 says.
 
 1. **Pin the band (no hardware).** Write [PF28](../doc/references/MODBUS_REGISTERS.md#pf28) = [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) = the target
    speed (during INT [PF27](../doc/references/MODBUS_REGISTERS.md#pf27) = [PF09](../doc/references/MODBUS_REGISTERS.md#pf09)). With one value in the band the clamp
@@ -52,47 +51,14 @@ beyond what the Proven table says.
 
 ## Why PM20 does not work and what else could
 
-Evidenced:
-
-* The Modbus manual's fan chapter lists as writable only the four band
-  registers [PF27](../doc/references/MODBUS_REGISTERS.md#pf27), [PF09](../doc/references/MODBUS_REGISTERS.md#pf09), [PF28](../doc/references/MODBUS_REGISTERS.md#pf28), [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) (two implied decimals: 40 % = 4000);
-  [1114](../doc/references/MODBUS_REGISTERS.md#reg-1114) and [1116](../doc/references/MODBUS_REGISTERS.md#reg-1116) are marked "(read only)" [MB p.7].
-* [PM20](../doc/references/MODBUS_REGISTERS.md#pm20) is R/W only in the raw parameter table [MB p.18]. The handbook
-  defines it as the display setting "via Display (read only)" [HB 5.3].
-* There is no fan enable among the Modbus enables, which are
-  [PH01](../doc/references/MODBUS_REGISTERS.md#ph01), [PH02](../doc/references/MODBUS_REGISTERS.md#ph02), [PH27](../doc/references/MODBUS_REGISTERS.md#ph27) and [PH28](../doc/references/MODBUS_REGISTERS.md#ph28) [MB p.5].
-* The handbook names two fan sources during DEU and INT, the display and the
-  0–10 V input FAN+/FAN−, each placed in the band, the higher wins [HB 4.5,
-  6.2]; during INT [PF31](../doc/references/MODBUS_REGISTERS.md#pf31) adds the room temperature (0 temperature only,
-  1 maximum of manual and remote, 2 maximum of all) [HB 5.3]. On the reference
-  unit neither asks for more than the minimum during DEU
-  ([`UNIT_BEHAVIOUR.md` §9.1](../doc/references/UNIT_BEHAVIOUR.md#91-bands-and-sources)).
-* With time programs on ([PH03](../doc/references/MODBUS_REGISTERS.md#ph03)), the fan setpoints [FSC](../doc/references/MODBUS_REGISTERS.md#fsc)/[FSE](../doc/references/MODBUS_REGISTERS.md#fse)/[FSN](../doc/references/MODBUS_REGISTERS.md#fsn)
-  ([1595](../doc/references/MODBUS_REGISTERS.md#reg-1595)–[1597](../doc/references/MODBUS_REGISTERS.md#reg-1597), R/W) feed the supply-fan time-band request
-  [1115](../doc/references/MODBUS_REGISTERS.md#reg-1115), and manual display control is active only without time
-  programs [HB 6.2; MB p.18]. Their range is the ventilation band
-  [PF07](../doc/references/MODBUS_REGISTERS.md#pf07)..[PF08](../doc/references/MODBUS_REGISTERS.md#pf08) [HB 5.3].
-* [PF23](../doc/references/MODBUS_REGISTERS.md#pf23) ([1660](../doc/references/MODBUS_REGISTERS.md#reg-1660), handbook default 70 %) is the supply fan speed forced by a
-  digital input with input function 19 (normally closed) or 20 (normally
-  open) "Fans forced by DI" [HB 5.3, input functions]. The state shows in
-  `Packed_logicDI2` ([258](../doc/references/MODBUS_REGISTERS.md#reg-258)) bits 2–3 "Forced fan" [MB p.13].
-* All [PM20](../doc/references/MODBUS_REGISTERS.md#pm20) writes so far were FC 06 (T23, T27, T28). The Modbus manual defines
-  `R/W` as holding registers read with FC 03 and names no write function
-  [MB p.5]; FC 06 and FC 16 are the standard Modbus writes, and nothing says
-  which one [PM20](../doc/references/MODBUS_REGISTERS.md#pm20) needs.
-
-[INFERRED], not tested:
-
-* [PM20](../doc/references/MODBUS_REGISTERS.md#pm20) holds the display screen's state, and the controller overwrites it
-  each cycle with its own request.
-* A write path that works must act on the display or 0–10 V request, the
-  band, or the forced-fan input, because no register
-  carries a BMS fan request.
-
-What else could act, each with a test below: a voltage on FAN+ (test D), the
-forced-fan input (test J, and J0 without wiring), and, unlikely, the time-band
-route (test I). The band is the lever that works today (tests G, B, A, F refine
-it).
+[PM20](../doc/references/MODBUS_REGISTERS.md#pm20) is the display's request and the unit sets it itself; the evidence
+is in `UNIT_BEHAVIOUR.md` §9.1. All writes to it so far were FC 06 (T23, T27,
+T28). [INFERRED], not tested: a write path that works must act on the display or
+0–10 V request, the band, or the forced-fan input, because no register
+carries a BMS fan request. That leaves a voltage on FAN+ (test D), the
+forced-fan input (test J, and J0 without wiring) and, unlikely, the time-band
+route (test I). The band is the lever that works today (tests G, B, A, F
+refine it).
 
 ### Dropped tests
 
@@ -110,17 +76,26 @@ it).
 
 Cheapest and least risky first. The letters are fixed labels, not an order.
 
-| Order | Test | What | Effort / risk |
-|-------|------|------|---------------|
-| 1 | G | Lower through the maximum (pin the band, downward) | 2 EEPROM writes, pulls the fan down |
-| 2 | B | Top of the band, [PF28](../doc/references/MODBUS_REGISTERS.md#pf28) = [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) | 2 EEPROM writes |
-| 3 | J0 | Forced fan from an unwired input | 2 [HA02](../doc/references/MODBUS_REGISTERS.md#ha02) writes, up to 2 [PF23](../doc/references/MODBUS_REGISTERS.md#pf23) writes; no wiring |
-| 4 | A | Jump or ramp of a raised minimum | 2 EEPROM writes |
-| 5 | F | Band written while idle | 2 EEPROM writes |
-| 6 | E | INT run, read [1112](../doc/references/MODBUS_REGISTERS.md#reg-1112) (needs a room probe and [PF31](../doc/references/MODBUS_REGISTERS.md#pf31) 0/2) | Reads only, needs summer and [PH27](../doc/references/MODBUS_REGISTERS.md#ph27) |
-| 7 | I | Time-program route (unlikely) | Writes [PH03](../doc/references/MODBUS_REGISTERS.md#ph03), [FSC](../doc/references/MODBUS_REGISTERS.md#fsc) and a slot; can switch the unit off |
-| 8 | D | 0–10 V on FAN+ | Wiring, no EEPROM write |
-| 9 | J | Forced fan by a wired contact | Wiring, [HA02](../doc/references/MODBUS_REGISTERS.md#ha02) and [PF23](../doc/references/MODBUS_REGISTERS.md#pf23) EEPROM writes |
+| Step | Test | State | What | Effort / risk |
+|------|------|-------|------|---------------|
+| 1 | G | [TODO] | Lower through the maximum (pin the band, downward) | 2 EEPROM writes, pulls the fan down |
+| 2 | B | [TODO] | Top of the band, [PF28](../doc/references/MODBUS_REGISTERS.md#pf28) = [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) | 2 EEPROM writes |
+| 3 | J0 | [TODO] | Forced fan from an unwired input | 2 [HA02](../doc/references/MODBUS_REGISTERS.md#ha02) writes, up to 2 [PF23](../doc/references/MODBUS_REGISTERS.md#pf23) writes; no wiring |
+| 4 | A | [TODO] | Jump or ramp of a raised minimum | 2 EEPROM writes |
+| 5 | F | [TODO] | Band written while idle | 2 EEPROM writes |
+| 6 | E | [TODO], needs a room probe | INT run, read [1112](../doc/references/MODBUS_REGISTERS.md#reg-1112) (needs a room probe and [PF31](../doc/references/MODBUS_REGISTERS.md#pf31) 0/2) | Reads only, needs summer and [PH27](../doc/references/MODBUS_REGISTERS.md#ph27) |
+| 7 | I | [TODO], after the others | Time-program route (unlikely) | Writes [PH03](../doc/references/MODBUS_REGISTERS.md#ph03), [FSC](../doc/references/MODBUS_REGISTERS.md#fsc) and a slot; can switch the unit off |
+| 8 | D | [TODO], needs wiring | 0–10 V on FAN+ | Wiring, no EEPROM write |
+| 9 | J | [TODO], needs wiring | Forced fan by a wired contact | Wiring, [HA02](../doc/references/MODBUS_REGISTERS.md#ha02) and [PF23](../doc/references/MODBUS_REGISTERS.md#pf23) EEPROM writes |
+
+10. [TODO] **Speed control through the band** (after G and B). Decide with the
+    owner whether to propose a speed control that pins the band
+    ([PF28](../doc/references/MODBUS_REGISTERS.md#pf28) = [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) = target; raise the minimum first, lower the maximum
+    first). It costs EEPROM writes per change (ADR-0023) and needs an ADR that
+    supersedes ADR-0034 (`/adr supersede`).
+11. [TODO] Close: per the new-plan skill. Homes: `UNIT_BEHAVIOUR.md` §13 (`T`
+    rows), §3.5, §9.1 (also why tests H, K and L were dropped) and §14; a run
+    file in `tests/devices/runs/`; the ADR of step 10.
 
 ## Open questions
 
@@ -255,7 +230,7 @@ it down. Do not write a minimum above 85.
 4. Never set [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) below [PF28](../doc/references/MODBUS_REGISTERS.md#pf28).
 
 This decides whether any speed within the band can be set with two band
-writes (method 1 of *How to scale the fan*), or only a raise (`plans/todo.md`, *Speed control through the band*).
+writes (method 1 of *How to scale the fan*), or only a raise (step 10).
 
 ### I. Time-program route (Q7)
 
@@ -267,12 +242,16 @@ only after the others.
 No wiring. The unit can switch itself off by schedule (`sm_UnitStatus` 3,
 [1104](../doc/references/MODBUS_REGISTERS.md#reg-1104)), so keep the owner at hand and the slot short.
 
+The unit's clock is not set: it read 2009-01-01 in October 2026
+([1101](../doc/references/MODBUS_REGISTERS.md#reg-1101), T41). Take the weekday and time for the slot
+from the unit's clock, not from today's date.
+
 1. Record [PH03](../doc/references/MODBUS_REGISTERS.md#ph03) ([1779](../doc/references/MODBUS_REGISTERS.md#reg-1779)), [FSC](../doc/references/MODBUS_REGISTERS.md#fsc) ([1595](../doc/references/MODBUS_REGISTERS.md#reg-1595)), [FSE](../doc/references/MODBUS_REGISTERS.md#fse), [FSN](../doc/references/MODBUS_REGISTERS.md#fsn) and the F1..F4 slot
-   registers of today's weekday ([MODBUS_REGISTERS.md §5.7](../doc/references/MODBUS_REGISTERS.md#57-time-programs-clock-and-holiday)).
+   registers of the unit's current weekday ([MODBUS_REGISTERS.md §5.7](../doc/references/MODBUS_REGISTERS.md#57-time-programs-clock-and-holiday)).
 2. Start DEU and wait for a steady fan at the band minimum. Start the 5 s
    read loop on [639](../doc/references/MODBUS_REGISTERS.md#reg-639), [1114](../doc/references/MODBUS_REGISTERS.md#reg-1114), [1115](../doc/references/MODBUS_REGISTERS.md#reg-1115), [1106](../doc/references/MODBUS_REGISTERS.md#reg-1106), [1104](../doc/references/MODBUS_REGISTERS.md#reg-1104).
 3. Write [FSC](../doc/references/MODBUS_REGISTERS.md#fsc) to a value inside the band (for example 6000), set one slot of
-   today to mode 2 (Comfort) starting a few minutes ahead, then write
+   that weekday to mode 2 (Comfort) starting a few minutes ahead, then write
    [PH03](../doc/references/MODBUS_REGISTERS.md#ph03) = 1.
 4. Watch [1106](../doc/references/MODBUS_REGISTERS.md#reg-1106) and [1115](../doc/references/MODBUS_REGISTERS.md#reg-1115) until the slot starts, then [639](../doc/references/MODBUS_REGISTERS.md#reg-639) for 5 minutes.
 5. Restore the recorded [PH03](../doc/references/MODBUS_REGISTERS.md#ph03) first, then the slot and [FSC](../doc/references/MODBUS_REGISTERS.md#fsc).
@@ -382,9 +361,6 @@ fan also needs a DEU or INT request, and whether it opens the damper.
 * Put a run file in `tests/devices/runs/`, named
   `hrds_30+_fan_speed_tests_<date>.json`. Use the same layout as the two run
   files there: `_about`, `timeline`, `findings`, `open`.
-* `plans/todo.md`:
-  * tick the items these tests answer;
-  * add the result to *Speed control through the band*;
-  * a code change is decided there and recorded as an ADR that supersedes
-    ADR-0034 (`/adr supersede`).
+* Set the step to `[DONE]` with its `T` row, reduce it (ADR-0038) and update
+  `## Status`. A code change is decided in step 10.
 * Do not change integration code in the same PR as the evidence.
