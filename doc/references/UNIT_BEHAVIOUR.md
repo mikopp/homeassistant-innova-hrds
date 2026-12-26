@@ -483,7 +483,7 @@ Sources: HB 2.7 (OFF, ON-standby, DEU, INT), HB 6.2–6.5 (sequences), HB 7.3
    compressor stop was only 18 minutes back and the previous start 58 minutes,
    with [PE01](MODBUS_REGISTERS.md#pe01) and [PE03](MODBUS_REGISTERS.md#pe03) long past: the hold counts from the request or the
    fan, not from the last compressor event, and `CmpStatus` reads OFF during
-   it [T32]. Which parameter sets it is open [INFERRED; `plans/todo.md`].
+   it [T32]. Which parameter sets it is open [INFERRED; [#95](https://github.com/mikopp/homeassistant-innova-hrds/issues/95)].
 
 The compressor does not start (step 4) while: a blocking alarm is active, a
 time program blocks it, room T < [PU13](MODBUS_REGISTERS.md#pu13), or (summer) water < [PU08](MODBUS_REGISTERS.md#pu08) [HB 6.3].
@@ -934,7 +934,7 @@ refrigerant circuit works on MVHR flow alone follows from the design
   "0 = Integration, 1 = Dehumidify" [MB p.8]. Reading: `1` means the
   dehumidify/open position, which is also the standby position [INFERRED].
   It read 1 as well while dehumidifying with the compressor on [T11], as
-  expected for the open position. Not yet read while cooling [`plans/todo.md`].
+  expected for the open position. Not yet read while cooling ([#92](https://github.com/mikopp/homeassistant-innova-hrds/issues/92)).
   The vendor's user-menu screenshot of an idle unit (no request, compressor
   off) shows "H2O Cond. Valve ON" too [V#68]; the output is allocated as
   "water condensation valve NC" ([HD04](MODBUS_REGISTERS.md#hd04) = 13) [HB 5.3; FW].
@@ -1093,7 +1093,7 @@ Not yet observed on hardware (everything else in this file): the stop sequence
 of a DEU cycle at better than 1-minute resolution, an INT cycle, the passive cold-water path, winter operation,
 a lowered band maximum ([PF10](MODBUS_REGISTERS.md#pf10)) during a run, any display or probe
 configuration, the HRDS+ 50 and non-`R` units. The test
-plans are in [`plans/todo.md`](../../plans/todo.md). When a test is done, add a
+plans are in [`plans/todo.md`](../../plans/todo.md) and the [open issues](https://github.com/mikopp/homeassistant-innova-hrds/issues). When a test is done, add a
 `T` row here and replace the `[INFERRED]` tag where it applies.
 
 Vendor posts (energiesparhaus.at):

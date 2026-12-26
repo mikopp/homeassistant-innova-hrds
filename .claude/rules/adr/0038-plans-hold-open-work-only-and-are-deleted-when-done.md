@@ -36,6 +36,11 @@ paths:
   limits apply. An answered item is removed, as its introduction says. Where a
   plan and `todo.md` cover the same item, `todo.md` MUST only point to the
   plan.
+- `todo.md` MUST NOT hold an item that an open GitHub issue tracks; the issue
+  is its home, and docs link the issue. An item the issue covers only in part
+  keeps the rest. An item MAY name an issue it waits for. When an issue is
+  opened for an item, first make sure the issue has its content, then remove
+  the item.
 
 ## Context
 

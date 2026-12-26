@@ -4,7 +4,8 @@ Most of the register map, scaling and unit behaviour was distilled from the
 manufacturer PDFs in [`doc/references/`](../doc/references/). What has been seen on the
 real unit so far is recorded in the evidence log of
 [`doc/references/UNIT_BEHAVIOUR.md` §13](../doc/references/UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware).
-This file holds only what is still open. When an item is answered: add a `T`
+This file holds only what is still open and has no ticket: a question with an
+[open issue](https://github.com/mikopp/homeassistant-innova-hrds/issues) is tracked there, not here. When an item is answered: add a `T`
 row to that evidence log, replace the `[INFERRED]` tags it settles, fix the
 code/docs, and remove the item from this file.
 
@@ -39,13 +40,10 @@ decisions about the integration, not hardware questions.
 Data: `tests/devices/runs/` and T11–T22, T32–T38. Log at 5 s with
 `diagnose_hrds.py --watch` for the items below.
 
-- [ ] **Which parameter sets the start hold?** ([#95](https://github.com/mikopp/homeassistant-innova-hrds/issues/95)) It counts from the request or
-      the fan, not from the last compressor event, and `CmpStatus` reads OFF
-      during it (T32); [PE01](../doc/references/MODBUS_REGISTERS.md#pe01) is the off time after a stop (T33). Log [1122](../doc/references/MODBUS_REGISTERS.md#reg-1122) and
-      [1119](../doc/references/MODBUS_REGISTERS.md#reg-1119) every 5 s through a start, against [PS01](../doc/references/MODBUS_REGISTERS.md#ps01) + [PE04](../doc/references/MODBUS_REGISTERS.md#pe04) and [PE03](../doc/references/MODBUS_REGISTERS.md#pe03).
-- [ ] **Stop sequence at 5 s.** ([#94](https://github.com/mikopp/homeassistant-innova-hrds/issues/94)) Three stops at 1-minute resolution (T19, T36,
-      T38). Still to log: compressor stop against [PE02](../doc/references/MODBUS_REGISTERS.md#pe02), the ramp-down
-      ([PE25](../doc/references/MODBUS_REGISTERS.md#pe25)), V3V + PM closing against [Pb01](../doc/references/MODBUS_REGISTERS.md#pb01), fan run-on against [PF03](../doc/references/MODBUS_REGISTERS.md#pf03).
+- [ ] **Run-on times after a stop.** Seen only at 1-minute resolution (T19, T36,
+      T38). Log the compressor stop against [PE02](../doc/references/MODBUS_REGISTERS.md#pe02),
+      V3V + PM closing against [Pb01](../doc/references/MODBUS_REGISTERS.md#pb01) and the fan run-on against
+      [PF03](../doc/references/MODBUS_REGISTERS.md#pf03); the stops logged for [#94](https://github.com/mikopp/homeassistant-innova-hrds/issues/94) (compressor ramps) can serve.
 - [ ] **Supply fan running and the climate action on the next stop.** No run since
       0.9.5 installed that sensor (`doc/tested-setups.md`). On 0.9.4
       `hvac_action` read *Idle* while the fan ran on at 40 % (T19): check
@@ -93,8 +91,7 @@ and the decision on a speed control through the band are in
   Options to keep the damper closed with the fan off (Modbus only):
   * **A.** [PF28](../doc/references/MODBUS_REGISTERS.md#pf28) ← 0, [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) ← 100 and a low fan request. Likely not
     working: HB 6.5 opens the damper on every request; [V#78].
-  * **B.** [HD01](../doc/references/MODBUS_REGISTERS.md#hd01) ([1838](../doc/references/MODBUS_REGISTERS.md#reg-1838)) 10 → 9 (damper NO → NC). Check when the
-    damper is open then, and whether it applies without a restart.
+  * **B.** Inverting the damper output ([HD01](../doc/references/MODBUS_REGISTERS.md#hd01) = 9): [#96](https://github.com/mikopp/homeassistant-innova-hrds/issues/96).
   * **C.** [HD01](../doc/references/MODBUS_REGISTERS.md#hd01) ← 0 ([V#78]). Check whether the compressor still
     starts.
   * **D.** With B: [HC04](../doc/references/MODBUS_REGISTERS.md#hc04) ([1832](../doc/references/MODBUS_REGISTERS.md#reg-1832)) 1 → 0 and [HC03](../doc/references/MODBUS_REGISTERS.md#hc03) ([1831](../doc/references/MODBUS_REGISTERS.md#reg-1831)) 0 → 1, so the
@@ -117,12 +114,6 @@ No INT request has been run yet. One summer INT run answers most of these.
       feedback.
 - [ ] **`hvac_action` while cooling.** *Drying* shows during DEU; confirm
       *Cooling* during an INT run and *Idle*/*Off* after it.
-- [ ] **K4 / [1124](../doc/references/MODBUS_REGISTERS.md#reg-1124) while cooling.** ([#92](https://github.com/mikopp/homeassistant-innova-hrds/issues/92)) It reads 1 in standby and during DEU (T5,
-      T11, T18); the Modbus manual labels `Packed_DO1` bits 12–13 `0 =
-      Integration, 1 = Dehumidify`. Read [1124](../doc/references/MODBUS_REGISTERS.md#reg-1124) and those bits during INT with
-      the compressor on: expect 0. If it tells cooling from dehumidifying,
-      `hub.is_cooling` can use it. This also settles the [1124](../doc/references/MODBUS_REGISTERS.md#reg-1124) enum ([1126](../doc/references/MODBUS_REGISTERS.md#reg-1126) reads
-      0 = off, 1 = on: T10, T11, T19).
 - [ ] **INT with [PU05](../doc/references/MODBUS_REGISTERS.md#pu05) off (water above [PU08](../doc/references/MODBUS_REGISTERS.md#pu08)).** Set
       [*Force dehumidify when cooling*](../doc/entity-reference.md#force-dehumidify-when-cooling) off, request Cool with no DEU:
       the compressor should stay off. Does the valve/pump run and does the
@@ -134,17 +125,6 @@ No INT request has been run yet. One summer INT run answers most of these.
 
 ## 5. Water circuit and the passive path (early summer)
 
-- [ ] **Brine flow lost while the heat pump runs (needs a hardware fix).**
-      ([#98](https://github.com/mikopp/homeassistant-innova-hrds/issues/98)) In the parallel branch (variant 6), the heat pump's pump
-      overpowers the unit's small `PM` pump. When the heat pump compressor
-      started during a DEU run the unit lost flow: water 17 → 46 °C in 3 min,
-      AL12, then AL03 ended the request (T38). The spring-loaded check valve 15
-      and the non-return flap 12 are missing here. hej.luft requires both
-      (`UNIT_BEHAVIOUR.md` §2.2), but says that they explain the fault only in
-      part: the pressure conditions do not fit either [VC]. Fit both, and set the
-      extra pump's speed step or throttle valve 14 so that the unit keeps its
-      minimum flow with both pumps running [HB 3.8.7]. Then repeat a run with
-      the heat pump compressor on. Until then avoid long requests while it runs.
 - [ ] **Passive path (water below [PU08](../doc/references/MODBUS_REGISTERS.md#pu08)).** With water ([501](../doc/references/MODBUS_REGISTERS.md#reg-501)) below [PU08](../doc/references/MODBUS_REGISTERS.md#pu08) ([1695](../doc/references/MODBUS_REGISTERS.md#reg-1695),
       10 °C) and a DEU or INT request in summer: `compressor_status` ([1122](../doc/references/MODBUS_REGISTERS.md#reg-1122))
       stays off, `water_valve_pump` ([1126](../doc/references/MODBUS_REGISTERS.md#reg-1126)) is On, supply air colder and drier.
@@ -203,9 +183,6 @@ No INT request has been run yet. One summer INT run answers most of these.
       `V01.00.09.02` is firmware 9.2; the diagnostic sensor [*Firmware*](../doc/entity-reference.md#firmware) shows it.
       With the strings known, the setup check could hint at a [Pb01](../doc/references/MODBUS_REGISTERS.md#pb01) that does not
       fit the firmware.
-- [ ] **PE25 scale.** The vendor confirms 0.2 / 0.8 per second for
-      [PE24](../doc/references/MODBUS_REGISTERS.md#pe24) / [PE26](../doc/references/MODBUS_REGISTERS.md#pe26) (×0.1); for [PE25](../doc/references/MODBUS_REGISTERS.md#pe25) (raw 12) the vendor is not sure
-      whether it is 1.2 or 12 and will check. The row uses ×0.1 until then.
 - [ ] **Firmware 9.4 registers.** 9.4 runs only on the board built from
       November 2026. Does its register map match? A diagnostic dump from a
       9.4 unit answers it.
@@ -231,7 +208,8 @@ No INT request has been run yet. One summer INT run answers most of these.
       current values and has asked Innova why the unit came with it. Set the
       HRDS+ 30 values for firmware 9.2 (PE07/PE22 55 %, PH19 16, and PE04,
       PE32, PU12, PF01, PF03, PS01, Pb02, Pb08, PA16, PA11), keep Pb01 at 30 s
-      on 9.2, then log it as a T entry. Values:
+      on 9.2, then log it as a T entry. Run the start-delay test of
+      [#95](https://github.com/mikopp/homeassistant-innova-hrds/issues/95) first: this set changes PE04 and PS01. Values:
       [`VENDOR_PARAMETERS.md`](../doc/references/VENDOR_PARAMETERS.md).
 - [ ] **Extra brine pump speed (high summer).** Following handbook §8.2
       ("Verdampfertemperatur prüfen"), run a dehumidify request once with only
@@ -269,8 +247,6 @@ No INT request has been run yet. One summer INT run answers most of these.
 
 ## 9. Integration decisions (no hardware needed)
 
-- [ ] **Evaporator setpoint per request.** ([#101](https://github.com/mikopp/homeassistant-innova-hrds/issues/101)) Plan:
-      [`evaporator-setpoint-per-request.md`](evaporator-setpoint-per-request.md).
 - [ ] **Parameter backup and restore over Modbus.** Plan:
       [`parameter-backup-restore.md`](parameter-backup-restore.md).
 - [ ] **[*Season*](../doc/entity-reference.md#season) jumps back after a write.** It shows the old season

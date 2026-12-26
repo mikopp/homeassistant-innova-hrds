@@ -116,7 +116,7 @@ Factory serial defaults:
     and the EVCO parameter driver show the raw values as rps without a
     decimal. The vendor gives the real ramps of [PE24](#pe24) and [PE26](#pe26) as 0.2 and
     0.8 per second, which fits ×0.1; for [PE25](#pe25) he is not sure (1.2 or 12).
-    The rows below use ×0.1 (`plans/todo.md`).
+    The rows below use ×0.1 ([#94](https://github.com/mikopp/homeassistant-innova-hrds/issues/94)).
   * [PE23](#pe23) and [PA22](#pa22) are not in hej.luft's parameter definitions `AA09`
     ([`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md#parameter-definitions)).
   * The parameters named "differential" here (for example [PE18](#pe18),
