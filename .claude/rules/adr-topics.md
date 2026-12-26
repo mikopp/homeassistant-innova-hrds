@@ -27,4 +27,4 @@ topics before the first edit: ADR-NNNN is `.claude/rules/adr/NNNN-*.md`; run
 - **dependencies** (Home Assistant and pymodbus versions): ADR-0004
 - **tests** (where a test goes, the simulator): ADR-0019, ADR-0035
 - **ci** (workflows, releases, repository rules): ADR-0020, ADR-0031, ADR-0032, ADR-0035, ADR-0037
-- **docs** (documentation and the ADRs themselves): ADR-0001, ADR-0027, ADR-0029, ADR-0032, ADR-0036, ADR-0037
+- **docs** (documentation and the ADRs themselves): ADR-0001, ADR-0027, ADR-0029, ADR-0032, ADR-0036, ADR-0037, ADR-0038

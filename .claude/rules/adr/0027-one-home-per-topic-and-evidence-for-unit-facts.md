@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-10-23
+date: 2026-12-26
 decision-makers: mikopp
 topics: [docs]
 paths:
@@ -46,7 +46,7 @@ paths:
   have a row for every `REG` in `const.py`.
 - A hardware observation MUST add a `T` row to the evidence log
   (`UNIT_BEHAVIOUR.md` §13), replace the `[INFERRED]` tags it settles and
-  tick the item in `plans/todo.md`.
+  remove the item from `plans/todo.md` (ADR-0038).
 - A factory default MUST say whose: the handbook's or the reference unit's
   (`UNIT_BEHAVIOUR.md` §15).
 - Decisions MUST be ADRs (ADR-0001, index `doc/adr/README.md`), not README

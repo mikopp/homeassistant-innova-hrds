@@ -11,6 +11,7 @@ decoding, guards and writes all run for real; only the device is fake.
 | Device model | `sim/test_device.py` | The simulator on its own | seconds |
 | Consistency | `wiring_check.py` | Register map, translations, platforms; no HA installed | seconds |
 | Release script | `test_release_script.py` | `scripts/release.py` on temporary files (ADR-0031, ADR-0032) | seconds |
+| Plan check | `test_plans_check.py` | `plans_check.py` on temporary files (ADR-0038) | seconds |
 
 ## Where does my new test go?
 
@@ -26,6 +27,7 @@ in-process by default, the real container only for what it alone can show.
 3. Behaviour of the fake device itself? → `sim/test_device.py`.
 4. Register map, translations, platforms? → `wiring_check.py`.
 5. ADR format and scopes? → `adr_check.py`.
+6. Plan files? → `plans_check.py`.
 
 ## The restart contract
 
@@ -67,7 +69,7 @@ simulator seed (`devices/README.md`).
 pip install -r requirements_test.txt
 pip install -r requirements_test.txt \
   -c "$(python -c "import homeassistant; print(homeassistant.__path__[0])")/package_constraints.txt"
-pytest tests/sim tests/ha tests/test_wiring.py tests/test_release_script.py
+pytest tests/sim tests/ha tests/test_wiring.py tests/test_release_script.py tests/test_plans_check.py
 
 # real HA (needs Docker; logs in tests/e2e/.artifacts/)
 pip install -r tests/e2e/requirements.txt
@@ -133,7 +135,8 @@ from the image's modbus manifest and installs that. A bare `pytest` skips
   then review the diff.
 
 ## CI
-`tests.yaml` runs `sim`, `ha`, `test_wiring` and `test_release_script` (coverage gate 90 %);
+`tests.yaml` runs `sim`, `ha`, `test_wiring`, `test_release_script` and
+`test_plans_check` (coverage gate 90 %);
 `e2e.yaml` runs `e2e` (nightly also against the HA `beta` image, allowed to
 fail); `release.yaml` runs both on the tagged commit before packaging. On a
 pull request both skip their test steps (and pass) unless a changed file

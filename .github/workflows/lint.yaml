@@ -10,6 +10,8 @@
 #   * tests/adr_check.py -> the ADRs (.claude/rules/adr, doc/adr/proposed and
 #     /superseded): format, scopes, folders, indexes, topic map, citations,
 #     revival records, confirmation checks
+#   * tests/plans_check.py -> the plan files (plans/): Status, Close step,
+#     master lines, sizes, and that every named plan exists (ADR-0038)
 #   * scripts/release.py check -> CHANGELOG entries sit under `## Unreleased`
 #     in the fixed subsections, no PR sets a version, the manifest and README
 #     banners agree (ADR-0032)
@@ -45,5 +47,7 @@ jobs:
         run: python3 tests/wiring_check.py
       - name: ADR check
         run: python3 tests/adr_check.py
+      - name: Plans check
+        run: python3 tests/plans_check.py
       - name: Changelog and version check
         run: python3 scripts/release.py check

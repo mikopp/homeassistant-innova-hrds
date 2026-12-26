@@ -103,7 +103,9 @@ Factory serial defaults:
     ([UNIT_BEHAVIOUR T29](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)). The display's "Hours x10" shows raw ÷ 10, so
     the shipped limit raw `20000` ("2000.0") is 20000 h.
   * A date or time is a 32-bit value in two words (low word at the lower
-    address); the manual gives the range but not the encoding.
+    address). The manual gives the range but not the encoding; the clock
+    ([1101](#reg-1101)/[1102](#reg-1102)) counts seconds since 2000-01-01 00:00
+    ([UNIT_BEHAVIOUR T41](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)).
   * The scale of the installer parameters (§6 to §8) was checked against a
     real unit's raw read-back, except for 22 rows that take the scale of their
     neighbours: [PF22](#pf22), [PS03](#ps03), [PA20](#pa20), [PA54](#pa54), [PH15](#ph15), [PH18](#ph18),

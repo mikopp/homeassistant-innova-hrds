@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-10-23
+date: 2026-12-26
 decision-makers: mikopp
 topics: [tests]
 paths:
@@ -31,7 +31,8 @@ paths:
 
 ## Context
 
-Projects in the survey (`plans/ci.md`) mock the client, so framing,
+Comparable integrations (Home Assistant core `modbus`,
+solaredge-modbus-multi; survey of 2026-10, PR #16) mock the client, so framing,
 timeouts, exception replies and reconnects are never exercised, yet this
 integration's logic depends on the unit's reactions. The first e2e layer
 repeated about 34 of its 40 tests in-process and found no bug of its own;

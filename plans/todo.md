@@ -67,27 +67,10 @@ Data: `tests/devices/runs/` and T11–T22, T32–T38. Log at 5 s with
 ## 3. Fan
 
 The fan is read-only (ADR-0034); the band is the Modbus lever (`UNIT_BEHAVIOUR.md`
-§9.1). Remaining tests: [`fan-speed-tests.md`](fan-speed-tests.md).
-Writing [PM20](../doc/references/MODBUS_REGISTERS.md#pm20) (any function code or order) and [PM88](../doc/references/MODBUS_REGISTERS.md#pm88) are dropped; the reasons
-are in that file under *Dropped tests*.
+§9.1). All fan-speed tests, the integration fan request (1112), 0–10 V on FAN+
+and the decision on a speed control through the band are in
+[`fan-speed-tests.md`](fan-speed-tests.md).
 
-- [ ] **Jump or ramp of a raised band minimum**
-      ([`fan-speed-tests.md`](fan-speed-tests.md) test A), **a minimum written
-      while idle** (test F) and **minimum = maximum** (test B).
-- [ ] **Lowering through the maximum** ([`fan-speed-tests.md`](fan-speed-tests.md)
-      test G): does a lowered [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) pull a running fan down, and does the speed stay
-      after restoring it?
-- [ ] **Fan through the time-program route** (unlikely) ([`fan-speed-tests.md`](fan-speed-tests.md)
-      test I): with [PH03](../doc/references/MODBUS_REGISTERS.md#ph03) on, does [FSC](../doc/references/MODBUS_REGISTERS.md#fsc) move [1115](../doc/references/MODBUS_REGISTERS.md#reg-1115) and the output?
-- [ ] **Forced fan by a digital input** ([`fan-speed-tests.md`](fan-speed-tests.md)
-      test J): input function 19/20 on [HA02](../doc/references/MODBUS_REGISTERS.md#ha02)/[HA03](../doc/references/MODBUS_REGISTERS.md#ha03), speed [PF23](../doc/references/MODBUS_REGISTERS.md#pf23). Needs a
-      potential-free relay contact between M2 or M3 and its common.
-- [ ] **Forced fan without wiring** ([`fan-speed-tests.md`](fan-speed-tests.md)
-      test J0): [HA02](../doc/references/MODBUS_REGISTERS.md#ha02) = 19 (NC) on the unwired M2 reads as active, as [HB04](../doc/references/MODBUS_REGISTERS.md#hb04) does for
-      the season (T31); then [PF23](../doc/references/MODBUS_REGISTERS.md#pf23) would be a Modbus fan speed.
-- [ ] **Speed control through the band.** Once test G is run, decide whether
-      to propose a speed control by pinning the band ([PF28](../doc/references/MODBUS_REGISTERS.md#pf28) = [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) = target;
-      raise the minimum first, lower the maximum first; tests G and B). It costs EEPROM writes per change (ADR-0023) and needs an ADR.
 - [ ] **Fan = 0 during dehumidification, and keeping the damper closed.**
       Background: `UNIT_BEHAVIOUR.md` §9.3. Untested and
       expected not to work; listed so it is run once and recorded, not
@@ -140,9 +123,6 @@ No INT request has been run yet. One summer INT run answers most of these.
       the compressor on: expect 0. If it tells cooling from dehumidifying,
       `hub.is_cooling` can use it. This also settles the [1124](../doc/references/MODBUS_REGISTERS.md#reg-1124) enum ([1126](../doc/references/MODBUS_REGISTERS.md#reg-1126) reads
       0 = off, 1 = on: T10, T11, T19).
-- [ ] **What is [1112](../doc/references/MODBUS_REGISTERS.md#reg-1112) (`FanIntegration_Request`)?** 0 through every DEU run
-      (T16, T18, T41); a 0–100 % fan request by the Modbus map. Read it during INT
-      ([`fan-speed-tests.md`](fan-speed-tests.md) test E).
 - [ ] **INT with [PU05](../doc/references/MODBUS_REGISTERS.md#pu05) off (water above [PU08](../doc/references/MODBUS_REGISTERS.md#pu08)).** Set
       [*Force dehumidify when cooling*](../doc/entity-reference.md#force-dehumidify-when-cooling) off, request Cool with no DEU:
       the compressor should stay off. Does the valve/pump run and does the
@@ -201,13 +181,10 @@ No INT request has been run yet. One summer INT run answers most of these.
       controller) and raise the cap if it is safe, and note which addresses
       answer "illegal data address". The Home Assistant log holds no such
       warning since its last restart; older ones are gone.
-- [ ] **[1101](../doc/references/MODBUS_REGISTERS.md#reg-1101) and [1102](../doc/references/MODBUS_REGISTERS.md#reg-1102).** They change in every dump and have no row in
-      `MODBUS_REGISTERS.md` (T41). [1102](../doc/references/MODBUS_REGISTERS.md#reg-1102) only rises and [1101](../doc/references/MODBUS_REGISTERS.md#reg-1101) looks like its low
-      word, perhaps a seconds counter. Compare two dumps with known times, then
-      document them.
 - [ ] **Registers above 1900** ([PT05](../doc/references/MODBUS_REGISTERS.md#pt05)–[PT11](../doc/references/MODBUS_REGISTERS.md#pt11), [PH31](../doc/references/MODBUS_REGISTERS.md#ph31)–[PH35](../doc/references/MODBUS_REGISTERS.md#ph35), [PA61](../doc/references/MODBUS_REGISTERS.md#pa61)/[PA62](../doc/references/MODBUS_REGISTERS.md#pa62)): the dump's
-      holding snapshot ends at 1900. Extend `diagnose_hrds.py`, and add them
-      to the installer device if they are readable.
+      holding snapshot ends at 1900. Read them with
+      `diagnose_hrds.py --sweep 1901-1914`. Adding them to the installer device
+      needs an ADR that supersedes ADR-0017.
 - [ ] **Installer scaling spot-checks.** [PM81](../doc/references/MODBUS_REGISTERS.md#pm81) ([1617](../doc/references/MODBUS_REGISTERS.md#reg-1617)) reads 0, so its ×0.1
       is unseen; [PA20](../doc/references/MODBUS_REGISTERS.md#pa20) ([1736](../doc/references/MODBUS_REGISTERS.md#reg-1736), not in the PDF table) reads 1 and is not an
       installer row yet.
@@ -235,8 +212,8 @@ No INT request has been run yet. One summer INT run answers most of these.
 - [ ] **Firmware 4.7 and lower over Modbus.** Does a 2025 unit accept DEU
       and INT requests over Modbus (PH27/PH28)?
 - [ ] **PA22 on firmware 9.x.** [PA22](../doc/references/MODBUS_REGISTERS.md#pa22) ([1738](../doc/references/MODBUS_REGISTERS.md#reg-1738)) and PE23 are not in the
-      parameter definitions `AA09`. Check what 1738 returns on the reference unit; drop
-      the installer row if it is unused.
+      parameter definitions `AA09`. 1738 and PE23 read 0 on the reference unit
+      (factory dump). Decide whether to drop the installer row of PA22.
 - [ ] **HRDS (on/off)** (asked the vendor 2026-11). Innova's
       declaration of conformity lists HRDS (DHAD…) and HRDS+ (DHAI…). Vortice
       HRDS 30/50 (R) DC and VMC Group MDR K / MDR K R are the on/off HRDS:
@@ -286,10 +263,6 @@ No INT request has been run yet. One summer INT run answers most of these.
       output on, no AL04, compressor off and water at or above [PC08](../doc/references/MODBUS_REGISTERS.md#pc08). Confirm on
       a unit on a heating circuit that this is when the supply air warms, and
       that AL04 raises below [PC08](../doc/references/MODBUS_REGISTERS.md#pc08). Not possible on brine.
-- [ ] **0–10 V on FAN+** ([`fan-speed-tests.md`](fan-speed-tests.md) test D):
-      needs a voltage source into FAN+ (a potentiometer on the display
-      terminals, or a source that really outputs 0–10 V). Does the output
-      follow the signal, and does [1116](../doc/references/MODBUS_REGISTERS.md#reg-1116) read the raw or the scaled value?
 - [ ] **Fan tachometer.** No input is allocated to it (T21), so the RPM reads
       0. Installer question: can the fan's tachometer wire go to a free input
       (function 45/46)?
@@ -298,6 +271,8 @@ No INT request has been run yet. One summer INT run answers most of these.
 
 - [ ] **Evaporator setpoint per request.** ([#101](https://github.com/mikopp/homeassistant-innova-hrds/issues/101)) Plan:
       [`evaporator-setpoint-per-request.md`](evaporator-setpoint-per-request.md).
+- [ ] **Parameter backup and restore over Modbus.** Plan:
+      [`parameter-backup-restore.md`](parameter-backup-restore.md).
 - [ ] **[*Season*](../doc/entity-reference.md#season) jumps back after a write.** It shows the old season
       until the next read cycle (T31), because `season` is not in
       `PENDING_KEYS`. Add it, so it shows the command until confirmed like the

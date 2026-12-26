@@ -9,6 +9,18 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 `### ✨ Highlights`, `### 🛠️ Fixes and other changes`, `### 📚 Documentation`,
 `### 🧪 Tests and CI`. Sections before 0.9.4 use the older free-form style.
 
+## Unreleased
+
+### 📚 Documentation
+
+- **The encoding of the unit's clock is documented.** Registers 1101/1102 count seconds since 2000-01-01.
+
+### 🧪 Tests and CI
+
+- **Plan files now have rules that CI checks.** A plan holds open work only, shrinks as steps finish and is deleted when done; new `tests/plans_check.py` and `/new-plan` skill (ADR-0038).
+
+---
+
 ## 0.10.0 (2026-12-25): Evaporator check and vendor limits for the compressor
 
 ### ⚠️ Breaking changes

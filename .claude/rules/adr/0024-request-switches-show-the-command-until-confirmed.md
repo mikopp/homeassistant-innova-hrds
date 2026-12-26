@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-10-23
+date: 2026-12-26
 decision-makers: mikopp
 topics: [requests, state]
 paths:
@@ -47,4 +47,4 @@ once (ADR-0022).
 ## More information
 
 PR #32; enables added in PR #41. Sizing the schedule from real lag:
-`plans/todo.md` "Request read-back lag".
+`plans/todo.md` "Exact read-back lag per register".
