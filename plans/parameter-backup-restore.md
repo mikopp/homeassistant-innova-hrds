@@ -28,7 +28,7 @@ knowledge and the device check.
 
 2026-12-27: started; no issue tracks it. The owner decided the JSON default, the optional `.map`, passwords only on
 request, no command registers, and `scripts/` as the place, and approved the
-plan. Steps 1 to 3 are done, step 4 is in progress. No step needs hardware.
+plan. Steps 1 to 4 are done, steps 5 and 6 are in progress. No step needs hardware.
 
 Open hypotheses; neither blocks a step:
 
@@ -207,9 +207,8 @@ FILE fit this firmware? [y/N]"*. Anything but `y` stops before any write.
    `wiring_check.py` check of step 3.
 3. [DONE] `scripts/hrds_registers.py` (register rows, key rules, keys left out,
    `.map` read/write) and the `wiring_check.py` check.
-4. [IN_PROGRESS] `scripts/hrds_parameters.py` with `backup` and `restore`, JSON and
-   `.map`. After 2 and 3.
-5. [TODO] Tests against the simulator (`tests/test_hrds_parameters.py`, added
+4. [DONE] `scripts/hrds_parameters.py`: `backup` and `restore`, JSON and `.map`.
+5. [IN_PROGRESS] Tests against the simulator (`tests/test_hrds_parameters.py`, added
    to `tests.yaml`):
    * Round trip: load hej.luft's file into the simulator, back it up with
      `--map --include-passwords`; the `.map` equals the file except `DATE` and
@@ -229,7 +228,7 @@ FILE fit this firmware? [y/N]"*. Anything but `y` stops before any write.
      values for one register, wrong driver, broken
      JSON: refused before any write.
    * An existing backup file is not overwritten.
-6. [TODO] Docs: usage of both programs for users (`doc/troubleshooting.md` or
+6. [IN_PROGRESS] Docs: usage of both programs for users (`doc/troubleshooting.md` or
    a page of its own); the parameter loading in `VENDOR_PARAMETERS.md`
    "Firmware updates" points to it. CHANGELOG entry.
 7. [TODO] Close: per the new-plan skill. Homes: the new ADR,
