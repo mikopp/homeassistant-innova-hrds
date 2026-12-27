@@ -99,6 +99,26 @@ register can freeze) and recommends switching the unit off in winter, see
 [Water circuit and brine](water-and-brine.md#water-circuit-and-brine). The rest:
 [UNIT_BEHAVIOUR §7](references/UNIT_BEHAVIOUR.md#7-winter-operation).
 
+## Where a dehumidify request comes from
+
+The unit dehumidifies on a request from any of its sources. The attribute
+`sources` of [*Dehumidify request active*](entity-reference.md#dehumidify-request-active) lists them:
+
+| Value | Meaning |
+|---|---|
+| `modbus` | A request over Modbus: from Home Assistant or another client. |
+| `digital_input` | The `DEU` contact is closed. |
+| `integration_request` | In summer, with *Force dehumidify when cooling (PU05)* on: an integration request over Modbus or from the `INT` contact. |
+| `automatic` | None of the above, so the unit raised it from its own room reading: a CNU2 display or a room probe. This is a conclusion, not a reading. |
+
+It is empty while there is no request, and unknown while it cannot be told: an
+input was not read, a Modbus write is not confirmed yet, or nothing explains the
+request. The unit takes up to about 30 s to end a request, so just after one is
+switched off the attribute can read `automatic` or unknown for a moment.
+
+`automatic` can be present without being listed: next to another source the
+unit does not tell whether its own room logic asks too.
+
 ## Season and winter heating
 
 Without a display the season is set with [*Season*](entity-reference.md#season) ([HB04](references/MODBUS_REGISTERS.md#hb04): 4 summer, 3 winter).

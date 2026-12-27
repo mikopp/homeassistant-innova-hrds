@@ -192,6 +192,10 @@ REMOTE_ONOFF_INPUT = {0: "unused", 1: "normally_closed", 2: "normally_open"}
 SEASON = {4: "summer", 3: "winter"}
 # PC11 - who owns the summer/winter change.
 SEASON_OWNER = {0: "display", 1: "digital_input"}
+
+# Packed_logicDI1 (257): first bit of the 2-bit DEU and INT contact fields.
+DI1_SHIFT_DEHUMIDIFY = 4
+DI1_SHIFT_INTEGRATION = 6
 # PH05
 TEMPERATURE_UNIT = {0: "celsius", 1: "fahrenheit"}
 RECIRCULATION_DAMPER = {0: "off", 1: "on", 2: "disabled"}

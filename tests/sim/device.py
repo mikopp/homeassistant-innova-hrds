@@ -431,10 +431,13 @@ class HrdsDevice:
         # handbook 6.1) and the unit's own room-probe logic.
         modbus_deu = h.get(R.DEU_REQUEST) == 1 and h.get(R.PH28_DEU_BMS) == 1
         modbus_int = h.get(R.INT_REQUEST) == 1 and h.get(R.PH27_INT_BMS) == 1
-        deu = modbus_deu or self._auto_dehumidify(on, summer, alarms)
-        integ = (modbus_int or self._auto_integration(on, summer, alarms)) and h.get(
-            R.PG02_INTEGRATION
-        ) == 1
+        contacts = i.get(R.REMOTE_CONTACT, 0)
+        di_deu = (contacts >> 4) & 0b11 == 1
+        di_int = (contacts >> 6) & 0b11 == 1
+        deu = modbus_deu or di_deu or self._auto_dehumidify(on, summer, alarms)
+        integ = (
+            modbus_int or di_int or self._auto_integration(on, summer, alarms)
+        ) and h.get(R.PG02_INTEGRATION) == 1
         # AL03 disables summer integration, AL04 winter integration (heating).
         if ("AL03" if summer else "AL04") in alarms:
             integ = False
@@ -452,7 +455,9 @@ class HrdsDevice:
         heating = integ and not summer
         self._integ = integ
 
-        i[R.DEHUM_REQUEST] = 1 if request and not heating else 0
+        # A summer INT raises DEU only with PU05 (handbook 6.1.1).
+        coupled = integ and summer and h.get(R.PU05_DEHUM_IN_COOLING) == 1
+        i[R.DEHUM_REQUEST] = 1 if request and (deu or coupled) else 0
         # 1112 (FanIntegration_Request, a 0-100 % fan request) is left as
         # dumped: it stayed 0 through recirculating dehumidify runs, and its
         # value during INT is not yet seen on hardware.

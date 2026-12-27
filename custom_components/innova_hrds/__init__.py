@@ -59,6 +59,7 @@ from .const import (
     C_FAN_ENTITY,
     C_FAN_MANUAL,
     C_FIRMWARE,
+    C_FORCE_DEHUM_IN_COOLING,
     C_HUMIDITY_PROBE_OK,
     C_INSTALLER_LAST_READ,
     C_INTEGRATION_AVAILABLE,
@@ -73,6 +74,7 @@ from .const import (
     C_RECIRCULATION_DAMPER,
     C_REG_TYPE_HOLDING_REGISTERS,
     C_REG_TYPE_INPUT_REGISTERS,
+    C_REMOTE_CONTACT_CLOSED,
     C_ROOM_HUMIDITY,
     C_ROOM_TEMPERATURE,
     C_SEASON,
@@ -112,6 +114,8 @@ from .const import (
     DEFAULT_PORT,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_WATER_CIRCUIT,
+    DI1_SHIFT_DEHUMIDIFY,
+    DI1_SHIFT_INTEGRATION,
     DOMAIN,
     ENTITIES_DICT,
     EVAPORATOR_CHECK_MAX,
@@ -502,6 +506,8 @@ class HrdsModbusHub:
         self.operation_allowed = False
         self.setup_issues: list[str] = []
         self.water_issues: list[str] = []
+        # Packed_logicDI1 (257) as last read, for the DEU and INT contacts.
+        self._packed_di1: Optional[int] = None
         # Evaporator check: when the last poll succeeded (None after a failed
         # one), and since which poll the compressor has been dehumidifying and
         # the evaporator has been too warm without a break.
@@ -761,6 +767,66 @@ class HrdsModbusHub:
     def auto_capable(self) -> bool:
         """Whether the unit can raise a request on its own."""
         return any(self._auto_sources())
+
+    def _contact_closed(self, shift: int) -> Optional[bool]:
+        """A 2-bit digital input of 257: 0 open, 1 closed, else unknown."""
+        if self._packed_di1 is None:
+            return None
+        return {0: False, 1: True}.get((self._packed_di1 >> shift) & 0b11)
+
+    def _modbus_request_seen(self, key: str) -> Optional[bool]:
+        """Whether the unit reports a Modbus request it uses; None if not read."""
+        enable = MODBUS_ENABLE_FOR[key]
+        with self._pending_lock:
+            # A pending value is the command, not the read-back (ADR-0024).
+            if key in self._pending or enable in self._pending:
+                return None
+        if self.data.get(key) is None or self.data.get(enable) is None:
+            return None
+        return self.request_active(key)
+
+    def _integration_raises_dehumidify(self) -> Optional[bool]:
+        """Whether a readable INT request raises DEU too (summer, PU05)."""
+        season = self.active_season
+        coupling = self.data.get(C_FORCE_DEHUM_IN_COOLING)
+        function = self.data.get(C_INTEGRATION_AVAILABLE)
+        if season is None or coupling is None or function is None:
+            return None
+        if season != "summer" or coupling == "off" or function == "off":
+            return False
+        modbus = self._modbus_request_seen(C_INTEGRATION_REQUEST)
+        contact = self._contact_closed(DI1_SHIFT_INTEGRATION)
+        if modbus is None or contact is None:
+            return None
+        return modbus or contact
+
+    @property
+    def dehumidify_request_sources(self) -> Optional[list[str]]:
+        """Where the effective DEU request (1121) comes from; None if unknown.
+
+        ``automatic`` (display or room probe) is not read: it is what is left
+        when nothing readable explains the request and the unit can raise one.
+        """
+        effective = self.data.get(C_DEHUM_REQUEST)
+        if effective != "on":
+            return None if effective is None else []
+        seen = {
+            "modbus": self._modbus_request_seen(C_DEHUMIDIFY),
+            "digital_input": self._contact_closed(DI1_SHIFT_DEHUMIDIFY),
+            "integration_request": self._integration_raises_dehumidify(),
+        }
+        if None in seen.values():
+            return None
+        if sources := [name for name, active in seen.items() if active]:
+            return sources
+        humidity, temperature = self._auto_sources()
+        # The room temperature raises INT, which raises DEU in summer (PU05).
+        via_integration = (
+            temperature
+            and self.active_season == "summer"
+            and self.data.get(C_FORCE_DEHUM_IN_COOLING) == "on"
+        )
+        return ["automatic"] if humidity or via_integration else None
 
     def update_hidden_keys(self) -> None:
         """Hide setpoints the unit cannot act on.
@@ -1414,6 +1480,8 @@ class HrdsModbusHub:
                 if get_entity_type(props) == C_REG_TYPE_INPUT_REGISTERS
                 else raw_holding
             )
+            if key == C_REMOTE_CONTACT_CLOSED:
+                self._packed_di1 = source.get(reg)
             if reg not in source:
                 # The device stopped answering for this one address (the block
                 # fell back to per-register reads). Drop the old reading so the
