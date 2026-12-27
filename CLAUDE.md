@@ -40,6 +40,9 @@ Do not restate ADR content in this file.
   its CHANGELOG entry links the issue (ADR-0037).
 * Feature work starts from an approved plan in `plans/`; finished parts leave
   it and a done plan is deleted (ADR-0038, `/new-plan` skill).
+* `scripts/hrds_parameters.py` is outside the integration's write rules: it
+  writes only on `restore --apply` with the firmware confirmed, never command
+  registers; the integration never imports or calls it (ADR-0039).
 * Never merge a PR or publish a release (ADR-0020).
 
 ## Code map
@@ -54,7 +57,7 @@ Do not restate ADR content in this file.
 | `identity.py` | FC 43 + register fingerprint check |
 | `config_flow.py` | Config and options flows (host, port, unit id, model, options) |
 | `installer_params.py` | Installer-menu rows (`inst_<code>` keys) |
-| `tests/diagnose_hrds.py` | Read-only bring-up script for a real unit (`tests/CLAUDE.md`) |
+| `scripts/diagnose_hrds.py` | Read-only bring-up script for a real unit (`tests/CLAUDE.md`) |
 
 `hub.data[key]` holds decoded values: `"on"`/`"off"` or an enum slug for
 switches and selects, `float` for numbers, `None` for unknown. Entities

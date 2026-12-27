@@ -15,8 +15,7 @@ should do it over a Modbus TCP gateway:
 Typical use: backup → firmware update → restore the backup (or hej.luft's
 file for the new firmware).
 
-`scripts/` holds the programs a user runs, so the read-only
-[`diagnose_hrds.py`](../tests/diagnose_hrds.py) moves there from `tests/` as well.
+It sits next to the read-only [`diagnose_hrds.py`](../scripts/diagnose_hrds.py).
 
 **Independent of the integration.** The program is a service tool for the
 unit. It needs neither Home Assistant nor a configured integration, and the
@@ -29,7 +28,7 @@ knowledge and the device check.
 
 2026-12-27: started; no issue tracks it. The owner decided the JSON default, the optional `.map`, passwords only on
 request, no command registers, and `scripts/` as the place, and approved the
-plan. Steps 1 and 2 are in progress. No step needs hardware.
+plan. Steps 1 and 2 are done, step 3 is in progress. No step needs hardware.
 
 Open hypotheses; neither blocks a step:
 
@@ -201,18 +200,10 @@ FILE fit this firmware? [y/N]"*. Anything but `y` stops before any write.
 
 ## Steps
 
-1. [IN_PROGRESS] Move `tests/diagnose_hrds.py` to `scripts/diagnose_hrds.py`. It
-   imports `wiring_check.py`, which stays in `tests/`. Update with it: ADR-0018
-   (`paths` and rule, a clarification; then `adr_check.py --fix`),
-   `pyproject.toml`, both issue templates, `CLAUDE.md`, `tests/CLAUDE.md`,
-   `tests/devices/README.md`, `doc/troubleshooting.md`, `plans/`, and the
-   comments in `tests/sim` and the script. Released CHANGELOG entries keep the
-   old path. Independent of the other steps.
-2. [IN_PROGRESS] ADR (`/adr new`): a standalone service tool in `scripts/`, outside
-   the integration's write rules, may write parameters when the owner runs it
-   with `--apply` and confirms the firmware; dry run by default; command
-   registers never; passwords only with `--include-passwords`.
-3. [TODO] Shared reader for the register rows of `MODBUS_REGISTERS.md`
+1. [DONE] `diagnose_hrds.py` moved to `scripts/` (ADR-0018 updated).
+2. [DONE] ADR-0039. Its Confirmation gets the test ids of step 5 and the
+   `wiring_check.py` check of step 3.
+3. [IN_PROGRESS] Shared reader for the register rows of `MODBUS_REGISTERS.md`
    (`scripts/`, taken from `diagnose_hrds.py`), the key rules and the lists of
    keys left out; the new `wiring_check.py` check uses them. After 1.
 4. [TODO] `scripts/hrds_parameters.py` with `backup` and `restore`, JSON and
