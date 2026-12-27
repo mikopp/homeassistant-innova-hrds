@@ -241,23 +241,23 @@ fan ran for a dehumidify request ([UNIT_BEHAVIOUR T16](UNIT_BEHAVIOUR.md#13-evid
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0630` | 1584 | <a id="reg-1584"></a><a id="setc"></a>`SEtC_SummerSetpoint` | R/W | ×0.1 | 15.0…158.0 °C | Summer (cooling) room setpoint. Default 24.0 °C. |
-| `0x0631` | 1585 | <a id="reg-1585"></a><a id="seth"></a>`SEtH_WinterSetpoint` | R/W | ×0.1 | [PH09](#ph09)…[PH10](#ph10) | Winter (heating) room setpoint. Default 14.0 °C. The Modbus manual's 20.0 °C and 15.0…158.0 °C do not fit the HRDS+ ([UNIT_BEHAVIOUR §3.4](UNIT_BEHAVIOUR.md#34-setpoints)). |
+| `0x0631` | 1585 | <a id="reg-1585"></a><a id="seth"></a>`SEtH_WinterSetpoint` | R/W | INT16 ×0.1 °C | [PH09](#ph09)…[PH10](#ph10) | Winter (heating) room setpoint. Default 14.0 °C. The Modbus manual's 20.0 °C and 15.0…158.0 °C do not fit the HRDS+ ([UNIT_BEHAVIOUR §3.4](UNIT_BEHAVIOUR.md#34-setpoints)). |
 | `0x0632` | 1586 | <a id="reg-1586"></a><a id="pu01"></a>`PU01_Humidity_Setpoint` | R/W | ×1 | 0…100 %RH | Humidity setpoint of the unit's own dehumidifying. Default 55 %RH. |
 | `0x0457` | 1111 | <a id="reg-1111"></a>`Actual_Setpoint` | R/O | INT16 ×0.1 °C | — | Active room setpoint in use |
-| `0x0633` | 1587 | <a id="reg-1587"></a><a id="scc"></a>`SCC_Comfort_SetpointCold` | R/W | — | −15.0…158.0 °C (×0.1) | Comfort band cooling setpoint |
-| `0x0634` | 1588 | <a id="reg-1588"></a><a id="sch"></a>`SCH_Comfort_SetpointHot` | R/W | — | −15.0…158.0 °C (×0.1) | Comfort band heating setpoint |
-| `0x0635` | 1589 | <a id="reg-1589"></a><a id="oec"></a>`OEC_Economy_OffsetCold` | R/W | — | −36.0…36.0 K (×0.1) | Economy band cooling offset |
-| `0x0636` | 1590 | <a id="reg-1590"></a><a id="oeh"></a>`OEH_Economy_OffsetHot` | R/W | — | −36.0…36.0 K (×0.1) | Economy band heating offset |
-| `0x0637` | 1591 | <a id="reg-1591"></a><a id="onc"></a>`ONC_Night_OffsetCold` | R/W | — | −36.0…36.0 K (×0.1) | Night band cooling offset |
-| `0x0638` | 1592 | <a id="reg-1592"></a><a id="onh"></a>`ONH_Night_OffsetHot` | R/W | — | −36.0…36.0 K (×0.1) | Night band heating offset |
-| `0x0639` | 1593 | <a id="reg-1593"></a><a id="sdc"></a>`SDC_SetpointCold_DI` | R/W | — | −15.0…158.0 °C (×0.1) | Cooling setpoint forced by a digital input |
-| `0x063A` | 1594 | <a id="reg-1594"></a><a id="sdh"></a>`SDH_SetpointHot_DI` | R/W | — | −15.0…158.0 °C (×0.1) | Heating setpoint forced by a digital input |
-| `0x063B` | 1595 | <a id="reg-1595"></a><a id="fsc"></a>`FSC_SupplyFan_Comfort` | R/W | — | 0–100 % (×0.01); handbook [PF07](#pf07)..[PF08](#pf08) | Comfort band supply-fan setpoint |
-| `0x063C` | 1596 | <a id="reg-1596"></a><a id="fse"></a>`FSE_SupplyFan_Economy` | R/W | — | 0–100 % (×0.01); handbook [PF07](#pf07)..[PF08](#pf08) | Economy band supply-fan setpoint |
-| `0x063D` | 1597 | <a id="reg-1597"></a><a id="fsn"></a>`FSN_SupplyFan_Night` | R/W | — | 0–100 % (×0.01); handbook [PF07](#pf07)..[PF08](#pf08) | Night band supply-fan setpoint |
-| `0x0743` | 1859 | <a id="reg-1859"></a><a id="frc"></a>`FRC_ReturnFan_Comfort` | R/W | — | 0–100 % (×0.01) | Comfort band return-fan setpoint |
-| `0x0744` | 1860 | <a id="reg-1860"></a><a id="fre"></a>`FRE_ReturnFan_Economy` | R/W | — | 0–100 % (×0.01) | Economy band return-fan setpoint |
-| `0x0745` | 1861 | <a id="reg-1861"></a><a id="frn"></a>`FRN_ReturnFan_Night` | R/W | — | 0–100 % (×0.01) | Night band return-fan setpoint |
+| `0x0633` | 1587 | <a id="reg-1587"></a><a id="scc"></a>`SCC_Comfort_SetpointCold` | R/W | ×0.1 | −15.0…158.0 °C | Comfort band cooling setpoint |
+| `0x0634` | 1588 | <a id="reg-1588"></a><a id="sch"></a>`SCH_Comfort_SetpointHot` | R/W | ×0.1 | −15.0…158.0 °C | Comfort band heating setpoint |
+| `0x0635` | 1589 | <a id="reg-1589"></a><a id="oec"></a>`OEC_Economy_OffsetCold` | R/W | ×0.1 | −36.0…36.0 K | Economy band cooling offset |
+| `0x0636` | 1590 | <a id="reg-1590"></a><a id="oeh"></a>`OEH_Economy_OffsetHot` | R/W | ×0.1 | −36.0…36.0 K | Economy band heating offset |
+| `0x0637` | 1591 | <a id="reg-1591"></a><a id="onc"></a>`ONC_Night_OffsetCold` | R/W | ×0.1 | −36.0…36.0 K | Night band cooling offset |
+| `0x0638` | 1592 | <a id="reg-1592"></a><a id="onh"></a>`ONH_Night_OffsetHot` | R/W | ×0.1 | −36.0…36.0 K | Night band heating offset |
+| `0x0639` | 1593 | <a id="reg-1593"></a><a id="sdc"></a>`SDC_SetpointCold_DI` | R/W | ×0.1 | −15.0…158.0 °C | Cooling setpoint forced by a digital input |
+| `0x063A` | 1594 | <a id="reg-1594"></a><a id="sdh"></a>`SDH_SetpointHot_DI` | R/W | ×0.1 | −15.0…158.0 °C | Heating setpoint forced by a digital input |
+| `0x063B` | 1595 | <a id="reg-1595"></a><a id="fsc"></a>`FSC_SupplyFan_Comfort` | R/W | ×0.01 | 0–100 %; handbook [PF07](#pf07)..[PF08](#pf08) | Comfort band supply-fan setpoint |
+| `0x063C` | 1596 | <a id="reg-1596"></a><a id="fse"></a>`FSE_SupplyFan_Economy` | R/W | ×0.01 | 0–100 %; handbook [PF07](#pf07)..[PF08](#pf08) | Economy band supply-fan setpoint |
+| `0x063D` | 1597 | <a id="reg-1597"></a><a id="fsn"></a>`FSN_SupplyFan_Night` | R/W | ×0.01 | 0–100 %; handbook [PF07](#pf07)..[PF08](#pf08) | Night band supply-fan setpoint |
+| `0x0743` | 1859 | <a id="reg-1859"></a><a id="frc"></a>`FRC_ReturnFan_Comfort` | R/W | ×0.01 | 0–100 % | Comfort band return-fan setpoint |
+| `0x0744` | 1860 | <a id="reg-1860"></a><a id="fre"></a>`FRE_ReturnFan_Economy` | R/W | ×0.01 | 0–100 % | Economy band return-fan setpoint |
+| `0x0745` | 1861 | <a id="reg-1861"></a><a id="frn"></a>`FRN_ReturnFan_Night` | R/W | ×0.01 | 0–100 % | Night band return-fan setpoint |
 
 > Setpoints only take effect when a display is present **or** external probes
 > are connected [MB p.6]. Clamps and automatic thresholds:
@@ -289,17 +289,17 @@ request, the unofficial I/O workaround) is in
 | `0x045F` | 1119 | <a id="reg-1119"></a>`SupplyFan_Status` | R/O | — | — | `0=Disable`, `1=OFF`, `2=Wait ON`, `3=ON`, `4=Wait OFF`, `5=Alarm` |
 | `0x045D` | 1117 | <a id="reg-1117"></a>`actRPMsupplyFan` | R/O | — | 0–65535 rpm | Supply-fan actual RPM. Needs an input allocated to the tachometer (input function 45 or 46, §8.2 and §8.3); 0 without one ([UNIT_BEHAVIOUR §9.1](UNIT_BEHAVIOUR.md#91-bands-and-sources)) |
 | `0x0458` | 1112 | <a id="reg-1112"></a>`FanIntegration_Request` | R/O | ×0.01 | 0–100 % | "Fans integration request": the fan request of the integration (INT) fan control ([PF31](#pf31)) [MB p.14]. Not a 0/1 flag and not the INT request ([1139](#reg-1139)), see §5.1. Read 0 while the fan ran during two dehumidify requests ([UNIT_BEHAVIOUR T16, T18](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)) |
-| `0x0459` | 1113 | <a id="reg-1113"></a>`Supply_AirQualityRequest` | R/O | — | 0–100 % | Supply-fan air-quality request [MB p.14] |
+| `0x0459` | 1113 | <a id="reg-1113"></a>`Supply_AirQualityRequest` | R/O | ×0.01 | 0–100 % | Supply-fan air-quality request [MB p.14] |
 | `0x045A` | 1114 | <a id="reg-1114"></a>`SupplyFan_ManualRequest` | R/O | ×0.01 | 0–100 % | Current manual (display) fan request; reads the same as [PM20](#pm20) |
-| `0x045B` | 1115 | <a id="reg-1115"></a>`Supply_TimeBandsRequest` | R/O | — | 0–100 % | Supply-fan time-band request [MB p.15] |
-| `0x045C` | 1116 | <a id="reg-1116"></a>`SupplyFan_RemoteRequest` | R/O | — | 0–100 % | Current potentiometer (0–10 V) fan request |
+| `0x045B` | 1115 | <a id="reg-1115"></a>`Supply_TimeBandsRequest` | R/O | ×0.01 | 0–100 % | Supply-fan time-band request [MB p.15] |
+| `0x045C` | 1116 | <a id="reg-1116"></a>`SupplyFan_RemoteRequest` | R/O | ×0.01 | 0–100 % | Current potentiometer (0–10 V) fan request |
 | `0x045E` | 1118 | <a id="reg-1118"></a>`actRPMreturnFan` | R/O | — | 0–65535 rpm | Return-fan actual RPM (no return fan on an HRDS+) |
 | `0x0460` | 1120 | <a id="reg-1120"></a>`ReturnFan_Status` | R/O | — | — | `0=Disable`, `1=OFF`, `2=Wait ON`, `3=ON`, `4=Wait OFF`, `5=Alarm` |
 | `0x0280` | 640 | <a id="reg-640"></a>`outAO_ReturnFan` | R/O | ×0.01 | 0–100 % | Return-fan output |
-| `0x046F` | 1135 | <a id="reg-1135"></a>`Return_AirQualityRequest` | R/O | — | 0–100 % | Return-fan air-quality request [MB p.15] |
-| `0x0470` | 1136 | <a id="reg-1136"></a>`Return_ManualRequest` | R/O | — | 0–100 % | Return-fan manual request |
-| `0x0471` | 1137 | <a id="reg-1137"></a>`Return_TimeBandsRequest` | R/O | — | 0–100 % | Return-fan time-band request |
-| `0x0472` | 1138 | <a id="reg-1138"></a>`Return_RemoteRequest` | R/O | — | 0–100 % | Return-fan potentiometer request |
+| `0x046F` | 1135 | <a id="reg-1135"></a>`Return_AirQualityRequest` | R/O | ×0.01 | 0–100 % | Return-fan air-quality request [MB p.15] |
+| `0x0470` | 1136 | <a id="reg-1136"></a>`Return_ManualRequest` | R/O | ×0.01 | 0–100 % | Return-fan manual request |
+| `0x0471` | 1137 | <a id="reg-1137"></a>`Return_TimeBandsRequest` | R/O | ×0.01 | 0–100 % | Return-fan time-band request |
+| `0x0472` | 1138 | <a id="reg-1138"></a>`Return_RemoteRequest` | R/O | ×0.01 | 0–100 % | Return-fan potentiometer request |
 
 **Compressor**
 
@@ -315,7 +315,7 @@ request, the unofficial I/O workaround) is in
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x046E` | 1134 | <a id="reg-1134"></a>`outDO_RecircDamper` | R/O | — | — | `0=OFF` (damper closed), `1=ON` (damper open), `2=Disable` (no damper output allocated; expected on a non-`R` unit) |
 | `0x0282` | 642 | <a id="reg-642"></a>`outAO_ExternalDamper` | R/O | ×0.01 | 0–100 % | External damper output |
-| `0x0467` | 1127 | <a id="reg-1127"></a>`ExtDamperModulating` | R/O | — | — | Modulating external damper position, % (×0.01) |
+| `0x0467` | 1127 | <a id="reg-1127"></a>`ExtDamperModulating` | R/O | ×0.01 | 0–100 % | Modulating external damper position |
 | `0x0468` | 1128 | <a id="reg-1128"></a>`ExtDamper_Status` | R/O | — | — | External damper: `0=Disable`, `1=OFF`, `2=Wait OFF`, `3=ON` |
 
 **Water valves**
@@ -331,8 +331,8 @@ request, the unofficial I/O workaround) is in
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0469` | 1129 | <a id="reg-1129"></a>`Status_HeatExchanger` | R/O | — | — | Heat exchanger: `0=Disable`, `1=OFF`, `2=OFF defrost`, `3=OFF free-cooling/free-heating`, `4=ON` |
-| `0x046A` | 1130 | <a id="reg-1130"></a>`tempRecover` | R/O | — | — | Heat exchanger temperature (INT16 ×0.1 °C) |
-| `0x046B` | 1131 | <a id="reg-1131"></a>`Efficiency_HeatExchanger` | R/O | — | — | Heat exchanger efficiency (INT16 ×0.01) |
+| `0x046A` | 1130 | <a id="reg-1130"></a>`tempRecover` | R/O | INT16 ×0.1 °C | — | Heat exchanger temperature |
+| `0x046B` | 1131 | <a id="reg-1131"></a>`Efficiency_HeatExchanger` | R/O | INT16 ×0.01 | — | Heat exchanger efficiency |
 | `0x046C` | 1132 | <a id="reg-1132"></a>`Request_FreeCoolingHeating` | R/O | — | — | `0/1` free-cooling / free-heating request |
 | `0x046D` | 1133 | <a id="reg-1133"></a>`Preheating` | R/O | — | — | `0/1` pre-heating function active |
 

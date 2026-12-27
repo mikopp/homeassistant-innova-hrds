@@ -7,7 +7,7 @@
 #   * `ruff format --check` -> fails if any file is not formatted
 #   * tests/wiring_check.py -> classification, platforms, translations and
 #     block plan, with Home Assistant stubbed out; and that every place naming
-#     a register agrees with MODBUS_REGISTERS.md (ADR-0039)
+#     a register agrees with MODBUS_REGISTERS.md (ADR-0040)
 #   * tests/adr_check.py -> the ADRs (.claude/rules/adr, doc/adr/proposed and
 #     /superseded): format, scopes, folders, indexes, topic map, citations,
 #     revival records, confirmation checks

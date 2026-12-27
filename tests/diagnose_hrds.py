@@ -17,8 +17,8 @@ integration, to verify the assumptions the integration makes:
   write to the unit on its first connect?**
 
 The script NEVER writes to the unit: it only uses FC 03, FC 04 and FC 43.
-It reuses ``custom_components/innova_hrds/const.py`` for the register map, so it
-always checks exactly what the integration would poll.
+It shares the register table (``registers.py``) and the entity table (``const.py``)
+with the integration, so it always checks exactly what the integration would poll.
 
 Requirements:  pip install 'pymodbus>=3.13.1'   (the version HA 2026.11 ships)
 
@@ -64,16 +64,13 @@ _real_pymodbus = {
     k: v for k, v in sys.modules.items() if k == "pymodbus" or k.startswith("pymodbus.")
 }
 import wiring_check  # noqa: E402
-from register_doc import RegisterMap, plain  # noqa: E402
 
 wiring_check.install_stubs()
 sys.modules.update(_real_pymodbus)
 const = wiring_check.load_const()
+from innova_hrds.registers import REGISTERS, register  # noqa: E402
 
 IN, HOLD = const.C_REG_TYPE_INPUT_REGISTERS, const.C_REG_TYPE_HOLDING_REGISTERS
-
-# Address, name and meaning of a register come from MODBUS_REGISTERS.md.
-REGISTERS = RegisterMap()
 
 # Registers read purely for diagnosis: (register name or code, type, note).
 EXTRA_REGISTERS: list[tuple[str, int, str]] = [
@@ -136,9 +133,12 @@ def entity_name(key: str) -> str:
 
 
 def param_text(code: str) -> str:
-    """Meaning of a parameter on one line, from the register page."""
-    text = plain(REGISTERS[code].meaning)
-    return text if len(text) <= 90 else text[:89].rstrip() + "…"
+    """What a parameter is: the name of its entity, else the register's name."""
+    row = register(code)
+    for key, props in const.ENTITIES_DICT.items():
+        if const.get_entity_reg(props)[0] == row.address:
+            return entity_name(key).removeprefix(f"{code} ")
+    return row.name
 
 
 # Alarm names from MODBUS_REGISTERS.md section 5.6 (others print as "ALnn").
@@ -355,7 +355,7 @@ def step_identity(dev: Dev) -> dict[str, Any]:
     ]
     parts = []
     for name, code in fp_regs:
-        addr = REGISTERS.address(code)
+        addr = register(code).address
         regs, err = dev.read(HOLD, addr)
         val = regs[0] if regs else None
         ident[name] = val
@@ -501,8 +501,8 @@ def step_read_all(dev: Dev) -> dict[str, dict[str, Any]]:
 def step_extras(dev: Dev) -> dict[str, int | None]:
     head("5. Additional diagnostic registers (not integration entities)")
     out: dict[str, int | None] = {}
-    for register, rt, note in EXTRA_REGISTERS:
-        row = REGISTERS[register]
+    for wanted, rt, note in EXTRA_REGISTERS:
+        row = register(wanted)
         name, addr = row.name.split(" (")[0], row.address
         regs, err = dev.read(rt, addr)
         out[f"{addr}"] = regs[0] if regs else None
@@ -832,12 +832,12 @@ def step_headless(dev: Dev, rows: dict, extras: dict) -> dict[str, Any]:
     head("9. Readiness for display-less, sensor-less operation over Modbus")
     cfg: dict[str, int | None] = {}
     for code in PARAMS:
-        addr = REGISTERS.address(code)
+        addr = register(code).address
         r, _ = dev.read(HOLD, addr)
         cfg[str(addr)] = r[0] if r else None
 
     def c(code: str) -> int | None:
-        return cfg.get(str(REGISTERS.address(code)))
+        return cfg.get(str(register(code).address))
 
     def g(key):
         r = rows.get(key)
@@ -851,7 +851,7 @@ def step_headless(dev: Dev, rows: dict, extras: dict) -> dict[str, Any]:
         if default is None or v is None or v == default:
             continue
         differs += 1
-        addr = REGISTERS.address(code)
+        addr = register(code).address
         print(f"    {code} (reg {addr}) = {v}, default {default}   {param_text(code)}")
     if not differs:
         print("    none")
@@ -1034,13 +1034,13 @@ SNAPSHOT_CHUNK = 10
 
 
 def doc_names() -> dict[tuple[int, int], str]:
-    """{(function type, address): name} from the reference doc and entity table."""
+    """{(function type, address): name} from the register and entity tables."""
     names: dict[tuple[int, int], str] = {}
-    for row in REGISTERS.rows:
+    for row in REGISTERS:
         # The caller tries both function codes with key 0.
         names[(0, row.address)] = row.name
     for code in PARAMS:
-        names[(HOLD, REGISTERS.address(code))] = f"{code} {param_text(code)}"
+        names[(HOLD, register(code).address)] = f"{code} {param_text(code)}"
     for key, props in const.ENTITIES_DICT.items():
         names.setdefault(
             (const.get_entity_type(props), const.get_entity_reg(props)[0]), key

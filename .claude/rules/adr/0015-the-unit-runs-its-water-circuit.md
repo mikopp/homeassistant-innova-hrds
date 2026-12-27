@@ -41,7 +41,7 @@ handbook, so its meaning is open (`plans/todo.md`).
 Every PT (test mode) row is read-only:
 
 ```sh
-! grep -E '\("PT[0-9]+", [0-9]+, "[ns]"' custom_components/innova_hrds/installer_params.py
+! grep -E '\("PT[0-9]+", "[ns]"' custom_components/innova_hrds/installer_params.py
 ```
 
 ## More information

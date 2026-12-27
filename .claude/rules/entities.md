@@ -10,20 +10,21 @@ paths:
 Decision behind this: ADR-0002. Steps:
 
 1. Add or edit the entry in `ENTITIES_DICT` (`const.py`).
-2. Fields: `RT` (register type), `REG` (decimal PDU address), `DT`
-   (`C_DT_INT16` / `C_DT_UINT16`); optional `UNIT`, `FAKTOR`, `MIN`,
+2. Fields: `**_register("PU01")` (code or name) for address, access, sign and
+   scale, which are in `registers.py`; optional `UNIT`, `MIN`,
    `MAX`, `STEP`, `VALUES` (enum/select), `DEFAULT` (select raw default),
    `DC` (device class overriding the `UNIT` default), `SWITCH` (0/1 flag),
    `BITMASK` / `BITMASK_INVERT`, `PF` (platform override), `RW: 0` (holding
    register shown read-only).
-3. Scaling: temperatures and setpoints ×0.1, fan / percent ×0.01, humidity ×1.
-4. Add the name in `en` and `de` translations, its only home (ADR-0039), under the platform key (and `state` slugs
+3. Scaling (`registers.py`): temperatures and setpoints ×0.1, fan / percent ×0.01, humidity ×1.
+4. Add the name in `en` and `de` translations, its only home (ADR-0040), under the platform key (and `state` slugs
    for enums).
 5. Put the key in at most one of `SETUP_KEYS`, `CONFIG_KEYS`,
    `DIAGNOSTIC_KEYS` (ADR-0016); a fan-only key also in `FAN_KEYS`. The
    choice decides the device and section in the entity reference.
-6. Document the register in `doc/references/MODBUS_REGISTERS.md` with the same
-   access, scale, range and values: `wiring_check.py` compares them (ADR-0039).
+6. A register the unit has but `registers.py` lacks: add it there and in
+   `doc/references/MODBUS_REGISTERS.md`, same place and facts; `wiring_check.py`
+   compares them, and the entity's range and values (ADR-0040).
 7. List the entity in `doc/entity-reference.md` by its English name as
    `- **Name**: description (register) <a id="slug"></a>` with Available for / Remarks
    ("Configuration entity" from step 5), under its device and platform

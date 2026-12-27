@@ -72,10 +72,9 @@ files (all eight hold the same keys), each against the address in hej.luft's par
 | Leading parameter code (`PU13`, `HA00`, `HCF1`) → the code's anchor; the rest of the name differs between the handbook and the definitions | 73 | `kyPU13_DisableDehum_MinTempSetpoint` → [PU13](../doc/references/MODBUS_REGISTERS.md#pu13) (1889) |
 | `_custom` alias of a register | 2 | `kyPH04_HolidayType_custom` → [PH04](../doc/references/MODBUS_REGISTERS.md#ph04) (1780); `kyStartHoliday_custom`: the holiday start command, a run-time action, never written (backup writes `---` / 0) |
 
-So no separate key table is needed. The program reads the register rows of
-`MODBUS_REGISTERS.md` (address, scale, range, enum values) the way the
-simulator (`tests/sim/registers.py`) does, and resolves each key with the rules
-above. A key that resolves to nothing stops the program.
+So no separate key table is needed. The program takes address, scale and range
+from the integration's `registers.py` (ADR-0040), which has every register and
+needs no Home Assistant, and resolves each key with the rules above. A key that resolves to nothing stops the program.
 
 **Kept in sync by `wiring_check.py`** (no Home Assistant needed, runs in the
 lint CI), a new check "parameter files resolve against the reference doc":
@@ -86,8 +85,7 @@ lint CI), a new check "parameter files resolve against the reference doc":
   of its values;
 * every `_custom` or never-written key is on the program's explicit list.
 
-With the existing check that every `REG` in `const.py` has its row in
-`MODBUS_REGISTERS.md`, the integration, the register page, the program and
+With the existing check that `registers.py` equals `MODBUS_REGISTERS.md`, the integration, the register page, the program and
 the stored files cannot drift apart: changing a row name or address that a
 file uses fails CI.
 
@@ -149,9 +147,8 @@ hold it.
 1. [TODO] ADR (`/adr new`): a standalone service tool, outside the integration's
    write rules, may write parameters when the owner runs it with `--apply`
    and confirms the firmware; dry run by default.
-2. [TODO] Shared parser for the register rows of `MODBUS_REGISTERS.md` (move the
-   simulator's reader to a module both use) and the key rules; the new
-   `wiring_check.py` check uses them.
+2. [TODO] The key rules on top of `registers.py`; the new `wiring_check.py`
+   check uses them.
 3. [TODO] `tests/hrds_parameters.py` with `backup` and `restore`; `.map` read/write
    in the same file.
 4. [TODO] Tests (`tests/sim`):

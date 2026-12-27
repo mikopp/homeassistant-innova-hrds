@@ -10,7 +10,7 @@ things that have actually broken before:
   declared for a while with no ``select.py``, so that entity was never created
 * every entity key has an ``en`` and ``de`` translation
 * every place that names a register agrees with
-  ``doc/references/MODBUS_REGISTERS.md`` (ADR-0039): address, code, access,
+  ``doc/references/MODBUS_REGISTERS.md`` (ADR-0040): address, code, access,
   scale, range, enum values, installer names and sections, the entity
   reference, the address map and every link and code/address pair in the
   documents and in code comments
@@ -460,24 +460,79 @@ def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", register_doc.plain(text).lower()).strip("_")
 
 
-def entity_register_problems(const, key: str, row) -> list[str]:
-    """How an ENTITIES_DICT entry differs from its row on the register page."""
-    props = const.ENTITIES_DICT[key]
+def register_table_problems(source: str, table: tuple, rows: list) -> list[str]:
+    """How registers.py differs from the page: rows, order and section comments."""
     problems = []
-    is_input = props["RT"] == const.C_REG_TYPE_INPUT_REGISTERS
-    if row.access != ("R/O" if is_input else "R/W"):
-        problems.append(f"access is {row.access} on the page")
-    factor = props.get("FAKTOR", 1)
-    if (row.factor or 1) != factor:
-        problems.append(f"scale is x{factor}, the page says {row.scale}")
-    if "INT16" in row.scale and props.get("DT") != const.C_DT_INT16:
-        problems.append("is not signed, the page says INT16")
+    for row, have in zip(rows, table, strict=False):
+        limits = row.limits or (None, None)
+        page = {
+            "address": row.address,
+            "name": register_name(row),
+            "access": {"R/O": "r", "R/W": "rw"}[row.access],
+            "factor": row.factor or 1,
+            "signed": row.signed or row.unit == "°C",
+            "low": limits[0],
+            "high": limits[1],
+            "unit": row.unit,
+        }
+        for field, value in page.items():
+            if getattr(have, field) != value:
+                problems.append(
+                    f"{have.address} {have.name}: {field} is {getattr(have, field)}, "
+                    f"the page has {value} ({row.address})"
+                )
+        if have.code and have.code.lower() != row.code:
+            problems.append(
+                f"{have.address}: code {have.code}, the page has {row.code}"
+            )
+        if problems:  # the rows after a missing one would all differ
+            return problems
+    if len(rows) != len(table):
+        problems.append(f"{len(table)} rows, the page has {len(rows)}")
+    names = [key for row in table for key in {row.name, row.code} if key]
+    problems += [f"{n} is not unique" for n in names if names.count(n) > 1]
+    return problems + section_problems(source, r"    \((\d+), ", rows, "address")
+
+
+def register_name(row) -> str:
+    """The name of a page row without spelling variants."""
+    return re.sub(r"(\w)\(H", r"\1 (H", row.name.split(" (also ")[0])
+
+
+def section_problems(source: str, item: str, rows: list, by: str) -> list[str]:
+    """Items of a Python table outside their page section or out of page order."""
+    position = {str(getattr(row, by)).lower(): i for i, row in enumerate(rows)}
+    problems = []
+    section = None
+    previous = -1
+    for line in source.splitlines():
+        if heading := SECTION_COMMENT.match(line):
+            section = heading.groups()
+        elif match := re.match(item, line):
+            index = position.get(match.group(1).lower())
+            if index is None:
+                problems.append(f"{match.group(1)} is not on the page")
+                continue
+            row = rows[index]
+            if section != (row.section, row.title):
+                problems.append(f"{match.group(1)} belongs under §{row.section}")
+            if index < previous:
+                problems.append(f"{match.group(1)} is not in page order")
+            previous = index
+    return problems
+
+
+def entity_register_problems(props: dict, row) -> list[str]:
+    """What an entity adds to its register (limits, unit, values), against the page.
+
+    Address, access, scale and sign come from registers.py.
+    """
+    problems = []
     limits, low, high = row.limits, props.get("MIN"), props.get("MAX")
     if limits and low is not None and high is not None:
         if not limits[0] <= low <= high <= limits[1]:
             problems.append(f"range {low} to {high} exceeds {row.range}")
-        unit = (limits[2] or "").removesuffix("RH")
-        if unit != (props.get("UNIT") or ""):
+        if row.unit != props.get("UNIT"):
             problems.append(f"unit is {props.get('UNIT')}, the page says {row.range}")
     values = {k: v for k, v in props.get("VALUES", {}).items() if k != "default"}
     labels = {raw: slug(label) for raw, label in row.values.items()}
@@ -489,50 +544,38 @@ def entity_register_problems(const, key: str, row) -> list[str]:
     return problems
 
 
-def installer_row_problems(params: tuple, row, name: str) -> list[str]:
+def installer_row_problems(params: tuple, vendor_limits: dict, row, name: str) -> list:
     """How an installer row (and its English name) differs from the page."""
-    code, _reg, kind, factor, low, high, unit, _on = params
+    code, kind, _on = params
     problems = []
-    if row.code != code.lower():
-        problems.append(f"the page has {row.code} at this address")
-    if row.factor != factor:
-        problems.append(f"scale is x{factor}, the page says {row.scale}")
-    limits = row.limits
-    if limits is None:
+    if row.limits is None:
         problems.append("the page gives no range")
-    elif (low, high) != limits[:2]:
-        advice = VENDOR_ADVICE.search(row.meaning)
-        if not advice or (low, high) != tuple(map(float, advice.groups())):
-            problems.append(f"range {low} to {high} is not {row.range}")
-    if limits and (limits[2] or "").removesuffix("RH") != (unit or ""):
-        problems.append(f"unit is {unit}, the page says {row.range}")
-    if kind == "s" and (low, high) != (0, 1):
+    elif kind == "s" and row.limits[:2] != (0, 1):
         problems.append("is a switch but not 0/1")
+    advice = VENDOR_ADVICE.search(row.meaning)
+    wanted = tuple(map(float, advice.groups())) if advice else None
+    if vendor_limits.get(code) != wanted:
+        problems.append(f"VENDOR_LIMITS is {vendor_limits.get(code)}, not {wanted}")
     meaning = register_doc.plain(row.meaning)
     if not re.match(re.escape(name.removeprefix(f"{code} ")) + r"(?!\w)", meaning):
         problems.append(f"is named '{name}', the page says '{meaning[:60]}'")
     return problems
 
 
-def installer_order_problems(source: str, rows: list) -> list[str]:
-    """Rows of installer_params.py that are not in page order under their section."""
-    by_address = {row.address: row for row in rows}
-    position = {row.address: i for i, row in enumerate(rows)}
+def simulator_problems(source: str, rows: list) -> list[str]:
+    """Addresses of the simulator that do not carry the page's register name."""
+    names = {row.address: register_name(row) for row in rows}
     problems = []
-    section = None
-    previous = -1
     for line in source.splitlines():
-        if heading := SECTION_COMMENT.match(line):
-            section = heading.groups()
-        elif item := re.match(r'    \("(\w+)", (\d+),', line):
-            row = by_address.get(int(item.group(2)))
-            if row is None:
-                continue  # reported as undocumented
-            if section != (row.section, row.title):
-                problems.append(f"{item.group(1)} belongs under §{row.section}")
-            if position[row.address] < previous:
-                problems.append(f"{item.group(1)} is not in page order")
-            previous = position[row.address]
+        if not (number := re.match(r"(?:\w+ = |    )(\d{3,4})\b(.*)", line)):
+            continue
+        address, rest = int(number.group(1)), number.group(2)
+        named = rest.partition("  # ")[2].partition("; ")[0]
+        if named != names.get(address):
+            problems.append(f"{address} is {names.get(address)}, not '{named}'")
+        alarm = re.match(r': "(AL\d\d)"', rest)
+        if alarm and named != f"BMS_{alarm.group(1)}":
+            problems.append(f"{address} resets {named}, not {alarm.group(1)}")
     return problems
 
 
@@ -603,25 +646,29 @@ def check_registers(const) -> None:
         "register page: §9 matches the rows",
         register_doc.address_map_problems(text, rows),
     )
-    unlisted = {
-        key: props["REG"]
-        for key, props in const.ENTITIES_DICT.items()
-        if props["REG"] not in by_address
-    }
-    check(not unlisted, f"every REG is documented (unlisted: {unlisted})")
+    table = sys.modules["innova_hrds.registers"].REGISTERS
     report(
-        "const.py: access, scale, range, unit and values",
+        "registers.py: same rows, order and sections",
+        register_table_problems(
+            (COMP / "registers.py").read_text("utf-8"), table, rows
+        ),
+    )
+    report(
+        "simulator: addresses and names",
+        simulator_problems((ROOT / "tests/sim/registers.py").read_text("utf-8"), rows),
+    )
+    report(
+        "const.py: range, unit and values",
         [
             f"{key} ({props['REG']}): {problem}"
             for key, props in const.ENTITIES_DICT.items()
             if props["REG"] in by_address
-            for problem in entity_register_problems(
-                const, key, by_address[props["REG"]]
-            )
+            for problem in entity_register_problems(props, by_address[props["REG"]])
         ],
     )
 
-    params = [p for p in const.INSTALLER_PARAMS if p[1] in by_address]
+    by_code = {row.code: row for row in rows if row.code}
+    params = [p for p in const.INSTALLER_PARAMS if p[0].lower() in by_code]
     for lang in ("en", "de"):
         entity = translations(lang)["entity"]
         names = {k: v["name"] for p in entity.values() for k, v in p.items()}
@@ -635,12 +682,15 @@ def check_registers(const) -> None:
         )
         if lang == "en":
             report(
-                "installer_params.py: code, scale, range, unit and name",
+                "installer_params.py: kind, vendor limits and name",
                 [
-                    f"{p[0]} ({p[1]}): {problem}"
+                    f"{p[0]}: {problem}"
                     for p in params
                     for problem in installer_row_problems(
-                        p, by_address[p[1]], names[const.installer_key(p[0])]
+                        p,
+                        const.VENDOR_LIMITS,
+                        by_code[p[0].lower()],
+                        names[const.installer_key(p[0])],
                     )
                 ],
             )
@@ -648,8 +698,11 @@ def check_registers(const) -> None:
         check(not stale, f"{lang}.json names no unknown installer key ({stale})")
     report(
         "installer_params.py: ordered by the page's sections",
-        installer_order_problems(
-            (COMP / "installer_params.py").read_text("utf-8"), rows
+        section_problems(
+            (COMP / "installer_params.py").read_text("utf-8"),
+            r'    \("(\w+)", "[nsr]"',
+            rows,
+            "code",
         ),
     )
 

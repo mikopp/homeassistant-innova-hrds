@@ -27,9 +27,9 @@ paths:
 - MUST NOT expose passwords (PSd*), PH15 (restore factory defaults) or PH18
   (clear alarm history). Link settings, I/O allocation, PE05 and test mode
   MUST be read-only. MUST NOT add registers above 1900.
-- Rows live in `installer_params.py` (code, register, kind n/s/r, scale,
-  range, unit, enabled by default); their names are in `translations/*.json`
-  and `MODBUS_REGISTERS.md` §6 to §8 list them (kept in sync by ADR-0039).
+- Rows live in `installer_params.py` (code, kind n/s/r, enabled by default),
+  their registers in `registers.py`, their names in `translations/*.json`,
+  and `MODBUS_REGISTERS.md` §6 to §8 list them (kept in sync by ADR-0040).
 
 ## Context
 
@@ -52,8 +52,8 @@ the per-register fallback.
 
 ```sh
 ! grep -E '\("(PSd[0-9]*|PH15|PH18)",' custom_components/innova_hrds/installer_params.py
-! grep -E '\("(PE05|PT[0-9]+)", [0-9]+, "[ns]"' custom_components/innova_hrds/installer_params.py
-python3 -c "import re,sys; t=open('custom_components/innova_hrds/installer_params.py').read(); sys.exit(any(int(r)>1900 for r in re.findall(r'\(\"\w+\", (\d+), \"[nsr]\"', t)))"
+! grep -E '\("(PE05|PT[0-9]+)", "[ns]"' custom_components/innova_hrds/installer_params.py
+python3 -c "import runpy,sys; d='custom_components/innova_hrds/'; r=runpy.run_path(d+'registers.py')['register']; p=runpy.run_path(d+'installer_params.py')['INSTALLER_PARAMS']; sys.exit(any(r(row[0]).address>1900 for row in p))"
 ```
 
 ## More information

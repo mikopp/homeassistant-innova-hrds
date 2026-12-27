@@ -15,8 +15,8 @@ paths:
 - Tests MUST exercise the integration's own pymodbus client, block plan,
   decoding, guards and writes against `tests/sim`, a simulated HRDS+ that
   speaks Modbus TCP. MUST NOT mock the Modbus client.
-- The simulator MUST NOT import the integration: addresses come from
-  `MODBUS_REGISTERS.md` (`sim/registers.py`), behaviour from
+- The simulator MUST NOT import the integration: it keeps its own
+  addresses (`sim/registers.py`, compared with `MODBUS_REGISTERS.md`), behaviour from
   `UNIT_BEHAVIOUR.md` (`sim/device.py`), so a wrong address fails a test
   instead of being copied. Device behaviour not confirmed on hardware MUST
   be a switchable hypothesis (as `fan_model` was until ADR-0034), not a guess.

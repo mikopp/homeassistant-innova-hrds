@@ -6,6 +6,7 @@ topics: [entities, docs, tests]
 paths:
   - "custom_components/innova_hrds/const.py"
   - "custom_components/innova_hrds/installer_params.py"
+  - "custom_components/innova_hrds/registers.py"
   - "doc/references/MODBUS_REGISTERS.md"
   - "tests/register_doc.py"
   - "tests/wiring_check.py"
@@ -13,7 +14,7 @@ paths:
   - "tests/diagnose_hrds.py"
 ---
 
-# ADR-0039: Register facts have one home, and every copy that remains is checked
+# ADR-0040: Register facts have one home, and every copy that remains is checked
 
 ## Decision
 
@@ -21,23 +22,27 @@ paths:
   address, code, access, scale, range, values, meaning and section;
   `translations/*.json` MUST be the only home of entity names (no `NAME` in
   `ENTITIES_DICT`, no name in an `INSTALLER_PARAMS` row or comment).
-- Repository code that is not shipped (`tests/sim/registers.py`,
-  `tests/diagnose_hrds.py`) MUST look addresses up through
-  `tests/register_doc.py` by code or register name and MUST NOT repeat them.
-- The shipped integration cannot read the page, so `const.py` and
-  `installer_params.py` hold addresses, scales and ranges.
-  `tests/wiring_check.py` (`check_registers`) MUST fail when they differ from
-  the page.
+- `custom_components/innova_hrds/registers.py` MUST be the only Python table of
+  registers (address, name, access, scale, sign, range, unit), complete and in
+  the page's order. The integration and the service scripts
+  (`tests/diagnose_hrds.py`, later ones) MUST take registers from it by code
+  or name and MUST NOT repeat an address. It MUST stay free of Home Assistant
+  and pymodbus imports. Being in it does not make a register an entity.
+- Programs MUST NOT read `MODBUS_REGISTERS.md` for their registers; only
+  `tests/wiring_check.py` (through `tests/register_doc.py`) parses it, and
+  MUST fail when `registers.py` differs from it.
+- `tests/sim/registers.py` MUST keep its own addresses, each followed by its
+  register name, compared with the page the same way (ADR-0019).
 - `INSTALLER_PARAMS` MUST follow the page's order under comments naming its
   sections (`# --- §7.2 Fans (PF) ---`), and the entity reference MUST list
   the installer device by the same sections. In Home Assistant it stays one
   device.
 - The meaning of an installer register MUST start with the English entity
   name without its code. A range narrower than the page's MUST be that row's
-  "vendor advice: X to Y".
+  "vendor advice: X to Y" and in `VENDOR_LIMITS`.
 - Every link to a register, and every code written next to an address, in a
   document or a code comment MUST agree with the page. A new place that
-  needs register facts MUST look them up or be added to `check_registers`.
+  needs register facts MUST use `registers.py` or be added to `check_registers`.
 
 ## Context
 
@@ -49,6 +54,10 @@ documented" was checked.
 
 ## Considered options
 
+- Scripts and simulator reading the page at run time: no second table, but
+  programs then depend on the layout of a document. Rejected by the owner.
+- The simulator using `registers.py`: a wrong address would be wrong on both
+  sides of every test.
 - Generating `const.py` or the page from the other: the page carries prose and
   sources, the code carries entity choices; a check is smaller.
 - One child device per section, the only way to show the sections in Home
@@ -60,7 +69,8 @@ documented" was checked.
 ## Consequences
 
 - Good: a wrong address, scale or name fails lint, naming the place.
-- Bad: a wording change of an installer name is two edits (page, translation).
+- Bad: a register change is two edits (page, `registers.py`), three if the
+  simulator models it; a wording change of an installer name is two edits (page, translation).
 
 ## Confirmation
 
@@ -69,10 +79,12 @@ documented" was checked.
 
 ```sh
 ! grep -n '"NAME' custom_components/innova_hrds/const.py
-! grep -nE '= [0-9]{4}\b' tests/sim/registers.py
+! grep -nE '"(REG|FAKTOR)": [0-9]' custom_components/innova_hrds/const.py
+! grep -rln 'register_doc' custom_components tests/sim tests/diagnose_hrds.py --include='*.py'
+! grep -nE '^(from|import) .*(homeassistant|pymodbus)' custom_components/innova_hrds/registers.py
 ```
 
 ## More information
 
-Extends ADR-0002 (the entity table), ADR-0019 (the simulator reads the page,
-not the integration) and ADR-0027 (one home per topic).
+Extends ADR-0002 (the entity table), ADR-0019 (the simulator stays
+independent of the integration) and ADR-0027 (one home per topic).

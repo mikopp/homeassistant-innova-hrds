@@ -1,9 +1,8 @@
 """Read ``doc/references/MODBUS_REGISTERS.md``, the home of every register fact.
 
-One parser for everything that needs the register table (ADR-0039): the wiring
-check compares the integration with it, the simulator and the bring-up script
-take their addresses from it. Standard library only; imports nothing from the
-integration, so the simulator stays independent of it (ADR-0019).
+Only for the wiring check (ADR-0040), which compares the code, the simulator and
+the documents with the page. No program takes its registers from here: Python code
+uses ``custom_components/innova_hrds/registers.py``.
 """
 
 from __future__ import annotations
@@ -20,7 +19,8 @@ CODE = r"(?:P[A-Z]\d\d|P[br]\d\d|H[A-D]\d\d|HCF\d|PSd[\dM])"
 
 _HEADING = re.compile(r"^(#{2,3}) (\d+(?:\.\d+)?)\.? (.+?)\s*$")
 _ANCHOR = re.compile(r'<a id="([^"]+)"></a>')
-_RANGE = re.compile(r"^(-?[\d.]+)\s*[…–-]\s*(-?[\d.]+)(?:\s+([^\s(]+))?")
+_NUMBER = r"(-?\d+(?:\.\d+)?)(?![\d.])"
+_RANGE = re.compile(rf"^{_NUMBER}\s*[…–-]\s*{_NUMBER}(?:\s+([^\s(]+))?")
 _VALUE = re.compile(r"`(\d+)(?:=([^`]*))?`")
 _VALUE_TABLE = re.compile(r"^\| \[(\w+)\]\(#\w+\) value \|")
 
@@ -55,10 +55,25 @@ class Register:
     @property
     def limits(self) -> tuple[float, float, str | None] | None:
         """(min, max, unit) if the range is numeric."""
-        match = _RANGE.match(self.range)
+        match = _RANGE.match(self.range.replace("−", "-"))
         if not match:
             return None
         return float(match.group(1)), float(match.group(2)), match.group(3)
+
+    @property
+    def unit(self) -> str | None:
+        """Unit of the range or, for a live value, of the scale column."""
+        unit = self.limits[2] if self.limits else None
+        if unit is None and (
+            match := re.match(r"INT16(?: ×[\d.]+)? ([^\s/×]+)", self.scale)
+        ):
+            unit = match.group(1)
+        return (unit or "").removesuffix("RH").rstrip(";") or None
+
+    @property
+    def signed(self) -> bool:
+        """The page says that the value can be negative."""
+        return "INT16" in self.scale or bool(self.limits and self.limits[0] < 0)
 
 
 def plain(text: str) -> str:
@@ -111,21 +126,6 @@ def parse_registers(text: str) -> list[Register]:
 
 def load_registers() -> list[Register]:
     return parse_registers(REGISTER_DOC.read_text(encoding="utf-8"))
-
-
-class RegisterMap:
-    """Look an address up by parameter code or by the manual's register name."""
-
-    def __init__(self, rows: list[Register] | None = None) -> None:
-        self.rows = load_registers() if rows is None else rows
-        self._by_name = {row.name.split(" (also ")[0]: row for row in self.rows}
-        self._by_name |= {row.code: row for row in self.rows if row.code}
-
-    def __getitem__(self, name: str) -> Register:
-        return self._by_name.get(name) or self._by_name[name.lower()]
-
-    def address(self, name: str) -> int:
-        return self[name].address
 
 
 # --------------------------------------------------------------------------

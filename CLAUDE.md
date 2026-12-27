@@ -38,7 +38,7 @@ Do not restate ADR content in this file.
   difference (ADR-0036).
 * `MODBUS_REGISTERS.md` is the home of register facts, `translations/` of
   entity names; the copies that remain are compared by `wiring_check.py`
-  (ADR-0039).
+  (ADR-0040).
 * A bug in a released version gets an issue; its fix PR says `Fixes #N` and
   its CHANGELOG entry links the issue (ADR-0037).
 * Feature work starts from an approved plan in `plans/`; finished parts leave
@@ -49,7 +49,8 @@ Do not restate ADR content in this file.
 
 | File | Role |
 |---|---|
-| `const.py` | `ENTITIES_DICT` (every register), `init()` classification into typed dicts, key groups (`SETUP_KEYS`, `CONFIG_KEYS`, `DIAGNOSTIC_KEYS`, `FAN_KEYS`, `OPERATIONAL_KEYS`, `PENDING_KEYS`, `MODBUS_ENABLE_FOR`), option names and defaults |
+| `registers.py` | Every register of the unit (address, access, scale, range), shared with the scripts in `tests/`; no Home Assistant import |
+| `const.py` | `ENTITIES_DICT` (every entity's register), `init()` classification into typed dicts, key groups (`SETUP_KEYS`, `CONFIG_KEYS`, `DIAGNOSTIC_KEYS`, `FAN_KEYS`, `OPERATIONAL_KEYS`, `PENDING_KEYS`, `MODBUS_ENABLE_FOR`), option names and defaults |
 | `__init__.py` | Setup/unload, registry migrations, and `HrdsModbusHub`: poll (`_do_read_cycle`, `_read_blocks`), decode (`_decode_all`), headless sync, derived state (`active_season`, `int_effect`, `auto_capable`, `is_heating`, `is_cooling`, setup and water issues, `_compute_derived`), guards (`check_write_allowed`), writes (`write_entity_value`, `_write_registers`), pending requests, brine guard |
 | `entity_common.py` | `HubBackedEntity` (availability, hub callback), `setup_platform_from_types`, device infos |
 | `climate.py` | Composite entity (not one register) |
@@ -57,7 +58,7 @@ Do not restate ADR content in this file.
 | `identity.py` | FC 43 + register fingerprint check |
 | `config_flow.py` | Config and options flows (host, port, unit id, model, options) |
 | `installer_params.py` | Installer-menu rows (`inst_<code>` keys), in the register page's sections |
-| `tests/register_doc.py` | Parser of `MODBUS_REGISTERS.md` for the wiring check, simulator and bring-up script |
+| `tests/register_doc.py` | Parser of `MODBUS_REGISTERS.md`, for the wiring check only |
 | `tests/diagnose_hrds.py` | Read-only bring-up script for a real unit (`tests/CLAUDE.md`) |
 
 `hub.data[key]` holds decoded values: `"on"`/`"off"` or an enum slug for

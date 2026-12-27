@@ -23,7 +23,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ### 🧪 Tests and CI
 
-- **The checks on every pull request now compare each place that names a Modbus register with the register reference:** address, code, access, scale, range, values, installer names and sections, and every link. Names and addresses that were kept twice are gone where possible.
+- **The checks on every pull request now compare each place that names a Modbus register with the register reference:** address, code, access, scale, range, values, installer names and sections, and every link. The integration and the diagnostic script now share one register table (`registers.py`), and entity names are only in the translations.
 - The simulated unit resets the right alarm for each reset register.
 
 ---
