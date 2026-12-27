@@ -370,7 +370,7 @@ def notes(root: pathlib.Path, version: str | None = None) -> str:
         "---",
         "",
         f"Full changelog: [CHANGELOG.md]({url}/blob/v{version}/CHANGELOG.md). "
-        f"Install or update through HACS: [README]({url}#1-install).",
+        f"Install or update through the Marketplace: [README]({url}#1-install).",
     ]
     return "\n".join(out) + "\n"
 

@@ -46,10 +46,10 @@ configuration and diagnostic entities that belong to operating the unit.
 - **Alarm: low water temperature (AL04)**: Winter: the water is below [PC08](references/MODBUS_REGISTERS.md#pc08); heating is blocked ([768](references/MODBUS_REGISTERS.md#reg-768), bit 3). <a id="alarm-low-water-temperature-al04"></a>
 - **Alarm: water antifreeze**: AL16, on while the fan is stopped by the antifreeze protection ([768](references/MODBUS_REGISTERS.md#reg-768), bit 15). <a id="alarm-water-antifreeze"></a>
 - **Alarm: dirty filter**: AL22, a maintenance reminder; the unit keeps running. Reset at the unit ([769](references/MODBUS_REGISTERS.md#reg-769), bit 5). <a id="alarm-dirty-filter"></a>
-- **Unit heats on its own**: On while the unit, switched on in winter, can heat by itself below [SEtH](references/MODBUS_REGISTERS.md#seth) − [PF12](references/MODBUS_REGISTERS.md#pf12). Its attributes give the band and whether it heats now. See [The unit heats on its own](../README.md#the-unit-heats-on-its-own). <a id="unit-heats-on-its-own"></a>
+- **Unit heats on its own**: On while the unit, switched on in winter, can heat by itself below [SEtH](references/MODBUS_REGISTERS.md#seth) − [PF12](references/MODBUS_REGISTERS.md#pf12). Its attributes give the band and whether it heats now. See [The unit heats on its own](using.md#the-unit-heats-on-its-own). <a id="unit-heats-on-its-own"></a>
   - **Available for**: units with a room temperature source (display or probe) and the integration function.
 - **Brine temperature guard**: On while the guard refuses to start requests: the brine is too cold, or the sensor is stale or unavailable. <a id="brine-temperature-guard"></a>
-  - **Available for**: installations with a [brine temperature guard](../README.md#brine-temperature-guard) configured.
+  - **Available for**: installations with a [brine temperature guard](water-and-brine.md#brine-temperature-guard) configured.
 
 ### Climate
 
@@ -72,7 +72,7 @@ configuration and diagnostic entities that belong to operating the unit.
 - **Summer setpoint**: Target room temperature for the unit's own cooling, 15–35 °C ([SEtC](references/MODBUS_REGISTERS.md#setc), [1584](references/MODBUS_REGISTERS.md#reg-1584)), limited by the unit to [PH07](references/MODBUS_REGISTERS.md#ph07)–[PH08](references/MODBUS_REGISTERS.md#ph08). <a id="summer-setpoint"></a>
   - **Available for**: units with a display or a room temperature probe.
   - **Remarks**: Configuration entity.
-- **Winter setpoint**: Target room temperature for the unit's own heating, 5–35 °C ([SEtH](references/MODBUS_REGISTERS.md#seth), [1585](references/MODBUS_REGISTERS.md#reg-1585)): the unit heats by itself below [SEtH](references/MODBUS_REGISTERS.md#seth) − [PF12](references/MODBUS_REGISTERS.md#pf12) (see [The unit heats on its own](../README.md#the-unit-heats-on-its-own)). Limited by the unit to [PH09](references/MODBUS_REGISTERS.md#ph09)–[PH10](references/MODBUS_REGISTERS.md#ph10) (factory 14 °C both). <a id="winter-setpoint"></a>
+- **Winter setpoint**: Target room temperature for the unit's own heating, 5–35 °C ([SEtH](references/MODBUS_REGISTERS.md#seth), [1585](references/MODBUS_REGISTERS.md#reg-1585)): the unit heats by itself below [SEtH](references/MODBUS_REGISTERS.md#seth) − [PF12](references/MODBUS_REGISTERS.md#pf12) (see [The unit heats on its own](using.md#the-unit-heats-on-its-own)). Limited by the unit to [PH09](references/MODBUS_REGISTERS.md#ph09)–[PH10](references/MODBUS_REGISTERS.md#ph10) (factory 14 °C both). <a id="winter-setpoint"></a>
   - **Available for**: units with a display or a room temperature probe.
   - **Remarks**: Configuration entity.
 - **Fan min speed (dehumidify)**: Lower fan limit while dehumidifying, and the fan's start speed, 0–100 % ([PF28](references/MODBUS_REGISTERS.md#pf28), [1853](references/MODBUS_REGISTERS.md#reg-1853)). The proven way to raise the fan: raising it above the running speed raises the fan; lowering it does not slow a running fan. <a id="fan-min-speed-dehumidify"></a>
@@ -140,7 +140,7 @@ configuration and diagnostic entities that belong to operating the unit.
   - **Available for**: `R` units.
 - **Manual fan speed**: The unit's own manual fan request in % ([PM20](references/MODBUS_REGISTERS.md#pm20), [1614](references/MODBUS_REGISTERS.md#reg-1614)), read-only. The unit sets it to the band minimum ([PF28](references/MODBUS_REGISTERS.md#pf28)) when the fan starts, up to a raised minimum during a run, and to 0 when a request ends; the fan runs at it. It reads the same as *Manual fan request (display)*. <a id="manual-fan-speed"></a>
   - **Available for**: `R` units.
-- **Supply fan airflow**: Estimated recirculation airflow in m³/h, from the fan output and the airflow calibration; see [Airflow sensors](../README.md#airflow-sensors). <a id="supply-fan-airflow"></a>
+- **Supply fan airflow**: Estimated recirculation airflow in m³/h, from the fan output and the airflow calibration; see [Airflow sensors](fan-and-airflow.md#airflow-sensors). <a id="supply-fan-airflow"></a>
   - **Available for**: `R` units.
 - **Recirculation damper**: The motorised recirculation damper: *On* when room air is recirculated across the coil, *Off*, or *Disabled* when no damper is wired ([1134](references/MODBUS_REGISTERS.md#reg-1134)). <a id="recirculation-damper"></a>
 - **Compressor output**: Compressor modulation in % ([641](references/MODBUS_REGISTERS.md#reg-641)). <a id="compressor-output"></a>
@@ -156,7 +156,7 @@ configuration and diagnostic entities that belong to operating the unit.
   - **Remarks**: Needs *Enable dehumidify (DEU) via Modbus (PH28)* on the setup device.
 - **Integration request (cool in summer, heat in winter)**: The integration request: dehumidify and cool in summer, **heat in winter**. Refused outside summer unless *Allow winter heating* is on in the integration options; always refused in winter on a brine circuit ([1139](references/MODBUS_REGISTERS.md#reg-1139)). <a id="integration-request-cool-in-summer-heat-in-winter"></a>
   - **Remarks**: Needs *Enable integration (INT) via Modbus (PH27)* on the setup device.
-- **Force dehumidify when cooling**: On (factory): an integration request also starts the compressor. Off: the integration request cools only with the water ([PU05](references/MODBUS_REGISTERS.md#pu05), [1692](references/MODBUS_REGISTERS.md#reg-1692)); see [Operating modes in summer](../README.md#operating-modes-in-summer). <a id="force-dehumidify-when-cooling"></a>
+- **Force dehumidify when cooling**: On (factory): an integration request also starts the compressor. Off: the integration request cools only with the water ([PU05](references/MODBUS_REGISTERS.md#pu05), [1692](references/MODBUS_REGISTERS.md#reg-1692)); see [Operating modes in summer](using.md#operating-modes-in-summer). <a id="force-dehumidify-when-cooling"></a>
   - **Remarks**: Configuration entity.
 
 ### Diagnostic
@@ -169,7 +169,7 @@ Read-only values for troubleshooting. Home Assistant shows them in the Diagnosti
   - **Available for**: `R` units.
 - **Water valve / pump output**: Relay K5, the external water valve (V3V) and the pump output (PM) switched with it: Off, On or Not configured ([1126](references/MODBUS_REGISTERS.md#reg-1126)). <a id="water-valve-pump-output"></a>
 - **Water condenser valve**: Relay K4, the internal valve. A real unit reads On in standby, against the handbook's description, so its meaning is unverified ([UNIT_BEHAVIOUR §11.1](references/UNIT_BEHAVIOUR.md#111-internal-valve-relay-k4)); the climate action does not use it ([1124](references/MODBUS_REGISTERS.md#reg-1124)). <a id="water-condenser-valve"></a>
-- **Water circuit check**: `ok` or `attention`; the attribute `issues` lists what is wrong, see [Water circuit](../README.md#water-circuit-and-brine). <a id="water-circuit-check"></a>
+- **Water circuit check**: `ok` or `attention`; the attribute `issues` lists what is wrong, see [Water circuit](water-and-brine.md#water-circuit). <a id="water-circuit-check"></a>
 - **Supply fan max airflow**: The maximum fan airflow in m³/h, from the airflow calibration in the integration options. <a id="supply-fan-max-airflow"></a>
 - **Max total airflow**: The same value as *Supply fan max airflow*, kept for convenience. <a id="max-total-airflow"></a>
 - **Firmware**: The firmware revision the unit's controller reports when the integration sets up, for example `V01.00.09.02` (Modbus device identification). Unknown when the Modbus gateway does not forward the device identification. After a firmware update, reload the integration to see the new revision. <a id="firmware"></a>
@@ -182,7 +182,7 @@ separate:** the main device stays an operating surface, and nothing here is
 touched day to day. The Modbus enables are yours to set and the integration
 never writes them; *Allow operational requests* is the integration's own gate.
 The **Setup check** sensor lists what is left to fix; the
-[first-use checklist](../README.md#first-use-checklist) walks through it.
+[first-use checklist](setup.md#first-use-checklist) walks through it.
 
 ### Binary sensors
 
@@ -214,8 +214,8 @@ The **Setup check** sensor lists what is left to fix; the
 
 ### Switches
 
-- **Allow operational requests**: The integration's own safety gate. Off after installing; while off, switching on, dehumidifying, cooling and heating are refused. Kept across restarts. See [Allow operational requests](../README.md#allow-operational-requests). <a id="allow-operational-requests"></a>
-- **Enable on/off via Modbus (PH02)**: Lets Home Assistant switch the unit on and off ([PH02](references/MODBUS_REGISTERS.md#ph02), [1778](references/MODBUS_REGISTERS.md#reg-1778)). Yours to set; the integration never changes it ([step 4](../README.md#4-choose-what-home-assistant-may-control)). <a id="enable-on-off-via-modbus-ph02"></a>
+- **Allow operational requests**: The integration's own safety gate. Off after installing; while off, switching on, dehumidifying, cooling and heating are refused. Kept across restarts. See [Allow operational requests](setup.md#allow-operational-requests). <a id="allow-operational-requests"></a>
+- **Enable on/off via Modbus (PH02)**: Lets Home Assistant switch the unit on and off ([PH02](references/MODBUS_REGISTERS.md#ph02), [1778](references/MODBUS_REGISTERS.md#reg-1778)). Yours to set; the integration never changes it ([What Home Assistant may control](setup.md#what-home-assistant-may-control)). <a id="enable-on-off-via-modbus-ph02"></a>
 - **Enable dehumidify (DEU) via Modbus (PH28)**: Lets Home Assistant request dehumidifying ([PH28](references/MODBUS_REGISTERS.md#ph28), [1870](references/MODBUS_REGISTERS.md#reg-1870)). Yours to set. <a id="enable-dehumidify-deu-via-modbus-ph28"></a>
 - **Enable integration (INT) via Modbus (PH27)**: Lets Home Assistant request integration: cool in summer, heat in winter ([PH27](references/MODBUS_REGISTERS.md#ph27), [1869](references/MODBUS_REGISTERS.md#reg-1869)). Yours to set. <a id="enable-integration-int-via-modbus-ph27"></a>
 - **Enable on/off via display (PH01)**: On/off by a wired display ([PH01](references/MODBUS_REGISTERS.md#ph01), [1777](references/MODBUS_REGISTERS.md#reg-1777)). Kept **off** while the option *A wired CNU2 display is connected* is off (the default); turning it on by hand is undone on the next poll. With a display fitted, *off* only stops the display from switching the unit off; it still raises its automatic requests. <a id="enable-on-off-via-display-ph01"></a>

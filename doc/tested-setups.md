@@ -105,6 +105,6 @@ handbook's variants 1 to 6 and the separate ground loop).
 
 A report from another unit or installation is what moves a row from *Not
 tested* to *Works*. Attach the diagnostic output as described under
-[Reporting issues](../README.md#reporting-issues) and say which unit, water
+[Reporting issues](troubleshooting.md#reporting-issues) and say which unit, water
 circuit, control path and operating modes you used; the maintainer adds the
 row with the evidence.

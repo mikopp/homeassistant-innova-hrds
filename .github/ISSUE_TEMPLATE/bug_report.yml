@@ -7,7 +7,7 @@ body:
       value: |
         **Issues without the diagnostic output cannot be supported.** The script
         is read-only (Modbus function codes 03, 04 and 43; it never writes).
-        It needs a copy of the repository, not the HACS download:
+        It needs a copy of the repository, not the Marketplace download:
 
         ```
         git clone https://github.com/mikopp/homeassistant-innova-hrds.git

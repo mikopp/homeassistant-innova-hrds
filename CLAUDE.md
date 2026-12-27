@@ -87,7 +87,12 @@ Each topic has one home; link to it instead of repeating it (ADR-0027).
 | hej.luft's intended parameter values and files (`doc/references/parameter-files/`) per firmware and size; loading them after a firmware update | [`doc/references/VENDOR_PARAMETERS.md`](doc/references/VENDOR_PARAMETERS.md) |
 | Every entity, by device, and why each device exists | [`doc/entity-reference.md`](doc/entity-reference.md) (ADR-0036) |
 | Adding or changing an entity | `.claude/rules/entities.md` (loads with `const.py`) |
-| User-facing description | [`README.md`](README.md); German summary [`README.de.md`](README.de.md) (intro, devices, quick start, what it does, and a table of contents of the English sections: change it together with the English text) |
+| First setup and overview for users | [`README.md`](README.md), kept short: only what a first setup needs, details go to the pages below; German version [`README.de.md`](README.de.md) (same sections, German entity names: change both together); screenshots in `doc/images/` |
+| User guide: form fields, devices, checklist, enables and gate, probes | [`doc/setup.md`](doc/setup.md) |
+| User guide: modes, season, heating, targets, automations | [`doc/using.md`](doc/using.md) |
+| User guide: water circuit check, brine, brine guard | [`doc/water-and-brine.md`](doc/water-and-brine.md) |
+| User guide: fan, airflow sensors | [`doc/fan-and-airflow.md`](doc/fan-and-airflow.md) |
+| User guide: setup check issues, refused requests, diagnostic output for issues | [`doc/troubleshooting.md`](doc/troubleshooting.md) |
 | Which units and installations are known to work, and what was seen on each | [`doc/tested-setups.md`](doc/tested-setups.md) |
 | Open hardware questions and test plans | the open GitHub issues; without an issue: [`plans/todo.md`](plans/todo.md) (never both, ADR-0038) |
 | Writing, reducing, splitting and closing a plan | ADR-0038 (loads with `plans/`), `/new-plan` skill |

@@ -1,0 +1,197 @@
+# Using the integration
+
+How the unit works, what each mode does, and how to run it from Home Assistant.
+Back to the [README](../README.md). Every entity: [entity reference](entity-reference.md).
+
+- [How to use it](#how-to-use-it)
+- [How the unit works](#how-the-unit-works)
+- [Season and winter heating](#season-and-winter-heating)
+- [The unit heats on its own](#the-unit-heats-on-its-own)
+- [Setting target humidity and target temperature](#setting-target-humidity-and-target-temperature)
+- [In automations](#in-automations)
+- [What the device page shows](#what-the-device-page-shows)
+
+## How to use it
+
+1. **Set the season** with [*Season*](entity-reference.md#season) (without a display; see
+   [Season and winter heating](#season-and-winter-heating)).
+2. **Pick the mode on the climate entity:** **Dry** to dry the air at room
+   temperature, **Cool** to dry and cool (summer), **Auto** to let the unit
+   decide from its own room sensors (only with a display or room probe),
+   **Standby** to have it on and waiting (without a display or room probe),
+   **Off** to stop: it clears both requests and turns the unit off. *Turn on*
+   goes to Standby (Auto where the unit regulates by itself), *turn off* to
+   Off. The switches [*Dehumidify request*](entity-reference.md#dehumidify-request) and *Integration request (cool in
+   summer, heat in winter)* do the same per request. Every start needs the
+   matching Modbus enable and [Allow operational requests](setup.md#what-home-assistant-may-control).
+3. **Decide who regulates.** Without a display or room probe the unit runs
+   while a request is on and ignores its setpoints, so let Home Assistant
+   switch **Dry** / **Cool** on and off (for example a generic hygrostat or
+   thermostat on your own sensors). With a display or probe the unit regulates
+   to its own targets ([Setting target humidity and target temperature](#setting-target-humidity-and-target-temperature)).
+4. **Leave the passive path to the unit.** You can see it run: the request is
+   on, [*Water valve / pump output*](entity-reference.md#water-valve-pump-output) is *On*, [*Water temperature*](entity-reference.md#water-temperature) is below
+   [PU08](references/MODBUS_REGISTERS.md#pu08) and [*Compressor status*](entity-reference.md#compressor-status) is not *On*. The water check then lists
+   `water_below_compressor_limit`, which here is information, not a fault.
+5. **The fan** starts at the active mode's minimum speed; raise the minimum
+   to run it faster ([Fan speed](fan-and-airflow.md#fan-speed)).
+
+## How the unit works
+
+A short summary for using the integration. The full description, with handbook
+references and what was seen on real hardware, is
+[`references/UNIT_BEHAVIOUR.md`](references/UNIT_BEHAVIOUR.md).
+
+### What is inside
+
+The unit sits in the supply duct of the central ventilation (MVHR). The air
+passes an **evaporator** (cold, so moisture condenses) and then a **water
+register**. The compressor's heat goes into the building's water circuit; an
+internal valve decides whether that warm water also reheats the dried air. An
+external valve and pump connect the unit to your water circuit: the heating and
+cooling circuit of a heat pump, the brine of a ground-source heat pump, or a
+separate ground loop. `R` units add a recirculation fan and damper that run with
+**every** request ([Fan and recirculation](fan-and-airflow.md#fan-and-recirculation)). Details:
+[UNIT_BEHAVIOUR §2](references/UNIT_BEHAVIOUR.md#2-hardware-air-path-water-path-terminals).
+
+### Two requests
+
+The unit knows exactly two requests, and the integration's switches and climate
+modes map onto them:
+
+* **DEU**, dehumidify: [*Dehumidify request*](entity-reference.md#dehumidify-request), climate **Dry**.
+* **INT**, integration: [*Integration request (cool in summer, heat in winter)*](entity-reference.md#integration-request-cool-in-summer-heat-in-winter),
+  climate **Cool** in summer and **Heat** in winter.
+
+What they do depends on the season and on how cold the water is.
+
+### Operating modes in summer
+
+| Mode | Requested by | What the unit does | Air leaves |
+|------|--------------|--------------------|-----------|
+| **Dehumidify** | DEU (**Dry**) | The compressor runs; its heat reheats the air | Dried, at about room temperature |
+| **Cool and dehumidify** | INT (**Cool**) | The compressor runs; all its heat goes into the water | Dried and cold |
+| **Passive (cold water)** | Any request while the water is below [PU08](references/MODBUS_REGISTERS.md#pu08) (factory 10 °C) | The compressor stays off; the cold water cools and dries the air | Dried and cooled, without compressor |
+
+The unit picks the path from the water temperature; nothing has to be set.
+Cold brine early in summer runs the passive path, a heat pump in cooling mode
+delivers water warm enough for the compressor, and water that is too warm
+blocks the request (alarm AL03). [*Force dehumidify when cooling*](entity-reference.md#force-dehumidify-when-cooling) ([PU05](references/MODBUS_REGISTERS.md#pu05),
+factory on) is what makes an INT request start the compressor; with it off the
+unit presumably cools with the water only, which is not tested on a real unit.
+The rest, with sources:
+[UNIT_BEHAVIOUR §6](references/UNIT_BEHAVIOUR.md#6-summer-operation).
+
+### Operating modes in winter
+
+| Request | What the unit does |
+|---------|--------------------|
+| INT (**Heat**) | **Heating support**: compressor off, warm water from the heating circuit through the water register. Home Assistant requests it only with the option *Allow winter heating*, never on brine; the unit also raises it by itself ([The unit heats on its own](#the-unit-heats-on-its-own)) |
+| DEU (**Dry**) | Only if [PU02](references/MODBUS_REGISTERS.md#pu02) ([*Winter dehumidification*](entity-reference.md#winter-dehumidification)) allows it; factory: disabled. On brine only with a passing [brine temperature guard](water-and-brine.md#brine-temperature-guard) |
+
+The unit has **no heat source of its own**: the air only gets warmer if the
+building's heating circuit delivers warm water. The climate shows *Heating*
+only when the unit can be doing it
+([Climate](entity-reference.md#climate)); otherwise *Idle*, or *Drying*
+while the unit dehumidifies. Heating is not tested on a real unit. On a brine
+circuit the handbook forbids heating and active winter dehumidifying (the
+register can freeze) and recommends switching the unit off in winter, see
+[Water circuit and brine](water-and-brine.md#water-circuit-and-brine). The rest:
+[UNIT_BEHAVIOUR §7](references/UNIT_BEHAVIOUR.md#7-winter-operation).
+
+## Season and winter heating
+
+Without a display the season is set with [*Season*](entity-reference.md#season) ([HB04](references/MODBUS_REGISTERS.md#hb04): 4 summer, 3 winter).
+Because winter turns the integration request from cooling into heating, the
+integration guards it:
+
+* An integration request (switch, or climate Cool/Heat) is **refused unless the
+  unit reports summer**, unless you enabled **Allow winter heating**. With the
+  season on *auto* ([1583](references/MODBUS_REGISTERS.md#reg-1583)), the mode status ([1110](references/MODBUS_REGISTERS.md#reg-1110)) decides which season is
+  in force; an unknown season counts as not summer.
+* Switching the season to winter is refused while an integration request is on,
+  and on brine without a passing brine guard while the unit is on and could
+  dehumidify in winter by itself ([PU02](references/MODBUS_REGISTERS.md#pu02) enabled).
+* *Allow winter heating* governs only what Home Assistant requests. The unit
+  can still heat by itself, see below.
+
+## The unit heats on its own
+
+With a room temperature source (a display, or a probe on AI2) and the
+integration function ([PG02](references/MODBUS_REGISTERS.md#pg02)), the unit raises its own winter integration
+request when the room falls below **[SEtH](references/MODBUS_REGISTERS.md#seth) − [PF12](references/MODBUS_REGISTERS.md#pf12)** and drops it above
+[SEtH](references/MODBUS_REGISTERS.md#seth) + [PF12](references/MODBUS_REGISTERS.md#pf12). It does not ask Home Assistant, and *Allow winter heating*
+cannot stop it: the unit knows nothing of that option. The factory cap on
+[SEtH](references/MODBUS_REGISTERS.md#seth) ([PH10](references/MODBUS_REGISTERS.md#ph10), 14 °C) leaves the unit heating whenever the room is below
+13.5 °C ([UNIT_BEHAVIOUR §3.3](references/UNIT_BEHAVIOUR.md#33-requests-deu-and-int)).
+Headless without a probe it never heats by itself.
+
+The integration tells you instead of pretending otherwise:
+
+* [*Unit heats on its own*](entity-reference.md#unit-heats-on-its-own) is **on** while the unit, switched on in winter, can
+  heat by itself. Its attributes give the thresholds, the room temperature and
+  whether it heats right now. It is not created without a room temperature
+  source or the integration function.
+* The climate entity shows **Auto** with the action **Heating** while it does,
+  and **Off** switches the unit off, since only that stops its own logic.
+* The setup check lists `unit_heats_on_its_own` while *Allow winter heating* is
+  off, and `unit_heats_on_its_own_on_brine` on a brine circuit.
+
+To react, either accept it (turn *Allow winter heating* on) or stop it:
+
+* **Lower the threshold**: set *[PH09](references/MODBUS_REGISTERS.md#ph09) Winter setpoint min* (installer device,
+  enable it in the options) to 5 °C or less, then the winter setpoint to 5 °C.
+  The unit then only heats below 4.5 °C.
+* **Switch the unit off in winter** (what the handbook recommends on brine).
+* Setting [PG02](references/MODBUS_REGISTERS.md#pg02) = 0 or unallocating the room probe also stops it, but takes
+  summer cooling or the unit's own humidity control with it.
+
+## Setting target humidity and target temperature
+
+Without a display or a configured room probe the unit **ignores** its setpoints
+([UNIT_BEHAVIOUR §3.4](references/UNIT_BEHAVIOUR.md#34-setpoints)). The
+integration then does not create them and the climate entity offers no targets:
+use Home Assistant (a generic hygrostat or thermostat on your own sensors) to
+switch **Dry** / **Cool** on and off. The decision is made at start-up from
+[HA02](references/MODBUS_REGISTERS.md#ha02)/[HA03](references/MODBUS_REGISTERS.md#ha03); reload the integration after wiring a probe.
+
+With a display or probe, both targets are on the **climate entity** (and as
+numbers: [*Humidity setpoint*](entity-reference.md#humidity-setpoint), [*Summer setpoint*](entity-reference.md#summer-setpoint), [*Winter setpoint*](entity-reference.md#winter-setpoint)):
+
+* **Target humidity** ([PU01](references/MODBUS_REGISTERS.md#pu01), %RH) is the level the unit dehumidifies towards.
+  It acts only while the unit is on and dehumidifying, that is in **Dry** or
+  **Cool**; in **Off** it is stored and does nothing. The unit limits it to
+  [PH29](references/MODBUS_REGISTERS.md#ph29)–[PH30](references/MODBUS_REGISTERS.md#ph30).
+* **Target temperature** is the summer setpoint, the room temperature the unit
+  aims for in **Cool**. The winter setpoint is its own number, for the heating
+  season.
+
+## In automations
+
+Entities go **`unavailable`** when a poll fails, rather than continuing to show
+the last good reading. If you drive this integration from templates or
+automations, gate them on `has_value()`: a dehumidifier that acts on a
+three-day-old humidity reading is worse than one that does nothing.
+
+Writes that the unit rejects raise an error. In an automation a failed service
+call **aborts the remaining steps**, so if you issue several writes in sequence,
+either put the critical one first or mark the rest `continue_on_error: true`.
+
+## What the device page shows
+
+A headless HRDS+ 30 with recirculation, switched off. Readings without a wired
+probe are *Unknown*, which is expected.
+
+<details>
+<summary>Sensors</summary>
+
+<img src="images/sensors.png" width="400" alt="Sensors section of the HRDS+ device: temperatures, alarms, compressor, fan and damper states">
+
+</details>
+
+<details>
+<summary>Configuration</summary>
+
+<img src="images/configuration.png" width="400" alt="Configuration section of the HRDS+ device: fan speed bands, run times, humidity and temperature limits, winter dehumidification">
+
+</details>
