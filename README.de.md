@@ -151,7 +151,7 @@ Es tut sich nichts? Siehe
 
 | Klima-Modus | Was er tut |
 |---|---|
-| **Entfeuchten** | Trocknet die Luft, etwa bei Raumtemperatur |
+| **Entfeuchten** | Trocknet die Luft; sie verlässt das Gerät etwas unter Raumtemperatur, mit kalter Sole kälter |
 | **Kühlen** | Trocknet und kühlt die Luft (Sommer) |
 | **Heizen** | Erwärmt die Luft mit Wasser aus Ihrem Heizkreis (Winter, nie bei Sole). Home Assistant fordert es nur an, wenn Sie es erlauben |
 | **Auto** | Das Gerät entscheidet selbst (nur mit Display oder Raumfühler) |

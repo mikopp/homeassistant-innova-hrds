@@ -15,8 +15,8 @@ Back to the [README](../README.md). Every entity: [entity reference](entity-refe
 
 1. **Set the season** with [*Season*](entity-reference.md#season) (without a display; see
    [Season and winter heating](#season-and-winter-heating)).
-2. **Pick the mode on the climate entity:** **Dry** to dry the air at room
-   temperature, **Cool** to dry and cool (summer), **Auto** to let the unit
+2. **Pick the mode on the climate entity:** **Dry** to dry the air without
+   actively cooling it, **Cool** to dry and cool (summer), **Auto** to let the unit
    decide from its own room sensors (only with a display or room probe),
    **Standby** to have it on and waiting (without a display or room probe),
    **Off** to stop: it clears both requests and turns the unit off. *Turn on*
@@ -69,7 +69,7 @@ What they do depends on the season and on how cold the water is.
 
 | Mode | Requested by | What the unit does | Air leaves |
 |------|--------------|--------------------|-----------|
-| **Dehumidify** | DEU (**Dry**) | The compressor runs; its heat reheats the air | Dried, at about room temperature |
+| **Dehumidify** | DEU (**Dry**) | The compressor runs; its heat reheats the air | Dried, slightly below room temperature; [clearly colder](water-and-brine.md#supply-air-too-cold-while-dehumidifying) with cold brine or a high water flow |
 | **Cool and dehumidify** | INT (**Cool**) | The compressor runs; all its heat goes into the water | Dried and cold |
 | **Passive (cold water)** | Any request while the water is below [PU08](references/MODBUS_REGISTERS.md#pu08) (factory 10 °C) | The compressor stays off; the cold water cools and dries the air | Dried and cooled, without compressor |
 
