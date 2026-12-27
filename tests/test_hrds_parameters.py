@@ -230,6 +230,22 @@ def test_only_the_owner_can_read_a_backup_with_passwords(unit, tmp_path):
     }
 
 
+def test_without_parameters_it_shows_help_with_examples(capsys):
+    with pytest.raises(SystemExit) as end:
+        program.main([])
+    assert end.value.code == 1
+    out = capsys.readouterr().out
+    assert "restore before_update.json --apply" in out
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no such file modes")
+@pytest.mark.parametrize("name", ["diagnose_hrds.py", "hrds_parameters.py"])
+def test_user_scripts_can_be_started_directly(name):
+    path = hr.ROOT / "scripts" / name
+    assert path.read_bytes().startswith(b"#!/usr/bin/env python3\n")
+    assert os.access(path, os.X_OK)
+
+
 def test_json_content(unit, tmp_path):
     saved = unit.backup(tmp_path / "b.json")
     parameters = saved["parameters"]

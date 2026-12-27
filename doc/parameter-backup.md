@@ -31,8 +31,18 @@ the new firmware.
 ```
 git clone https://github.com/mikopp/homeassistant-innova-hrds.git
 cd homeassistant-innova-hrds
+python3 -m venv .venv
+source .venv/bin/activate
 pip install 'pymodbus>=3.13.1'
 ```
+
+The two `venv` lines give the program its own Python packages; some systems, such
+as Homebrew on a Mac, refuse `pip install` without them. In a new terminal, go to
+the folder and run the `source` line again. On Windows it is
+`.venv\Scripts\activate`.
+
+Start the program with `python3`, as below. Do not start it with `sh` or `bash`:
+they cannot read Python and print errors such as `from: command not found`.
 
 It does not need Home Assistant.
 
