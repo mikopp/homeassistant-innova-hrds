@@ -14,8 +14,12 @@
 **Deutsch** · [English](README.md)
 
 Holen Sie Ihr Entfeuchtungs- und Kühlmodul [**hej.luft HRDS+ 30 / 50**](https://www.hejluft.at/hrds),
-hergestellt von [**Innova**](https://www.innova.it/en/), vollständig in Home Assistant: sehen, was es tut, es steuern und automatisieren. Alles läuft
-lokal über Modbus, ganz ohne Cloud.
+hergestellt von [**Innova**](https://www.innova.it/en/), vollständig in Home Assistant.
+Das Modul sitzt in der Zuluftleitung einer zentralen Wohnraumlüftung (KWL)
+und bietet Taupunktentfeuchtung mit Lüftung.
+
+Mit dieser Integration können Sie sehen, was es tut, es steuern und automatisieren.
+Alles läuft lokal über Modbus, ganz ohne Cloud.
 
 <img src="doc/images/controls.png" width="420" alt="Steuerelemente des HRDS+ in Home Assistant: Klima, Entfeuchten, Integration, Saison und Ein/Aus">
 
@@ -33,12 +37,15 @@ Steuerelement lässt sich darin verwenden. Entfeuchten Sie, wenn Ihre eigenen
 Feuchtesensoren es melden, stimmen Sie das Gerät auf Lüftung, Wärmepumpe oder
 Solarstrom ab, oder lassen Sie sich bei einem Alarm benachrichtigen. Das geht auch,
 wenn das Gerät weder Display noch Raumfühler hat.
-[In Automationen verwenden](doc/using.md#in-automations) (EN)
+Die Lüfterdrehzahl bestimmt das Gerät selbst; ändern können Sie Minimum und Maximum.
+[In Automationen verwenden](doc/using.md#in-automations) (EN) ·
+[Lüfterdrehzahl](doc/fan-and-airflow.md#fan-speed) (EN)
 
 **Leitplanken, die das Gerät schützen.**
 
-* **Sie behalten die Kontrolle.** Nach der Installation beobachtet Home Assistant
-  nur. Sie schalten frei, was es steuern darf.
+* **Sie behalten die Kontrolle.** Nach der Installation kann Home Assistant das Gerät
+  nicht starten. Es zeigt die Messwerte und kann Einstellungen ändern; was es sonst
+  steuern darf, schalten Sie frei.
 * **Riskante Anforderungen werden abgelehnt**, mit Begründung: zum Beispiel Heizen
   im Solekreis, wo das Gerät einfrieren kann. Ein optionaler
   [Solewächter](doc/water-and-brine.md#brine-temperature-guard) (EN) verhindert den
@@ -62,6 +69,9 @@ wenn das Gerät weder Display noch Raumfühler hat.
   RTU über RS-485). Das Gateway verbindet sie mit Ihrem Netzwerk.
   [Wie das geht und was einzustellen ist](doc/setup.md#the-modbus-gateway) (EN)
 * Home Assistant 2026.11 oder neuer.
+
+Am Gerät müssen Sie vorher keine Einstellungen ändern. Sobald es mit dem Gateway
+verbunden ist, geschieht die ganze Einrichtung in Home Assistant.
 
 Display und Raumfühler sind nicht nötig. Ohne sie entscheidet Home Assistant,
 wann das Gerät läuft.
@@ -110,7 +120,8 @@ Steht dort etwas anderes? Klicken Sie darauf und öffnen Sie die Attribute:
 
 ### 4. Festlegen, was Home Assistant steuern darf
 
-Anfangs kann Home Assistant nur beobachten. Schalten Sie auf demselben Gerät
+Anfangs zeigt Home Assistant die Messwerte und kann Einstellungen ändern, aber nichts
+starten. Schalten Sie auf demselben Gerät
 **HRDS+ setup** ein, was Sie steuern möchten:
 
 | Funktion | Einschalten |
@@ -142,10 +153,14 @@ Es tut sich nichts? Siehe
 |---|---|
 | **Entfeuchten** | Trocknet die Luft, etwa bei Raumtemperatur |
 | **Kühlen** | Trocknet und kühlt die Luft (Sommer) |
-| **Heizen** | Erwärmt die Luft mit Wasser aus Ihrem Heizkreis (Winter, nur wenn Sie es erlauben, nie bei Sole) |
+| **Heizen** | Erwärmt die Luft mit Wasser aus Ihrem Heizkreis (Winter, nie bei Sole). Home Assistant fordert es nur an, wenn Sie es erlauben |
 | **Auto** | Das Gerät entscheidet selbst (nur mit Display oder Raumfühler) |
 | **Standby** | Ein, wartet auf eine Anforderung |
 | **Aus** | Aus |
+
+Mit Display oder Raumfühler kann das Gerät im Winter auch **von selbst heizen**, selbst
+wenn Sie es in Home Assistant nicht erlaubt haben:
+[The unit heats on its own](doc/using.md#the-unit-heats-on-its-own) (EN)
 
 Ohne Display stellen Sie mit [*Saison*](doc/entity-reference.md#season) Sommer oder Winter passend zur
 Jahreszeit ein. Ohne Display oder Raumfühler läuft das Gerät, solange
@@ -162,7 +177,7 @@ Diese Seiten sind auf Englisch.
 | wissen, was ein Feld oder Setup-Schalter tut | [Setup in detail](doc/setup.md) |
 | ein Problem lösen oder melden | [Troubleshooting](doc/troubleshooting.md) |
 | das Gerät mit Sole betreiben oder vor kaltem Wasser schützen | [Water circuit and brine](doc/water-and-brine.md) |
-| die Lüfterdrehzahl ändern oder die Luftmenge ablesen | [Fan and airflow](doc/fan-and-airflow.md) |
+| wissen, was sich am Lüfter ändern lässt, oder die Luftmenge ablesen | [Fan and airflow](doc/fan-and-airflow.md) |
 | eine Entität nachschlagen | [Entity reference](doc/entity-reference.md) |
 | sehen, welche Geräte und Anlagen funktionieren | [Tested units and installations](doc/tested-setups.md) |
 | sehen, was sich geändert hat | [Changelog](CHANGELOG.md) |
@@ -191,6 +206,10 @@ Wohnraumlüftung bewährt hat, geplant für Sommer 2027
 Bitte [eröffnen Sie ein Issue](https://github.com/mikopp/homeassistant-innova-hrds/issues/new/choose)
 und hängen Sie die Diagnose-Ausgabe an.
 [So erstellen Sie sie](doc/troubleshooting.md#reporting-issues) (EN)
+
+Bitte melden Sie sich auch, wenn sich Ihr **HRDS+ anders verhält** als hier
+beschrieben, selbst wenn nichts defekt ist. Geräte können sich in Firmware und
+Einstellungen unterscheiden.
 
 ## Wissen über das Gerät selbst
 

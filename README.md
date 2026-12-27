@@ -14,8 +14,12 @@
 **English** · [Deutsch](README.de.md)
 
 Bring your [**hej.luft HRDS+ 30 / 50**](https://www.hejluft.at/hrds) dehumidification and cooling module,
-made by [**Innova**](https://www.innova.it/en/), fully into Home Assistant: see everything it does, control it, and automate it. It runs
-locally over Modbus, without any cloud.
+made by [**Innova**](https://www.innova.it/en/), fully into Home Assistant.
+The module sits in the supply air duct of a central home ventilation system (MVHR)
+and dries and cools the air.
+
+With this integration you can see everything it does, control it, and automate it. It
+runs locally over Modbus, without any cloud.
 
 <img src="doc/images/controls.png" width="420" alt="Controls of the HRDS+ device in Home Assistant: climate, dehumidify request, integration request, season and unit on/off">
 
@@ -30,12 +34,15 @@ unit's settings. If you want, even the installer menu with about 240 parameters.
 can be used in one. Dry the air when your own humidity sensors say so, run the unit
 together with your ventilation, heat pump or solar power, or get a message when an
 alarm comes up. This works even if the unit has no display and no room probes.
-[Using it in automations](doc/using.md#in-automations)
+The unit sets its fan speed itself; you can change the minimum and maximum.
+[Using it in automations](doc/using.md#in-automations) ·
+[Fan speed](doc/fan-and-airflow.md#fan-speed)
 
 **Guard rails that protect the unit.**
 
-* **You stay in charge.** After installing, Home Assistant only watches. You turn
-  on what it may control.
+* **You stay in charge.** After installing, Home Assistant cannot start the unit. It
+  shows the readings and lets you change settings; you turn on what else it may
+  control.
 * **Risky requests are refused**, with the reason: for example heating on a brine
   circuit, where the unit can freeze. An optional
   [brine temperature guard](doc/water-and-brine.md#brine-temperature-guard) blocks
@@ -57,6 +64,9 @@ alarm comes up. This works even if the unit has no display and no room probes.
   RS-485). The gateway connects that port to your network.
   [How it works and what to set](doc/setup.md#the-modbus-gateway)
 * Home Assistant 2026.11 or newer.
+
+You do not need to change any settings on the unit beforehand. Once it is wired to the
+gateway, all setup happens in Home Assistant.
 
 A display or room probes are optional. Without them, Home Assistant decides when
 the unit runs.
@@ -103,7 +113,8 @@ what to do. More help: [Setup check needs attention](doc/troubleshooting.md#setu
 
 ### 4. Choose what Home Assistant may control
 
-At first, Home Assistant can only watch. On the same **HRDS+ setup** device, turn
+At first, Home Assistant shows the readings and can change settings, but it cannot
+start anything. On the same **HRDS+ setup** device, turn
 on what you want to control:
 
 | To do this | Turn on |
@@ -134,10 +145,13 @@ Nothing happens? See [The unit does not start](doc/troubleshooting.md#the-unit-d
 |---|---|
 | **Dry** | Dries the air, at about room temperature |
 | **Cool** | Dries and cools the air (summer) |
-| **Heat** | Warms the air with water from your heating circuit (winter, only if you allow it, never on brine) |
+| **Heat** | Warms the air with water from your heating circuit (winter, never on brine). Home Assistant requests it only if you allow it |
 | **Auto** | The unit decides by itself (only with a display or room probe) |
 | **Standby** | On, waiting for a request |
 | **Off** | Off |
+
+With a display or room probe, the unit can also **heat by itself** in winter, even if
+you did not allow it in Home Assistant: [the unit heats on its own](doc/using.md#the-unit-heats-on-its-own)
 
 Without a display, set [*Season*](doc/entity-reference.md#season) to summer or winter to match the time of year.
 Without a display or room probe, the unit runs for as long as **Dry** or **Cool**
@@ -151,7 +165,7 @@ is on, so let an automation or a hygrostat switch it on and off.
 | know what a form field or setup switch does | [Setup in detail](doc/setup.md) |
 | fix a problem or report one | [Troubleshooting](doc/troubleshooting.md) |
 | run the unit on brine, or protect it from cold water | [Water circuit and brine](doc/water-and-brine.md) |
-| change the fan speed or read the airflow | [Fan and airflow](doc/fan-and-airflow.md) |
+| know what you can change about the fan, or read the airflow | [Fan and airflow](doc/fan-and-airflow.md) |
 | look up an entity | [Entity reference](doc/entity-reference.md) |
 | see which units and installations work | [Tested units and installations](doc/tested-setups.md) |
 | see what changed | [Changelog](CHANGELOG.md) |
@@ -177,6 +191,9 @@ proven itself, planned for summer 2027 ([open items](plans/todo.md)).
 
 Please [open an issue](https://github.com/mikopp/homeassistant-innova-hrds/issues/new/choose)
 and attach the diagnostic output. [How to create it](doc/troubleshooting.md#reporting-issues)
+
+Please also report it if your **HRDS+ behaves differently** from what is described here,
+even if nothing is broken. Units can differ in firmware and settings.
 
 ## Knowledge about the unit itself
 
