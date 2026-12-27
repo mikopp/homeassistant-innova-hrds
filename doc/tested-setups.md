@@ -45,8 +45,8 @@ The sellers named by the vendor:
 |-------|--------|--------|
 | [Vortice](https://www.vortice.it/it/vmc_recupero_calore/moduli-aggiuntivi-da-condotto/per-deumidificazione) | HRDS 30 DC, HRDS 30 R DC, HRDS 50 DC, HRDS 50 R DC | Not tested |
 | [VMC Group](https://www.vmcgroup.it/prodotti-deumidificatori/mdr-k) | MDR K (supply air only) and MDR K R (with recirculation), sizes 15-30 and 25-50, versions D and DC | Not tested |
-| Cappellotto S.r.l. | Not known (no product page found) | Not tested |
-| Geatherm | Not known (no product page found) | Not tested |
+| [Cappellotto S.r.l.](https://www.cappellottosrl.com/prodotti/trattamento-aria/sistemi-di-ventilazione-residenziale/air-fresh-i-s/) | Probably Air Fresh I-S 300 and 500: the airflow and functions match, no further data compared | Not tested |
+| [Geatherm](https://www.geatherm.it/vmc-deumidificazione/deumidificatore-vmc/) | GEA INDEU 55 and 90, S.I (supply air only) and S.I.R (with recirculation) | Not tested |
 
 The Vortice and VMC Group manuals ([`references/`](references/README.md))
 show the same unit: the same type code (size, `H`, `R`, `K` electronics,
@@ -59,6 +59,11 @@ as the HRDS+. How they differ from the hej.luft HRDS+:
   inverter settings (compressor speed and ramps, PE24 to PE33) do not apply.
 * Refrigerant R134a instead of R410A.
 * The older CNU display panel instead of the CNU2.
+
+Geatherm's [data sheet](https://www.geatherm.it/wp-content/uploads/GEA.InDEU-SI-SIR-catalogo-scheda-tecnica-24.pdf)
+gives the same airflow (300 / 500 m³/h with recirculation) and the same duct and outlet
+sizes as the HRDS, but an inverter compressor with R410A, like the HRDS+. That it is the
+same unit is concluded from this data, not confirmed by Geatherm.
 
 **None of these units has been tried with the integration.** It connects only
 when the controller reports an EVCO `EPB9…` product code, and whether the

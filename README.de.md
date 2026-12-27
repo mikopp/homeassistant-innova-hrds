@@ -1,4 +1,4 @@
-# hej.luft HRDS+ für Home Assistant
+# hej.luft / Innova HRDS+ für Home Assistant
 
 [![Release](https://img.shields.io/github/v/release/mikopp/homeassistant-innova-hrds)](https://github.com/mikopp/homeassistant-innova-hrds/releases)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
@@ -13,8 +13,8 @@
 
 **Deutsch** · [English](README.md)
 
-Holen Sie Ihr Entfeuchtungs- und Kühlmodul **hej.luft HRDS+ 30 / 50** vollständig
-in Home Assistant: sehen, was es tut, es steuern und automatisieren. Alles läuft
+Holen Sie Ihr Entfeuchtungs- und Kühlmodul [**hej.luft HRDS+ 30 / 50**](https://www.hejluft.at/hrds),
+hergestellt von [**Innova**](https://www.innova.it/en/), vollständig in Home Assistant: sehen, was es tut, es steuern und automatisieren. Alles läuft
 lokal über Modbus, ganz ohne Cloud.
 
 <img src="doc/images/controls.png" width="420" alt="Steuerelemente des HRDS+ in Home Assistant: Klima, Entfeuchten, Integration, Saison und Ein/Aus">
@@ -64,13 +64,21 @@ wenn das Gerät weder Display noch Raumfühler hat.
 Display und Raumfühler sind nicht nötig. Ohne sie entscheidet Home Assistant,
 wann das Gerät läuft.
 
-### Vortice, VMC Group und andere Marken
+### Innova HRDS unter anderen Markennamen
 
-Das Gerät wird von **INNOVA S.r.l.** in Italien gebaut und dort auch von anderen
-Firmen verkauft: [**Vortice HRDS**](https://www.vortice.it/it/vmc_recupero_calore/moduli-aggiuntivi-da-condotto/per-deumidificazione) 30 und 50, [**VMC Group MDR K**](https://www.vmcgroup.it/prodotti-deumidificatori/mdr-k) und
-MDR K R sowie von **Cappellotto** und **Geatherm**. Diese Ausführungen weichen etwas
-ab, und noch keine davon wurde mit dieser Integration ausprobiert. Wenn Sie eine
-haben, probieren Sie es bitte aus und berichten Sie:
+Das Gerät wird von [**Innova**](https://www.innova.it/en/) (INNOVA S.r.l., Italien) hergestellt und unter
+mehreren Namen verkauft:
+
+| Marke | Produkt | Mit dieser Integration |
+|---|---|---|
+| **hej.luft** | [HRDS+ 30, HRDS+ 50](https://www.hejluft.at/hrds) | HRDS+ 30 getestet |
+| **Vortice** | [HRDS 30 DC, 30 R DC, 50 DC, 50 R DC](https://www.vortice.it/it/vmc_recupero_calore/moduli-aggiuntivi-da-condotto/per-deumidificazione) | Nicht getestet |
+| **VMC Group** | [MDR K, MDR K R](https://www.vmcgroup.it/prodotti-deumidificatori/mdr-k) | Nicht getestet |
+| **Geatherm** | [GEA INDEU](https://www.geatherm.it/vmc-deumidificazione/deumidificatore-vmc/) (passt nach den Daten) | Nicht getestet |
+| **Cappellotto** | vermutlich [Air Fresh I-S](https://www.cappellottosrl.com/prodotti/trattamento-aria/sistemi-di-ventilazione-residenziale/air-fresh-i-s/) | Nicht getestet |
+
+Die Ausführungen unterscheiden sich etwas, zum Beispiel beim Kompressor. Wenn Sie ein
+nicht getestetes Gerät haben, probieren Sie es bitte aus und berichten Sie:
 [The same unit under other names](doc/tested-setups.md#the-same-unit-under-other-names) (EN)
 
 ## Einrichten

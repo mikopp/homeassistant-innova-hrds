@@ -1,4 +1,4 @@
-# hej.luft HRDS+ for Home Assistant
+# hej.luft / Innova HRDS+ for Home Assistant
 
 [![Release](https://img.shields.io/github/v/release/mikopp/homeassistant-innova-hrds)](https://github.com/mikopp/homeassistant-innova-hrds/releases)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
@@ -13,8 +13,8 @@
 
 **English** · [Deutsch](README.de.md)
 
-Bring your **hej.luft HRDS+ 30 / 50** dehumidification and cooling module fully
-into Home Assistant: see everything it does, control it, and automate it. It runs
+Bring your [**hej.luft HRDS+ 30 / 50**](https://www.hejluft.at/hrds) dehumidification and cooling module,
+made by [**Innova**](https://www.innova.it/en/), fully into Home Assistant: see everything it does, control it, and automate it. It runs
 locally over Modbus, without any cloud.
 
 <img src="doc/images/controls.png" width="420" alt="Controls of the HRDS+ device in Home Assistant: climate, dehumidify request, integration request, season and unit on/off">
@@ -60,12 +60,21 @@ alarm comes up. This works even if the unit has no display and no room probes.
 A display or room probes are optional. Without them, Home Assistant decides when
 the unit runs.
 
-### Vortice, VMC Group and other brands
+### Innova HRDS under other brand names
 
-The unit is made by **INNOVA S.r.l.** in Italy, where other companies sell it too:
-[**Vortice HRDS**](https://www.vortice.it/it/vmc_recupero_calore/moduli-aggiuntivi-da-condotto/per-deumidificazione) 30 and 50, [**VMC Group MDR K**](https://www.vmcgroup.it/prodotti-deumidificatori/mdr-k) and MDR K R, and
-**Cappellotto** and **Geatherm**. These versions differ a little, and none of them
-has been tried with this integration yet. If you have one, please try it and tell us:
+The unit is made by [**Innova**](https://www.innova.it/en/) (INNOVA S.r.l., Italy) and sold under several
+names:
+
+| Brand | Product | With this integration |
+|---|---|---|
+| **hej.luft** | [HRDS+ 30, HRDS+ 50](https://www.hejluft.at/hrds) | HRDS+ 30 tested |
+| **Vortice** | [HRDS 30 DC, 30 R DC, 50 DC, 50 R DC](https://www.vortice.it/it/vmc_recupero_calore/moduli-aggiuntivi-da-condotto/per-deumidificazione) | Not tested |
+| **VMC Group** | [MDR K, MDR K R](https://www.vmcgroup.it/prodotti-deumidificatori/mdr-k) | Not tested |
+| **Geatherm** | [GEA INDEU](https://www.geatherm.it/vmc-deumidificazione/deumidificatore-vmc/) (matches by its data) | Not tested |
+| **Cappellotto** | probably [Air Fresh I-S](https://www.cappellottosrl.com/prodotti/trattamento-aria/sistemi-di-ventilazione-residenziale/air-fresh-i-s/) | Not tested |
+
+The versions differ a little, for example in the compressor. If you have one that is
+not tested, please try it and tell us:
 [the same unit under other names](doc/tested-setups.md#the-same-unit-under-other-names)
 
 ## Set up
