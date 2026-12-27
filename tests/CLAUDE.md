@@ -52,10 +52,10 @@ them), interplay with other integrations (recorder, automations), RTU/serial
 gateways, and real hardware. The device model's rules come from
 `doc/references/UNIT_BEHAVIOUR.md`, `doc/references/MODBUS_REGISTERS.md` and one real
 dump, not from hardware: run
-`tests/diagnose_hrds.py` (read-only) against a unit to check the model.
+`scripts/diagnose_hrds.py` (read-only) against a unit to check the model.
 
 ## Bring-up diagnostic (`diagnose_hrds.py`)
-`python3 tests/diagnose_hrds.py <host> [--port N] [--unit N] [--json FILE]`
+`python3 scripts/diagnose_hrds.py <host> [--port N] [--unit N] [--json FILE]`
 reads a real unit (FC 03/04/43 only, it never writes) before the integration
 is installed: identification, connected probes, settings to review, and what
 the integration would write on first connect. It reuses `const.py` and the

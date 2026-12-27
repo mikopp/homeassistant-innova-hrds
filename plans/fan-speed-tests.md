@@ -138,7 +138,7 @@ Cheapest and least risky first. The letters are fixed labels, not an order.
     ([1614](../doc/references/MODBUS_REGISTERS.md#reg-1614)), [*Supply fan status*](../doc/entity-reference.md#supply-fan-status) ([1119](../doc/references/MODBUS_REGISTERS.md#reg-1119)), [*Fan integration request*](../doc/entity-reference.md#fan-integration-request)
     ([1112](../doc/references/MODBUS_REGISTERS.md#reg-1112)).
   * For 1–5 s resolution, and for registers without an entity ([1113](../doc/references/MODBUS_REGISTERS.md#reg-1113), [1115](../doc/references/MODBUS_REGISTERS.md#reg-1115),
-    [1116](../doc/references/MODBUS_REGISTERS.md#reg-1116)), run `python3 tests/diagnose_hrds.py <host> --no-snapshot --watch
+    [1116](../doc/references/MODBUS_REGISTERS.md#reg-1116)), run `python3 scripts/diagnose_hrds.py <host> --no-snapshot --watch
     <seconds> --interval 1`. It is read-only and prints every change of
     the registers 380–390, 495–515 (so [507](../doc/references/MODBUS_REGISTERS.md#reg-507)), 630–645, 768–775 and 1100–1140, of
     [1614](../doc/references/MODBUS_REGISTERS.md#reg-1614) and of the fan band (1644–1647, [1852](../doc/references/MODBUS_REGISTERS.md#reg-1852), [1853](../doc/references/MODBUS_REGISTERS.md#reg-1853)). It does not

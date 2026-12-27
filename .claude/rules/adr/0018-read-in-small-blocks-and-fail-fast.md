@@ -1,11 +1,11 @@
 ---
 status: accepted
-date: 2026-10-20
+date: 2026-12-27
 decision-makers: mikopp
 topics: [modbus-reads]
 paths:
   - "custom_components/innova_hrds/__init__.py"
-  - "tests/diagnose_hrds.py"
+  - "scripts/diagnose_hrds.py"
   - "tests/sim/server.py"
 ---
 
@@ -28,7 +28,7 @@ paths:
   can pick up a late answer); a dead link fails the poll fast.
 - MUST NOT raise `C_MAX_BLOCK` without a hardware read that proves the
   larger size works.
-- `build_blocks` in `tests/diagnose_hrds.py` MUST stay in sync with
+- `build_blocks` in `scripts/diagnose_hrds.py` MUST stay in sync with
   `_build_blocks`.
 
 ## Context
