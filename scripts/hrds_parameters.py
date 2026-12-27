@@ -901,8 +901,11 @@ def _common(default: bool) -> argparse.ArgumentParser:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    examples = (__doc__ or "").partition("Examples:\n")[2].partition("\n\n")[0]
     parser = _Parser(
         description="Back up and restore the parameters of an HRDS+ over Modbus TCP.",
+        epilog=f"examples:\n{examples}",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
         parents=[_common(True)],
     )
     parser.add_argument("host", help="IP/hostname of the Modbus TCP gateway")
@@ -942,6 +945,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="answer yes: the values fit the unit's firmware",
     )
     load.set_defaults(run=restore)
+    if not (sys.argv[1:] if argv is None else argv):
+        parser.print_help()
+        parser.exit(REFUSED)
     return parser.parse_args(argv)
 
 
