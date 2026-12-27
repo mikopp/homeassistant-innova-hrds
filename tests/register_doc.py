@@ -178,6 +178,13 @@ def load_registers() -> list[Register]:
 def table_problems(rows: list[Register]) -> list[str]:
     """Rows that contradict themselves or each other."""
     problems = []
+    names = {row.address: row.name for row in rows}
+    # Both words must be marked: only then do programs read and write the pair.
+    for row in rows:
+        for word, other, step in (("(High)", "(Low)", -1), ("(Low)", "(High)", 1)):
+            wanted = row.name.removesuffix(word) + other
+            if row.name.endswith(word) and names.get(row.address + step) != wanted:
+                problems.append(f"{row.address + step} is not {wanted}")
     seen: dict[object, int] = {}
     for row in rows:
         where = f"{row.address} {row.name}"

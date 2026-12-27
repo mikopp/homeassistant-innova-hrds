@@ -859,6 +859,8 @@ for _code, _kind, _on in INSTALLER_PARAMS:
         _props["SWITCH"] = {"off": 0, "on": 1}
     else:
         _low, _high = VENDOR_LIMITS.get(_code, (_row.low, _row.high))
+        if _row.words == 2:  # the integration reads and writes only the low word
+            _high = min(_high, 0xFFFF)
         _props.update(
             {
                 "MIN": _low,

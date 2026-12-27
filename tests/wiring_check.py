@@ -491,7 +491,7 @@ def register_table_problems(source: str, shared, rows: list) -> list[str]:
                     f"{have.address} {have.name}: {field} is {getattr(have, field)}, "
                     f"the page has {value} ({row.address})"
                 )
-        if have.code and have.code.lower() != row.code:
+        if not have.high_word and (have.code or "").lower() != (row.code or ""):
             problems.append(
                 f"{have.address}: code {have.code}, the page has {row.code}"
             )

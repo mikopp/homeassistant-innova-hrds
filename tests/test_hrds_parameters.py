@@ -276,6 +276,18 @@ def test_map_is_written_only_with_map(unit, tmp_path, monkeypatch):
     assert names[1:] == [names[0].replace(".json", ".map")]
 
 
+def test_hour_limits_use_both_words(unit, tmp_path):
+    """PM00 and PM03 above 65535 h survive a backup and a restore."""
+    unit.set({1602: 85536, 1608: 85537})
+    assert (unit.device.holding[1603], unit.device.holding[1609]) == (1, 1)
+    saved = unit.backup(tmp_path / "b.json")
+    found = {e["register"]: e["raw"] for e in saved["parameters"].values()}
+    assert (found[1602], found[1608]) == (85536, 85537)
+    unit.set({1602: 20000, 1608: 20000})
+    assert unit.run("restore", tmp_path / "b.json", *APPLY).code == 0
+    assert (unit.raw(1602), unit.raw(1608)) == (85536, 85537)
+
+
 @pytest.mark.parametrize("existing", ["b.json", "b.map"])
 def test_existing_file_is_not_overwritten(unit, tmp_path, existing):
     (tmp_path / existing).write_text("mine")

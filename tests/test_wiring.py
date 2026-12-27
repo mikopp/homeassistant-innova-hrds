@@ -33,6 +33,7 @@ PAGE = register_doc.REGISTER_DOC.read_text(encoding="utf-8")
     [
         ("| 1853 |", "| 1854 |", "0x073D is 1853"),
         ('<a id="pf28">', '<a id="pf38">', "code anchor is pf38"),
+        ("PM03_Limit_CmpHours (Low)", "PM03_Limit_CmpHours", "1608 is not PM03"),
         ("### 7.2 Fans (PF)", "### 7.2 Fans (PE)", "does not belong in §7.2"),
         ("| 1637–1660 |", "| 1637–1661 |", "§9 lists ('1637–1661'"),
         ("[PH02](#ph02)", "[PH02](#ph03)", "[PH02] links to #ph03"),

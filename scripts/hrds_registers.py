@@ -95,7 +95,7 @@ def resolve_key(key: str, rows: Registers) -> Register:
     """The one register a ``.map`` key names; ParameterError otherwise."""
     name = key.removeprefix("ky")
     base = name.removesuffix("_custom")
-    code = name.split("_")[0]
+    code = name.split("_")[0].lower()
     settings = [row for row in rows.values() if not row.high_word]
     # In this order; the first rule that finds a row decides.
     rules = [
@@ -103,7 +103,7 @@ def resolve_key(key: str, rows: Registers) -> Register:
         lambda row: name.lower() == row.base_name.lower(),
         # `_custom` alias of a register, or of its `_BMS` command
         lambda row: base != name and row.base_name in (base, f"{base}_BMS"),
-        lambda row: base == name and code == row.code,
+        lambda row: base == name and row.code and code == row.code.lower(),
     ]
     for rule in rules if name != key else []:
         found = [row for row in settings if rule(row)]

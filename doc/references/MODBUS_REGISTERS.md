@@ -99,7 +99,7 @@ Factory serial defaults:
   * **Fan speeds / analog-out percentages: value ×0.01 %** — *write two implied
     decimals*. e.g. `40 %` is the raw value `4000`; `85 %` is `8500`.
   * Humidity ([PU01](#pu01), `AI_HretRoom`, warning setpoint): integer **%RH**, no scale.
-  * Working hours ([PM00](#pm00)…[PM04](#pm04)): raw = whole hours, one 16-bit word each
+  * Working hours ([PM00](#pm00)…[PM04](#pm04)): raw = whole hours in two words, low word first
     ([UNIT_BEHAVIOUR T29](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)). The display's "Hours x10" shows raw ÷ 10, so
     the shipped limit raw `20000` ("2000.0") is 20000 h.
   * A date or time is a 32-bit value in two words (low word at the lower
@@ -599,20 +599,22 @@ Level 2, password `1` ([PSd2](#psd2)). The hour counters, the manual settings
 (the display's supply-fan speed [PM20](#pm20), the forced compressor [PM21](#pm21),
 the return fan [PM22](#pm22)) and the probe calibration. The manual lists every hour counter
 ([PM00](#pm00)–[PM04](#pm04)) as a 32-bit value in two words with the unit "hours ×10"; on
-the reference unit the low word holds whole hours and the odd neighbours read 0
+the reference unit the low word holds whole hours and the high words read 0, as they must
+below 65536 h. The range is the manual's 9999.0 in whole hours; the integration uses only
+the low word, so up to 65535 h
 ([UNIT_BEHAVIOUR T29](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)).
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0642` | 1602 | <a id="pm00"></a><a id="reg-1602"></a>`PM00_Limit_FansHours` | R/W | ×1 | 0…65535 h | Fan hours alarm limit (the display shows ÷ 10) |
-| `0x0643` | 1603 | <a id="reg-1603"></a>`PM00_Limit_FansHours (High)` | R/W | — | — | High word of [PM00](#pm00) (hours, whole hours in one word on the reference unit) |
-| `0x0644` | 1604 | <a id="pm01"></a><a id="reg-1604"></a>`PM01_SupplyFan_Hours` | R/W | ×1 | 0…65535 h | Supply fan hours (0 resets AL22): running-hours counter; write 0 to reset the filter alarm |
+| `0x0642` | 1602 | <a id="pm00"></a><a id="reg-1602"></a>`PM00_Limit_FansHours (Low)` | R/W | ×1 | 0…99990 h | Fan hours alarm limit (the display shows ÷ 10) |
+| `0x0643` | 1603 | <a id="reg-1603"></a>`PM00_Limit_FansHours (High)` | R/W | — | — | High word of [PM00](#pm00) |
+| `0x0644` | 1604 | <a id="pm01"></a><a id="reg-1604"></a>`PM01_SupplyFan_Hours (Low)` | R/W | ×1 | 0…99990 h | Supply fan hours (0 resets AL22): running-hours counter; write 0 to reset the filter alarm |
 | `0x0645` | 1605 | <a id="reg-1605"></a>`PM01_SupplyFan_Hours (High)` | R/W | — | — | High word of [PM01](#pm01) |
-| `0x0646` | 1606 | <a id="reg-1606"></a><a id="pm02"></a>`PM02_ReturnFan_Hours` | R/W | ×1 | 0…65535 h | Return fan hours |
+| `0x0646` | 1606 | <a id="reg-1606"></a><a id="pm02"></a>`PM02_ReturnFan_Hours (Low)` | R/W | ×1 | 0…99990 h | Return fan hours |
 | `0x0647` | 1607 | <a id="reg-1607"></a>`PM02_ReturnFan_Hours (High)` | R/W | — | — | High word of [PM02](#pm02) |
-| `0x0648` | 1608 | <a id="pm03"></a><a id="reg-1608"></a>`PM03_Limit_CmpHours` | R/W | ×1 | 0…65535 h | Compressor hours alarm limit |
+| `0x0648` | 1608 | <a id="pm03"></a><a id="reg-1608"></a>`PM03_Limit_CmpHours (Low)` | R/W | ×1 | 0…99990 h | Compressor hours alarm limit |
 | `0x0649` | 1609 | <a id="reg-1609"></a>`PM03_Limit_CmpHours (High)` | R/W | — | — | High word of [PM03](#pm03) |
-| `0x064A` | 1610 | <a id="pm04"></a><a id="reg-1610"></a>`PM04_Cmp_Hours` | R/W | ×1 | 0…65535 h | Compressor hours |
+| `0x064A` | 1610 | <a id="pm04"></a><a id="reg-1610"></a>`PM04_Cmp_Hours (Low)` | R/W | ×1 | 0…99990 h | Compressor hours |
 | `0x064B` | 1611 | <a id="reg-1611"></a>`PM04_Cmp_Hours (High)` | R/W | — | — | High word of [PM04](#pm04) |
 | `0x064C` | 1612 | <a id="reg-1612"></a><a id="pm90"></a>`PM90_LastMaintainDate (Low)` | R/W | — | 01.01.2008 00:00:01 … 19.01.2068 03:14:07 | Last maintenance date, low word of a 32-bit value |
 | `0x064D` | 1613 | <a id="reg-1613"></a>`PM90_LastMaintainDate (High)` | R/W | — | — | Last maintenance date, high word |
@@ -1071,7 +1073,7 @@ section.
 | 1583 | [§5.1](#51-unit-status-on-and-off-season-and-requests) | Mode_OperatingMode |
 | 1584–1597 | [§5.2](#52-setpoints) | SEtC_SummerSetpoint … FSN_SupplyFan_Night |
 | 1598–1601 | [§5.8](#58-display-language-and-user-password) | BKM_EvjBacklightMode … PSd1_UserPassword |
-| 1602–1626 | [§6](#6-maintenance-menu-level-2) | PM00_Limit_FansHours … PSd2_MaintainPassword |
+| 1602–1626 | [§6](#6-maintenance-menu-level-2) | PM00_Limit_FansHours (Low) … PSd2_MaintainPassword |
 | 1627–1636 | [§7.1](#71-control-pc) | PC01_Enable_SniffingMode … PC10_WinterCommutationAir |
 | 1637–1660 | [§7.2](#72-fans-pf) | PF26_SupplyFan_PostSpeed … PF23_SupplyFan_ForcedByDI |
 | 1663–1682 | [§7.3](#73-compressor-pe) | PE01_TminOffCmp … PE20_TimeIncDec_HPprealarm |

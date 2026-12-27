@@ -137,8 +137,20 @@ def param_text(code: str) -> str:
     row = register(code)
     for key, props in const.ENTITIES_DICT.items():
         if const.get_entity_reg(props)[0] == row.address:
-            return entity_name(key).removeprefix(f"{code} ")
+            name = entity_name(key)
+            return name.removeprefix(f"{code} ").removesuffix(f" ({code})")
     return row.name
+
+
+def shown(code: str, raw: int) -> str:
+    """A raw value with its meaning: ``180 (18 °C)``, ``1 (normally closed)``."""
+    row = register(code)
+    if raw in row.values:
+        return f"{raw} ({row.values[raw]})"
+    if row.factor != 1:
+        value = raw - 0x10000 if row.signed and raw > 0x7FFF else raw
+        return f"{raw} ({value * row.factor:g} {row.unit})"
+    return str(raw)
 
 
 # Alarm names from MODBUS_REGISTERS.md section 5.6 (others print as "ALnn").
@@ -852,7 +864,10 @@ def step_headless(dev: Dev, rows: dict, extras: dict) -> dict[str, Any]:
             continue
         differs += 1
         addr = register(code).address
-        print(f"    {code} (reg {addr}) = {v}, default {default}   {param_text(code)}")
+        print(
+            f"    {code} (reg {addr}) = {shown(code, v)}, "
+            f"default {shown(code, default)}   {param_text(code)}"
+        )
     if not differs:
         print("    none")
 

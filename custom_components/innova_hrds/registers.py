@@ -82,7 +82,11 @@ class Register(NamedTuple):
         return match.group(1) if match else None
 
 
-_CODE = re.compile(r"(P[A-Z]\d\d|P[br]\d\d|H[A-D]\d\d|HCF\d|PSd[\dM])")
+_CODE = re.compile(
+    r"(P[A-Z]\d\d|P[br]\d\d|H[A-D]\d\d|HCF\d|PSd[\dM]"
+    # codes of the user menu
+    r"|(?:SEt[CH]|S[CD][CH]|O[EN][CH]|F[SR][CEN]|BK[MUT]|LNG)(?=_))"
+)
 _CODE_IN_BRACKETS = re.compile(r"\((H[A-D]\d\d)\)$")
 
 _BAND = re.compile(r"F\d_\w+_p\d")
@@ -291,15 +295,15 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     (1895, "LNG_Language", "rw", 1, False, 0, 2, None),
     (1601, "PSd1_UserPassword", "rw", 1, True, -999, 9999, None),
     # --- §6 Maintenance menu (level 2) ---
-    (1602, "PM00_Limit_FansHours", "rw", 1, False, 0, 65535, "h"),
+    (1602, "PM00_Limit_FansHours (Low)", "rw", 1, False, 0, 99990, "h"),
     (1603, "PM00_Limit_FansHours (High)", "rw", 1, False, None, None, None),
-    (1604, "PM01_SupplyFan_Hours", "rw", 1, False, 0, 65535, "h"),
+    (1604, "PM01_SupplyFan_Hours (Low)", "rw", 1, False, 0, 99990, "h"),
     (1605, "PM01_SupplyFan_Hours (High)", "rw", 1, False, None, None, None),
-    (1606, "PM02_ReturnFan_Hours", "rw", 1, False, 0, 65535, "h"),
+    (1606, "PM02_ReturnFan_Hours (Low)", "rw", 1, False, 0, 99990, "h"),
     (1607, "PM02_ReturnFan_Hours (High)", "rw", 1, False, None, None, None),
-    (1608, "PM03_Limit_CmpHours", "rw", 1, False, 0, 65535, "h"),
+    (1608, "PM03_Limit_CmpHours (Low)", "rw", 1, False, 0, 99990, "h"),
     (1609, "PM03_Limit_CmpHours (High)", "rw", 1, False, None, None, None),
-    (1610, "PM04_Cmp_Hours", "rw", 1, False, 0, 65535, "h"),
+    (1610, "PM04_Cmp_Hours (Low)", "rw", 1, False, 0, 99990, "h"),
     (1611, "PM04_Cmp_Hours (High)", "rw", 1, False, None, None, None),
     (1612, "PM90_LastMaintainDate (Low)", "rw", 1, False, None, None, None),
     (1613, "PM90_LastMaintainDate (High)", "rw", 1, False, None, None, None),
@@ -635,7 +639,7 @@ VALUES: dict[str, dict[int, str]] = {
     "outDO_WaterFlow": {0: "OFF", 1: "ON", 2: "Disable"},
     "Status_HeatExchanger": {0: "Disable", 1: "OFF", 2: "OFF defrost", 3: "OFF free-cooling/free-heating", 4: "ON"},
     "ActualBand_TB": {0: "Disable", 1: "OFF", 2: "Comfort", 3: "Economy", 4: "Night", 5: "Holiday", 6: "Economy DI"},
-    "LNG_Language": {0: "English", 1: "Italiano", 2: "Spanish"},
+    "LNG": {0: "English", 1: "Italiano", 2: "Spanish"},
     "PC05": {0: "manual", 1: "manual+auto", 2: "auto"},
     "PC06": {0: "water", 1: "room"},
     "PC11": {0: "Display", 1: "DI/Digital-IN"},

@@ -32,6 +32,8 @@ def with_raw(key: str, raw: int) -> hr.Item:
         ("kyMOdE_OperatingMode", 1583),  # other letter case
         ("kyPU13_DisableDehum_MinTempSetpoint", 1889),  # parameter code
         ("kyHCF1", 1835),
+        ("kySEtC", 1584),  # user menu code
+        ("kypu13", 1889),
         ("kyPH04_HolidayType_custom", 1780),  # alias
         ("kyStartHoliday_custom", 1107),
         ("kyF1_Monday_h1", 1500),  # the low word, not the high one
@@ -73,6 +75,7 @@ def test_rows():
     assert (ROWS[1595].factor, ROWS[1595].raw_limits) == (0.01, (0, 10000))
     # A 32-bit value: two rows, the low one stands for both
     assert (ROWS[1500].words, ROWS[1500].time, ROWS[1501].high_word) == (2, True, True)
+    assert (ROWS[1602].words, ROWS[1602].raw_limits) == (2, (0, 99990))
     # Enum values: complete, only some, and those of the time programs
     assert ROWS[1689].values == {0: "No", 1: "With water", 2: "Without water"}
     assert ROWS[1689].closed and not ROWS[1805].closed
