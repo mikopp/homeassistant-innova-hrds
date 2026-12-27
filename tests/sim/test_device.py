@@ -246,3 +246,29 @@ def test_non_r_variant_has_no_damper():
     dev.write(R.BMS_ON, 1)
     assert dev.input[R.DAMPER] == 2
     assert dev.input[R.COMPRESSOR_STATUS] == 4
+
+
+@pytest.mark.parametrize(
+    ("season", "coupled", "deu", "expected"),
+    [
+        (R.SEASON_SUMMER, 0, 0, 0),  # INT alone raises DEU only with PU05
+        (R.SEASON_SUMMER, 1, 0, 1),
+        (R.SEASON_WINTER, 1, 0, 0),
+        (R.SEASON_WINTER, 1, 1, 1),  # a DEU source stays DEU while heating
+    ],
+)
+def test_dehum_request_reads_deu(season, coupled, deu, expected):
+    dev = HrdsDevice()
+    for address, value in (
+        (R.PH01_ONOFF_DISPLAY, 0),
+        (R.PH02_ONOFF_BMS, 1),
+        (R.PH27_INT_BMS, 1),
+        (R.PH28_DEU_BMS, 1),
+        (R.BMS_ON, 1),
+        (R.HB04_SEASON, season),
+        (R.PU05_DEHUM_IN_COOLING, coupled),
+        (R.INT_REQUEST, 1),
+        (R.DEU_REQUEST, deu),
+    ):
+        dev.set_holding(address, value)
+    assert dev.input[R.DEHUM_REQUEST] == expected

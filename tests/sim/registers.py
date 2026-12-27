@@ -5,7 +5,7 @@ Taken from ``doc/references/MODBUS_REGISTERS.md``, not from the integration's
 """
 
 # --- input registers (FC 04) -------------------------------------------------
-REMOTE_CONTACT = 257  # packed; bit 0 = remote on/off contact closed
+REMOTE_CONTACT = 257  # packed: bits 0-1 on/off, 4-5 DEU, 6-7 INT contact
 ROOM_TEMP = 499  # AI_TreturnRoom, x0.1 degC, INT16
 OUTDOOR_TEMP = 500
 WATER_TEMP = 501
@@ -46,6 +46,7 @@ FAN_MANUAL = 1614  # PM20, x0.01 %
 PC07_MAX_WATER = 1633  # x0.1 degC
 PF26_FAN_POST_RUN = 1637  # x0.01 %, the fan's run-on speed
 PU02_WINTER_DEHUM = 1689  # 0 = no dehumidifying in winter (factory)
+PU05_DEHUM_IN_COOLING = 1692
 PU07_DEHUM_DIFF = 1694  # %RH; auto DEU on above PU01 + PU07, off below PU01
 PF07_FAN_MIN_VMC = 1644  # x0.01 %
 PF12_TEMP_DEAD_BAND = 1649  # x0.1 degC; auto INT around SEtC / SEtH

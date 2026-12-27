@@ -168,8 +168,12 @@ No INT request has been run yet. One summer INT run answers most of these.
 - [ ] **Installer scaling spot-checks.** [PM81](../doc/references/MODBUS_REGISTERS.md#pm81) ([1617](../doc/references/MODBUS_REGISTERS.md#reg-1617)) reads 0, so its ×0.1
       is unseen; [PA20](../doc/references/MODBUS_REGISTERS.md#pa20) ([1736](../doc/references/MODBUS_REGISTERS.md#reg-1736), not in the PDF table) reads 1 and is not an
       installer row yet.
-- [ ] **`remote_contact_closed` (257 bit 0).** Confirm the meaning by opening
-      the OFF/OFF contact (factory bridge) once.
+- [ ] **Digital inputs in `Packed_logicDI1` (257).** Confirm `remote_contact_closed`
+      (bit 0) by opening the OFF/OFF contact (factory bridge) once. Close the
+      `DEU` and `INT` contacts once: bits 4-5 and 6-7 are taken to read 1
+      (`sources` of [*Dehumidify request active*](../doc/entity-reference.md#dehumidify-request-active)), also with [HA06](../doc/references/MODBUS_REGISTERS.md#ha06) inverted.
+      The unit's other fields there read 2: if an unallocated `DEU` or `INT`
+      input does too, `sources` stays unknown on such a unit.
 
 ## 8. Needs another unit, a display, a probe or extra wiring
 

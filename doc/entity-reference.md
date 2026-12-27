@@ -34,7 +34,7 @@ configuration and diagnostic entities that belong to operating the unit.
 
 ### Binary sensors
 
-- **Dehumidify request active**: On while the unit has a dehumidify request, from any source ([1121](references/MODBUS_REGISTERS.md#reg-1121)). <a id="dehumidify-request-active"></a>
+- **Dehumidify request active**: On while the unit has a dehumidify request, from any source ([1121](references/MODBUS_REGISTERS.md#reg-1121)). Its attribute `sources` says where it comes from, see [Where a dehumidify request comes from](using.md#where-a-dehumidify-request-comes-from). <a id="dehumidify-request-active"></a>
 - **Recirculation active**: On while the recirculation damper is open **and** the fan status is *On*: room air is drawn across the coil. Off while the fan is still starting or runs on after the damper closed (derived from [1134](references/MODBUS_REGISTERS.md#reg-1134) and [1119](references/MODBUS_REGISTERS.md#reg-1119)). <a id="recirculation-active"></a>
   - **Available for**: `R` units.
 - **Supply fan running**: On while the fan turns: *Supply fan status* is *On* or *Stopping* (the run-on at [PF26](references/MODBUS_REGISTERS.md#pf26)). Off while *Starting* (the [PS01](references/MODBUS_REGISTERS.md#ps01) delay before the fan starts), off and in alarm; unknown when the status is unknown. Home Assistant cannot switch the fan (derived from [1119](references/MODBUS_REGISTERS.md#reg-1119)). <a id="supply-fan-running"></a>

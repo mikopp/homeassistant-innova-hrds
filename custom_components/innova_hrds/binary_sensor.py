@@ -12,6 +12,7 @@ from .const import (
     BRINE_GUARD_MAX_AGE_HOURS,
     C_AUTO_HEATING,
     C_BRINE_GUARD,
+    C_DEHUM_REQUEST,
     C_INTEGRATION_AVAILABLE,
     C_ROOM_TEMPERATURE,
     C_WINTER_SETPOINT,
@@ -59,6 +60,8 @@ class HrdsBinarySensor(HubBackedEntity, BinarySensorEntity):
         key = self.entity_description.key
         if key == C_AUTO_HEATING:
             return self._auto_heating_attributes()
+        if key == C_DEHUM_REQUEST:
+            return {"sources": self._hub.dehumidify_request_sources}
         if key != C_BRINE_GUARD:
             return None
         hub = self._hub
