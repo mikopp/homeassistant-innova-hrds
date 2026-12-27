@@ -174,9 +174,6 @@ No INT request has been run yet. One summer INT run answers most of these.
 - [ ] **Serial settings over Modbus.** Can [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) be written?
       `VENDOR_PARAMETERS.md` implies it, `UNIT_BEHAVIOUR.md` §14 says only the
       display or the service software can. `restore --include-serial` tries.
-- [ ] **[PM88](../doc/references/MODBUS_REGISTERS.md#pm88) scale.** hej.luft's files show `0.00`, which suggests ×0.01; the
-      register page says ×1. If the page is wrong, `restore` refuses a
-      legitimate value.
 - [ ] **Our `.map` in the Parameters Manager.** Does it load a file that lacks
       items (commands, passwords)?
 - [ ] **Digital inputs in `Packed_logicDI1` (257).** Confirm `remote_contact_closed`
