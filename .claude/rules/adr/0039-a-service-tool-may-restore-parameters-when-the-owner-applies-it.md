@@ -60,7 +60,9 @@ changing the serial settings cuts the connection.
 
 ## Confirmation
 
-The integration does not use the tool:
+`tests/wiring_check.py` "parameter files resolve against the reference doc"
+(mapping, `COMMAND_KEYS`, `PASSWORD_KEYS`). The integration does not use the
+tool:
 
 ```sh
 ! grep -rnE "hrds_parameters|hrds_registers" --include="*.py" custom_components/

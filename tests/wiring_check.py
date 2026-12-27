@@ -13,6 +13,8 @@ things that have actually broken before:
   self-consistent hex/decimal pair
 * no input-register block spans a holding-register address, because reading a
   holding register with FC 04 can fail the entire block
+* every key of hej.luft's parameter files names one row of that page, with a
+  value the row allows (``scripts/hrds_registers.py``, ADR-0039)
 
 Run with:  python3 tests/wiring_check.py
 """
@@ -31,6 +33,9 @@ from dataclasses import dataclass
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 COMP = ROOT / "custom_components/innova_hrds"
+
+sys.path.append(str(ROOT / "scripts"))
+import hrds_registers  # noqa: E402
 
 
 # --------------------------------------------------------------------------
@@ -437,6 +442,79 @@ def check_entity_links(names: list[str]) -> None:
     )
 
 
+# The commands among the parameters: holiday start, PH15, PH18, PT01 to PT11.
+# Written out here so that hrds_registers.COMMAND_KEYS cannot lose one unseen.
+COMMAND_REGISTERS = {1107, 1787, 1790, *range(1897, 1906), 1912, 1913}
+
+
+def parameter_file_problems(data: bytes, rows: hrds_registers.Registers) -> list[str]:
+    """What is wrong with one ``.map`` file, measured against the register rows."""
+    parsed = hrds_registers.parse_map(data)
+    groups = hrds_registers.key_groups(rows)
+    problems = []
+    if hrds_registers.render_map(parsed) != data:
+        problems.append("parsing and writing it does not give the same bytes")
+    named: dict[int, str] = {}
+    commands = set()
+    for item in parsed.items:
+        try:
+            row = hrds_registers.resolve_key(item.key, rows)
+            raw = hrds_registers.item_raw(item)
+            hrds_registers.check_raw(row, raw)
+        except hrds_registers.ParameterError as err:
+            problems.append(str(err))
+            continue
+        if not item.key.endswith("_custom"):  # an alias shares its register
+            other = named.setdefault(row.address, item.key)
+            if other != item.key:
+                problems.append(f"{item.key} and {other} name register {row.address}")
+        if groups.get(row.address) == "command":
+            commands.add(item.key)
+            if raw:
+                problems.append(f"command {item.key} is {raw}, not 0")
+        if item.key.startswith("kyPSd") and item.key not in (
+            hrds_registers.PASSWORD_KEYS
+        ):
+            problems.append(f"{item.key} is not in PASSWORD_KEYS")
+    if odd := commands ^ set(hrds_registers.COMMAND_KEYS):
+        problems.append(f"command keys differ from COMMAND_KEYS: {sorted(odd)}")
+    return problems
+
+
+def check_parameter_files() -> None:
+    """The stored parameter files and the register page fit together (ADR-0039)."""
+    print("== parameter files resolve against the reference doc ==")
+    paths = sorted(hrds_registers.PARAMETER_FILES.rglob("*.map"))
+    check(bool(paths), f"{len(paths)} parameter files found")
+    try:
+        rows = hrds_registers.read_registers()
+        groups = hrds_registers.key_groups(rows)
+        commands = {a for a, group in groups.items() if group == "command"}
+        check(
+            commands == COMMAND_REGISTERS,
+            f"COMMAND_KEYS are the command registers "
+            f"(differ: {sorted(commands ^ COMMAND_REGISTERS)})",
+        )
+        key_lists = set()
+        for path in paths:
+            data = path.read_bytes()
+            problems = parameter_file_problems(data, rows)
+            check(
+                not problems, f"{path.name}: {problems or 'every key and value fits'}"
+            )
+            parsed = hrds_registers.parse_map(data)
+            key_lists.add(tuple(item.key for item in parsed.items))
+        check(len(key_lists) == 1, "all parameter files list the same keys in order")
+        # The vendor's table is a second source for the addresses.
+        vendor = (ROOT / "doc/references/VENDOR_PARAMETERS.md").read_text("utf-8")
+        listed = set(map(int, re.findall(r"^\| \[(\d+)\]\(", vendor, re.M)))
+        used = {hrds_registers.resolve_key(k, rows).address for k in min(key_lists)}
+        odd = sorted((used ^ listed) - COMMAND_REGISTERS)
+        check(not odd, f"VENDOR_PARAMETERS.md lists the same addresses (differ: {odd})")
+    except hrds_registers.ParameterError as err:
+        check(False, f"register page and parameter files are readable ({err})")
+
+
 def png_size(path: pathlib.Path) -> tuple[int, int]:
     """Return (width, height) read from a PNG's IHDR chunk."""
     data = path.read_bytes()
@@ -642,6 +720,8 @@ def main() -> int:
         if props["REG"] not in documented
     }
     check(not unlisted, f"every REG is documented (unlisted: {unlisted})")
+
+    check_parameter_files()
 
     print("== input blocks must not span holding addresses ==")
     inputs = [

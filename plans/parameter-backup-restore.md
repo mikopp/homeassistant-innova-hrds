@@ -28,7 +28,7 @@ knowledge and the device check.
 
 2026-12-27: started; no issue tracks it. The owner decided the JSON default, the optional `.map`, passwords only on
 request, no command registers, and `scripts/` as the place, and approved the
-plan. Steps 1 and 2 are done, step 3 is in progress. No step needs hardware.
+plan. Steps 1 to 3 are done, step 4 is in progress. No step needs hardware.
 
 Open hypotheses; neither blocks a step:
 
@@ -37,6 +37,9 @@ Open hypotheses; neither blocks a step:
   `MODBUS_REGISTERS.md` say only the display or the service software can
   change them. They are skipped by default; `--include-serial` tries, and
   reports a refusal.
+* Whether [PM88](../doc/references/MODBUS_REGISTERS.md#pm88) is ×0.01 (hej.luft's files show `0.00`) and not ×1 as
+  the register page says. Then a legitimate value would be refused. Goes to
+  `todo.md` at Close.
 * Whether hej.luft's Parameters Manager loads a `.map` with items missing.
   Ours lacks the keys left out. The JSON restore does not depend on it.
 
@@ -84,7 +87,7 @@ What restore reads and `backup --map` writes, as in hej.luft's files:
   * `VALBLOB`: the raw value of a time or a number shown with decimals or a
     sign (122 items, 28 of them times): decimal (`24.0` → `240`) or hex with `$`
     (`17h` → `$EF10`), negative as 32-bit (`-1.0` → `$FFFFFFF6`);
-  * otherwise `USR` alone, a whole number.
+  * otherwise `USR` alone, a whole number that is already the raw value.
 * Some items carry `UNTRANSLATED`; keep it as it is.
 * The file holds **no firmware version**.
 
@@ -95,13 +98,14 @@ program knows**, nothing more.
 
 ## Keys left out
 
-Checked in one place in the program, for backup and restore, JSON and `.map`:
+Judged by register (`key_groups`), not by key name, for backup and restore, JSON and `.map`:
 
 | Keys | Count | Rule |
 |------|-------|------|
 | [PH15](../doc/references/MODBUS_REGISTERS.md#ph15) (restore default), [PH18](../doc/references/MODBUS_REGISTERS.md#ph18) (clears the alarm history), `kyStartHoliday_custom` (starts the holiday), [PT01](../doc/references/MODBUS_REGISTERS.md#pt01) to [PT11](../doc/references/MODBUS_REGISTERS.md#pt11) (test mode: forces fans, relays and compressor) | 14 | Commands, not settings. **Never** read into a backup nor written, and no option changes that. A file that holds them (hej.luft's do, all `0`) is accepted; the keys are listed as skipped |
 | `PSd1` to `PSd4`, `PSdM` (passwords) | 5 | Only with `--include-passwords`, on backup and on restore. Otherwise not in the files, not written, and reported as skipped. The difference table never prints their values |
 | [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) (Modbus address, baud rate, parity, stop bits) | 4 | In every backup; restore writes them only with `--include-serial`, last, since changing them cuts the connection |
+| Rows the register page marks read-only: `kyMOdE_OperatingMode` ([1583](../doc/references/MODBUS_REGISTERS.md#reg-1583), the season; it follows [HB04](../doc/references/MODBUS_REGISTERS.md#hb04)) | 1 | In every backup, read with FC 04; never written, reported when it differs |
 
 A default backup so holds 353 of the 372 keys, one with passwords 358.
 
@@ -115,9 +119,9 @@ files (all eight hold the same keys), each against the address in hej.luft's par
 | Rule | Keys | Example |
 |------|------|---------|
 | Name equals the register name in `MODBUS_REGISTERS.md` | 296 | `kyHoliday_Days` → `Holiday_Days` (1497) |
-| Same name, other letter case | 1 | `kyMOdE_OperatingMode` → `Mode_OperatingMode` (1583) |
-| Leading parameter code (`PU13`, `HA00`, `HCF1`) → the code's anchor; the rest of the name differs between the handbook and the definitions | 73 | `kyPU13_DisableDehum_MinTempSetpoint` → [PU13](../doc/references/MODBUS_REGISTERS.md#pu13) (1889) |
-| `_custom` alias of a register | 2 | `kyPH04_HolidayType_custom` → [PH04](../doc/references/MODBUS_REGISTERS.md#ph04) (1780); `kyStartHoliday_custom`: the holiday start command, [left out](#keys-left-out) |
+| Same name, other letter case | 2 | `kyMOdE_OperatingMode` → `Mode_OperatingMode` (1583) |
+| Leading parameter code (`PU13`, `HA00`, `HCF1`) → the code's anchor; the rest of the name differs between the handbook and the definitions | 72 | `kyPU13_DisableDehum_MinTempSetpoint` → [PU13](../doc/references/MODBUS_REGISTERS.md#pu13) (1889) |
+| `_custom` alias of a register | 2 | `kyPH04_HolidayType_custom` → [PH04](../doc/references/MODBUS_REGISTERS.md#ph04) (1780); `kyStartHoliday_custom`: `StartHoliday_BMS` (1107), the holiday start command, [left out](#keys-left-out) |
 
 So no separate key table is needed. The program reads the register rows of
 `MODBUS_REGISTERS.md` (address, scale, range, enum values) and resolves each
@@ -136,11 +140,6 @@ lint CI), a new check "parameter files resolve against the reference doc":
 * the never-handled keys are exactly the 14 above, and every key named like a
   password (`PSd…`) is on the password list, so a new vendor file cannot
   bring in an unclassified one.
-
-With the existing check that every `REG` in `const.py` has its row in
-`MODBUS_REGISTERS.md`, the integration, the register page, the program and
-the stored files cannot drift apart: changing a row name or address that a
-file uses fails CI.
 
 ## Program
 
@@ -169,7 +168,9 @@ FILE fit this firmware? [y/N]"*. Anything but `y` stops before any write.
 
 ### backup
 
-1. Read every resolved address (FC 03, in blocks like `build_blocks`).
+1. Read every resolved address (FC 03, FC 04 for a read-only row; in blocks
+   like `build_blocks`). A value outside the page's range is saved as it is,
+   with a warning: the page can be wrong, the unit's value is a fact.
 2. Write the JSON. The default name holds the firmware and date
    (`HRDS_fw9.3_2026-11-08.json`). Never overwrite an existing file.
    With `--map`, also write the same values next to it, same name with
@@ -185,8 +186,9 @@ FILE fit this firmware? [y/N]"*. Anything but `y` stops before any write.
    another `format` or a newer `version`, a `.map` driver other than
    `drv970AA09`, and a key that does not resolve.
 2. Drop the [keys left out](#keys-left-out) and list them. Take the raw value
-   of the others (JSON: `raw`; `.map`: `INTERNAL`, `VALBLOB`, or `USR` scaled)
-   and check it against the register's range.
+   of the others (JSON: `raw`; `.map`: `INTERNAL`, `VALBLOB`, or `USR` as it stands)
+   and check it against the register's range. A refusal names the entry, so
+   the owner can remove it from the JSON; a key that is missing is not written.
 3. Read the unit's current values and print a table of what differs.
 4. Dry run by default: stop here.
 5. With `--apply`: the firmware question (above), then write the registers that differ
@@ -203,10 +205,9 @@ FILE fit this firmware? [y/N]"*. Anything but `y` stops before any write.
 1. [DONE] `diagnose_hrds.py` moved to `scripts/` (ADR-0018 updated).
 2. [DONE] ADR-0039. Its Confirmation gets the test ids of step 5 and the
    `wiring_check.py` check of step 3.
-3. [IN_PROGRESS] Shared reader for the register rows of `MODBUS_REGISTERS.md`
-   (`scripts/`, taken from `diagnose_hrds.py`), the key rules and the lists of
-   keys left out; the new `wiring_check.py` check uses them. After 1.
-4. [TODO] `scripts/hrds_parameters.py` with `backup` and `restore`, JSON and
+3. [DONE] `scripts/hrds_registers.py` (register rows, key rules, keys left out,
+   `.map` read/write) and the `wiring_check.py` check.
+4. [IN_PROGRESS] `scripts/hrds_parameters.py` with `backup` and `restore`, JSON and
    `.map`. After 2 and 3.
 5. [TODO] Tests against the simulator (`tests/test_hrds_parameters.py`, added
    to `tests.yaml`):
