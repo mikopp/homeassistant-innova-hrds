@@ -49,9 +49,8 @@ alarm comes up. This works even if the unit has no display and no room probes.
 
 ## What you need
 
-* A [hej.luft HRDS+](https://www.hejluft.at/hrds) with its Modbus control board.
-  Not sure about yours, or have the same unit under another brand? See
-  [Tested units and installations](doc/tested-setups.md).
+* A [hej.luft HRDS+](https://www.hejluft.at/hrds) with its Modbus control board
+  ([tested units and installations](doc/tested-setups.md)).
 * **A Modbus gateway, which you buy separately.** The HRDS+ has no network
   connection and no Modbus TCP of its own, only a serial port (Modbus RTU over
   RS-485). The gateway connects that port to your network.
@@ -60,6 +59,14 @@ alarm comes up. This works even if the unit has no display and no room probes.
 
 A display or room probes are optional. Without them, Home Assistant decides when
 the unit runs.
+
+### Vortice, VMC Group and other brands
+
+The unit is made by **INNOVA S.r.l.** in Italy, where other companies sell it too:
+[**Vortice HRDS**](https://www.vortice.it/it/vmc_recupero_calore/moduli-aggiuntivi-da-condotto/per-deumidificazione) 30 and 50, [**VMC Group MDR K**](https://www.vmcgroup.it/prodotti-deumidificatori/mdr-k) and MDR K R, and
+**Cappellotto** and **Geatherm**. These versions differ a little, and none of them
+has been tried with this integration yet. If you have one, please try it and tell us:
+[the same unit under other names](doc/tested-setups.md#the-same-unit-under-other-names)
 
 ## Set up
 

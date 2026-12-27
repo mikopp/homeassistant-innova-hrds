@@ -53,9 +53,8 @@ wenn das Gerät weder Display noch Raumfühler hat.
 
 ## Was Sie brauchen
 
-* Ein [hej.luft HRDS+](https://www.hejluft.at/hrds) mit Modbus-Steuerplatine.
-  Nicht sicher, oder haben Sie dasselbe Gerät unter einer anderen Marke? Siehe
-  [Getestete Geräte und Anlagen](doc/tested-setups.md) (EN).
+* Ein [hej.luft HRDS+](https://www.hejluft.at/hrds) mit Modbus-Steuerplatine
+  ([getestete Geräte und Anlagen](doc/tested-setups.md), EN).
 * **Ein Modbus-Gateway, das Sie separat kaufen.** Das HRDS+ hat selbst keinen
   Netzwerkanschluss und kein Modbus TCP, nur eine serielle Schnittstelle (Modbus
   RTU über RS-485). Das Gateway verbindet sie mit Ihrem Netzwerk.
@@ -64,6 +63,15 @@ wenn das Gerät weder Display noch Raumfühler hat.
 
 Display und Raumfühler sind nicht nötig. Ohne sie entscheidet Home Assistant,
 wann das Gerät läuft.
+
+### Vortice, VMC Group und andere Marken
+
+Das Gerät wird von **INNOVA S.r.l.** in Italien gebaut und dort auch von anderen
+Firmen verkauft: [**Vortice HRDS**](https://www.vortice.it/it/vmc_recupero_calore/moduli-aggiuntivi-da-condotto/per-deumidificazione) 30 und 50, [**VMC Group MDR K**](https://www.vmcgroup.it/prodotti-deumidificatori/mdr-k) und
+MDR K R sowie von **Cappellotto** und **Geatherm**. Diese Ausführungen weichen etwas
+ab, und noch keine davon wurde mit dieser Integration ausprobiert. Wenn Sie eine
+haben, probieren Sie es bitte aus und berichten Sie:
+[The same unit under other names](doc/tested-setups.md#the-same-unit-under-other-names) (EN)
 
 ## Einrichten
 
