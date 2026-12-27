@@ -1,6 +1,6 @@
 """Real-device register dumps (seeds) and overlays for the simulator.
 
-A *seed* is the ``--json`` output of ``tests/diagnose_hrds.py`` taken from a
+A *seed* is the ``--json`` output of ``scripts/diagnose_hrds.py`` taken from a
 real unit and stored in ``tests/devices/<model>_<display|headless>_<state>.json``.
 Every file there is picked up automatically: the smoke tests run once per seed.
 

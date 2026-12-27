@@ -13,7 +13,7 @@ body:
         git clone https://github.com/mikopp/homeassistant-innova-hrds.git
         cd homeassistant-innova-hrds
         pip install 'pymodbus>=3.13.1'
-        python3 tests/diagnose_hrds.py <gateway-ip> --json diag.json
+        python3 scripts/diagnose_hrds.py <gateway-ip> --json diag.json
         ```
 
         Add `--port N` / `--unit N` if your gateway differs from port 502 / slave id 1,
@@ -24,7 +24,7 @@ body:
     attributes:
       label: Diagnostic output
       options:
-        - label: I attached `diag.json` from `tests/diagnose_hrds.py --json` (gateway address replaced).
+        - label: I attached `diag.json` from `scripts/diagnose_hrds.py --json` (gateway address replaced).
           required: true
   - type: dropdown
     id: model

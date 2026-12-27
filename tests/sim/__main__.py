@@ -4,7 +4,7 @@
     python -m tests.sim --port 5021 --control-port 8021 --overlay display_with_probes
     python -m tests.sim --list
 
-Needs only ``pymodbus==3.13.1``. Point ``tests/diagnose_hrds.py`` or Home
+Needs only ``pymodbus==3.13.1``. Point ``scripts/diagnose_hrds.py`` or Home
 Assistant at ``127.0.0.1:<port>``; drive faults through the control API
 (see :mod:`tests.sim.control`).
 """

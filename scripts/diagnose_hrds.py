@@ -23,11 +23,11 @@ always checks exactly what the integration would poll.
 Requirements:  pip install 'pymodbus>=3.13.1'   (the version HA 2026.11 ships)
 
 Examples:
-    python3 tests/diagnose_hrds.py 192.168.1.50
-    python3 tests/diagnose_hrds.py 192.168.1.50 --port 8899 --unit 1
-    python3 tests/diagnose_hrds.py 192.168.1.50 --scan-ids 1-10
-    python3 tests/diagnose_hrds.py 192.168.1.50 --sweep 0-300,1700-1900 --json tests/devices/<model>_<display|headless>_<state>.json
-    python3 tests/diagnose_hrds.py 192.168.1.50 --watch 300 --no-snapshot
+    python3 scripts/diagnose_hrds.py 192.168.1.50
+    python3 scripts/diagnose_hrds.py 192.168.1.50 --port 8899 --unit 1
+    python3 scripts/diagnose_hrds.py 192.168.1.50 --scan-ids 1-10
+    python3 scripts/diagnose_hrds.py 192.168.1.50 --sweep 0-300,1700-1900 --json tests/devices/<model>_<display|headless>_<state>.json
+    python3 scripts/diagnose_hrds.py 192.168.1.50 --watch 300 --no-snapshot
 
 Besides the integration's own registers it takes a read-only SNAPSHOT of the
 unit's configuration area (holding 1590-1900) and its status/output areas, so
@@ -44,27 +44,27 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
-import re
 import socket
 import sys
 import time
 from typing import Any
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE.parent / "tests")]
 
 try:
     from pymodbus.client import ModbusTcpClient
 except ImportError:  # pragma: no cover - environment problem, not logic
     sys.exit("pymodbus is required:  pip install 'pymodbus>=3.13.1'")
 
-# const.py imports Home Assistant; reuse the stubs from wiring_check.py so this
+# const.py imports Home Assistant; reuse the stubs from tests/wiring_check.py so this
 # script needs nothing but pymodbus. The stubs also replace pymodbus.client, so
 # put the real modules back before const.py is imported.
 _real_pymodbus = {
     k: v for k, v in sys.modules.items() if k == "pymodbus" or k.startswith("pymodbus.")
 }
 import wiring_check  # noqa: E402
+from hrds_registers import read_registers  # noqa: E402
 
 wiring_check.install_stubs()
 sys.modules.update(_real_pymodbus)
@@ -1020,15 +1020,9 @@ SNAPSHOT_CHUNK = 10
 def doc_names() -> dict[tuple[int, int], str]:
     """{(function type, address): name} from the reference doc and entity table."""
     names: dict[tuple[int, int], str] = {}
-    text = (HERE.parent / "doc/references/MODBUS_REGISTERS.md").read_text(
-        encoding="utf-8"
-    )
-    for _hex, dec, name in re.findall(
-        r"`0x([0-9A-Fa-f]{4})`\s*\|\s*(\d+)\s*\|([^|]+)\|", text
-    ):
-        # The doc does not say which function code, so key by address only and
-        # let the caller try both.
-        names[(0, int(dec))] = name.strip().replace("`", "")
+    for row in read_registers().values():
+        # Key by address only and let the caller try both function codes.
+        names[(0, row.address)] = row.cell.replace("`", "")
     for addr, code, desc, _default in PARAMS:
         names[(HOLD, addr)] = f"{code} {desc}"
     for key, props in const.ENTITIES_DICT.items():

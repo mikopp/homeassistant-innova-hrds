@@ -12,6 +12,9 @@ Back to the [README](../README.md).
 For the [*Water circuit check*](entity-reference.md#water-circuit-check), see
 [Water circuit and brine](water-and-brine.md#water-circuit-and-brine).
 
+To save the unit's parameters or load them after a firmware update, see
+[Parameter backup and restore](parameter-backup.md).
+
 ## Setup check needs attention
 
 Open [*Setup check*](entity-reference.md#setup-check) on the **HRDS+ setup** device: click the row, then
@@ -89,7 +92,7 @@ component) and `pymodbus`:
 git clone https://github.com/mikopp/homeassistant-innova-hrds.git
 cd homeassistant-innova-hrds
 pip install 'pymodbus>=3.13.1'
-python3 tests/diagnose_hrds.py <gateway-ip> --json diag.json
+python3 scripts/diagnose_hrds.py <gateway-ip> --json diag.json
 ```
 
 Add `--port N` / `--unit N` if your gateway does not use port [502](references/MODBUS_REGISTERS.md#reg-502) / slave id 1,

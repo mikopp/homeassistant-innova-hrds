@@ -1,6 +1,6 @@
 # Real-device dumps (simulator seeds)
 
-Each file here is the `--json` output of `tests/diagnose_hrds.py`, taken from
+Each file here is the `--json` output of `scripts/diagnose_hrds.py`, taken from
 a real unit. The simulator (`tests/sim`) loads it as its register image and
 FC 43 identity, and **every file is smoke-tested automatically** (setup, setup
 writes, a dehumidify cycle) in `tests/ha/test_seeds.py` — no code change needed.
@@ -16,7 +16,7 @@ writes, a dehumidify cycle) in `tests/ha/test_seeds.py` — no code change neede
 
 ```
 pip install 'pymodbus>=3.13.1'
-python3 tests/diagnose_hrds.py <host> --port <port> --unit <id> \
+python3 scripts/diagnose_hrds.py <host> --port <port> --unit <id> \
     --json tests/devices/hrds_50_display_running.json
 ```
 

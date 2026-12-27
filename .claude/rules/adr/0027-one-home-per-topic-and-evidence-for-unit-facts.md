@@ -82,7 +82,7 @@ the owner chose the handbook's range as the safer one (#109).
 
 ```sh
 grep -q "Only the unit" doc/references/UNIT_BEHAVIOUR.md
-! grep -inE "\b(up to|until|since) 0\.[0-9]|\bno longer\b|\bused to\b|\bformerly\b|\bwas a number\b" doc/entity-reference.md doc/references/UNIT_BEHAVIOUR.md doc/references/MODBUS_REGISTERS.md doc/setup.md doc/using.md doc/water-and-brine.md doc/fan-and-airflow.md doc/troubleshooting.md README.md README.de.md
+! grep -inE "\b(up to|until|since) 0\.[0-9]|\bno longer\b|\bused to\b|\bformerly\b|\bwas a number\b" doc/entity-reference.md doc/references/UNIT_BEHAVIOUR.md doc/references/MODBUS_REGISTERS.md doc/setup.md doc/using.md doc/water-and-brine.md doc/fan-and-airflow.md doc/troubleshooting.md doc/parameter-backup.md README.md README.de.md
 ```
 
 ## More information

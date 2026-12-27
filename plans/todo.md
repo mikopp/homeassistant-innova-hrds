@@ -168,6 +168,17 @@ No INT request has been run yet. One summer INT run answers most of these.
 - [ ] **Installer scaling spot-checks.** [PM81](../doc/references/MODBUS_REGISTERS.md#pm81) ([1617](../doc/references/MODBUS_REGISTERS.md#reg-1617)) reads 0, so its ×0.1
       is unseen; [PA20](../doc/references/MODBUS_REGISTERS.md#pa20) ([1736](../doc/references/MODBUS_REGISTERS.md#reg-1736), not in the PDF table) reads 1 and is not an
       installer row yet.
+- [ ] **`hrds_parameters.py restore --apply` on a real unit** (ADR-0039,
+      [user page](../doc/parameter-backup.md)). Backup and dry run work (T42).
+      Open: `--apply` with one harmless value changed.
+- [ ] **Serial settings over Modbus.** Can [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) be written?
+      `VENDOR_PARAMETERS.md` implies it, `UNIT_BEHAVIOUR.md` §14 says only the
+      display or the service software can. `restore --include-serial` tries.
+- [ ] **[PM88](../doc/references/MODBUS_REGISTERS.md#pm88) scale.** hej.luft's files show `0.00`, which suggests ×0.01; the
+      register page says ×1. If the page is wrong, `restore` refuses a
+      legitimate value.
+- [ ] **Our `.map` in the Parameters Manager.** Does it load a file that lacks
+      items (commands, passwords)?
 - [ ] **Digital inputs in `Packed_logicDI1` (257).** Confirm `remote_contact_closed`
       (bit 0) by opening the OFF/OFF contact (factory bridge) once. Close the
       `DEU` and `INT` contacts once: bits 4-5 and 6-7 are taken to read 1
@@ -251,8 +262,6 @@ No INT request has been run yet. One summer INT run answers most of these.
 
 ## 9. Integration decisions (no hardware needed)
 
-- [ ] **Parameter backup and restore over Modbus.** Plan:
-      [`parameter-backup-restore.md`](parameter-backup-restore.md).
 - [ ] **[*Season*](../doc/entity-reference.md#season) jumps back after a write.** It shows the old season
       until the next read cycle (T31), because `season` is not in
       `PENDING_KEYS`. Add it, so it shows the command until confirmed like the

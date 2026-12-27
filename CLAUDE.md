@@ -40,6 +40,9 @@ Do not restate ADR content in this file.
   its CHANGELOG entry links the issue (ADR-0037).
 * Feature work starts from an approved plan in `plans/`; finished parts leave
   it and a done plan is deleted (ADR-0038, `/new-plan` skill).
+* `scripts/hrds_parameters.py` is outside the integration's write rules: it
+  writes only on `restore --apply` with the firmware confirmed, never command
+  registers; the integration never imports or calls it (ADR-0039).
 * Never merge a PR or publish a release (ADR-0020).
 
 ## Code map
@@ -54,7 +57,9 @@ Do not restate ADR content in this file.
 | `identity.py` | FC 43 + register fingerprint check |
 | `config_flow.py` | Config and options flows (host, port, unit id, model, options) |
 | `installer_params.py` | Installer-menu rows (`inst_<code>` keys) |
-| `tests/diagnose_hrds.py` | Read-only bring-up script for a real unit (`tests/CLAUDE.md`) |
+| `scripts/diagnose_hrds.py` | Read-only bring-up script for a real unit (`tests/CLAUDE.md`) |
+| `scripts/hrds_parameters.py` | Parameter backup and restore, a service tool outside the integration (ADR-0039) |
+| `scripts/hrds_registers.py` | Register rows of `MODBUS_REGISTERS.md`, parameter keys and `.map` files for the scripts and `wiring_check.py` |
 
 `hub.data[key]` holds decoded values: `"on"`/`"off"` or an enum slug for
 switches and selects, `float` for numbers, `None` for unknown. Entities
@@ -93,6 +98,7 @@ Each topic has one home; link to it instead of repeating it (ADR-0027).
 | User guide: water circuit check, brine, brine guard | [`doc/water-and-brine.md`](doc/water-and-brine.md) |
 | User guide: fan, airflow sensors | [`doc/fan-and-airflow.md`](doc/fan-and-airflow.md) |
 | User guide: setup check issues, refused requests, diagnostic output for issues | [`doc/troubleshooting.md`](doc/troubleshooting.md) |
+| User guide: parameter backup and restore (the `.map` format is in `VENDOR_PARAMETERS.md`) | [`doc/parameter-backup.md`](doc/parameter-backup.md) |
 | Which units and installations are known to work, and what was seen on each | [`doc/tested-setups.md`](doc/tested-setups.md) |
 | Open hardware questions and test plans | the open GitHub issues; without an issue: [`plans/todo.md`](plans/todo.md) (never both, ADR-0038) |
 | Writing, reducing, splitting and closing a plan | ADR-0038 (loads with `plans/`), `/new-plan` skill |
@@ -127,7 +133,7 @@ python3 tests/wiring_check.py   # registers, translations, platforms, groups; no
 python3 tests/adr_check.py      # ADR format, scopes, folders, indexes, topic map (--fix)
 python3 tests/plans_check.py    # plan files: Status, Close, sizes, named plans exist
 python3 scripts/release.py check   # CHANGELOG under Unreleased, versions agree
-pytest tests/sim tests/ha tests/test_wiring.py tests/test_release_script.py tests/test_plans_check.py   # needs requirements_test.txt, Python 3.14
+pytest tests/sim tests/ha tests/test_wiring.py tests/test_release_script.py tests/test_plans_check.py tests/test_hrds_registers.py tests/test_hrds_parameters.py   # needs requirements_test.txt, Python 3.14
 ```
 
 Run `wiring_check.py` after any entity change, `adr_check.py` after any ADR

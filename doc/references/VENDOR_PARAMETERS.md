@@ -40,7 +40,10 @@ which do not suit the HRDS+, so the parameters must be loaded afterwards [FW],
 either:
 
 * with the EVCO Parameters Manager over USB.
-* over Modbus: every parameter is a holding register at the address in the
+* over Modbus with this repository's program, which saves the parameters before
+  the update and restores that backup or a parameter file after it
+  ([Parameter backup and restore](../parameter-backup.md)).
+* over Modbus by hand: every parameter is a holding register at the address in the
   table, so the values can be written one by one [VC]. Write the Modbus
   address and baud rate last, if at all: changing them cuts the connection.
   Written values are kept across a power cycle
@@ -80,6 +83,31 @@ With the integration, after the update:
 
 The parameter definitions (`Drv970`) exist in several revisions; the values and
 files here are for revision `AA09` [FW].
+
+## The `.map` format
+
+As seen in the [parameter files](#parameter-files):
+
+* XML-like text, ISO-8859-1, CRLF line ends, no checksum. It is not well-formed
+  XML: [PE14](MODBUS_REGISTERS.md#pe14) holds a bare `<`, so a standard XML
+  parser refuses the file.
+* Header: `DATE`, `LANGUAGE`, `DEVICE` with `DRIVER` (`drv970AA09`) and `MODEL`
+  (`50122_9_1`), `LISTMODE`. No firmware version.
+* 372 items `ITEM key="ky…" R_map="RW"`, one per parameter, each with `DESC`
+  and `VALUE`. Run-time values are not in the files. `ky` plus the register's
+  name or parameter code gives the row in
+  [`MODBUS_REGISTERS.md`](MODBUS_REGISTERS.md).
+* `VALUE` holds `USR`, the value as shown (`7`, `Unit ON`, `6h`), and:
+  * for an enum, `INTERNAL`: the raw value;
+  * for a time, or a number shown with decimals or a sign, `VALBLOB`: the raw
+    value (`24.0` as `240`; a time in seconds since midnight, `17h` as
+    `$EF10`). It is decimal below 32768 and hex with `$` otherwise, negative
+    values as 32 bits (`-1.0` as `$FFFFFFF6`). The switch point is
+    [INFERRED]: the files hold decimals up to 27000 and hex from 43200;
+  * otherwise `USR` alone is the raw value.
+* Some items also hold `UNTRANSLATED`, the text's identifier (`LIDEnabled`).
+* Within an item, a line breaks at the first gap between elements from 81
+  characters on.
 
 ## Every parameter
 
