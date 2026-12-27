@@ -2,6 +2,7 @@
 ^tests/
 ^doc/references/MODBUS_REGISTERS\.md$
 ^scripts/
+^doc/references/(MODBUS_REGISTERS\.md$|parameter-files/)
 ^requirements_test\.txt$
 ^pyproject\.toml$
 ^\.github/ha-versions/

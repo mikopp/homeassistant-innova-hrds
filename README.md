@@ -164,6 +164,7 @@ is on, so let an automation or a hygrostat switch it on and off.
 | understand the modes, heating and target values | [Using the integration](doc/using.md) |
 | know what a form field or setup switch does | [Setup in detail](doc/setup.md) |
 | fix a problem or report one | [Troubleshooting](doc/troubleshooting.md) |
+| save the unit's parameters and restore them after a firmware update | [Parameter backup and restore](doc/parameter-backup.md) |
 | run the unit on brine, or protect it from cold water | [Water circuit and brine](doc/water-and-brine.md) |
 | know what you can change about the fan, or read the airflow | [Fan and airflow](doc/fan-and-airflow.md) |
 | look up an entity | [Entity reference](doc/entity-reference.md) |

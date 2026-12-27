@@ -46,7 +46,7 @@ describes the format and how agents use it. In short:
 | [0015](../../.claude/rules/adr/0015-the-unit-runs-its-water-circuit.md) | The unit runs its water circuit; the integration only watches | `__init__.py`, `installer_params.py` |
 | [0016](../../.claude/rules/adr/0016-setup-lives-in-the-integration-on-child-devices.md) | Setup lives in the integration, on a linked setup device | `const.py`, `entity_common.py` |
 | [0017](../../.claude/rules/adr/0017-installer-menu-opt-in-never-polled.md) | The installer menu is opt-in, never polled, and never dangerous | `installer_params.py`, `button.py`, `__init__.py`, `const.py` |
-| [0018](../../.claude/rules/adr/0018-read-in-small-blocks-and-fail-fast.md) | Read in small blocks; fail the poll on a missing reply | `__init__.py`, `tests/diagnose_hrds.py`, `tests/sim/server.py` |
+| [0018](../../.claude/rules/adr/0018-read-in-small-blocks-and-fail-fast.md) | Read in small blocks; fail the poll on a missing reply | `__init__.py`, `scripts/diagnose_hrds.py`, `tests/sim/server.py` |
 | [0019](../../.claude/rules/adr/0019-tests-run-the-real-client-against-a-simulated-unit.md) | Tests run the real client against a simulated unit; e2e only for what needs a real Home Assistant | `tests/**`, `.github/workflows/{tests,e2e}.yaml` |
 | [0020](../../.claude/rules/adr/0020-ci-runs-once-with-least-privilege-and-only-the-owner-merges.md) | CI runs once per change with least privilege; only the owner merges or releases | `.github/**` |
 | [0022](../../.claude/rules/adr/0022-modbus-enables-are-the-users.md) | The Modbus enables are the user's | `__init__.py`, `{climate,switch}.py` |
@@ -65,7 +65,8 @@ describes the format and how agents use it. In short:
 | [0036](../../.claude/rules/adr/0036-entity-reference-follows-home-assistants-documentation-pattern.md) | The entity reference follows Home Assistant's documentation pattern and is checked | `const.py`, `entity_common.py`, `installer_params.py`, `translations/*.json`, `doc/entity-reference.md` |
 | [0037](../../.claude/rules/adr/0037-a-bug-in-a-released-version-gets-an-issue.md) | A bug in a released version gets an issue; its fix closes it and the notes link it | `CHANGELOG.md`, `.claude/rules/changelog.md`, `scripts/release.py` |
 | [0038](../../.claude/rules/adr/0038-plans-hold-open-work-only-and-are-deleted-when-done.md) | A plan holds open work only, shrinks as it goes and is deleted when done | `plans/*.md`, `.claude/skills/new-plan/**`, `tests/plans_check.py` |
-| [0040](../../.claude/rules/adr/0040-register-facts-have-one-home-and-copies-are-checked.md) | Register facts have one home, and every copy that remains is checked | `const.py`, `installer_params.py`, `registers.py`, `doc/references/MODBUS_REGISTERS.md`, `tests/register_doc.py`, `tests/wiring_check.py`, `tests/sim/registers.py`, `tests/diagnose_hrds.py` |
+| [0039](../../.claude/rules/adr/0039-a-service-tool-may-restore-parameters-when-the-owner-applies-it.md) | A service tool outside the integration may restore parameters, only when the owner applies it | `scripts/{diagnose_hrds,hrds_parameters,hrds_registers}.py` |
+| [0040](../../.claude/rules/adr/0040-register-facts-have-one-home-and-copies-are-checked.md) | Register facts have one home, and every copy that remains is checked | `const.py`, `installer_params.py`, `registers.py`, `doc/references/MODBUS_REGISTERS.md`, `tests/register_doc.py`, `tests/wiring_check.py`, `tests/sim/registers.py`, `scripts/{diagnose_hrds,hrds_parameters,hrds_registers}.py` |
 
 Not in force and not loaded; read only when recording an ADR (ADR-0029): [superseded (5)](superseded/README.md).
 <!-- adr-index:end -->

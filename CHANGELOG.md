@@ -11,8 +11,13 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ## Unreleased
 
+### ✨ Highlights
+
+- **New: back up and restore the unit's parameters over Modbus, for example around a firmware update.** A small program, separate from the integration, so far tested only against a simulated unit ([how to use it](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/parameter-backup.md)).
+
 ### 🛠️ Fixes and other changes
 
+- **The diagnostic script for issue reports is now `scripts/diagnose_hrds.py`.** Run it from there when you [report a problem](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/troubleshooting.md#reporting-issues).
 - **You can now see where a dehumidify request comes from.** [*Dehumidify request active*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#dehumidify-request-active) has a new attribute `sources`: Modbus, the `DEU` contact, an integration request, or the unit's own display or room probe ([#99](https://github.com/mikopp/homeassistant-innova-hrds/issues/99), [using it](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/using.md#where-a-dehumidify-request-comes-from)).
 
 ### 📚 Documentation
@@ -23,7 +28,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ### 🧪 Tests and CI
 
-- **The checks on every pull request now compare each place that names a Modbus register with the register reference:** address, code, access, scale, range, values, installer names and sections, and every link. The integration and the diagnostic script now share one register table (`registers.py`), and entity names are only in the translations.
+- **The checks on every pull request now compare each place that names a Modbus register with the register reference:** address, code, access, scale, range, values, installer names and sections, and every link. The integration, the diagnostic script and the backup program now share one register table (`registers.py`), and entity names are only in the translations.
 - The simulated unit resets the right alarm for each reset register.
 
 ---

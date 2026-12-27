@@ -6,13 +6,14 @@ It runs in a subprocess: the script replaces ``homeassistant`` in
 
 from __future__ import annotations
 
+import importlib.util
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
-from tests import register_doc
+from tests import register_doc, wiring_check
 
 
 def test_wiring_check():
@@ -23,6 +24,7 @@ def test_wiring_check():
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+REGISTERS_PY = wiring_check.COMP / "registers.py"
 PAGE = register_doc.REGISTER_DOC.read_text(encoding="utf-8")
 
 
@@ -53,3 +55,33 @@ def test_register_ranges_are_not_read_as_pairs():
     rows = register_doc.parse_registers(PAGE)
     text = "PF27/PF28 (1852/1853), PF09 to PF10, `PH02` (1778), HA00 (reg 1803)"
     assert register_doc.citation_problems(text, rows, is_page=False) == []
+
+
+def shared_registers():
+    spec = importlib.util.spec_from_file_location("shared", REGISTERS_PY)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize(
+    ("name", "change", "problem"),
+    [
+        ("PH02_Enable_OnOffByBMS", {"address": 1779}, "address is 1779"),
+        ("SEtC_SummerSetpoint", {"factor": 0.01}, "factor is 0.01"),
+        ("AI_Twater", {"access": "rw"}, "access is rw"),
+        ("AI_Twater", {"signed": False}, "signed is False"),
+        ("PU11_Evaporation_Setpoint", {"high": 12}, "high is 12"),
+        ("PU02_EnableWinterDehum", {"name": "PU03_Other"}, "name is PU03_Other"),
+    ],
+)
+def test_a_register_that_differs_from_the_page_is_found(name, change, problem):
+    rows = register_doc.parse_registers(PAGE)
+    source = REGISTERS_PY.read_text(encoding="utf-8")
+    module = shared_registers()
+    assert wiring_check.register_table_problems(source, module, rows) == []
+    module.REGISTERS = tuple(
+        row._replace(**change) if row.name == name else row for row in module.REGISTERS
+    )
+    problems = wiring_check.register_table_problems(source, module, rows)
+    assert any(problem in found for found in problems), problems

@@ -21,8 +21,11 @@ _HEADING = re.compile(r"^(#{2,3}) (\d+(?:\.\d+)?)\.? (.+?)\s*$")
 _ANCHOR = re.compile(r'<a id="([^"]+)"></a>')
 _NUMBER = r"(-?\d+(?:\.\d+)?)(?![\d.])"
 _RANGE = re.compile(rf"^{_NUMBER}\s*[…–-]\s*{_NUMBER}(?:\s+([^\s(]+))?")
-_VALUE = re.compile(r"`(\d+)(?:=([^`]*))?`")
-_VALUE_TABLE = re.compile(r"^\| \[(\w+)\]\(#\w+\) value \|")
+_REF_RANGE = re.compile(r"^\[\w+\]\(#(\w+)\)…\[\w+\]\(#(\w+)\)")
+_TIME_RANGE = "0:00:00–23:59:59"
+CODED = re.compile(r"(\d+)=([^`,]+)")  # `0=Off`, `0=Off,1=On`
+QUOTED = re.compile(r"(?:`(\d+)`/)?`(\d+)`\s*=\s*([^,;.`)*]+)(?=[,;.)])")  # `0`=unused
+LISTED = re.compile(r"\((\d+ [^()=]+)\)")  # (0 none, 1 light)
 
 
 @dataclass
@@ -40,6 +43,8 @@ class Register:
     range: str
     meaning: str
     values: dict[int, str] = field(default_factory=dict)
+    closed: bool = False  # ``values`` lists every allowed value
+    limits: tuple[float, float, str | None] | None = None  # (min, max, unit)
 
     @property
     def code(self) -> str | None:
@@ -51,14 +56,6 @@ class Register:
         """The scale as a number, None if the row does not state one."""
         match = re.search(r"×([\d.]+)", self.scale)
         return float(match.group(1)) if match else None
-
-    @property
-    def limits(self) -> tuple[float, float, str | None] | None:
-        """(min, max, unit) if the range is numeric."""
-        match = _RANGE.match(self.range.replace("−", "-"))
-        if not match:
-            return None
-        return float(match.group(1)), float(match.group(2)), match.group(3)
 
     @property
     def unit(self) -> str | None:
@@ -82,45 +79,92 @@ def plain(text: str) -> str:
     return text.replace("`", "").replace("**", "")
 
 
+def _enum(text: str) -> dict[int, str]:
+    """Enum values named in a piece of text, in any of the page's notations."""
+    found: dict[int, str] = {}
+    for span in re.findall(r"`([^`]+)`", text):
+        found.update((int(n), name.strip()) for n, name in CODED.findall(span))
+    for also, number, name in QUOTED.findall(text):
+        found.update((int(n), name.strip()) for n in (also, number) if n)
+    for group in LISTED.findall(text):
+        pairs = [re.fullmatch(r"(\d+) (.+)", part) for part in group.split(", ")]
+        if len(pairs) > 1 and all(pairs):
+            found.update((int(p[1]), p[2]) for p in pairs)
+    return found
+
+
+def _enums_elsewhere(text: str) -> dict[str, dict[int, str]]:
+    """Enum values the page gives outside the row, by anchor (``f_p``: the modes)."""
+    found: dict[str, dict[int, str]] = {}
+    # §1: | Baud rate | `9600` | `0x06EE` ([1774](#reg-1774)) — `0=1200,…` |
+    for anchor, rest in re.findall(r"^\|.*\(#(reg-\d+)\)\) — (.*)\|$", text, re.M):
+        found[anchor] = _enum(rest)
+    # §8.2: a table headed | [HA00](#ha00) value | Meaning | …
+    for anchor, table in re.findall(
+        r"^\| \[\w+\]\(#(\w+)\) value \|.*\n\|[-|]+\n((?:\|.*\n)+)", text, re.M
+    ):
+        rows = re.findall(r"^\| `(\d+)` \| ([^|*]+)", table, re.M)
+        found[anchor] = {int(n): name.strip() for n, name in rows}
+    if modes := re.search(r"A mode register holds\s(.*?);", text, re.S):
+        found["f_p"] = _enum(modes[1])
+    return found
+
+
+def _limits(text: str) -> tuple[float, float, str | None] | None:
+    if text == _TIME_RANGE:  # in seconds
+        return 0, 24 * 3600 - 1, None
+    match = _RANGE.match(text.replace("−", "-"))
+    return (float(match[1]), float(match[2]), match[3]) if match else None
+
+
 def parse_registers(text: str) -> list[Register]:
     """Every register row, in page order."""
+    elsewhere = _enums_elsewhere(text)
     rows: list[Register] = []
-    tables: dict[str, dict[int, str]] = {}
     section = title = ""
-    table = None
     for line in text.splitlines():
         if heading := _HEADING.match(line):
             section, title = heading.group(2), heading.group(3)
-        if value_table := _VALUE_TABLE.match(line):
-            table = tables.setdefault(value_table.group(1).lower(), {})
-        elif not line.startswith("|"):
-            table = None
-        elif table is not None and (value := re.match(r"\| `(\d+)` \| ([^|]+)", line)):
-            table[int(value.group(1))] = value.group(2).strip()
         if not line.startswith("| `0x"):
             continue
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         if len(cells) != 7:
             raise ValueError(f"register row with {len(cells)} cells: {line[:80]}")
-        name = _ANCHOR.sub("", cells[2])
+        name = _ANCHOR.sub("", cells[2]).replace("`", "")
+        anchors = _ANCHOR.findall(cells[2])
+        # The table around a row wins: it is complete where the row is not.
+        values = {} if name.startswith("Packed") else _enum(f"{cells[5]} {cells[6]}")
+        for anchor in anchors:
+            values = elsewhere.get(anchor, values)
+        if re.fullmatch(r"F\d_\w+_p\d", name):
+            values = elsewhere.get("f_p", values)
+        # Some rows name only the values that matter ("`0`=unused, `45`=room
+        # probe"): complete is a run from 0, or a row that says "Only".
+        run = len(values) > 1 and set(values) == set(range(max(values) + 1))
         rows.append(
             Register(
                 address=int(cells[1]),
                 hex_address=int(cells[0].strip("`"), 16),
                 section=section,
                 title=title,
-                name=name.replace("`", ""),
-                anchors=_ANCHOR.findall(cells[2]),
+                name=name,
+                anchors=anchors,
                 access=cells[3],
                 scale=cells[4],
                 range=cells[5],
                 meaning=cells[6],
-                values={int(n): v for n, v in _VALUE.findall(cells[5] + cells[6])},
+                values=values,
+                closed=run or bool(values and "Only " in cells[6]),
+                limits=_limits(cells[5]),
             )
         )
+    # A range between two other settings: their own outer limits.
+    by_code = {row.code: row for row in rows if row.code}
     for row in rows:
-        if row.code in tables:
-            row.values = tables[row.code]
+        if ref := _REF_RANGE.match(row.range):
+            low, high = by_code[ref[1]].limits, by_code[ref[2]].limits
+            if low and high:
+                row.limits = (low[0], high[1], low[2])
     return rows
 
 

@@ -9,9 +9,11 @@ decoding, guards and writes all run for real; only the device is fake.
 | **In-process** (default) | `ha/` | The real Home Assistant core inside pytest (`pytest-homeassistant`) | about 1 min, measures coverage |
 | **Real HA** | `e2e/` | The official Home Assistant container, driven over REST/websocket | about 2.5 min, needs Docker |
 | Device model | `sim/test_device.py` | The simulator on its own | seconds |
-| Consistency | `wiring_check.py` | Everything that names a register against `MODBUS_REGISTERS.md` (ADR-0040), translations, platforms; no HA installed | seconds |
+| Consistency | `wiring_check.py` | Everything that names a register against `MODBUS_REGISTERS.md` (ADR-0040), parameter files, translations, platforms; no HA installed | seconds |
 | Release script | `test_release_script.py` | `scripts/release.py` on temporary files (ADR-0031, ADR-0032) | seconds |
 | Plan check | `test_plans_check.py` | `plans_check.py` on temporary files (ADR-0038) | seconds |
+| Registers and `.map` files | `test_hrds_registers.py` | `scripts/hrds_registers.py`: key mapping on the shared registers, parameter files (ADR-0039) | seconds |
+| Parameter backup and restore | `test_hrds_parameters.py` | `scripts/hrds_parameters.py` with its real client against the simulator (ADR-0039) | seconds |
 
 ## Where does my new test go?
 
@@ -52,10 +54,10 @@ them), interplay with other integrations (recorder, automations), RTU/serial
 gateways, and real hardware. The device model's rules come from
 `doc/references/UNIT_BEHAVIOUR.md`, `doc/references/MODBUS_REGISTERS.md` and one real
 dump, not from hardware: run
-`tests/diagnose_hrds.py` (read-only) against a unit to check the model.
+`scripts/diagnose_hrds.py` (read-only) against a unit to check the model.
 
 ## Bring-up diagnostic (`diagnose_hrds.py`)
-`python3 tests/diagnose_hrds.py <host> [--port N] [--unit N] [--json FILE]`
+`python3 scripts/diagnose_hrds.py <host> [--port N] [--unit N] [--json FILE]`
 reads a real unit (FC 03/04/43 only, it never writes) before the integration
 is installed: identification, connected probes, settings to review, and what
 the integration would write on first connect. It shares `registers.py`
@@ -69,7 +71,7 @@ simulator seed (`devices/README.md`).
 pip install -r requirements_test.txt
 pip install -r requirements_test.txt \
   -c "$(python -c "import homeassistant; print(homeassistant.__path__[0])")/package_constraints.txt"
-pytest tests/sim tests/ha tests/test_wiring.py tests/test_release_script.py tests/test_plans_check.py
+pytest tests/sim tests/ha tests/test_wiring.py tests/test_release_script.py tests/test_plans_check.py tests/test_hrds_registers.py tests/test_hrds_parameters.py
 
 # real HA (needs Docker; logs in tests/e2e/.artifacts/)
 pip install -r tests/e2e/requirements.txt
@@ -135,8 +137,8 @@ from the image's modbus manifest and installs that. A bare `pytest` skips
   then review the diff.
 
 ## CI
-`tests.yaml` runs `sim`, `ha`, `test_wiring`, `test_release_script` and
-`test_plans_check` (coverage gate 90 %);
+`tests.yaml` runs `sim`, `ha`, `test_wiring`, `test_release_script`,
+`test_plans_check`, `test_hrds_registers` and `test_hrds_parameters` (coverage gate 90 %);
 `e2e.yaml` runs `e2e` (nightly also against the HA `beta` image, allowed to
 fail); `release.yaml` runs both on the tagged commit before packaging. On a
 pull request both skip their test steps (and pass) unless a changed file

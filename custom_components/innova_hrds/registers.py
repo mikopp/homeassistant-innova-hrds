@@ -1,7 +1,7 @@
 """Every Modbus register of the HRDS+, shared by all Python code (ADR-0040).
 
-The integration (``const.py``) and the service scripts (``tests/diagnose_hrds.py``)
-take address, access, scale and range from here; what the integration makes of a
+The integration (``const.py``) and the service scripts (``scripts/``) take address,
+access, scale, range and the names of raw values from here; what the integration makes of a
 register (entity, options, tighter limits) is in ``const.py`` and
 ``installer_params.py``. Plain Python without Home Assistant, so a script can use
 it on its own.
@@ -35,9 +35,48 @@ class Register(NamedTuple):
         return self.access == "rw"
 
     @property
+    def base_name(self) -> str:
+        """The name without the word of a 32-bit value."""
+        return self.name.removesuffix(" (Low)").removesuffix(" (High)")
+
+    @property
+    def high_word(self) -> bool:
+        """Second word of a 32-bit value; the register before has the rest."""
+        return self.name.endswith(" (High)")
+
+    @property
+    def words(self) -> int:
+        """Registers the value takes: 2 for the low word of a 32-bit value."""
+        return 2 if self.name.endswith(" (Low)") else 1
+
+    @property
+    def time(self) -> bool:
+        """A time of day in seconds."""
+        return self.high == 24 * 3600 - 1
+
+    @property
+    def raw_limits(self) -> tuple[int, int] | None:
+        """The range as the register holds it."""
+        if self.low is None or self.high is None:
+            return None
+        return round(self.low / self.factor), round(self.high / self.factor)
+
+    @property
+    def values(self) -> dict[int, str]:
+        """The meaning of the raw values of an enum, empty for a number."""
+        if _BAND.fullmatch(self.name):
+            return BAND_VALUES
+        return VALUES.get(self.code or self.name, {})
+
+    @property
+    def closed(self) -> bool:
+        """``values`` lists every value the register may hold."""
+        return bool(self.values) and self.code not in INCOMPLETE_VALUES
+
+    @property
     def code(self) -> str | None:
         """The parameter code (``PF28``), if the register has one."""
-        if self.name.endswith("(High)"):  # high word: the low word has the code
+        if self.high_word:  # high word: the low word has the code
             return None
         match = _CODE.match(self.name) or _CODE_IN_BRACKETS.search(self.name)
         return match.group(1) if match else None
@@ -45,6 +84,8 @@ class Register(NamedTuple):
 
 _CODE = re.compile(r"(P[A-Z]\d\d|P[br]\d\d|H[A-D]\d\d|HCF\d|PSd[\dM])")
 _CODE_IN_BRACKETS = re.compile(r"\((H[A-D]\d\d)\)$")
+
+_BAND = re.compile(r"F\d_\w+_p\d")
 
 # fmt: off
 REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
@@ -59,7 +100,7 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     (1140, "Status_Dehum_byBMS", "rw", 1, False, None, None, None),
     # --- §5.2 Setpoints ---
     (1584, "SEtC_SummerSetpoint", "rw", 0.1, True, 15, 158, "°C"),
-    (1585, "SEtH_WinterSetpoint", "rw", 0.1, True, None, None, "°C"),
+    (1585, "SEtH_WinterSetpoint", "rw", 0.1, True, -15, 70, "°C"),
     (1586, "PU01_Humidity_Setpoint", "rw", 1, False, 0, 100, "%"),
     (1111, "Actual_Setpoint", "r", 0.1, True, None, None, "°C"),
     (1587, "SCC_Comfort_SetpointCold", "rw", 0.1, True, -15, 158, "°C"),
@@ -160,88 +201,88 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     (1497, "Holiday_Days", "rw", 1, False, 0, 255, None),
     (1498, "Holiday_Hours", "rw", 1, False, 0, 23, None),
     (1499, "F1_Monday_p1", "rw", 1, False, 0, 4, None),
-    (1500, "F1_Monday_h1 (Low)", "rw", 1, False, None, None, None),
+    (1500, "F1_Monday_h1 (Low)", "rw", 1, False, 0, 86399, None),
     (1501, "F1_Monday_h1 (High)", "rw", 1, False, None, None, None),
     (1502, "F2_Monday_p2", "rw", 1, False, 0, 4, None),
-    (1503, "F2_Monday_h2 (Low)", "rw", 1, False, None, None, None),
+    (1503, "F2_Monday_h2 (Low)", "rw", 1, False, 0, 86399, None),
     (1504, "F2_Monday_h2 (High)", "rw", 1, False, None, None, None),
     (1505, "F3_Monday_p3", "rw", 1, False, 0, 4, None),
-    (1506, "F3_Monday_h3 (Low)", "rw", 1, False, None, None, None),
+    (1506, "F3_Monday_h3 (Low)", "rw", 1, False, 0, 86399, None),
     (1507, "F3_Monday_h3 (High)", "rw", 1, False, None, None, None),
     (1508, "F4_Monday_p4", "rw", 1, False, 0, 4, None),
-    (1509, "F4_Monday_h4 (Low)", "rw", 1, False, None, None, None),
+    (1509, "F4_Monday_h4 (Low)", "rw", 1, False, 0, 86399, None),
     (1510, "F4_Monday_h4 (High)", "rw", 1, False, None, None, None),
     (1511, "F1_Tuesday_p1", "rw", 1, False, 0, 4, None),
-    (1512, "F1_Tuesday_h1 (Low)", "rw", 1, False, None, None, None),
+    (1512, "F1_Tuesday_h1 (Low)", "rw", 1, False, 0, 86399, None),
     (1513, "F1_Tuesday_h1 (High)", "rw", 1, False, None, None, None),
     (1514, "F2_Tuesday_p2", "rw", 1, False, 0, 4, None),
-    (1515, "F2_Tuesday_h2 (Low)", "rw", 1, False, None, None, None),
+    (1515, "F2_Tuesday_h2 (Low)", "rw", 1, False, 0, 86399, None),
     (1516, "F2_Tuesday_h2 (High)", "rw", 1, False, None, None, None),
     (1517, "F3_Tuesday_p3", "rw", 1, False, 0, 4, None),
-    (1518, "F3_Tuesday_h3 (Low)", "rw", 1, False, None, None, None),
+    (1518, "F3_Tuesday_h3 (Low)", "rw", 1, False, 0, 86399, None),
     (1519, "F3_Tuesday_h3 (High)", "rw", 1, False, None, None, None),
     (1520, "F4_Tuesday_p4", "rw", 1, False, 0, 4, None),
-    (1521, "F4_Tuesday_h4 (Low)", "rw", 1, False, None, None, None),
+    (1521, "F4_Tuesday_h4 (Low)", "rw", 1, False, 0, 86399, None),
     (1522, "F4_Tuesday_h4 (High)", "rw", 1, False, None, None, None),
     (1523, "F1_Wednesday_p1", "rw", 1, False, 0, 4, None),
-    (1524, "F1_Wednesday_h1 (Low)", "rw", 1, False, None, None, None),
+    (1524, "F1_Wednesday_h1 (Low)", "rw", 1, False, 0, 86399, None),
     (1525, "F1_Wednesday_h1 (High)", "rw", 1, False, None, None, None),
     (1526, "F2_Wednesday_p2", "rw", 1, False, 0, 4, None),
-    (1527, "F2_Wednesday_h2 (Low)", "rw", 1, False, None, None, None),
+    (1527, "F2_Wednesday_h2 (Low)", "rw", 1, False, 0, 86399, None),
     (1528, "F2_Wednesday_h2 (High)", "rw", 1, False, None, None, None),
     (1529, "F3_Wednesday_p3", "rw", 1, False, 0, 4, None),
-    (1530, "F3_Wednesday_h3 (Low)", "rw", 1, False, None, None, None),
+    (1530, "F3_Wednesday_h3 (Low)", "rw", 1, False, 0, 86399, None),
     (1531, "F3_Wednesday_h3 (High)", "rw", 1, False, None, None, None),
     (1532, "F4_Wednesday_p4", "rw", 1, False, 0, 4, None),
-    (1533, "F4_Wednesday_h4 (Low)", "rw", 1, False, None, None, None),
+    (1533, "F4_Wednesday_h4 (Low)", "rw", 1, False, 0, 86399, None),
     (1534, "F4_Wednesday_h4 (High)", "rw", 1, False, None, None, None),
     (1535, "F1_Thursday_p1", "rw", 1, False, 0, 4, None),
-    (1536, "F1_Thursday_h1 (Low)", "rw", 1, False, None, None, None),
+    (1536, "F1_Thursday_h1 (Low)", "rw", 1, False, 0, 86399, None),
     (1537, "F1_Thursday_h1 (High)", "rw", 1, False, None, None, None),
     (1538, "F2_Thursday_p2", "rw", 1, False, 0, 4, None),
-    (1539, "F2_Thursday_h2 (Low)", "rw", 1, False, None, None, None),
+    (1539, "F2_Thursday_h2 (Low)", "rw", 1, False, 0, 86399, None),
     (1540, "F2_Thursday_h2 (High)", "rw", 1, False, None, None, None),
     (1541, "F3_Thursday_p3", "rw", 1, False, 0, 4, None),
-    (1542, "F3_Thursday_h3 (Low)", "rw", 1, False, None, None, None),
+    (1542, "F3_Thursday_h3 (Low)", "rw", 1, False, 0, 86399, None),
     (1543, "F3_Thursday_h3 (High)", "rw", 1, False, None, None, None),
     (1544, "F4_Thursday_p4", "rw", 1, False, 0, 4, None),
-    (1545, "F4_Thursday_h4 (Low)", "rw", 1, False, None, None, None),
+    (1545, "F4_Thursday_h4 (Low)", "rw", 1, False, 0, 86399, None),
     (1546, "F4_Thursday_h4 (High)", "rw", 1, False, None, None, None),
     (1547, "F1_Friday_p1", "rw", 1, False, 0, 4, None),
-    (1548, "F1_Friday_h1 (Low)", "rw", 1, False, None, None, None),
+    (1548, "F1_Friday_h1 (Low)", "rw", 1, False, 0, 86399, None),
     (1549, "F1_Friday_h1 (High)", "rw", 1, False, None, None, None),
     (1550, "F2_Friday_p2", "rw", 1, False, 0, 4, None),
-    (1551, "F2_Friday_h2 (Low)", "rw", 1, False, None, None, None),
+    (1551, "F2_Friday_h2 (Low)", "rw", 1, False, 0, 86399, None),
     (1552, "F2_Friday_h2 (High)", "rw", 1, False, None, None, None),
     (1553, "F3_Friday_p3", "rw", 1, False, 0, 4, None),
-    (1554, "F3_Friday_h3 (Low)", "rw", 1, False, None, None, None),
+    (1554, "F3_Friday_h3 (Low)", "rw", 1, False, 0, 86399, None),
     (1555, "F3_Friday_h3 (High)", "rw", 1, False, None, None, None),
     (1556, "F4_Friday_p4", "rw", 1, False, 0, 4, None),
-    (1557, "F4_Friday_h4 (Low)", "rw", 1, False, None, None, None),
+    (1557, "F4_Friday_h4 (Low)", "rw", 1, False, 0, 86399, None),
     (1558, "F4_Friday_h4 (High)", "rw", 1, False, None, None, None),
     (1559, "F1_Saturday_p1", "rw", 1, False, 0, 4, None),
-    (1560, "F1_Saturday_h1 (Low)", "rw", 1, False, None, None, None),
+    (1560, "F1_Saturday_h1 (Low)", "rw", 1, False, 0, 86399, None),
     (1561, "F1_Saturday_h1 (High)", "rw", 1, False, None, None, None),
     (1562, "F2_Saturday_p2", "rw", 1, False, 0, 4, None),
-    (1563, "F2_Saturday_h2 (Low)", "rw", 1, False, None, None, None),
+    (1563, "F2_Saturday_h2 (Low)", "rw", 1, False, 0, 86399, None),
     (1564, "F2_Saturday_h2 (High)", "rw", 1, False, None, None, None),
     (1565, "F3_Saturday_p3", "rw", 1, False, 0, 4, None),
-    (1566, "F3_Saturday_h3 (Low)", "rw", 1, False, None, None, None),
+    (1566, "F3_Saturday_h3 (Low)", "rw", 1, False, 0, 86399, None),
     (1567, "F3_Saturday_h3 (High)", "rw", 1, False, None, None, None),
     (1568, "F4_Saturday_p4", "rw", 1, False, 0, 4, None),
-    (1569, "F4_Saturday_h4 (Low)", "rw", 1, False, None, None, None),
+    (1569, "F4_Saturday_h4 (Low)", "rw", 1, False, 0, 86399, None),
     (1570, "F4_Saturday_h4 (High)", "rw", 1, False, None, None, None),
     (1571, "F1_Sunday_p1", "rw", 1, False, 0, 4, None),
-    (1572, "F1_Sunday_h1 (Low)", "rw", 1, False, None, None, None),
+    (1572, "F1_Sunday_h1 (Low)", "rw", 1, False, 0, 86399, None),
     (1573, "F1_Sunday_h1 (High)", "rw", 1, False, None, None, None),
     (1574, "F2_Sunday_p2", "rw", 1, False, 0, 4, None),
-    (1575, "F2_Sunday_h2 (Low)", "rw", 1, False, None, None, None),
+    (1575, "F2_Sunday_h2 (Low)", "rw", 1, False, 0, 86399, None),
     (1576, "F2_Sunday_h2 (High)", "rw", 1, False, None, None, None),
     (1577, "F3_Sunday_p3", "rw", 1, False, 0, 4, None),
-    (1578, "F3_Sunday_h3 (Low)", "rw", 1, False, None, None, None),
+    (1578, "F3_Sunday_h3 (Low)", "rw", 1, False, 0, 86399, None),
     (1579, "F3_Sunday_h3 (High)", "rw", 1, False, None, None, None),
     (1580, "F4_Sunday_p4", "rw", 1, False, 0, 4, None),
-    (1581, "F4_Sunday_h4 (Low)", "rw", 1, False, None, None, None),
+    (1581, "F4_Sunday_h4 (Low)", "rw", 1, False, 0, 86399, None),
     (1582, "F4_Sunday_h4 (High)", "rw", 1, False, None, None, None),
     # --- §5.8 Display, language and user password ---
     (1598, "BKM_EvjBacklightMode", "rw", 1, False, 0, 3, None),
@@ -571,6 +612,69 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     (1848, "HD11", "rw", 1, False, 0, 30, None),
 ])
 # fmt: on
+
+# Meaning of raw values, by parameter code or register name (the entities' own
+# slugs are in const.py).
+# fmt: off
+VALUES: dict[str, dict[int, str]] = {
+    "sm_UnitStatus": {0: "OFF by display", 1: "OFF by DI", 2: "OFF by BMS", 3: "OFF by scheduler", 4: "OFF by RTC", 5: "ON"},
+    "Status_OnOff_byBMS": {0: "Off", 1: "On"},
+    "Mode_OperatingMode": {0: "Summer", 1: "Winter", 2: "Auto"},
+    "ModeStatus": {0: "Summer manual", 1: "Winter manual", 2: "Summer auto", 3: "Winter auto", 4: "Summer DI", 5: "Winter DI"},
+    "DehumRequest": {0: "No", 1: "Yes"},
+    "Status_Integ_byBMS": {0: "No", 1: "Yes"},
+    "Status_Dehum_byBMS": {0: "No", 1: "Yes"},
+    "SupplyFan_Status": {0: "Disable", 1: "OFF", 2: "Wait ON", 3: "ON", 4: "Wait OFF", 5: "Alarm"},
+    "ReturnFan_Status": {0: "Disable", 1: "OFF", 2: "Wait ON", 3: "ON", 4: "Wait OFF", 5: "Alarm"},
+    "CmpStatus": {0: "Disable", 1: "Alarm", 2: "Manual", 3: "Wait ON", 4: "ON", 5: "Wait OFF", 6: "OFF"},
+    "DefrostStatus": {0: "OFF", 1: "ON", 2: "Dripping"},
+    "outDO_RecircDamper": {0: "OFF", 1: "ON", 2: "Disable"},
+    "ExtDamper_Status": {0: "Disable", 1: "OFF", 2: "Wait OFF", 3: "ON"},
+    "outDO_WaterCond": {0: "OFF", 1: "ON", 2: "Disable"},
+    "outDO_AirCond": {0: "OFF", 1: "ON", 2: "Disable"},
+    "outDO_WaterFlow": {0: "OFF", 1: "ON", 2: "Disable"},
+    "Status_HeatExchanger": {0: "Disable", 1: "OFF", 2: "OFF defrost", 3: "OFF free-cooling/free-heating", 4: "ON"},
+    "ActualBand_TB": {0: "Disable", 1: "OFF", 2: "Comfort", 3: "Economy", 4: "Night", 5: "Holiday", 6: "Economy DI"},
+    "LNG_Language": {0: "English", 1: "Italiano", 2: "Spanish"},
+    "PC05": {0: "manual", 1: "manual+auto", 2: "auto"},
+    "PC06": {0: "water", 1: "room"},
+    "PC11": {0: "Display", 1: "DI/Digital-IN"},
+    "PF31": {0: "temperature", 1: "max of manual/remote", 2: "max of all"},
+    "PU02": {0: "No", 1: "With water", 2: "Without water"},
+    "PA03": {0: "none", 1: "light", 2: "serious"},
+    "PA54": {0: "none", 1: "light", 2: "serious"},
+    "PA57": {0: "display", 1: "blocking"},
+    "PA59": {0: "always", 1: "summer only"},
+    "PH02": {0: "Disabled", 1: "Enabled"},
+    "PH03": {0: "No", 1: "Yes"},
+    "PH04": {0: "off", 1: "on"},
+    "PH05": {0: "°C", 1: "°F"},
+    "PH06": {0: "bar", 1: "psi"},
+    "PH12": {0: "1200", 1: "2400", 2: "4800", 3: "9600", 4: "19200", 5: "28800", 6: "38400", 7: "57600"},
+    "PH13": {0: "None", 1: "Odd", 2: "Even"},
+    "PH14": {0: "1 stop bit", 1: "2 stop bits"},
+    "PH31": {1: "on", 2: "timed"},
+    "PG01": {0: "supply fan only", 1: "supply fan + exhaust fan"},
+    "PG03": {0: "No", 1: "Yes"},
+    "HA00": {0: "None / external probes", 1: "CNU display (Evj), T only", 2: "CNU display (Evj), T + H", 3: "EPJ display, T only", 4: "EPJ display, T + H", 5: "CNU2 display (Epj Graph), T only", 6: "CNU2 display (Epj Graph), T + H"},
+    "HA02": {0: "unused", 45: "room temperature probe"},
+    "HA03": {0: "unused", 53: "room humidity probe", 54: "room humidity probe"},
+    "HB03": {0: "unused", 1: "normally closed", 2: "normally open"},
+    "HB04": {4: "Summer (DI4 N/O)", 3: "Winter (DI4 N/C)"},
+    "HC04": {1: "0-10 V supply fan"},
+    "HD01": {10: "recirculation damper NO", 9: "NC"},
+}
+# fmt: on
+# Mode of a period of the time programs: F1_Monday_p1 and so on.
+BAND_VALUES: dict[int, str] = {
+    0: "Disable",
+    1: "OFF",
+    2: "Comfort",
+    3: "Economy",
+    4: "Night",
+}
+# The manual names only some of the values of these.
+INCOMPLETE_VALUES = frozenset(["PH31", "HA02", "HA03", "HC04", "HD01"])
 
 _BY_NAME = {row.name: row for row in REGISTERS}
 _BY_NAME |= {row.code: row for row in REGISTERS if row.code}

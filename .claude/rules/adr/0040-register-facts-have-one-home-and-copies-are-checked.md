@@ -11,7 +11,7 @@ paths:
   - "tests/register_doc.py"
   - "tests/wiring_check.py"
   - "tests/sim/registers.py"
-  - "tests/diagnose_hrds.py"
+  - "scripts/{diagnose_hrds,hrds_parameters,hrds_registers}.py"
 ---
 
 # ADR-0040: Register facts have one home, and every copy that remains is checked
@@ -23,9 +23,10 @@ paths:
   `translations/*.json` MUST be the only home of entity names (no `NAME` in
   `ENTITIES_DICT`, no name in an `INSTALLER_PARAMS` row or comment).
 - `custom_components/innova_hrds/registers.py` MUST be the only Python table of
-  registers (address, name, access, scale, sign, range, unit), complete and in
+  registers (address, name, access, scale, sign, range, unit, names of raw
+  values), complete and in
   the page's order. The integration and the service scripts
-  (`tests/diagnose_hrds.py`, later ones) MUST take registers from it by code
+  (`scripts/diagnose_hrds.py`, `scripts/hrds_parameters.py`, later ones) MUST take registers from it by code
   or name and MUST NOT repeat an address. It MUST stay free of Home Assistant
   and pymodbus imports. Being in it does not make a register an entity.
 - Programs MUST NOT read `MODBUS_REGISTERS.md` for their registers; only
@@ -47,10 +48,8 @@ paths:
 ## Context
 
 Installer names existed four times and other names twice; 13 fallback names
-in `const.py` had drifted from what Home Assistant shows, scales and ranges
-were missing on the page, and the simulator reset the wrong alarms
-(779 to 794 do not follow the alarm numbers). Only "is the address
-documented" was checked.
+in `const.py` had drifted, scales and ranges were missing on the page, and the
+simulator reset the wrong alarms. Only "is the address documented" was checked.
 
 ## Considered options
 
@@ -58,13 +57,13 @@ documented" was checked.
   programs then depend on the layout of a document. Rejected by the owner.
 - The simulator using `registers.py`: a wrong address would be wrong on both
   sides of every test.
+- The shared table outside the integration (`scripts/`): HACS installs only the
+  integration folder.
 - Generating `const.py` or the page from the other: the page carries prose and
   sources, the code carries entity choices; a check is smaller.
 - One child device per section, the only way to show the sections in Home
   Assistant (its device page has fixed panels): the owner chose one flat
   device; the codes in the names already sort by group.
-- Comparing every entity description with the page: outside the installer menu
-  the entity reference explains an entity to a user, the page a register.
 
 ## Consequences
 
@@ -80,7 +79,7 @@ documented" was checked.
 ```sh
 ! grep -n '"NAME' custom_components/innova_hrds/const.py
 ! grep -nE '"(REG|FAKTOR)": [0-9]' custom_components/innova_hrds/const.py
-! grep -rln 'register_doc' custom_components tests/sim tests/diagnose_hrds.py --include='*.py'
+! grep -rnE 'register_doc|open.*MODBUS_REGISTERS|read_registers\(' custom_components/innova_hrds/registers.py tests/sim scripts --include='*.py'
 ! grep -nE '^(from|import) .*(homeassistant|pymodbus)' custom_components/innova_hrds/registers.py
 ```
 
