@@ -5,19 +5,43 @@
 
 **Deutsch** · [English](README.md)
 
-Steuern und überwachen Sie Ihr Entfeuchtungs- und Kühlmodul **hej.luft HRDS+
-30 / 50** mit Home Assistant. Alles läuft lokal über Modbus TCP, ganz ohne Cloud.
+Holen Sie Ihr Entfeuchtungs- und Kühlmodul **hej.luft HRDS+ 30 / 50** vollständig
+in Home Assistant: sehen, was es tut, es steuern und automatisieren. Alles läuft
+lokal über Modbus TCP, ganz ohne Cloud.
 
 <img src="doc/images/controls.png" width="420" alt="Steuerelemente des HRDS+ in Home Assistant: Klima, Entfeuchten, Integration, Saison und Ein/Aus">
 
-* **Eine Klima-Entität** zum Entfeuchten, Kühlen und Ausschalten.
-* **Live-Messwerte** für Wassertemperatur, Kompressor, Lüfter, Luftmenge und
-  Alarme.
-* **Eine Einrichtungsprüfung**, die verständlich sagt, was noch nicht passt.
-* **Sie entscheiden, was Home Assistant darf.** Nach der Installation beobachtet
-  es nur.
-
 Die Bildschirmfotos und die weiterführenden Seiten sind auf Englisch (EN).
+
+## Was Sie davon haben
+
+**Das ganze Gerät in Home Assistant.** Eine Klima-Entität zum Entfeuchten, Kühlen
+und Heizen, Live-Messwerte zu Temperaturen, Kompressor, Lüfter, Wasserkreis und
+Alarmen, dazu die Einstellungen des Geräts. Auf Wunsch sogar das Installateurmenü
+mit rund 240 Parametern. [Alle Entitäten](doc/entity-reference.md) (EN)
+
+**Volle Automatisierung.** Jeder Messwert kann eine Automation auslösen, und jedes
+Steuerelement lässt sich darin verwenden. Entfeuchten Sie, wenn Ihre eigenen
+Feuchtesensoren es melden, stimmen Sie das Gerät auf Lüftung, Wärmepumpe oder
+Solarstrom ab, oder lassen Sie sich bei einem Alarm benachrichtigen. Das geht auch,
+wenn das Gerät weder Display noch Raumfühler hat.
+[In Automationen verwenden](doc/using.md#in-automations) (EN)
+
+**Leitplanken, die das Gerät schützen.**
+
+* **Sie behalten die Kontrolle.** Nach der Installation beobachtet Home Assistant
+  nur. Sie schalten frei, was es steuern darf.
+* **Riskante Anforderungen werden abgelehnt**, mit Begründung: zum Beispiel Heizen
+  im Solekreis, wo das Gerät einfrieren kann. Ein optionaler
+  [Solewächter](doc/water-and-brine.md#brine-temperature-guard) (EN) verhindert den
+  Start, wenn die Sole zu kalt ist.
+* **Installateurwerte folgen den Empfehlungen des Herstellers.** Die Leistung des
+  Kompressors lässt sich nur in den Grenzen einstellen, die hej.luft empfiehlt.
+  Werte, die man nicht ändern soll, sind nur lesbar, und zerstörerische Funktionen
+  wie das Zurücksetzen auf Werkseinstellungen fehlen bewusst.
+  [Installateur-Gerät](doc/entity-reference.md#hrds-installer) (EN)
+* **Probleme werden erklärt.** Eine Einrichtungsprüfung und eine Prüfung des
+  Wasserkreises sagen, was nicht stimmt und was zu tun ist.
 
 ## Was Sie brauchen
 

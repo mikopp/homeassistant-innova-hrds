@@ -13,7 +13,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ### 📚 Documentation
 
-- **The README is now a short first-setup guide with screenshots.** The details moved to their own pages: [setup](doc/setup.md), [using it](doc/using.md), [water circuit and brine](doc/water-and-brine.md), [fan and airflow](doc/fan-and-airflow.md) and [troubleshooting](doc/troubleshooting.md). The German README covers the same steps.
+- **The README now starts with what the integration gives you, then a short setup guide with screenshots.** The details moved to their own pages: [setup](doc/setup.md), [using it](doc/using.md), [water circuit and brine](doc/water-and-brine.md), [fan and airflow](doc/fan-and-airflow.md) and [troubleshooting](doc/troubleshooting.md). The German README covers the same steps.
 - **Installing is described for Home Assistant's built-in Marketplace.** It replaces HACS since Home Assistant 2026.11.
 - **The encoding of the unit's clock is documented.** Registers 1101/1102 count seconds since 2000-01-01.
 

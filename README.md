@@ -5,16 +5,39 @@
 
 **English** · [Deutsch](README.de.md)
 
-Control and monitor your **hej.luft HRDS+ 30 / 50** dehumidification and cooling
-module from Home Assistant. Everything runs locally over Modbus TCP, without any
-cloud.
+Bring your **hej.luft HRDS+ 30 / 50** dehumidification and cooling module fully
+into Home Assistant: see everything it does, control it, and automate it. It runs
+locally over Modbus TCP, without any cloud.
 
 <img src="doc/images/controls.png" width="420" alt="Controls of the HRDS+ device in Home Assistant: climate, dehumidify request, integration request, season and unit on/off">
 
-* **One climate entity** to dry, cool or switch off the unit.
-* **Live readings** for water temperature, compressor, fan, airflow and alarms.
-* **A setup check** that tells you in plain words what is not right yet.
-* **You decide what Home Assistant may do.** After installing it only watches.
+## What it gives you
+
+**The whole unit in Home Assistant.** One climate entity to dry, cool and heat,
+live readings of temperatures, compressor, fan, water circuit and alarms, and the
+unit's settings. If you want, even the installer menu with about 240 parameters.
+[All entities](doc/entity-reference.md)
+
+**Full automation.** Every reading can trigger an automation, and every control
+can be used in one. Dry the air when your own humidity sensors say so, run the unit
+together with your ventilation, heat pump or solar power, or get a message when an
+alarm comes up. This works even if the unit has no display and no room probes.
+[Using it in automations](doc/using.md#in-automations)
+
+**Guard rails that protect the unit.**
+
+* **You stay in charge.** After installing, Home Assistant only watches. You turn
+  on what it may control.
+* **Risky requests are refused**, with the reason: for example heating on a brine
+  circuit, where the unit can freeze. An optional
+  [brine temperature guard](doc/water-and-brine.md#brine-temperature-guard) blocks
+  a start when the brine is too cold.
+* **Installer settings follow the vendor's advice.** The compressor's output can
+  only be set within the limits hej.luft recommends. Values that should not be
+  changed are read-only, and destructive functions such as the factory reset are
+  left out. [Installer device](doc/entity-reference.md#hrds-installer)
+* **Problems are explained.** A setup check and a water circuit check tell you what
+  is wrong and what to do.
 
 ## What you need
 

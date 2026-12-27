@@ -87,7 +87,7 @@ Each topic has one home; link to it instead of repeating it (ADR-0027).
 | hej.luft's intended parameter values and files (`doc/references/parameter-files/`) per firmware and size; loading them after a firmware update | [`doc/references/VENDOR_PARAMETERS.md`](doc/references/VENDOR_PARAMETERS.md) |
 | Every entity, by device, and why each device exists | [`doc/entity-reference.md`](doc/entity-reference.md) (ADR-0036) |
 | Adding or changing an entity | `.claude/rules/entities.md` (loads with `const.py`) |
-| First setup and overview for users | [`README.md`](README.md), kept short: only what a first setup needs, details go to the pages below; German version [`README.de.md`](README.de.md) (same sections, German entity names: change both together); screenshots in `doc/images/` |
+| Value of the integration, overview and first setup for users | [`README.md`](README.md), kept short: first what it gives the user (whole unit, automation, guard rails), then only what a first setup needs; details go to the pages below; German version [`README.de.md`](README.de.md) (same sections, German entity names: change both together); screenshots in `doc/images/` |
 | User guide: form fields, devices, checklist, enables and gate, probes | [`doc/setup.md`](doc/setup.md) |
 | User guide: modes, season, heating, targets, automations | [`doc/using.md`](doc/using.md) |
 | User guide: water circuit check, brine, brine guard | [`doc/water-and-brine.md`](doc/water-and-brine.md) |
