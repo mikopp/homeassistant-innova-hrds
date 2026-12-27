@@ -12,6 +12,9 @@ Back to the [README](../README.md).
 For the [*Water circuit check*](entity-reference.md#water-circuit-check), see
 [Water circuit and brine](water-and-brine.md#water-circuit-and-brine).
 
+To save the unit's parameters or load them after a firmware update, see
+[Parameter backup and restore](parameter-backup.md).
+
 ## Setup check needs attention
 
 Open [*Setup check*](entity-reference.md#setup-check) on the **HRDS+ setup** device: click the row, then

@@ -176,6 +176,7 @@ Diese Seiten sind auf Englisch.
 | Betriebsarten, Heizen und Sollwerte verstehen | [Using the integration](doc/using.md) |
 | wissen, was ein Feld oder Setup-Schalter tut | [Setup in detail](doc/setup.md) |
 | ein Problem lösen oder melden | [Troubleshooting](doc/troubleshooting.md) |
+| die Parameter des Geräts sichern und nach einem Firmware-Update wiederherstellen | [Parameter backup and restore](doc/parameter-backup.md) |
 | das Gerät mit Sole betreiben oder vor kaltem Wasser schützen | [Water circuit and brine](doc/water-and-brine.md) |
 | wissen, was sich am Lüfter ändern lässt, oder die Luftmenge ablesen | [Fan and airflow](doc/fan-and-airflow.md) |
 | eine Entität nachschlagen | [Entity reference](doc/entity-reference.md) |
