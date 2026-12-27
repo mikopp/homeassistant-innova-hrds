@@ -58,8 +58,9 @@ backup (`.json` or `.map`) or one of hej.luft's
 [parameter files](references/VENDOR_PARAMETERS.md#parameter-files); choose the
 one for your size, firmware and display there.
 
-**1. Dry run.** This writes nothing and prints what differs. In the table,
-*Unit* is the value the unit holds now and *File* the value in the file.
+**1. Dry run.** This writes nothing and prints what differs. It counts fewer
+registers than the backup has entries: the left-out and read-only ones are not
+written, and holiday type ([PH04](references/MODBUS_REGISTERS.md#ph04)) is in the file twice.
 
 ```
 python3 scripts/hrds_parameters.py <gateway-ip> restore before_update.json

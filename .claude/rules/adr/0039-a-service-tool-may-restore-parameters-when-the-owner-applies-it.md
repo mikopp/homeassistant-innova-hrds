@@ -60,9 +60,19 @@ changing the serial settings cuts the connection.
 
 ## Confirmation
 
-`tests/wiring_check.py` "parameter files resolve against the reference doc"
-(mapping, `COMMAND_KEYS`, `PASSWORD_KEYS`). The integration does not use the
-tool:
+- `tests/test_hrds_parameters.py::test_restore_is_a_dry_run_by_default`
+- `tests/test_hrds_parameters.py::test_no_yes_to_the_firmware_question_writes_nothing`
+- `tests/test_hrds_parameters.py::test_yes_option_answers_the_firmware_question`
+- `tests/test_hrds_parameters.py::test_wrong_device_stops_before_any_backup_or_write`
+- `tests/test_hrds_parameters.py::test_apply_writes_only_differing_registers_and_reads_them_back`
+- `tests/test_hrds_parameters.py::test_command_registers_are_never_read_or_written`
+- `tests/test_hrds_parameters.py::test_passwords_only_with_include_passwords_and_never_printed`
+- `tests/test_hrds_parameters.py::test_serial_settings_only_with_include_serial_and_last`
+- `tests/test_hrds_parameters.py::test_map_is_written_only_with_map`
+- `tests/wiring_check.py` "parameter files resolve against the reference doc"
+  (mapping, `COMMAND_KEYS`, `PASSWORD_KEYS`)
+
+The integration does not use the tool:
 
 ```sh
 ! grep -rnE "hrds_parameters|hrds_registers" --include="*.py" custom_components/

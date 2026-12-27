@@ -133,7 +133,7 @@ python3 tests/wiring_check.py   # registers, translations, platforms, groups; no
 python3 tests/adr_check.py      # ADR format, scopes, folders, indexes, topic map (--fix)
 python3 tests/plans_check.py    # plan files: Status, Close, sizes, named plans exist
 python3 scripts/release.py check   # CHANGELOG under Unreleased, versions agree
-pytest tests/sim tests/ha tests/test_wiring.py tests/test_release_script.py tests/test_plans_check.py tests/test_hrds_registers.py   # needs requirements_test.txt, Python 3.14
+pytest tests/sim tests/ha tests/test_wiring.py tests/test_release_script.py tests/test_plans_check.py tests/test_hrds_registers.py tests/test_hrds_parameters.py   # needs requirements_test.txt, Python 3.14
 ```
 
 Run `wiring_check.py` after any entity change, `adr_check.py` after any ADR

@@ -330,13 +330,16 @@ def parse_map(data: bytes) -> ParameterFile:
     if not start or not end:
         raise ParameterError("not a parameter file: no <ITEMS>")
     if junk := ITEM.sub("", body).strip():
-        raise ParameterError(f"not a parameter item: {junk[:60]!r}")
+        # Never the text itself, here and below: it may be a password (ADR-0039).
+        near = re.search(r'key="([^"]*)"', junk)
+        where = f" near {near[1]}" if near else ""
+        raise ParameterError(f"text that is no parameter item{where}")
     items = []
     for key, content in ITEM.findall(body):
         tags = dict(PART.findall(content))
         other = re.sub(r"</?(?:VTP|VALUE)>", "", PART.sub("", content)).strip()
         if other or not {"DESC", "USR"} <= set(tags):
-            raise ParameterError(f"{key}: unexpected item content {other[:60]!r}")
+            raise ParameterError(f"{key}: unexpected item content")
         items.append(Item(key, tags["DESC"], *(tags.get(t) for t in VALUE_TAGS)))
     keys = [item.key for item in items]
     if twice := sorted({k for k in keys if keys.count(k) > 1}):

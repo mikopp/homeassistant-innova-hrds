@@ -625,6 +625,8 @@ def check_settings(
                 f"{other.key} and {key} are both register {row.address}, "
                 "but their values differ"
             )
+        elif other.key == f"{key}_custom":  # show the plain key, not its alias
+            chosen[row.address] = Setting(key, row, raw)
     settings = list(chosen.values())
     writable = [s for s in settings if s.row.access != "R/O"]
     writable.sort(key=lambda s: cat.group(s.row) == "serial")  # stable
@@ -637,7 +639,7 @@ def check_settings(
 def print_differences(
     cat: Catalogue, changes: list[Setting], held: dict[int, int]
 ) -> None:
-    table = [("Parameter", "Register", "Unit", "File")]
+    table = [("Parameter", "Register", "On the unit", "In the file")]
     for s in changes:
         texts = (cat.text(s.row, held[s.row.address]), cat.text(s.row, s.raw))
         if cat.group(s.row) == "password":
@@ -826,10 +828,11 @@ def restore(args: argparse.Namespace, cat: Catalogue) -> int:
         changes = [s for s in settings if held[s.row.address] != s.raw]
         if not changes:
             print(
-                f"Nothing to write: all {len(settings)} parameters are as in the file."
+                f"Nothing to write: all {len(settings)} writable registers are as in "
+                "the file."
             )
             return OK
-        print(f"\n{len(changes)} of {len(settings)} parameters differ:")
+        print(f"\n{len(changes)} of {len(settings)} writable registers differ:")
         print_differences(cat, changes, held)
         print()
         if not args.apply:
