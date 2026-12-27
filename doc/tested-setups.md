@@ -45,8 +45,8 @@ The sellers named by the vendor:
 |-------|--------|--------|
 | [Vortice](https://www.vortice.it/it/vmc_recupero_calore/moduli-aggiuntivi-da-condotto/per-deumidificazione) | HRDS 30 DC, HRDS 30 R DC, HRDS 50 DC, HRDS 50 R DC | Not tested |
 | [VMC Group](https://www.vmcgroup.it/prodotti-deumidificatori/mdr-k) | MDR K (supply air only) and MDR K R (with recirculation), sizes 15-30 and 25-50, versions D and DC | Not tested |
-| Cappellotto S.r.l. | Not known (no product page found) | Not tested |
-| Geatherm | Not known (no product page found) | Not tested |
+| [Cappellotto S.r.l.](https://www.cappellottosrl.com/prodotti/trattamento-aria/sistemi-di-ventilazione-residenziale/air-fresh-i-s/) | Probably Air Fresh I-S 300 and 500: the airflow and functions match, no further data compared | Not tested |
+| [Geatherm](https://www.geatherm.it/vmc-deumidificazione/deumidificatore-vmc/) | GEA INDEU 55 and 90, S.I (supply air only) and S.I.R (with recirculation) | Not tested |
 
 The Vortice and VMC Group manuals ([`references/`](references/README.md))
 show the same unit: the same type code (size, `H`, `R`, `K` electronics,
@@ -59,6 +59,11 @@ as the HRDS+. How they differ from the hej.luft HRDS+:
   inverter settings (compressor speed and ramps, PE24 to PE33) do not apply.
 * Refrigerant R134a instead of R410A.
 * The older CNU display panel instead of the CNU2.
+
+Geatherm's [data sheet](https://www.geatherm.it/wp-content/uploads/GEA.InDEU-SI-SIR-catalogo-scheda-tecnica-24.pdf)
+gives the same airflow (300 / 500 m³/h with recirculation) and the same duct and outlet
+sizes as the HRDS, but an inverter compressor with R410A, like the HRDS+. That it is the
+same unit is concluded from this data, not confirmed by Geatherm.
 
 **None of these units has been tried with the integration.** It connects only
 when the controller reports an EVCO `EPB9…` product code, and whether the
@@ -92,7 +97,7 @@ handbook's variants 1 to 6 and the separate ground loop).
 ### Operating modes
 
 | Mode | Status | Notes |
-|------|----------|--------|-------|
+|------|--------|-------|
 | Dehumidify (DEU) request over Modbus, summer | **Works** | Valve and pump, damper, fan and compressor start and stop in order, no alarm, the climate entity shows *Drying* [T11 to T19]. Seen on 0.9.4 at a stop: *Drying* changed to *Fan* when the request ended and to *Idle* when the compressor was off, while the fan could still be running on [T19, T36]. [*Supply fan running*](entity-reference.md#supply-fan-running) has not been through a run yet. The passive cold-water path (water below [PU08](references/MODBUS_REGISTERS.md#pu08), compressor off) is open |
 | Integration (INT) request over Modbus, summer (cooling) | Not tested | |
 | Season switch without a display ([*Season*](entity-reference.md#season), [HB04](references/MODBUS_REGISTERS.md#hb04)) | **Partly** | Summer to winter works. The select shows the old season right after the write and the new one at the next read cycle [T31]. Back to summer is not tested |
@@ -104,7 +109,9 @@ handbook's variants 1 to 6 and the separate ground loop).
 ## Add your setup
 
 A report from another unit or installation is what moves a row from *Not
-tested* to *Works*. Attach the diagnostic output as described under
-[Reporting issues](../README.md#reporting-issues) and say which unit, water
+tested* to *Works*. Please send a
+[hardware report](https://github.com/mikopp/homeassistant-innova-hrds/issues/new?template=hardware_report.yml).
+Attach the diagnostic output as described under
+[Reporting issues](troubleshooting.md#reporting-issues) and say which unit, water
 circuit, control path and operating modes you used; the maintainer adds the
 row with the evidence.

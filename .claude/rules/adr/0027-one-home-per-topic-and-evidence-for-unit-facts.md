@@ -5,7 +5,7 @@ decision-makers: mikopp
 topics: [docs]
 paths:
   - "doc/references/*.md"
-  - "doc/entity-reference.md"
+  - "doc/*.md"
   - "plans/*.md"
   - "README.md"
   - "README.de.md"
@@ -51,10 +51,10 @@ paths:
   (`UNIT_BEHAVIOUR.md` §15).
 - Decisions MUST be ADRs (ADR-0001, index `doc/adr/README.md`), not README
   or CLAUDE.md prose.
-- The entity reference, `UNIT_BEHAVIOUR.md`, `MODBUS_REGISTERS.md` and the
-  READMEs MUST describe the current state only: no earlier versions ("up to
-  0.9.4", "no longer", "used to", "was a number"), no explanation of why
-  something that once existed is gone. That history belongs only in the
+- The entity reference, `UNIT_BEHAVIOUR.md`, `MODBUS_REGISTERS.md`, the
+  user guide pages in `doc/` and the READMEs MUST describe the current state
+  only: no earlier versions ("up to 0.9.4", "no longer", "used to", "was a
+  number"), no explanation of why something that once existed is gone. That history belongs only in the
   CHANGELOG and the release notes (and in a retired ADR).
 
 ## Context
@@ -82,7 +82,7 @@ the owner chose the handbook's range as the safer one (#109).
 
 ```sh
 grep -q "Only the unit" doc/references/UNIT_BEHAVIOUR.md
-! grep -inE "\b(up to|until|since) 0\.[0-9]|\bno longer\b|\bused to\b|\bformerly\b|\bwas a number\b" doc/entity-reference.md doc/references/UNIT_BEHAVIOUR.md doc/references/MODBUS_REGISTERS.md README.md README.de.md
+! grep -inE "\b(up to|until|since) 0\.[0-9]|\bno longer\b|\bused to\b|\bformerly\b|\bwas a number\b" doc/entity-reference.md doc/references/UNIT_BEHAVIOUR.md doc/references/MODBUS_REGISTERS.md doc/setup.md doc/using.md doc/water-and-brine.md doc/fan-and-airflow.md doc/troubleshooting.md README.md README.de.md
 ```
 
 ## More information

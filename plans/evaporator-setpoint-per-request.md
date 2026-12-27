@@ -100,8 +100,8 @@ request, and the 8 °C INT guard. Then `/adr check` knows both are intended.
      range, write PU11 through `_write_registers`, then apply the INT guard
      to the read-back.
 4. [TODO] `doc/entity-reference.md`: the three entities under the setup device and
-   the INT guard in the INT row. README: a short section under "Using the
-   integration", and the guard where INT is described. CHANGELOG entry.
+   the INT guard in the INT row. `doc/using.md`: a short
+   section, and the guard where INT is described. CHANGELOG entry.
 5. [TODO] Tests (`tests/ha`, simulator):
    * DEU on, switch on: PU11 becomes the dehumidify setting, then DEU is
      written. Same request again: no second PU11 write.
