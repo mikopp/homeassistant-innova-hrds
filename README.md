@@ -50,7 +50,8 @@ alarm comes up. This works even if the unit has no display and no room probes.
 ## What you need
 
 * A [hej.luft HRDS+](https://www.hejluft.at/hrds) with its Modbus control board
-  ([tested units and installations](doc/tested-setups.md)).
+  ([tested units and installations](doc/tested-setups.md)), or the
+  [same unit from another brand](#same-unit-other-names), such as Vortice or VMC Group.
 * **A Modbus gateway, which you buy separately.** The HRDS+ has no network
   connection and no Modbus TCP of its own, only a serial port (Modbus RTU over
   RS-485). The gateway connects that port to your network.
@@ -59,23 +60,6 @@ alarm comes up. This works even if the unit has no display and no room probes.
 
 A display or room probes are optional. Without them, Home Assistant decides when
 the unit runs.
-
-### Innova HRDS under other brand names
-
-The unit is made by [**Innova**](https://www.innova.it/en/) (INNOVA S.r.l., Italy) and sold under several
-names:
-
-| Brand | Product | With this integration |
-|---|---|---|
-| **hej.luft** | [HRDS+ 30, HRDS+ 50](https://www.hejluft.at/hrds) | HRDS+ 30 tested |
-| **Vortice** | [HRDS 30 DC, 30 R DC, 50 DC, 50 R DC](https://www.vortice.it/it/vmc_recupero_calore/moduli-aggiuntivi-da-condotto/per-deumidificazione) | Not tested |
-| **VMC Group** | [MDR K, MDR K R](https://www.vmcgroup.it/prodotti-deumidificatori/mdr-k) | Not tested |
-| **Geatherm** | [GEA INDEU](https://www.geatherm.it/vmc-deumidificazione/deumidificatore-vmc/) (matches by its data) | Not tested |
-| **Cappellotto** | probably [Air Fresh I-S](https://www.cappellottosrl.com/prodotti/trattamento-aria/sistemi-di-ventilazione-residenziale/air-fresh-i-s/) | Not tested |
-
-The versions differ a little, for example in the compressor. If you have one that is
-not tested, please try it and tell us:
-[the same unit under other names](doc/tested-setups.md#the-same-unit-under-other-names)
 
 ## Set up
 
@@ -180,7 +164,7 @@ probes, on the brine circuit of a ground-source heat pump.
 
 Not yet tested on real hardware: the HRDS+ 50, units without recirculation, units
 with a display or probes, cooling on request, heating and free cooling. If you
-have one of these, [your report](doc/tested-setups.md#add-your-setup) helps a lot.
+have one of these, [your report](https://github.com/mikopp/homeassistant-innova-hrds/issues/new?template=hardware_report.yml) helps a lot.
 
 Version 1.0 follows when a full automation together with the home ventilation has
 proven itself, planned for summer 2027 ([open items](plans/todo.md)).
@@ -210,6 +194,33 @@ installer or wonder why the unit does something.
 | what the manufacturer says: handbooks, hydraulic plans and Modbus manual (PDF, in German) | [Source documents](doc/references/README.md#source-documents) |
 
 The manuals are © hej.luft / INNOVA S.r.l.
+
+## Same unit, other names
+
+[**Innova**](https://www.innova.it/en/) (INNOVA S.r.l., Italy) makes the unit. Other companies
+sell it too, in the same or a slightly different form, for example with another
+compressor or display:
+
+| Brand | Product | With this integration |
+|---|---|---|
+| **hej.luft** | [HRDS+ 30](https://www.hejluft.at/hrds) | **Tested** |
+| **hej.luft** | [HRDS+ 50](https://www.hejluft.at/hrds) | Not tested yet, but should work |
+| **Vortice** | [HRDS 30 DC, 30 R DC, 50 DC, 50 R DC](https://www.vortice.it/it/vmc_recupero_calore/moduli-aggiuntivi-da-condotto/per-deumidificazione) | Not tested yet |
+| **VMC Group** | [MDR K, MDR K R](https://www.vmcgroup.it/prodotti-deumidificatori/mdr-k) | Not tested yet |
+| **Geatherm** | [GEA INDEU](https://www.geatherm.it/vmc-deumidificazione/deumidificatore-vmc/) (matches by its data) | Not tested yet |
+| **Cappellotto** | probably [Air Fresh I-S](https://www.cappellottosrl.com/prodotti/trattamento-aria/sistemi-di-ventilazione-residenziale/air-fresh-i-s/) | Not tested yet |
+
+The **HRDS+ 50** should work because it differs from the HRDS+ 30 only in its size and
+a few settings. For the other brands it is open: the integration connects only if it
+recognises the unit's controller, and it changes nothing on a unit it does not
+recognise. [What is known about each](doc/tested-setups.md#the-same-unit-under-other-names)
+
+### Do you have one of these? Please tell us!
+
+Try the integration and **[send a hardware report](https://github.com/mikopp/homeassistant-innova-hrds/issues/new?template=hardware_report.yml)**,
+whether it works or not. The form asks for the diagnostic output
+([how to create it](doc/troubleshooting.md#reporting-issues)). Every report helps the
+next owner of the same unit.
 
 ## Thank you
 

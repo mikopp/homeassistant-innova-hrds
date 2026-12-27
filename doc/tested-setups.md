@@ -109,7 +109,9 @@ handbook's variants 1 to 6 and the separate ground loop).
 ## Add your setup
 
 A report from another unit or installation is what moves a row from *Not
-tested* to *Works*. Attach the diagnostic output as described under
+tested* to *Works*. Please send a
+[hardware report](https://github.com/mikopp/homeassistant-innova-hrds/issues/new?template=hardware_report.yml).
+Attach the diagnostic output as described under
 [Reporting issues](troubleshooting.md#reporting-issues) and say which unit, water
 circuit, control path and operating modes you used; the maintainer adds the
 row with the evidence.

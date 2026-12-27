@@ -54,7 +54,9 @@ wenn das Gerät weder Display noch Raumfühler hat.
 ## Was Sie brauchen
 
 * Ein [hej.luft HRDS+](https://www.hejluft.at/hrds) mit Modbus-Steuerplatine
-  ([getestete Geräte und Anlagen](doc/tested-setups.md), EN).
+  ([getestete Geräte und Anlagen](doc/tested-setups.md), EN) oder
+  [dasselbe Gerät einer anderen Marke](#dasselbe-gerät-unter-anderen-namen), etwa Vortice
+  oder VMC Group.
 * **Ein Modbus-Gateway, das Sie separat kaufen.** Das HRDS+ hat selbst keinen
   Netzwerkanschluss und kein Modbus TCP, nur eine serielle Schnittstelle (Modbus
   RTU über RS-485). Das Gateway verbindet sie mit Ihrem Netzwerk.
@@ -63,23 +65,6 @@ wenn das Gerät weder Display noch Raumfühler hat.
 
 Display und Raumfühler sind nicht nötig. Ohne sie entscheidet Home Assistant,
 wann das Gerät läuft.
-
-### Innova HRDS unter anderen Markennamen
-
-Das Gerät wird von [**Innova**](https://www.innova.it/en/) (INNOVA S.r.l., Italien) hergestellt und unter
-mehreren Namen verkauft:
-
-| Marke | Produkt | Mit dieser Integration |
-|---|---|---|
-| **hej.luft** | [HRDS+ 30, HRDS+ 50](https://www.hejluft.at/hrds) | HRDS+ 30 getestet |
-| **Vortice** | [HRDS 30 DC, 30 R DC, 50 DC, 50 R DC](https://www.vortice.it/it/vmc_recupero_calore/moduli-aggiuntivi-da-condotto/per-deumidificazione) | Nicht getestet |
-| **VMC Group** | [MDR K, MDR K R](https://www.vmcgroup.it/prodotti-deumidificatori/mdr-k) | Nicht getestet |
-| **Geatherm** | [GEA INDEU](https://www.geatherm.it/vmc-deumidificazione/deumidificatore-vmc/) (passt nach den Daten) | Nicht getestet |
-| **Cappellotto** | vermutlich [Air Fresh I-S](https://www.cappellottosrl.com/prodotti/trattamento-aria/sistemi-di-ventilazione-residenziale/air-fresh-i-s/) | Nicht getestet |
-
-Die Ausführungen unterscheiden sich etwas, zum Beispiel beim Kompressor. Wenn Sie ein
-nicht getestetes Gerät haben, probieren Sie es bitte aus und berichten Sie:
-[The same unit under other names](doc/tested-setups.md#the-same-unit-under-other-names) (EN)
 
 ## Einrichten
 
@@ -190,7 +175,7 @@ Fühler, im Solekreis einer Erdwärmepumpe.
 
 Auf echter Hardware noch nicht getestet: das HRDS+ 50, Geräte ohne Umluft, Geräte
 mit Display oder Fühlern, Kühlen auf Anforderung, Heizen und Freikühlung. Wenn Sie
-so ein Gerät haben, hilft [Ihr Bericht](doc/tested-setups.md#add-your-setup) (EN)
+so ein Gerät haben, hilft [Ihr Bericht](https://github.com/mikopp/homeassistant-innova-hrds/issues/new?template=hardware_report.yml) (EN)
 sehr.
 
 Version 1.0 folgt, wenn sich eine vollständige Automation zusammen mit der
@@ -224,6 +209,34 @@ Handbücher von hej.luft auf Deutsch.
 | was der Hersteller sagt: Handbücher, Hydraulikpläne und Modbus-Anleitung (PDF) | [Source documents](doc/references/README.md#source-documents) |
 
 Die Handbücher sind © hej.luft / INNOVA S.r.l.
+
+## Dasselbe Gerät unter anderen Namen
+
+[**Innova**](https://www.innova.it/en/) (INNOVA S.r.l., Italien) stellt das Gerät her. Auch andere
+Firmen verkaufen es, in gleicher oder leicht abweichender Form, etwa mit anderem
+Kompressor oder Display:
+
+| Marke | Produkt | Mit dieser Integration |
+|---|---|---|
+| **hej.luft** | [HRDS+ 30](https://www.hejluft.at/hrds) | **Getestet** |
+| **hej.luft** | [HRDS+ 50](https://www.hejluft.at/hrds) | Noch nicht getestet, sollte aber funktionieren |
+| **Vortice** | [HRDS 30 DC, 30 R DC, 50 DC, 50 R DC](https://www.vortice.it/it/vmc_recupero_calore/moduli-aggiuntivi-da-condotto/per-deumidificazione) | Noch nicht getestet |
+| **VMC Group** | [MDR K, MDR K R](https://www.vmcgroup.it/prodotti-deumidificatori/mdr-k) | Noch nicht getestet |
+| **Geatherm** | [GEA INDEU](https://www.geatherm.it/vmc-deumidificazione/deumidificatore-vmc/) (passt nach den Daten) | Noch nicht getestet |
+| **Cappellotto** | vermutlich [Air Fresh I-S](https://www.cappellottosrl.com/prodotti/trattamento-aria/sistemi-di-ventilazione-residenziale/air-fresh-i-s/) | Noch nicht getestet |
+
+Das **HRDS+ 50** sollte funktionieren, weil es sich vom HRDS+ 30 nur in der Größe und
+wenigen Einstellungen unterscheidet. Bei den anderen Marken ist es offen: Die
+Integration verbindet sich nur, wenn sie die Steuerung des Geräts erkennt, und ändert
+nichts an einem Gerät, das sie nicht erkennt.
+[Was über die einzelnen Geräte bekannt ist](doc/tested-setups.md#the-same-unit-under-other-names) (EN)
+
+### Haben Sie eines davon? Bitte melden Sie sich!
+
+Probieren Sie die Integration aus und **[senden Sie einen Hardware-Bericht](https://github.com/mikopp/homeassistant-innova-hrds/issues/new?template=hardware_report.yml)**
+(EN), egal ob es funktioniert oder nicht. Das Formular fragt nach der Diagnose-Ausgabe
+([so erstellen Sie sie](doc/troubleshooting.md#reporting-issues), EN). Jeder Bericht
+hilft dem nächsten Besitzer desselben Geräts.
 
 ## Danke
 
