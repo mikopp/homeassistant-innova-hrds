@@ -168,11 +168,10 @@ No INT request has been run yet. One summer INT run answers most of these.
 - [ ] **Installer scaling spot-checks.** [PM81](../doc/references/MODBUS_REGISTERS.md#pm81) ([1617](../doc/references/MODBUS_REGISTERS.md#reg-1617)) reads 0, so its ×0.1
       is unseen; [PA20](../doc/references/MODBUS_REGISTERS.md#pa20) ([1736](../doc/references/MODBUS_REGISTERS.md#reg-1736), not in the PDF table) reads 1 and is not an
       installer row yet.
-- [ ] **`hrds_parameters.py` on a real unit** (ADR-0039,
-      [user page](../doc/parameter-backup.md)). So far only the simulator.
-      `backup --map` reads only: does the unit let every parameter be read
-      (the time slots [1499](../doc/references/MODBUS_REGISTERS.md#reg-1499) to [1582](../doc/references/MODBUS_REGISTERS.md#reg-1582) are in no dump)? One refusal stops the
-      backup. Then `restore` of that file: a dry run must find nothing.
+- [ ] **`hrds_parameters.py restore` on a real unit** (ADR-0039,
+      [user page](../doc/parameter-backup.md)). A backup works (T42). First
+      `restore` of that backup as a dry run: it must find nothing. Then
+      `--apply` with one harmless value changed.
 - [ ] **Serial settings over Modbus.** Can [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) be written?
       `VENDOR_PARAMETERS.md` implies it, `UNIT_BEHAVIOUR.md` §14 says only the
       display or the service software can. `restore --include-serial` tries.
