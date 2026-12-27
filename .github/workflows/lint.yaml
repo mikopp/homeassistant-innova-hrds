@@ -5,9 +5,11 @@
 # with an open PR is covered by the PR run, so nothing runs twice. This is the fast "is the Python clean?" gate:
 #   * `ruff check`  -> static lint rules (pyflakes/pycodestyle/isort, see ruff.toml)
 #   * `ruff format --check` -> fails if any file is not formatted
-#   * tests/wiring_check.py -> classification, platforms, translations and
-#     block plan, with Home Assistant stubbed out; and that every place naming
-#     a register agrees with MODBUS_REGISTERS.md (ADR-0040)
+#   * tests/wiring_check.py --registers -> every place naming a register agrees
+#     with MODBUS_REGISTERS.md (ADR-0040); a step of its own, before the full
+#     run, so that a mismatch is named in the job
+#   * tests/wiring_check.py -> the same, and classification, platforms,
+#     translations and block plan, with Home Assistant stubbed out
 #   * tests/adr_check.py -> the ADRs (.claude/rules/adr, doc/adr/proposed and
 #     /superseded): format, scopes, folders, indexes, topic map, citations,
 #     revival records, confirmation checks
@@ -44,6 +46,8 @@ jobs:
         run: ruff check .
       - name: Ruff format check
         run: ruff format --check .
+      - name: Register sync check
+        run: python3 tests/wiring_check.py --registers
       - name: Wiring check
         run: python3 tests/wiring_check.py
       - name: ADR check

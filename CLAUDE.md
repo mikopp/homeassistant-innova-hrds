@@ -134,7 +134,7 @@ compressor, `HA` inputs, …, table in §3); §9 maps address ranges to sections
 
 ```
 ruff check . && ruff format .
-python3 tests/wiring_check.py   # registers against the page, translations, platforms, groups; no HA needed
+python3 tests/wiring_check.py   # registers against the page, translations, platforms, groups; no HA needed (--registers: only the first)
 python3 tests/adr_check.py      # ADR format, scopes, folders, indexes, topic map (--fix)
 python3 tests/plans_check.py    # plan files: Status, Close, sizes, named plans exist
 python3 scripts/release.py check   # CHANGELOG under Unreleased, versions agree
@@ -146,7 +146,7 @@ change and `plans_check.py` after any plan change.
 
 ## CI
 
-GitHub Actions in `.github/workflows/`: `lint.yaml` (Ruff, wiring check, ADR
+GitHub Actions in `.github/workflows/`: `lint.yaml` (Ruff, register sync check, wiring check, ADR
 check, plans check, changelog check), `hassfest.yaml`, `hacs.yaml`, `tests.yaml` (in-process, coverage
 ≥ 90 %), `e2e.yaml` (real HA container), `release-draft.yaml` (drafts the release when a release PR is merged),
 `release.yaml` (version check, then all of them on the tag, then the zip). Triggers, permissions and pins: ADR-0020. Release

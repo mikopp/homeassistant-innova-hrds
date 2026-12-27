@@ -20,10 +20,12 @@ things that have actually broken before:
   value it allows (``scripts/hrds_registers.py``, ADR-0039)
 
 Run with:  python3 tests/wiring_check.py
+           python3 tests/wiring_check.py --registers   # only the registers
 """
 
 from __future__ import annotations
 
+import argparse
 import enum
 import importlib.util
 import json
@@ -835,9 +837,27 @@ def build_blocks(addresses, foreign, max_gap, max_block):
     return blocks
 
 
+def result() -> int:
+    """Print the outcome; the exit code."""
+    print()
+    print("RESULT:", "ALL PASS" if not FAILURES else f"{len(FAILURES)} FAILURE(S)")
+    return 1 if FAILURES else 0
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Consistency checks without HA.")
+    parser.add_argument(
+        "--registers",
+        action="store_true",
+        help="only check that every place naming a register is in sync",
+    )
+    args = parser.parse_args()
     install_stubs()
     const = load_const()
+    if args.registers:
+        check_registers(const)
+        check_parameter_files()
+        return result()
 
     print("== typed dicts populated ==")
     for name in [*TYPED_DICT_PLATFORM, "CLIMATE_TYPES"]:
@@ -1148,9 +1168,7 @@ def main() -> int:
                 f"{prefix}{name}.png shortest side is {short} (got {width}x{height})",
             )
 
-    print()
-    print("RESULT:", "ALL PASS" if not FAILURES else f"{len(FAILURES)} FAILURE(S)")
-    return 1 if FAILURES else 0
+    return result()
 
 
 if __name__ == "__main__":
