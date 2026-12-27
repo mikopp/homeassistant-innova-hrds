@@ -171,7 +171,7 @@ is on, so let an automation or a hygrostat switch it on and off.
 | see what changed | [Changelog](CHANGELOG.md) |
 | know why it is built this way | [Design decisions](doc/adr/README.md) |
 
-## Release 0.10.0
+## Release 0.10.1
 
 Developed and tested on one **HRDS+ 30 with recirculation**, without a display or
 probes, on the brine circuit of a ground-source heat pump.

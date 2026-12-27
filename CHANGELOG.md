@@ -9,13 +9,18 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 `### ✨ Highlights`, `### 🛠️ Fixes and other changes`, `### 📚 Documentation`,
 `### 🧪 Tests and CI`. Sections before 0.9.4 use the older free-form style.
 
-## Unreleased
+## 0.10.1 (2026-12-27): New README and user guide
+
+### 🛠️ Fixes and other changes
+
+- **The integration itself works exactly as in 0.10.0.** This release brings a new README and user guide, so there is nothing to do after updating.
 
 ### 📚 Documentation
 
-- **The README now starts with what the integration gives you, then a short setup guide with screenshots.** The details moved to their own pages: [setup](doc/setup.md), [using it](doc/using.md), [water circuit and brine](doc/water-and-brine.md), [fan and airflow](doc/fan-and-airflow.md) and [troubleshooting](doc/troubleshooting.md). The German README covers the same steps.
-- **It is now clear that the HRDS+ needs a Modbus gateway.** The unit itself has no Modbus TCP, only a serial port; [the setup page](doc/setup.md#the-modbus-gateway) says what to choose and set.
+- **The README now starts with what the integration gives you, then a short setup guide with screenshots.** The details moved to their own pages: [setup](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/setup.md), [using it](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/using.md), [water circuit and brine](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/water-and-brine.md), [fan and airflow](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/fan-and-airflow.md) and [troubleshooting](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/troubleshooting.md). The German README covers the same steps.
+- **It is now clear that the HRDS+ needs a Modbus gateway.** The unit itself has no Modbus TCP, only a serial port; [the setup page](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/setup.md#the-modbus-gateway) says what to choose and set.
 - **Installing is described for Home Assistant's built-in Marketplace.** It replaces HACS since Home Assistant 2026.11.
+- **The README lists the other names the unit is sold under.** The same unit is also sold by Vortice, VMC Group and others. If you own one, or an HRDS+ 50, please [send a hardware report](https://github.com/mikopp/homeassistant-innova-hrds/issues/new?template=hardware_report.yml).
 - **The encoding of the unit's clock is documented.** Registers 1101/1102 count seconds since 2000-01-01.
 
 ### 🧪 Tests and CI
