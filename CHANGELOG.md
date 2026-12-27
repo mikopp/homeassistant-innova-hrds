@@ -9,6 +9,14 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 `### ✨ Highlights`, `### 🛠️ Fixes and other changes`, `### 📚 Documentation`,
 `### 🧪 Tests and CI`. Sections before 0.9.4 use the older free-form style.
 
+## Unreleased
+
+### 📚 Documentation
+
+- **The guide now says what to do when the supply air gets too cold while dehumidifying.** This can happen with cold brine or a high water flow: throttle the flow first, then raise the airflow ([#121](https://github.com/mikopp/homeassistant-innova-hrds/issues/121)).
+
+---
+
 ## 0.10.1 (2026-12-27): New README and user guide
 
 ### 🛠️ Fixes and other changes

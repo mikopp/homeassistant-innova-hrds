@@ -33,6 +33,37 @@ additional brine pump through the unit's PM output; that is what *Water valve /
 pump output* reflects. The maintainer's unit is wired as variant 6 (a branch
 parallel to the heat pump), see [Tested units and installations](tested-setups.md).
 
+## Supply air too cold while dehumidifying
+
+The water flow decides how warm the dried air leaves the unit. At the right
+flow it is slightly below room temperature. With cold water, above all brine,
+or with too much flow it can fall to about the water temperature. Uninsulated
+ducts can then collect condensate on the outside.
+
+**How to notice it:** the unit has no supply air sensor as delivered, and the
+[*Water circuit check*](entity-reference.md#water-circuit-check) cannot see this: `evaporator_above_target` only hints at
+too **little** flow. Measure the air in the duct after the unit during a
+dehumidify run, also at the lowest ventilation stage, where it is coldest.
+
+**What to do, in this order:**
+
+1. **Throttle the water flow** at the throttle valve of the unit's branch, or
+   with a lower pump step. Stay above the
+   [minimum flow](references/UNIT_BEHAVIOUR.md#22-water-path) and check
+   afterwards that the evaporator settles at 5 to 7 °C after at least 10 minutes
+   of compressor operation. If the heat pump's pump can run at the same time,
+   check with and without it.
+2. **Raise the airflow** if you cannot throttle, or if that is not enough: raise
+   [*Fan min speed (dehumidify)*](entity-reference.md#fan-min-speed-dehumidify)
+   (`R` units) or the ventilation stage. The same water then cools more air. How
+   much this helps has not been measured. It is louder, and too much air makes
+   the evaporator too warm. Set the fan speed once; do not change it from an
+   automation ([Fan speed](fan-and-airflow.md#fan-speed)).
+3. **Insulate the ducts** vapour-tight if the air should stay cool. This
+   prevents condensate, it does not make the air warmer.
+
+If the ducts stay dry and you like the cooler air, nothing has to be changed.
+
 ## Brine temperature guard
 
 The unit cannot tell how cold the brine is before it starts, and its own

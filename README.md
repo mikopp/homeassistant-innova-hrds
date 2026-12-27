@@ -143,7 +143,7 @@ Nothing happens? See [The unit does not start](doc/troubleshooting.md#the-unit-d
 
 | Climate mode | What it does |
 |---|---|
-| **Dry** | Dries the air, at about room temperature |
+| **Dry** | Dries the air; it leaves slightly below room temperature, colder with cold brine |
 | **Cool** | Dries and cools the air (summer) |
 | **Heat** | Warms the air with water from your heating circuit (winter, never on brine). Home Assistant requests it only if you allow it |
 | **Auto** | The unit decides by itself (only with a display or room probe) |
