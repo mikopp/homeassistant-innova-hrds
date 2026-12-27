@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import io
 import json
+import os
 import re
 import sys
 import threading
@@ -210,6 +211,23 @@ def test_vendor_file_survives_a_round_trip(unit, tmp_path, name):
     assert list(values) == list(raws(expected))
     assert all(e["register"] == address(k) for k, e in saved["parameters"].items())
     assert (len(values), saved["passwords_included"]) == (358, True)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no such file modes")
+def test_only_the_owner_can_read_a_backup_with_passwords(unit, tmp_path):
+    umask = os.umask(0o022)
+    try:
+        unit.backup(tmp_path / "secret.json", "--map", "--include-passwords")
+        unit.backup(tmp_path / "plain.json", "--map")
+    finally:
+        os.umask(umask)
+    modes = {p.name: p.stat().st_mode & 0o777 for p in tmp_path.iterdir()}
+    assert modes == {
+        "secret.json": 0o600,
+        "secret.map": 0o600,
+        "plain.json": 0o644,
+        "plain.map": 0o644,
+    }
 
 
 def test_json_content(unit, tmp_path):

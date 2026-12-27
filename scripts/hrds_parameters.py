@@ -40,6 +40,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import os
 import pathlib
 import re
 import sys
@@ -349,9 +350,11 @@ def check_targets(paths: list[pathlib.Path]) -> None:
             raise Stop(f"{path.parent} is no folder.")
 
 
-def write_new(path: pathlib.Path, data: bytes) -> None:
+def write_new(path: pathlib.Path, data: bytes, private: bool) -> None:
+    """Create the file; a private one only its owner can read (not on Windows)."""
+    mode = 0o600 if private else 0o666  # the umask still applies
     try:
-        with path.open("xb") as file:
+        with open(path, "xb", opener=lambda p, flags: os.open(p, flags, mode)) as file:
             try:
                 file.write(data)
                 file.flush()
@@ -363,12 +366,16 @@ def write_new(path: pathlib.Path, data: bytes) -> None:
     print(f"Saved {path}")
 
 
+def must_be_private(cat: Catalogue, settings: list[Setting]) -> bool:
+    """Whether a file with these settings holds a password."""
+    return any(cat.group(setting.row) == "password" for setting in settings)
+
+
 def render_json(
     cat: Catalogue,
     settings: list[Setting],
     device: Any,
     now: datetime,
-    passwords: bool,
 ) -> bytes:
     parameters = {}
     for setting in settings:
@@ -388,7 +395,7 @@ def render_json(
             "product": device.product_code,
             "firmware": firmware_version(device.revision),
         },
-        "passwords_included": passwords,
+        "passwords_included": must_be_private(cat, settings),
         "parameters": parameters,
     }
     return (json.dumps(content, indent=2, ensure_ascii=False) + "\n").encode()
@@ -444,16 +451,19 @@ def backup(args: argparse.Namespace, cat: Catalogue) -> int:
             print(f"Warning: {err}. Saved as it is; restore will refuse it.")
 
     # Render both before the first is written.
-    data = render_json(cat, settings, device, now, args.include_passwords)
+    data = render_json(cat, settings, device, now)
     map_data, map_problem = None, None
     if args.map:
         try:
             map_data = render_map(cat, settings, now)
         except ParameterError as err:
             map_problem = str(err)
-    write_new(path, data)
+    private = must_be_private(cat, settings)
+    write_new(path, data, private)
     if map_data is not None:
-        write_new(map_path(path), map_data)
+        write_new(map_path(path), map_data, private)
+    if private:
+        print("The backup holds the menu passwords in clear text: do not share it.")
     print(f"{len(settings)} of {len(cat.keys)} parameters saved.")
     report_left_out(cat, cat.keys, args, restoring=False)
     if map_problem:

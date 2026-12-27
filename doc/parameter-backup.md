@@ -116,4 +116,5 @@ power-cycle the unit and compare again with a dry run.
   [Firmware updates](references/VENDOR_PARAMETERS.md#firmware-updates). Your own
   backup brings back the enables you had.
 * **Passwords are in clear text** in files made with `--include-passwords`. Do
-  not attach such a file to an issue.
+  not attach such a file to an issue. On Linux and macOS only your own user can
+  read it; a copy may lose that protection.
