@@ -27,10 +27,9 @@ knowledge and the device check.
 
 ## Status
 
-2026-12-27: not started; no program, ADR or check exists, and no issue tracks
-it. The owner decided the JSON default, the optional `.map`, passwords only on
-request, no command registers, and `scripts/` as the place. Waiting for
-approval of this version. No step needs hardware.
+2026-12-27: started; no issue tracks it. The owner decided the JSON default, the optional `.map`, passwords only on
+request, no command registers, and `scripts/` as the place, and approved the
+plan. Steps 1 and 2 are in progress. No step needs hardware.
 
 Open hypotheses; neither blocks a step:
 
@@ -202,14 +201,14 @@ FILE fit this firmware? [y/N]"*. Anything but `y` stops before any write.
 
 ## Steps
 
-1. [TODO] Move `tests/diagnose_hrds.py` to `scripts/diagnose_hrds.py`. It
+1. [IN_PROGRESS] Move `tests/diagnose_hrds.py` to `scripts/diagnose_hrds.py`. It
    imports `wiring_check.py`, which stays in `tests/`. Update with it: ADR-0018
    (`paths` and rule, a clarification; then `adr_check.py --fix`),
    `pyproject.toml`, both issue templates, `CLAUDE.md`, `tests/CLAUDE.md`,
    `tests/devices/README.md`, `doc/troubleshooting.md`, `plans/`, and the
    comments in `tests/sim` and the script. Released CHANGELOG entries keep the
    old path. Independent of the other steps.
-2. [TODO] ADR (`/adr new`): a standalone service tool in `scripts/`, outside
+2. [IN_PROGRESS] ADR (`/adr new`): a standalone service tool in `scripts/`, outside
    the integration's write rules, may write parameters when the owner runs it
    with `--apply` and confirms the firmware; dry run by default; command
    registers never; passwords only with `--include-passwords`.
