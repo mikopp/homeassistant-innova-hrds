@@ -11,7 +11,7 @@ INT_CONTACT = 1 << 6
 
 
 def _sources(s):
-    return s.state("binary_sensor", "dehumidify_request_active").attributes["sources"]
+    return s.state("binary_sensor", "dehumidify_request").attributes["sources"]
 
 
 def _set_contacts(s, bits: int) -> None:
