@@ -33,8 +33,8 @@ paths:
   `--include-serial`, and last.
 - A backup MUST be JSON; a `.map` file is written in addition only with
   `--map`.
-- The mapping from key to register MUST come from the rows of
-  `doc/references/MODBUS_REGISTERS.md`; MUST NOT add a second table.
+- The mapping from key to register MUST come from the integration's
+  `registers.py` (ADR-0040); MUST NOT add a second table.
 
 ## Context
 
@@ -69,7 +69,7 @@ changing the serial settings cuts the connection.
 - `tests/test_hrds_parameters.py::test_passwords_only_with_include_passwords_and_never_printed`
 - `tests/test_hrds_parameters.py::test_serial_settings_only_with_include_serial_and_last`
 - `tests/test_hrds_parameters.py::test_map_is_written_only_with_map`
-- `tests/wiring_check.py` "parameter files resolve against the reference doc"
+- `tests/wiring_check.py` "parameter files resolve against the registers"
   (mapping, `COMMAND_KEYS`, `PASSWORD_KEYS`)
 
 The integration does not use the tool:

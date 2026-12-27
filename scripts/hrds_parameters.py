@@ -48,7 +48,7 @@ import textwrap
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path += [str(HERE), str(HERE.parent / "tests")]
@@ -61,7 +61,10 @@ except ImportError:  # pragma: no cover - environment problem, not logic
 
 import hrds_registers as hr  # noqa: E402
 import wiring_check  # noqa: E402
-from hrds_registers import ParameterError, Register  # noqa: E402
+from hrds_registers import ParameterError  # noqa: E402
+
+if TYPE_CHECKING:
+    from custom_components.innova_hrds.registers import Register
 
 
 def _load_integration() -> tuple[Any, Any]:
@@ -119,7 +122,7 @@ class Catalogue:
     """The keys of the vendor's files, their registers and value texts."""
 
     def __init__(self) -> None:
-        self.rows = hr.read_registers()
+        self.rows = hr.ROWS
         self.groups = hr.key_groups(self.rows)
         paths = sorted(hr.PARAMETER_FILES.rglob("*.map"))
         files = [hr.parse_map(path.read_bytes()) for path in paths]
@@ -152,7 +155,7 @@ class Catalogue:
             minutes, seconds = divmod(raw, 60)
             text = f"{minutes // 60}:{minutes % 60:02}"
             return f"{text}:{seconds:02}" if seconds else text
-        return raw if row.scale == 1 else round(raw * row.scale, 4)
+        return raw if row.factor == 1 else round(raw * row.factor, 4)
 
     def text(self, row: Register, raw: int) -> str:
         """``value`` for the screen; never of a password."""
@@ -160,7 +163,7 @@ class Catalogue:
             return "(not shown)"
         if self.items[row.address].internal is not None:
             return f"{self.value(row, raw)} ({raw})"
-        return f"{self.value(row, raw)} {row.unit}".rstrip()
+        return f"{self.value(row, raw)} {row.unit or ''}".rstrip()
 
 
 # --------------------------------------------------------------------------
@@ -201,8 +204,8 @@ class Link:
         return reply
 
     def read(self, access: str, address: int, count: int) -> list[int]:
-        """FC 04 for a read-only row, FC 03 otherwise; tried again once."""
-        name = "read_input_registers" if access == "R/O" else "read_holding_registers"
+        """FC 04 for an input register, FC 03 otherwise; tried again once."""
+        name = "read_input_registers" if access == "r" else "read_holding_registers"
         for last in (False, True):
             try:
                 words = self._call(name, address=address, count=count).registers
@@ -263,7 +266,7 @@ def read_rows(
                 todo[:0] = [[row] for row in block]
             continue
         except NoAnswer as err:
-            names = ", ".join(row.names[0] for row in block)
+            names = ", ".join(row.base_name for row in block)
             raise NoAnswer(f"no answer for register {start} ({names})") from err
         for row in block:
             at = row.address - start
@@ -623,7 +626,7 @@ def check_settings(
             row = keys[key] = cat.resolve(key)
             if cat.group(row) in skip:
                 continue
-            if row.access != "R/O":
+            if row.writable:
                 hr.check_raw(row, raw)
         except ParameterError as err:
             text = str(err)
@@ -638,9 +641,9 @@ def check_settings(
         elif other.key == f"{key}_custom":  # show the plain key, not its alias
             chosen[row.address] = Setting(key, row, raw)
     settings = list(chosen.values())
-    writable = [s for s in settings if s.row.access != "R/O"]
+    writable = [s for s in settings if s.row.writable]
     writable.sort(key=lambda s: cat.group(s.row) == "serial")  # stable
-    return writable, [s for s in settings if s.row.access == "R/O"], keys
+    return writable, [s for s in settings if not s.row.writable], keys
 
 
 # --------------------------------------------------------------------------

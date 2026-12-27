@@ -1,0 +1,277 @@
+"""Read ``doc/references/MODBUS_REGISTERS.md``, the home of every register fact.
+
+Only for the wiring check (ADR-0040), which compares the code, the simulator and
+the documents with the page. No program takes its registers from here: Python code
+uses ``custom_components/innova_hrds/registers.py``.
+"""
+
+from __future__ import annotations
+
+import pathlib
+import re
+from dataclasses import dataclass, field
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+REGISTER_DOC = ROOT / "doc/references/MODBUS_REGISTERS.md"
+
+# A parameter code as documents write it: PH02, Pb01, HCF1, PSd2, PSdM.
+CODE = r"(?:P[A-Z]\d\d|P[br]\d\d|H[A-D]\d\d|HCF\d|PSd[\dM])"
+
+_HEADING = re.compile(r"^(#{2,3}) (\d+(?:\.\d+)?)\.? (.+?)\s*$")
+_ANCHOR = re.compile(r'<a id="([^"]+)"></a>')
+_NUMBER = r"(-?\d+(?:\.\d+)?)(?![\d.])"
+_RANGE = re.compile(rf"^{_NUMBER}\s*[…–-]\s*{_NUMBER}(?:\s+([^\s(]+))?")
+_REF_RANGE = re.compile(r"^\[\w+\]\(#(\w+)\)…\[\w+\]\(#(\w+)\)")
+_TIME_RANGE = "0:00:00–23:59:59"
+CODED = re.compile(r"(\d+)=([^`,]+)")  # `0=Off`, `0=Off,1=On`
+QUOTED = re.compile(r"(?:`(\d+)`/)?`(\d+)`\s*=\s*([^,;.`)*]+)(?=[,;.)])")  # `0`=unused
+LISTED = re.compile(r"\((\d+ [^()=]+)\)")  # (0 none, 1 light)
+
+
+@dataclass
+class Register:
+    """One row of the register tables."""
+
+    address: int
+    hex_address: int
+    section: str  # "7.2"
+    title: str  # "Fans (PF)"
+    name: str  # as the manual writes it: "PF28_MinSpeedFan_Dehum"
+    anchors: list[str]
+    access: str
+    scale: str
+    range: str
+    meaning: str
+    values: dict[int, str] = field(default_factory=dict)
+    closed: bool = False  # ``values`` lists every allowed value
+    limits: tuple[float, float, str | None] | None = None  # (min, max, unit)
+
+    @property
+    def code(self) -> str | None:
+        """Anchor of the parameter code in lower case ("pf28"), if it has one."""
+        return next((a for a in self.anchors if not a.startswith("reg-")), None)
+
+    @property
+    def factor(self) -> float | None:
+        """The scale as a number, None if the row does not state one."""
+        match = re.search(r"×([\d.]+)", self.scale)
+        return float(match.group(1)) if match else None
+
+    @property
+    def unit(self) -> str | None:
+        """Unit of the range or, for a live value, of the scale column."""
+        unit = self.limits[2] if self.limits else None
+        if unit is None and (
+            match := re.match(r"INT16(?: ×[\d.]+)? ([^\s/×]+)", self.scale)
+        ):
+            unit = match.group(1)
+        return (unit or "").removesuffix("RH").rstrip(";") or None
+
+    @property
+    def signed(self) -> bool:
+        """The page says that the value can be negative."""
+        return "INT16" in self.scale or bool(self.limits and self.limits[0] < 0)
+
+
+def plain(text: str) -> str:
+    """Markdown without links, code marks and bold."""
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
+    return text.replace("`", "").replace("**", "")
+
+
+def _enum(text: str) -> dict[int, str]:
+    """Enum values named in a piece of text, in any of the page's notations."""
+    found: dict[int, str] = {}
+    for span in re.findall(r"`([^`]+)`", text):
+        found.update((int(n), name.strip()) for n, name in CODED.findall(span))
+    for also, number, name in QUOTED.findall(text):
+        found.update((int(n), name.strip()) for n in (also, number) if n)
+    for group in LISTED.findall(text):
+        pairs = [re.fullmatch(r"(\d+) (.+)", part) for part in group.split(", ")]
+        if len(pairs) > 1 and all(pairs):
+            found.update((int(p[1]), p[2]) for p in pairs)
+    return found
+
+
+def _enums_elsewhere(text: str) -> dict[str, dict[int, str]]:
+    """Enum values the page gives outside the row, by anchor (``f_p``: the modes)."""
+    found: dict[str, dict[int, str]] = {}
+    # §1: | Baud rate | `9600` | `0x06EE` ([1774](#reg-1774)) — `0=1200,…` |
+    for anchor, rest in re.findall(r"^\|.*\(#(reg-\d+)\)\) — (.*)\|$", text, re.M):
+        found[anchor] = _enum(rest)
+    # §8.2: a table headed | [HA00](#ha00) value | Meaning | …
+    for anchor, table in re.findall(
+        r"^\| \[\w+\]\(#(\w+)\) value \|.*\n\|[-|]+\n((?:\|.*\n)+)", text, re.M
+    ):
+        rows = re.findall(r"^\| `(\d+)` \| ([^|*]+)", table, re.M)
+        found[anchor] = {int(n): name.strip() for n, name in rows}
+    if modes := re.search(r"A mode register holds\s(.*?);", text, re.S):
+        found["f_p"] = _enum(modes[1])
+    return found
+
+
+def _limits(text: str) -> tuple[float, float, str | None] | None:
+    if text == _TIME_RANGE:  # in seconds
+        return 0, 24 * 3600 - 1, None
+    match = _RANGE.match(text.replace("−", "-"))
+    return (float(match[1]), float(match[2]), match[3]) if match else None
+
+
+def parse_registers(text: str) -> list[Register]:
+    """Every register row, in page order."""
+    elsewhere = _enums_elsewhere(text)
+    rows: list[Register] = []
+    section = title = ""
+    for line in text.splitlines():
+        if heading := _HEADING.match(line):
+            section, title = heading.group(2), heading.group(3)
+        if not line.startswith("| `0x"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) != 7:
+            raise ValueError(f"register row with {len(cells)} cells: {line[:80]}")
+        name = _ANCHOR.sub("", cells[2]).replace("`", "")
+        anchors = _ANCHOR.findall(cells[2])
+        # The table around a row wins: it is complete where the row is not.
+        values = {} if name.startswith("Packed") else _enum(f"{cells[5]} {cells[6]}")
+        for anchor in anchors:
+            values = elsewhere.get(anchor, values)
+        if re.fullmatch(r"F\d_\w+_p\d", name):
+            values = elsewhere.get("f_p", values)
+        # Some rows name only the values that matter ("`0`=unused, `45`=room
+        # probe"): complete is a run from 0, or a row that says "Only".
+        run = len(values) > 1 and set(values) == set(range(max(values) + 1))
+        rows.append(
+            Register(
+                address=int(cells[1]),
+                hex_address=int(cells[0].strip("`"), 16),
+                section=section,
+                title=title,
+                name=name,
+                anchors=anchors,
+                access=cells[3],
+                scale=cells[4],
+                range=cells[5],
+                meaning=cells[6],
+                values=values,
+                closed=run or bool(values and "Only " in cells[6]),
+                limits=_limits(cells[5]),
+            )
+        )
+    # A range between two other settings: their own outer limits.
+    by_code = {row.code: row for row in rows if row.code}
+    for row in rows:
+        if ref := _REF_RANGE.match(row.range):
+            low, high = by_code[ref[1]].limits, by_code[ref[2]].limits
+            if low and high:
+                row.limits = (low[0], high[1], low[2])
+    return rows
+
+
+def load_registers() -> list[Register]:
+    return parse_registers(REGISTER_DOC.read_text(encoding="utf-8"))
+
+
+# --------------------------------------------------------------------------
+# Consistency of the page itself, and of everything that cites it
+# --------------------------------------------------------------------------
+def table_problems(rows: list[Register]) -> list[str]:
+    """Rows that contradict themselves or each other."""
+    problems = []
+    names = {row.address: row.name for row in rows}
+    # Both words must be marked: only then do programs read and write the pair.
+    for row in rows:
+        for word, other, step in (("(High)", "(Low)", -1), ("(Low)", "(High)", 1)):
+            wanted = row.name.removesuffix(word) + other
+            if row.name.endswith(word) and names.get(row.address + step) != wanted:
+                problems.append(f"{row.address + step} is not {wanted}")
+    seen: dict[object, int] = {}
+    for row in rows:
+        where = f"{row.address} {row.name}"
+        if row.hex_address != row.address:
+            problems.append(f"{where}: 0x{row.hex_address:04X} is {row.hex_address}")
+        if f"reg-{row.address}" not in row.anchors:
+            problems.append(f"{where}: no anchor reg-{row.address}")
+        for key in (row.address, *row.anchors):
+            if key in seen:
+                problems.append(f"{where}: {key} is also at {seen[key]}")
+            seen[key] = row.address
+        named = re.match(CODE, row.name)
+        high_word = row.name.endswith("(High)")  # the low word carries the anchor
+        if named and not high_word and named.group().lower() != row.code:
+            problems.append(f"{where}: code anchor is {row.code}")
+        # §6 to §8 are grouped by code: "7.2 Fans (PF)". Passwords sit in the
+        # menu they open.
+        if row.section[0] in "678" and row.code and not row.code.startswith("psd"):
+            group = "PM" if row.section == "6" else row.title[-3:-1]
+            if not row.code.startswith(group.lower()):
+                problems.append(f"{where}: does not belong in §{row.section}")
+    return problems
+
+
+def address_map(rows: list[Register]) -> list[tuple[str, str, str, str]]:
+    """The rows §9 must hold: (addresses, section, first name, last name)."""
+    runs: list[list[Register]] = []
+    for row in sorted(rows, key=lambda r: r.address):
+        if runs and runs[-1][-1].section == row.section:
+            runs[-1].append(row)
+        else:
+            runs.append([row])
+    result = []
+    for run in runs:
+        first, last = run[0], run[-1]
+        span = str(first.address)
+        if first is not last:
+            span += f"–{last.address}"
+        result.append((span, first.section, first.name, last.name))
+    return result
+
+
+def address_map_problems(text: str, rows: list[Register]) -> list[str]:
+    """Differences between §9 and the rows it summarises."""
+    part = text.split("\n## 9. ", 1)[1].split("\n## 10. ", 1)[0]
+    listed = []
+    for span, section, names in re.findall(
+        r"^\| ([\d–]+) \| \[§([\d.]+)\]\([^)]*\) \| (.+?) \|$", part, re.M
+    ):
+        first, _, last = names.partition(" … ")
+        listed.append((span, section, first, last or first))
+    expected = address_map(rows)
+    return [f"§9 lacks {row}" for row in expected if row not in listed] + [
+        f"§9 lists {row}" for row in listed if row not in expected
+    ]
+
+
+_LINK = re.compile(r"\[`?(\w+)`?\]\(([^)#\s]*)#([\w-]+)\)")
+# "PH02 (1778)", "HA00 (reg 1803)", "PH05=1781", "[PH02](…) ([1778](…))" and the
+# address and code cells of a table row. Not the end of a range or a list
+# ("PF27/PF28 (1852/1853)"), where the first address is another code's.
+_PAIR = re.compile(
+    r"(?<![\w/–,&…-])(?<!and )(?<!or )(" + CODE + r")(?:_\w+)?`?"
+    r"(?: ?\((?:reg(?:ister)? )?| ?= ?)(\d{4})\b"
+)
+_ROW_PAIR = re.compile(r"^\| (\d{3,4}) \| (" + CODE + r")\b", re.M)
+
+
+def citation_problems(text: str, rows: list[Register], is_page: bool) -> list[str]:
+    """Links and code/address pairs in ``text`` that disagree with the table."""
+    anchors = {anchor: row.address for row in rows for anchor in row.anchors}
+    problems = []
+    for shown, page, anchor in _LINK.findall(text):
+        if not (page.endswith("MODBUS_REGISTERS.md") or (is_page and not page)):
+            continue
+        cited = re.fullmatch(r"\d{3,4}", shown) or re.fullmatch(CODE, shown)
+        wanted = f"reg-{shown}" if shown.isdigit() else shown.lower()
+        if anchor.startswith("reg-") and anchor not in anchors:
+            problems.append(f"[{shown}] links to #{anchor}, which does not exist")
+        elif cited and anchor != wanted:
+            problems.append(f"[{shown}] links to #{anchor}")
+        elif cited and anchor not in anchors:
+            problems.append(f"[{shown}] is not a register")
+    # Only the link text counts now, so linked and plain pairs read the same.
+    text = _LINK.sub(r"\1", text)
+    pairs = _PAIR.findall(text) + [(c, a) for a, c in _ROW_PAIR.findall(text)]
+    for code, address in pairs:
+        if anchors.get(code.lower()) != int(address):
+            problems.append(f"{code} is {anchors.get(code.lower())}, not {address}")
+    return problems

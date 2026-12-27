@@ -9,27 +9,37 @@ things that have actually broken before:
 * every ``Platform`` in ``PLATFORMS`` has a matching module - ``select`` was
   declared for a while with no ``select.py``, so that entity was never created
 * every entity key has an ``en`` and ``de`` translation
-* every ``REG`` appears in ``doc/references/MODBUS_REGISTERS.md`` with a
-  self-consistent hex/decimal pair
+* every place that names a register agrees with
+  ``doc/references/MODBUS_REGISTERS.md`` (ADR-0040): address, code, access,
+  scale, range, enum values, installer names and sections, the entity
+  reference, the address map and every link and code/address pair in the
+  documents and in code comments
 * no input-register block spans a holding-register address, because reading a
   holding register with FC 04 can fail the entire block
-* every key of hej.luft's parameter files names one row of that page, with a
-  value the row allows (``scripts/hrds_registers.py``, ADR-0039)
+* every key of hej.luft's parameter files names one register, with a
+  value it allows (``scripts/hrds_registers.py``, ADR-0039)
 
 Run with:  python3 tests/wiring_check.py
+           python3 tests/wiring_check.py --registers   # only the registers
 """
 
 from __future__ import annotations
 
+import argparse
 import enum
 import importlib.util
 import json
 import pathlib
 import re
 import struct
+import subprocess
 import sys
 import types
 from dataclasses import dataclass
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import register_doc  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 COMP = ROOT / "custom_components/innova_hrds"
@@ -243,6 +253,10 @@ TYPED_DICT_PLATFORM = {
 }
 
 
+def translations(lang: str) -> dict:
+    return json.loads((COMP / f"translations/{lang}.json").read_text("utf-8"))
+
+
 def check(condition: bool, message: str) -> None:
     print(("  ok   " if condition else "  FAIL ") + message)
     if not condition:
@@ -442,13 +456,297 @@ def check_entity_links(names: list[str]) -> None:
     )
 
 
+# --------------------------------------------------------------------------
+# Registers: every place that names one agrees with MODBUS_REGISTERS.md
+# --------------------------------------------------------------------------
+VENDOR_ADVICE = re.compile(r"vendor advice: ([\d.]+) to ([\d.]+)")
+SECTION_COMMENT = re.compile(r"^    # --- §([\d.]+) (.+?)(?:; .*)? ---$")
+
+
+def slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", register_doc.plain(text).lower()).strip("_")
+
+
+def register_table_problems(source: str, shared, rows: list) -> list[str]:
+    """How registers.py differs from the page: rows, order and section comments."""
+    table = shared.REGISTERS
+    problems = []
+    for row, have in zip(rows, table, strict=False):
+        limits = row.limits or (None, None)
+        page = {
+            "address": row.address,
+            "name": register_name(row),
+            "access": {"R/O": "r", "R/W": "rw"}[row.access],
+            "factor": row.factor or 1,
+            "signed": row.signed or row.unit == "°C",
+            "low": limits[0],
+            "high": limits[1],
+            "unit": row.unit,
+            "values": row.values,
+            "closed": row.closed,
+        }
+        for field, value in page.items():
+            if getattr(have, field) != value:
+                problems.append(
+                    f"{have.address} {have.name}: {field} is {getattr(have, field)}, "
+                    f"the page has {value} ({row.address})"
+                )
+        if not have.high_word and (have.code or "").lower() != (row.code or ""):
+            problems.append(
+                f"{have.address}: code {have.code}, the page has {row.code}"
+            )
+        if problems:  # the rows after a missing one would all differ
+            return problems
+    if len(rows) != len(table):
+        problems.append(f"{len(table)} rows, the page has {len(rows)}")
+    names = [key for row in table for key in {row.name, row.code} if key]
+    problems += [f"{n} is not unique" for n in names if names.count(n) > 1]
+    used = {*shared.VALUES, *shared.INCOMPLETE_VALUES}
+    problems += [f"values of {n}, which is no register" for n in used - set(names)]
+    return problems + section_problems(source, r"    \((\d+), ", rows, "address")
+
+
+def register_name(row) -> str:
+    """The name of a page row without spelling variants."""
+    return re.sub(r"(\w)\(H", r"\1 (H", row.name.split(" (also ")[0])
+
+
+def section_problems(source: str, item: str, rows: list, by: str) -> list[str]:
+    """Items of a Python table outside their page section or out of page order."""
+    position = {str(getattr(row, by)).lower(): i for i, row in enumerate(rows)}
+    problems = []
+    section = None
+    previous = -1
+    for line in source.splitlines():
+        if heading := SECTION_COMMENT.match(line):
+            section = heading.groups()
+        elif match := re.match(item, line):
+            index = position.get(match.group(1).lower())
+            if index is None:
+                problems.append(f"{match.group(1)} is not on the page")
+                continue
+            row = rows[index]
+            if section != (row.section, row.title):
+                problems.append(f"{match.group(1)} belongs under §{row.section}")
+            if index < previous:
+                problems.append(f"{match.group(1)} is not in page order")
+            previous = index
+    return problems
+
+
+def entity_register_problems(props: dict, row) -> list[str]:
+    """What an entity adds to its register (limits, unit, values), against the page.
+
+    Address, access, scale and sign come from registers.py.
+    """
+    problems = []
+    limits, low, high = row.limits, props.get("MIN"), props.get("MAX")
+    if limits and low is not None and high is not None:
+        if not limits[0] <= low <= high <= limits[1]:
+            problems.append(f"range {low} to {high} exceeds {row.range}")
+        if row.unit != props.get("UNIT"):
+            problems.append(f"unit is {props.get('UNIT')}, the page says {row.range}")
+    values = {k: v for k, v in props.get("VALUES", {}).items() if k != "default"}
+    labels = {raw: slug(label) for raw, label in row.values.items()}
+    for raw, value in values.items():
+        if raw not in labels:
+            problems.append(f"value {raw} ({value}) is not on the page")
+        elif any(labels[raw] == v for r, v in values.items() if r != raw):
+            problems.append(f"value {raw} is {value}, the page says {labels[raw]}")
+    return problems
+
+
+def installer_row_problems(params: tuple, vendor_limits: dict, row, name: str) -> list:
+    """How an installer row (and its English name) differs from the page."""
+    code, kind, _on = params
+    problems = []
+    if row.limits is None:
+        problems.append("the page gives no range")
+    elif kind == "s" and row.limits[:2] != (0, 1):
+        problems.append("is a switch but not 0/1")
+    advice = VENDOR_ADVICE.search(row.meaning)
+    wanted = tuple(map(float, advice.groups())) if advice else None
+    if vendor_limits.get(code) != wanted:
+        problems.append(f"VENDOR_LIMITS is {vendor_limits.get(code)}, not {wanted}")
+    meaning = register_doc.plain(row.meaning)
+    if not re.match(re.escape(name.removeprefix(f"{code} ")) + r"(?!\w)", meaning):
+        problems.append(f"is named '{name}', the page says '{meaning[:60]}'")
+    return problems
+
+
+def simulator_problems(source: str, rows: list) -> list[str]:
+    """Addresses of the simulator that do not carry the page's register name."""
+    names = {row.address: register_name(row) for row in rows}
+    problems = []
+    for line in source.splitlines():
+        if not (number := re.match(r"(?:\w+ = |    )(\d{3,4})\b(.*)", line)):
+            continue
+        address, rest = int(number.group(1)), number.group(2)
+        named = rest.partition("  # ")[2].partition("; ")[0]
+        if named != names.get(address):
+            problems.append(f"{address} is {names.get(address)}, not '{named}'")
+        alarm = re.match(r': "(AL\d\d)"', rest)
+        if alarm and named != f"BMS_{alarm.group(1)}":
+            problems.append(f"{address} resets {named}, not {alarm.group(1)}")
+    return problems
+
+
+def reference_register_problems(const, text: str, rows: list) -> list[str]:
+    """Entity items of the reference that do not cite the entity's register."""
+    names = translations("en")["entity"]
+    items = {m[1]: m[0] for m in re.finditer(r"^- \*\*(.+?)\*\*.*$", text, re.M)}
+    by_address = {row.address: row for row in rows}
+    problems = []
+    for dict_name, platform in TYPED_DICT_PLATFORM.items():
+        for key in getattr(const, dict_name):
+            props = const.ENTITIES_DICT.get(key)
+            if props is None or key in const.INSTALLER_KEYS:
+                continue
+            name = names[platform][key]["name"]
+            item = items.get(name, "")
+            if f"MODBUS_REGISTERS.md#reg-{props['REG']})" not in item:
+                problems.append(f"{name}: does not cite {props['REG']}")
+            if "BITMASK" in props and f"bit {props['BITMASK']})" not in item:
+                problems.append(f"{name}: is bit {props['BITMASK']}")
+            row = by_address.get(props["REG"])
+            for code in re.findall(register_doc.CODE, name):
+                if row and row.code != code.lower():
+                    problems.append(f"{name}: {props['REG']} is {row.code}")
+    return problems
+
+
+def reference_section_problems(const, text: str, rows: list) -> list[str]:
+    """The installer sections of the entity reference against the installer rows."""
+    installer = text.split("\n## HRDS+ installer\n", 1)[1]
+    listed = re.findall(r"^\| \[§([\d.]+) (.+?)\]\([^)]*\) \|", installer, re.M)
+    registers = {const.ENTITIES_DICT[key]["REG"] for key in const.INSTALLER_KEYS}
+    expected = list(
+        dict.fromkeys((r.section, r.title) for r in rows if r.address in registers)
+    )
+    if listed != expected:
+        return [f"sections are {listed}, expected {expected}"]
+    return []
+
+
+def text_files() -> list[str]:
+    """Tracked and new documents and Python files, without retired history."""
+    names = subprocess.run(
+        ["git", "ls-files", "-co", "--exclude-standard", "*.md", "*.py"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split("\n")
+    return [
+        name
+        for name in names
+        if name and (ROOT / name).exists() and not name.startswith("doc/adr/")
+    ]
+
+
+def check_registers(const) -> None:
+    print("== registers agree with MODBUS_REGISTERS.md ==")
+    text = register_doc.REGISTER_DOC.read_text("utf-8")
+    rows = register_doc.parse_registers(text)
+    by_address = {row.address: row for row in rows}
+
+    def report(what: str, problems: list[str]) -> None:
+        check(not problems, f"{what} ({problems[:12] if problems else 'in sync'})")
+
+    report("register page: rows are consistent", register_doc.table_problems(rows))
+    report(
+        "register page: §9 matches the rows",
+        register_doc.address_map_problems(text, rows),
+    )
+    shared = sys.modules["innova_hrds.registers"]
+    report(
+        "registers.py: same rows, order and sections",
+        register_table_problems(
+            (COMP / "registers.py").read_text("utf-8"), shared, rows
+        ),
+    )
+    report(
+        "simulator: addresses and names",
+        simulator_problems((ROOT / "tests/sim/registers.py").read_text("utf-8"), rows),
+    )
+    report(
+        "const.py: range, unit and values",
+        [
+            f"{key} ({props['REG']}): {problem}"
+            for key, props in const.ENTITIES_DICT.items()
+            if props["REG"] in by_address
+            for problem in entity_register_problems(props, by_address[props["REG"]])
+        ],
+    )
+
+    by_code = {row.code: row for row in rows if row.code}
+    params = [p for p in const.INSTALLER_PARAMS if p[0].lower() in by_code]
+    for lang in ("en", "de"):
+        entity = translations(lang)["entity"]
+        names = {k: v["name"] for p in entity.values() for k, v in p.items()}
+        report(
+            f"{lang}.json: installer names start with their code",
+            [
+                f"{p[0]}: {names[const.installer_key(p[0])]}"
+                for p in params
+                if not names[const.installer_key(p[0])].startswith(f"{p[0]} ")
+            ],
+        )
+        if lang == "en":
+            report(
+                "installer_params.py: kind, vendor limits and name",
+                [
+                    f"{p[0]}: {problem}"
+                    for p in params
+                    for problem in installer_row_problems(
+                        p,
+                        const.VENDOR_LIMITS,
+                        by_code[p[0].lower()],
+                        names[const.installer_key(p[0])],
+                    )
+                ],
+            )
+        stale = {k for k in names if k.startswith("inst_")} - const.INSTALLER_KEYS
+        check(not stale, f"{lang}.json names no unknown installer key ({stale})")
+    report(
+        "installer_params.py: ordered by the page's sections",
+        section_problems(
+            (COMP / "installer_params.py").read_text("utf-8"),
+            r'    \("(\w+)", "[nsr]"',
+            rows,
+            "code",
+        ),
+    )
+
+    reference = (ROOT / "doc/entity-reference.md").read_text("utf-8")
+    report(
+        "entity reference: registers and bits",
+        reference_register_problems(const, reference, rows),
+    )
+    report(
+        "entity reference: installer sections",
+        reference_section_problems(const, reference, rows),
+    )
+    page = register_doc.REGISTER_DOC.relative_to(ROOT).as_posix()
+    report(
+        "documents and comments: links, codes and addresses",
+        [
+            f"{name}: {problem}"
+            for name in text_files()
+            for problem in register_doc.citation_problems(
+                (ROOT / name).read_text("utf-8"), rows, name == page
+            )
+        ],
+    )
+
+
 # The commands among the parameters: holiday start, PH15, PH18, PT01 to PT11.
 # Written out here so that hrds_registers.COMMAND_KEYS cannot lose one unseen.
 COMMAND_REGISTERS = {1107, 1787, 1790, *range(1897, 1906), 1912, 1913}
 
 
 def parameter_file_problems(data: bytes, rows: hrds_registers.Registers) -> list[str]:
-    """What is wrong with one ``.map`` file, measured against the register rows."""
+    """What is wrong with one ``.map`` file, measured against the registers."""
     parsed = hrds_registers.parse_map(data)
     groups = hrds_registers.key_groups(rows)
     problems = []
@@ -482,12 +780,12 @@ def parameter_file_problems(data: bytes, rows: hrds_registers.Registers) -> list
 
 
 def check_parameter_files() -> None:
-    """The stored parameter files and the register page fit together (ADR-0039)."""
-    print("== parameter files resolve against the reference doc ==")
+    """The stored parameter files and the registers fit together (ADR-0039)."""
+    print("== parameter files resolve against the registers ==")
     paths = sorted(hrds_registers.PARAMETER_FILES.rglob("*.map"))
     check(bool(paths), f"{len(paths)} parameter files found")
     try:
-        rows = hrds_registers.read_registers()
+        rows = hrds_registers.ROWS
         groups = hrds_registers.key_groups(rows)
         commands = {a for a, group in groups.items() if group == "command"}
         check(
@@ -512,7 +810,7 @@ def check_parameter_files() -> None:
         odd = sorted((used ^ listed) - COMMAND_REGISTERS)
         check(not odd, f"VENDOR_PARAMETERS.md lists the same addresses (differ: {odd})")
     except hrds_registers.ParameterError as err:
-        check(False, f"register page and parameter files are readable ({err})")
+        check(False, f"parameter files are readable ({err})")
 
 
 def png_size(path: pathlib.Path) -> tuple[int, int]:
@@ -539,9 +837,27 @@ def build_blocks(addresses, foreign, max_gap, max_block):
     return blocks
 
 
+def result() -> int:
+    """Print the outcome; the exit code."""
+    print()
+    print("RESULT:", "ALL PASS" if not FAILURES else f"{len(FAILURES)} FAILURE(S)")
+    return 1 if FAILURES else 0
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Consistency checks without HA.")
+    parser.add_argument(
+        "--registers",
+        action="store_true",
+        help="only check that every place naming a register is in sync",
+    )
+    args = parser.parse_args()
     install_stubs()
     const = load_const()
+    if args.registers:
+        check_registers(const)
+        check_parameter_files()
+        return result()
 
     print("== typed dicts populated ==")
     for name in [*TYPED_DICT_PLATFORM, "CLIMATE_TYPES"]:
@@ -705,21 +1021,7 @@ def main() -> int:
 
     check_vendor_posts()
 
-    print("== register addresses match the reference doc ==")
-    doc = (ROOT / "doc/references/MODBUS_REGISTERS.md").read_text()
-    documented: dict[int, str] = {}
-    for hex_addr, dec_addr, name in re.findall(
-        r"`0x([0-9A-Fa-f]{4})`\s*\|\s*(\d+)\s*\|([^|]+)\|", doc
-    ):
-        if int(hex_addr, 16) != int(dec_addr):
-            FAILURES.append(f"doc self-inconsistent: 0x{hex_addr} vs {dec_addr}")
-        documented[int(dec_addr)] = name.strip()
-    unlisted = {
-        key: props["REG"]
-        for key, props in const.ENTITIES_DICT.items()
-        if props["REG"] not in documented
-    }
-    check(not unlisted, f"every REG is documented (unlisted: {unlisted})")
+    check_registers(const)
 
     check_parameter_files()
 
@@ -866,9 +1168,7 @@ def main() -> int:
                 f"{prefix}{name}.png shortest side is {short} (got {width}x{height})",
             )
 
-    print()
-    print("RESULT:", "ALL PASS" if not FAILURES else f"{len(FAILURES)} FAILURE(S)")
-    return 1 if FAILURES else 0
+    return result()
 
 
 if __name__ == "__main__":

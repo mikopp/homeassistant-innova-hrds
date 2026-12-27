@@ -1,13 +1,12 @@
-"""Register rows of MODBUS_REGISTERS.md and the vendor's parameter files (.map).
+"""Parameter keys and the vendor's parameter files (.map), on the shared registers.
 
-Shared by ``diagnose_hrds.py``, ``hrds_parameters.py`` and
-``tests/wiring_check.py``; standard library only. The integration must not
-import it (ADR-0039).
+Shared by ``hrds_parameters.py`` and ``tests/wiring_check.py``; standard library
+only. The integration must not import it (ADR-0039).
 
-* ``read_registers`` reads the rows of ``doc/references/MODBUS_REGISTERS.md``,
-  the only home of addresses, scales, ranges and enum values.
+* ``ROWS`` are the registers of the integration's ``registers.py`` by address, the
+  one table of addresses, scales, ranges and enum values (ADR-0040).
 * ``resolve_key`` maps a parameter key of a ``.map`` file (``kyPU13_…``) to its
-  row. There is no key table.
+  register. There is no key table.
 * ``parse_map`` / ``render_map`` read and write a ``.map`` file, byte for byte.
 * ``item_raw`` / ``set_raw`` convert an item to its raw value and back.
 
@@ -17,14 +16,34 @@ one both words hold together, low word at the lower address.
 
 from __future__ import annotations
 
+import importlib.util
 import pathlib
 import re
-from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field, replace
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-REGISTER_DOC = ROOT / "doc/references/MODBUS_REGISTERS.md"
 PARAMETER_FILES = ROOT / "doc/references/parameter-files"
+
+if TYPE_CHECKING:
+    from custom_components.innova_hrds.registers import Register
+
+
+def _shared_registers() -> tuple[Register, ...]:
+    """The integration's register table, without importing the integration.
+
+    Its folder must not be on ``sys.path``: its ``select.py`` would hide Python's.
+    """
+    path = ROOT / "custom_components/innova_hrds/registers.py"
+    spec = importlib.util.spec_from_file_location("hrds_shared_registers", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.REGISTERS
+
+
+Registers = dict[int, "Register"]
+ROWS: Registers = {row.address: row for row in _shared_registers()}
 
 # --------------------------------------------------------------------------
 # Keys that are not plain settings (ADR-0039). These are the only
@@ -70,174 +89,21 @@ class ParameterError(ValueError):
 
 
 # --------------------------------------------------------------------------
-# Register rows
+# Registers
 # --------------------------------------------------------------------------
-@dataclass(frozen=True)
-class Register:
-    """One row; ``low`` and ``high`` are raw limits, None if the page has none."""
-
-    address: int
-    cell: str  # the name cell as written
-    names: tuple[str, ...]
-    codes: tuple[str, ...]  # anchors other than reg-…, lower case
-    access: str
-    scale: float = 1
-    low: int | None = None
-    high: int | None = None
-    unit: str = ""  # of the range
-    int16: bool = False  # the row says so
-    values: Mapping[int, str] = field(default_factory=dict)
-    closed: bool = False  # ``values`` lists every allowed value
-    words: int = 1
-    high_word: bool = False  # second word of the row before
-    time: bool = False  # time of day in seconds
-
-    @property
-    def signed(self) -> bool:
-        return self.int16 or (self.low is not None and self.low < 0)
-
-
-Registers = dict[int, Register]
-
-ROW = re.compile(r"`0x([0-9A-Fa-f]{4})`\s*\|\s*(\d+)\s*\|([^|]+)\|([^\n]*)")
-NUMBER = r"(-?\d+(?:\.\d+)?)"
-SCALE = re.compile(r"×([\d.]+)")
-RANGE = re.compile(rf"^{NUMBER}\s*[-…–]\s*{NUMBER}(?!\.\d)\s*([^\s(;]*)")
-REF_RANGE = re.compile(r"^\[\w+\]\(#(\w+)\)…\[\w+\]\(#(\w+)\)")
-TIME_RANGE = "0:00:00–23:59:59"
-WORD = re.compile(r"\s*\((Low|High)\)")
-CODED = re.compile(r"(\d+)=([^`,]+)")  # `0=Off`, `0=Off,1=On`
-QUOTED = re.compile(r"(?:`(\d+)`/)?`(\d+)`\s*=\s*([^,;.`)*]+)(?=[,;.)])")  # `0`=unused
-LISTED = re.compile(r"\((\d+ [^()=]+)\)")  # (0 none, 1 light)
-
-
-def _enum(text: str) -> dict[int, str]:
-    """Enum values named in a piece of text, in any of the page's notations."""
-    found: dict[int, str] = {}
-    for span in re.findall(r"`([^`]+)`", text):
-        found.update((int(n), name.strip()) for n, name in CODED.findall(span))
-    for also, number, name in QUOTED.findall(text):
-        found.update((int(n), name.strip()) for n in (also, number) if n)
-    for group in LISTED.findall(text):
-        pairs = [re.fullmatch(r"(\d+) (.+)", part) for part in group.split(", ")]
-        if len(pairs) > 1 and all(pairs):
-            found.update((int(p[1]), p[2]) for p in pairs)
-    return found
-
-
-def _enums_elsewhere(text: str) -> dict[str, dict[int, str]]:
-    """Enum values the page gives outside the row, by anchor (``f_p``: the modes)."""
-    found: dict[str, dict[int, str]] = {}
-    # §1: | Baud rate | `9600` | `0x06EE` ([1774](#reg-1774)) — `0=1200,…` |
-    for anchor, rest in re.findall(r"^\|.*\(#(reg-\d+)\)\) — (.*)\|$", text, re.M):
-        found[anchor] = _enum(rest)
-    # §8.2: a table headed | [HA00](#ha00) value | Meaning | …
-    for anchor, table in re.findall(
-        r"^\| \[\w+\]\(#(\w+)\) value \|.*\n\|[-|]+\n((?:\|.*\n)+)", text, re.M
-    ):
-        rows = re.findall(r"^\| `(\d+)` \| ([^|*]+)", table, re.M)
-        found[anchor] = {int(n): name.strip() for n, name in rows}
-    if modes := re.search(r"A mode register holds\s(.*?);", text, re.S):
-        found["f_p"] = _enum(modes[1])
-    return found
-
-
-def read_registers(text: str | None = None) -> Registers:
-    """The register rows of the reference page, by address."""
-    if text is None:
-        text = REGISTER_DOC.read_text(encoding="utf-8")
-    elsewhere = _enums_elsewhere(text)
-    rows: Registers = {}
-    refs: dict[int, tuple[str, str]] = {}
-    for hex_addr, dec, cell, rest in ROW.findall(text):
-        address = int(dec)
-        if int(hex_addr, 16) != address:
-            raise ParameterError(f"0x{hex_addr} and {dec} are not the same address")
-        if address in rows:
-            raise ParameterError(f"register {dec} has two rows")
-        cells = [c.strip() for c in rest.strip().strip("|").split("|")]
-        if len(cells) != 4:
-            raise ParameterError(f"register {dec}: {len(cells) + 3} cells, not 7")
-        anchors = re.findall(r'<a id="([^"]+)"></a>', cell)
-        if f"reg-{dec}" not in anchors:
-            raise ParameterError(f"register {dec} has no anchor reg-{dec}")
-        access, scale_cell, range_cell, meaning = cells
-        range_cell = range_cell.replace("−", "-")
-        plain = re.sub(r"<a [^>]*></a>", "", cell)
-        word = WORD.search(plain)
-        plain = WORD.sub("", plain)
-        names = tuple(re.findall(r"`([^`]+)`", plain)) or (plain.strip(),)
-        high_word = bool(word) and word[1] == "High"
-        if high_word:
-            before = rows.get(address - 1)
-            if before is None or before.names != names:
-                raise ParameterError(f"register {dec} is no high word of {dec} - 1")
-            rows[address - 1] = replace(before, words=2)
-
-        found = SCALE.search(f"{scale_cell} {range_cell}")
-        found = found or re.search(r"\((?:INT16 )?×([\d.]+)", meaning)
-        scale = float(found[1]) if found else 1
-        low = high = None
-        unit = ""
-        time = range_cell == TIME_RANGE
-        if time:
-            low, high = 0, 24 * 3600 - 1
-        elif limits := RANGE.match(range_cell):
-            low, high = (round(float(v) / scale) for v in limits.groups()[:2])
-            unit = limits[3]
-        elif ref := REF_RANGE.match(range_cell):
-            refs[address] = ref.groups()
-
-        # The table around a row wins: it is complete where the row is not.
-        values = _enum(f"{range_cell} {meaning}")
-        for anchor in anchors:
-            values = elsewhere.get(anchor, values)
-        if re.fullmatch(r"F\d_\w+_p\d", names[0]):
-            values = elsewhere.get("f_p", values)
-        # Some rows name only the values that matter ("`0`=unused, `45`=room
-        # probe"): complete is a run from 0, or a row that says "Only".
-        run = len(values) > 1 and set(values) == set(range(max(values) + 1))
-        rows[address] = Register(
-            address=address,
-            cell=cell.strip(),
-            names=names,
-            codes=tuple(a for a in anchors if not a.startswith("reg-")),
-            access=access,
-            scale=scale,
-            low=low,
-            high=high,
-            unit=unit,
-            int16="INT16" in f"{scale_cell} {meaning}",
-            values=values,
-            closed=run or bool(values and "Only " in meaning),
-            high_word=high_word,
-            time=time,
-        )
-    # A range between two other settings: their own outer limits.
-    codes = {code: row for row in rows.values() for code in row.codes}
-    for address, (first, last) in refs.items():
-        rows[address] = replace(
-            rows[address],
-            low=codes[first].low,
-            high=codes[last].high,
-            unit=codes[first].unit,
-        )
-    return rows
-
-
 def resolve_key(key: str, rows: Registers) -> Register:
-    """The one register row a ``.map`` key names; ParameterError otherwise."""
+    """The one register a ``.map`` key names; ParameterError otherwise."""
     name = key.removeprefix("ky")
     base = name.removesuffix("_custom")
     code = name.split("_")[0].lower()
     settings = [row for row in rows.values() if not row.high_word]
     # In this order; the first rule that finds a row decides.
     rules = [
-        lambda row: name in row.names,
-        lambda row: name.lower() in (n.lower() for n in row.names),
+        lambda row: name == row.base_name,
+        lambda row: name.lower() == row.base_name.lower(),
         # `_custom` alias of a register, or of its `_BMS` command
-        lambda row: base != name and {base, f"{base}_BMS"} & set(row.names),
-        lambda row: base == name and code in row.codes,
+        lambda row: base != name and row.base_name in (base, f"{base}_BMS"),
+        lambda row: base == name and row.code and code == row.code.lower(),
     ]
     for rule in rules if name != key else []:
         found = [row for row in settings if rule(row)]
@@ -246,7 +112,7 @@ def resolve_key(key: str, rows: Registers) -> Register:
             raise ParameterError(f"{key} names several registers: {where}")
         if found:
             return found[0]
-    raise ParameterError(f"{key} names no register of {REGISTER_DOC.name}")
+    raise ParameterError(f"{key} names no register")
 
 
 def key_groups(rows: Registers) -> dict[int, str]:
@@ -269,14 +135,13 @@ def check_raw(row: Register, raw: int) -> None:
     low, high = (
         (-(1 << bits - 1), (1 << bits - 1) - 1) if row.signed else (0, (1 << bits) - 1)
     )
-    low = low if row.low is None else row.low
-    high = high if row.high is None else row.high
+    low, high = row.raw_limits or (low, high)
     # Never print a password (ADR-0039).
-    shown = "the value" if any(c.startswith("psd") for c in row.codes) else raw
+    shown = "the value" if (row.code or "").startswith("PSd") else raw
     if not low <= raw <= high:
-        raise ParameterError(f"{row.names[0]}: {shown} is outside {low} to {high}")
+        raise ParameterError(f"{row.base_name}: {shown} is outside {low} to {high}")
     if row.closed and raw not in row.values:
-        raise ParameterError(f"{row.names[0]}: {raw} is none of {sorted(row.values)}")
+        raise ParameterError(f"{row.base_name}: {raw} is none of {sorted(row.values)}")
 
 
 def to_words(row: Register, raw: int) -> list[int]:

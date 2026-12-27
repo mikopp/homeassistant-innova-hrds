@@ -17,8 +17,8 @@ integration, to verify the assumptions the integration makes:
   write to the unit on its first connect?**
 
 The script NEVER writes to the unit: it only uses FC 03, FC 04 and FC 43.
-It reuses ``custom_components/innova_hrds/const.py`` for the register map, so it
-always checks exactly what the integration would poll.
+It shares the register table (``registers.py``) and the entity table (``const.py``)
+with the integration, so it always checks exactly what the integration would poll.
 
 Requirements:  pip install 'pymodbus>=3.13.1'   (the version HA 2026.11 ships)
 
@@ -64,70 +64,94 @@ _real_pymodbus = {
     k: v for k, v in sys.modules.items() if k == "pymodbus" or k.startswith("pymodbus.")
 }
 import wiring_check  # noqa: E402
-from hrds_registers import read_registers  # noqa: E402
 
 wiring_check.install_stubs()
 sys.modules.update(_real_pymodbus)
 const = wiring_check.load_const()
+from innova_hrds.registers import REGISTERS, register  # noqa: E402
 
 IN, HOLD = const.C_REG_TYPE_INPUT_REGISTERS, const.C_REG_TYPE_HOLDING_REGISTERS
 
-# Registers that are documented (MODBUS_REGISTERS.md) but not entities. They are
-# read purely for diagnosis. (name, function-code type, address, note)
-EXTRA_REGISTERS: list[tuple[str, int, int, str]] = [
-    ("OR_Alarms (any alarm)", IN, 1103, "0/1 cumulative alarm flag"),
-    ("PackedAlarm_1", IN, 768, "AL01..AL16"),
-    ("PackedAlarm_2", IN, 769, "AL17..AL32"),
-    ("PackedAlarm_3", IN, 770, "AL33.."),
-    ("FanIntegration_Request", IN, 1112, "INT fan request, x0.01 %"),
-    ("Packed_DO1", IN, 384, "compressor / damper / valve outputs"),
-    ("Packed_DO2", IN, 385, "on/off, alarms outputs"),
-    ("Packed_logicDI1", IN, 257, "digital inputs"),
-    ("Modbus address (serial)", HOLD, 1773, "RTU address of the unit"),
-    ("Baud (serial)", HOLD, 1774, "RTU baud code"),
-    ("Parity (serial)", HOLD, 1775, "RTU parity code"),
-    ("Stop bits (serial)", HOLD, 1776, "RTU stop-bit code"),
-    ("PH01 Enable_OnOffByDisplay", HOLD, 1777, "integration sets 0 if headless"),
-    ("PH05 TemperatureUM", HOLD, 1781, "0=degC 1=degF"),
-    ("PM00 Limit_FansHours", HOLD, 1602, "fan hours alarm limit"),
-    ("PM01 SupplyFan_Hours", HOLD, 1604, "fan hours counter"),
+# Registers read purely for diagnosis: (register name or code, type, note).
+EXTRA_REGISTERS: list[tuple[str, int, str]] = [
+    ("OR_Alarms", IN, "0/1 cumulative alarm flag"),
+    ("PackedAlarm_1", IN, "AL01..AL16"),
+    ("PackedAlarm_2", IN, "AL17..AL32"),
+    ("PackedAlarm_3", IN, "AL33.."),
+    ("FanIntegration_Request", IN, "INT fan request, x0.01 %"),
+    ("Packed_DO1", IN, "compressor / damper / valve outputs"),
+    ("Packed_DO2", IN, "on/off, alarms outputs"),
+    ("Packed_logicDI1", IN, "digital inputs"),
+    ("PH11", HOLD, "RTU address of the unit"),
+    ("PH12", HOLD, "RTU baud code"),
+    ("PH13", HOLD, "RTU parity code"),
+    ("PH14", HOLD, "RTU stop-bit code"),
+    ("PH01", HOLD, "integration sets 0 if headless"),
+    ("PH05", HOLD, "0=degC 1=degF"),
+    ("PM00", HOLD, "fan hours alarm limit"),
+    ("PM01", HOLD, "fan hours counter"),
 ]
 
-# Configuration parameters with the handbook's factory default. Addresses are
-# from the Modbus manual's full parameter table (0x0640-0x077A); the
-# integration's installer device exposes the rest (installer_params.py).
-# (address, code, description, handbook default or None)
-PARAMS: list[tuple[int, str, str, int | None]] = [
-    (1698, "PS01", "Recirculation damper pre-start time (s)", 20),
-    (1777, "PH01", "Unit on/off via display", 1),
-    (1778, "PH02", "Unit on/off via Modbus", 0),
-    (1779, "PH03", "Enable time programs", 0),
-    (1780, "PH04", "Unit state in holiday", None),
-    (1781, "PH05", "Temperature unit (0=C 1=F)", None),
-    (1803, "HA00", "T/H probe source (0=none, 6=CNU2 T+H)", 6),
-    (1804, "HA01", "AI1 allocation (M1 fan potentiometer)", 58),
-    (1805, "HA02", "AI2 allocation (M2; 45 = room temp probe)", 0),
-    (1806, "HA03", "AI3 allocation (M3; 53/54 = room humidity probe)", 0),
-    (1807, "HA04", "AI4 allocation (M4 evaporator temp)", 52),
-    (1808, "HA05", "AI5 allocation (M5 water temp)", 47),
-    (1809, "HA06", "AI6 allocation (M6 dehumidify request DI)", 6),
-    (1810, "HA07", "AI7 allocation (M7 integration request DI)", 8),
-    (1822, "HB01", "DI1 allocation (high pressure NC)", 27),
-    (1823, "HB02", "DI2 allocation (low pressure NO)", 26),
-    (1824, "HB03", "DI3 allocation (M8 remote ON/OFF; 2=NO 1=NC)", 2),
-    (1825, "HB04", "DI4 allocation (M9 summer/winter; 4=NO 3=NC)", 4),
-    (1829, "HC01", "AO1 allocation (0-10 V compressor)", 5),
-    (1830, "HC02", "AO2 allocation", 0),
-    (1831, "HC03", "AO3 allocation", 0),
-    (1832, "HC04", "AO4 allocation (0-10 V supply fan)", 1),
-    (1838, "HD01", "DO1 allocation (K1 recirculation damper NO)", 10),
-    (1839, "HD02", "DO2 allocation (K2 serious alarm NO)", 26),
-    (1878, "PC11", "Season change owner (0=display 1=DI)", None),
-    # PC12 is 1894 per the Modbus manual's parameter table (1879 is PE24).
-    (1894, "PC12", "Unit on by DI request despite open OFF contact", 0),
-    (1889, "PU13", "Min room temp for dehumidify (x0.1 C)", 220),
-    (1890, "PU14", "Room temp differential to re-enable (x0.1 C)", 5),
-]
+# Configuration parameters with the handbook's factory default as a raw value,
+# None if it is not known.
+PARAMS: dict[str, int | None] = {
+    "PS01": 20,
+    "PH01": 1,
+    "PH02": 0,
+    "PH03": 0,
+    "PH04": None,
+    "PH05": None,
+    "HA00": 6,
+    "HA01": 58,
+    "HA02": 0,
+    "HA03": 0,
+    "HA04": 52,
+    "HA05": 47,
+    "HA06": 6,
+    "HA07": 8,
+    "HB01": 27,
+    "HB02": 26,
+    "HB03": 2,
+    "HB04": 4,
+    "HC01": 5,
+    "HC02": 0,
+    "HC03": 0,
+    "HC04": 1,
+    "HD01": 10,
+    "HD02": 26,
+    "PC11": None,
+    "PC12": 0,
+    "PU13": 220,
+    "PU14": 5,
+}
+
+
+def entity_name(key: str) -> str:
+    """English name of an entity."""
+    names = wiring_check.translations("en")["entity"]
+    return next((p[key]["name"] for p in names.values() if key in p), key)
+
+
+def param_text(code: str) -> str:
+    """What a parameter is: the name of its entity, else the register's name."""
+    row = register(code)
+    for key, props in const.ENTITIES_DICT.items():
+        if const.get_entity_reg(props)[0] == row.address:
+            name = entity_name(key)
+            return name.removeprefix(f"{code} ").removesuffix(f" ({code})")
+    return row.name
+
+
+def shown(code: str, raw: int) -> str:
+    """A raw value with its meaning: ``180 (18 °C)``, ``1 (normally closed)``."""
+    row = register(code)
+    if raw in row.values:
+        return f"{raw} ({row.values[raw]})"
+    if row.factor != 1:
+        value = raw - 0x10000 if row.signed and raw > 0x7FFF else raw
+        return f"{raw} ({value * row.factor:g} {row.unit})"
+    return str(raw)
+
 
 # Alarm names from MODBUS_REGISTERS.md section 5.6 (others print as "ALnn").
 ALARM_NAMES = {
@@ -333,17 +357,18 @@ def step_identity(dev: Dev) -> dict[str, Any]:
     # 3b. Register fingerprint. These are configuration values that identify
     # the unit variant and its serial settings; they do not change in operation.
     fp_regs = [
-        ("PG01_MachineType", HOLD, 1797),
-        ("PG02_EnableIntegration", HOLD, 1798),
-        ("PG03_EnableFreeCooling", HOLD, 1799),
-        ("Serial address", HOLD, 1773),
-        ("Serial baud", HOLD, 1774),
-        ("Serial parity", HOLD, 1775),
-        ("Serial stop bits", HOLD, 1776),
+        ("PG01_MachineType", "PG01"),
+        ("PG02_EnableIntegration", "PG02"),
+        ("PG03_EnableFreeCooling", "PG03"),
+        ("Serial address", "PH11"),
+        ("Serial baud", "PH12"),
+        ("Serial parity", "PH13"),
+        ("Serial stop bits", "PH14"),
     ]
     parts = []
-    for name, rt, addr in fp_regs:
-        regs, err = dev.read(rt, addr)
+    for name, code in fp_regs:
+        addr = register(code).address
+        regs, err = dev.read(HOLD, addr)
         val = regs[0] if regs else None
         ident[name] = val
         parts.append(f"{addr}={val}")
@@ -488,7 +513,9 @@ def step_read_all(dev: Dev) -> dict[str, dict[str, Any]]:
 def step_extras(dev: Dev) -> dict[str, int | None]:
     head("5. Additional diagnostic registers (not integration entities)")
     out: dict[str, int | None] = {}
-    for name, rt, addr, note in EXTRA_REGISTERS:
+    for wanted, rt, note in EXTRA_REGISTERS:
+        row = register(wanted)
+        name, addr = row.name.split(" (")[0], row.address
         regs, err = dev.read(rt, addr)
         out[f"{addr}"] = regs[0] if regs else None
         shown = regs[0] if regs else f"({err})"
@@ -608,7 +635,7 @@ def step_settings(
             if cur == want
             else f"currently {cur} -> CHANGES to {want} ({raw})"
         )
-        print(f"    reg {reg} {const.get_entity_name(props):36} {state}")
+        print(f"    reg {reg} {entity_name(key):36} {state}")
         if cur != want:
             say(
                 ACTION,
@@ -816,12 +843,13 @@ def step_headless(dev: Dev, rows: dict, extras: dict) -> dict[str, Any]:
     """
     head("9. Readiness for display-less, sensor-less operation over Modbus")
     cfg: dict[str, int | None] = {}
-    for addr, _code, _desc, _d in PARAMS:
+    for code in PARAMS:
+        addr = register(code).address
         r, _ = dev.read(HOLD, addr)
         cfg[str(addr)] = r[0] if r else None
 
-    def c(addr: int) -> int | None:
-        return cfg.get(str(addr))
+    def c(code: str) -> int | None:
+        return cfg.get(str(register(code).address))
 
     def g(key):
         r = rows.get(key)
@@ -830,22 +858,25 @@ def step_headless(dev: Dev, rows: dict, extras: dict) -> dict[str, Any]:
     # 9a. Parameters that differ from the factory defaults ------------------
     print("  Parameters that differ from the handbook factory default:")
     differs = 0
-    for addr, code, desc, default in PARAMS:
-        v = c(addr)
+    for code, default in PARAMS.items():
+        v = c(code)
         if default is None or v is None or v == default:
             continue
         differs += 1
-        print(f"    {code} (reg {addr}) = {v}, default {default}   {desc}")
+        addr = register(code).address
+        print(
+            f"    {code} (reg {addr}) = {shown(code, v)}, "
+            f"default {shown(code, default)}   {param_text(code)}"
+        )
     if not differs:
         print("    none")
-    print("  (addresses other than PH05/HA00/HB04/HD01 are inferred, see PARAMS)")
 
     # 9b. The conditions, one by one ---------------------------------------
     print("\n  Conditions for starting the unit from Home Assistant:")
     unit_status = g(const.C_UNIT_STATUS)
     say(INFO, f"current unit status: {unit_status}")
 
-    ph01, ha00 = c(1777), c(1803)
+    ph01, ha00 = c("PH01"), c("HA00")
     say(
         OK if ph01 == 0 else INFO,
         f"PH01 (display on/off) = {ph01}: "
@@ -865,7 +896,7 @@ def step_headless(dev: Dev, rows: dict, extras: dict) -> dict[str, Any]:
             else "expects display sensors; the integration writes 0 in headless mode"
         ),
     )
-    ha02, ha03 = c(1805), c(1806)
+    ha02, ha03 = c("HA02"), c("HA03")
     if ha02 is None:
         say(WARN, "HA02 (AI2, reg 1805) did not answer")
     elif ha02 != 0:
@@ -908,7 +939,7 @@ def step_headless(dev: Dev, rows: dict, extras: dict) -> dict[str, Any]:
 
     # Remote ON/OFF contact (DI3, OFF/OFF terminals): open = forced OFF.
     di_word = extras.get("257")
-    hb03 = c(1824)
+    hb03 = c("HB03")
     if di_word is not None:
         remote = di_word & 3
         say(
@@ -931,19 +962,19 @@ def step_headless(dev: Dev, rows: dict, extras: dict) -> dict[str, Any]:
                 "this is inferred from the field value 1; confirm once on the "
                 "unit.",
             )
-    if c(1779) == 1:
+    if c("PH03") == 1:
         say(
             WARN,
             "PH03 = 1: time programs are enabled and can block the compressor "
             "or turn the unit off (unit status 'off_by_scheduler').",
         )
-    if c(1825) not in (None, 3, 4):
+    if c("HB04") not in (None, 3, 4):
         say(
             ACTION,
-            f"HB04 = {c(1825)}: only 3 or 4 are valid for the season input; "
+            f"HB04 = {c('HB04')}: only 3 or 4 are valid for the season input; "
             "anything else raises AL25 (I/O configuration error).",
         )
-    pu13 = c(1889)
+    pu13 = c("PU13")
     if pu13 is not None:
         say(
             INFO,
@@ -1018,13 +1049,13 @@ SNAPSHOT_CHUNK = 10
 
 
 def doc_names() -> dict[tuple[int, int], str]:
-    """{(function type, address): name} from the reference doc and entity table."""
+    """{(function type, address): name} from the register and entity tables."""
     names: dict[tuple[int, int], str] = {}
-    for row in read_registers().values():
-        # Key by address only and let the caller try both function codes.
-        names[(0, row.address)] = row.cell.replace("`", "")
-    for addr, code, desc, _default in PARAMS:
-        names[(HOLD, addr)] = f"{code} {desc}"
+    for row in REGISTERS:
+        # The caller tries both function codes with key 0.
+        names[(0, row.address)] = row.name
+    for code in PARAMS:
+        names[(HOLD, register(code).address)] = f"{code} {param_text(code)}"
     for key, props in const.ENTITIES_DICT.items():
         names.setdefault(
             (const.get_entity_type(props), const.get_entity_reg(props)[0]), key

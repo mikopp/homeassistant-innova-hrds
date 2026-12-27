@@ -66,6 +66,7 @@ describes the format and how agents use it. In short:
 | [0037](../../.claude/rules/adr/0037-a-bug-in-a-released-version-gets-an-issue.md) | A bug in a released version gets an issue; its fix closes it and the notes link it | `CHANGELOG.md`, `.claude/rules/changelog.md`, `scripts/release.py` |
 | [0038](../../.claude/rules/adr/0038-plans-hold-open-work-only-and-are-deleted-when-done.md) | A plan holds open work only, shrinks as it goes and is deleted when done | `plans/*.md`, `.claude/skills/new-plan/**`, `tests/plans_check.py` |
 | [0039](../../.claude/rules/adr/0039-a-service-tool-may-restore-parameters-when-the-owner-applies-it.md) | A service tool outside the integration may restore parameters, only when the owner applies it | `scripts/{diagnose_hrds,hrds_parameters,hrds_registers}.py` |
+| [0040](../../.claude/rules/adr/0040-register-facts-have-one-home-and-copies-are-checked.md) | Register facts have one home, and every copy that remains is checked | `const.py`, `installer_params.py`, `registers.py`, `doc/references/MODBUS_REGISTERS.md`, `tests/register_doc.py`, `tests/wiring_check.py`, `tests/sim/registers.py`, `scripts/{diagnose_hrds,hrds_parameters,hrds_registers}.py` |
 
 Not in force and not loaded; read only when recording an ADR (ADR-0029): [superseded (5)](superseded/README.md).
 <!-- adr-index:end -->

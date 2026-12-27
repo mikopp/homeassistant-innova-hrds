@@ -1,6 +1,6 @@
-"""scripts/hrds_registers.py: register rows, key mapping and ``.map`` files.
+"""scripts/hrds_registers.py: key mapping and ``.map`` files.
 
-Pure Python on the repository's reference page and parameter files; no Home
+Pure Python on the shared register table and the parameter files; no Home
 Assistant. The check of every stored file is in ``wiring_check.py``.
 """
 
@@ -13,8 +13,7 @@ import pytest
 from tests import wiring_check
 
 hr = wiring_check.hrds_registers
-ROWS = hr.read_registers()
-DOC = hr.REGISTER_DOC.read_text(encoding="utf-8")
+ROWS = hr.ROWS
 DATA = {p.name: p.read_bytes() for p in hr.PARAMETER_FILES.rglob("*.map")}
 FILES = {name: hr.parse_map(data) for name, data in DATA.items()}
 SEEN = hr.enum_texts(FILES.values())
@@ -33,6 +32,8 @@ def with_raw(key: str, raw: int) -> hr.Item:
         ("kyMOdE_OperatingMode", 1583),  # other letter case
         ("kyPU13_DisableDehum_MinTempSetpoint", 1889),  # parameter code
         ("kyHCF1", 1835),
+        ("kySEtC", 1584),  # user menu code
+        ("kypu13", 1889),
         ("kyPH04_HolidayType_custom", 1780),  # alias
         ("kyStartHoliday_custom", 1107),
         ("kyF1_Monday_h1", 1500),  # the low word, not the high one
@@ -51,7 +52,7 @@ def test_unknown_key_is_refused(key):
 
 
 def test_ambiguous_key_is_refused():
-    rows = ROWS | {1498: replace(ROWS[1498], names=("Holiday_Days",))}
+    rows = ROWS | {1498: ROWS[1498]._replace(name="Holiday_Days")}
     with pytest.raises(hr.ParameterError, match="several registers: 1497, 1498"):
         hr.resolve_key("kyHoliday_Days", rows)
 
@@ -66,24 +67,21 @@ def test_groups_follow_the_register_not_the_spelling():
 
 def test_rows():
     evaporator = ROWS[1873]
-    assert (evaporator.scale, evaporator.low, evaporator.high) == (0.1, 0, 680)
-    assert (evaporator.unit, evaporator.access, evaporator.words) == ("°C", "R/W", 1)
+    assert (evaporator.factor, evaporator.raw_limits) == (0.1, (0, 680))
+    assert (evaporator.unit, evaporator.writable, evaporator.words) == ("°C", True, 1)
     assert ROWS[1590].signed and ROWS[499].signed and not ROWS[1497].signed
-    # Limits that are other settings (PH09…PH10), a scale in the range cell
-    assert (ROWS[1585].low, ROWS[1585].high) == (-150, 700)
-    assert (ROWS[1595].scale, ROWS[1595].high) == (0.01, 10000)
-    # Enum values in the row, in §1, in the §8.2 table and in the §5.7 text
+    # Limits that are other settings (PH09…PH10)
+    assert ROWS[1585].raw_limits == (-150, 700)
+    assert (ROWS[1595].factor, ROWS[1595].raw_limits) == (0.01, (0, 10000))
+    # A 32-bit value: two rows, the low one stands for both
+    assert (ROWS[1500].words, ROWS[1500].time, ROWS[1501].high_word) == (2, True, True)
+    assert (ROWS[1602].words, ROWS[1602].raw_limits) == (2, (0, 99990))
+    # Enum values: complete, only some, and those of the time programs
     assert ROWS[1689].values == {0: "No", 1: "With water", 2: "Without water"}
+    assert ROWS[1689].closed and not ROWS[1805].closed
     assert ROWS[1774].values[3] == "9600"
     assert set(ROWS[1803].values) == set(range(7))
     assert ROWS[1499].values[4] == "Night"
-
-
-def test_broken_page_is_refused():
-    with pytest.raises(hr.ParameterError, match="not the same address"):
-        hr.read_registers(DOC.replace("`0x05D9` | 1497", "`0x05D9` | 1496"))
-    with pytest.raises(hr.ParameterError, match="no anchor"):
-        hr.read_registers(DOC.replace('id="reg-1497"', 'id="reg-1496"'))
 
 
 @pytest.mark.parametrize(
@@ -216,11 +214,9 @@ def test_wiring_check_reports_a_bad_file(old, new, problem):
 
 
 def test_wiring_check_reports_a_renamed_row():
-    rows = hr.read_registers(DOC.replace("`Holiday_Days`", "`Holiday_Length`"))
+    rows = ROWS | {1497: ROWS[1497]._replace(name="Holiday_Length")}
     problems = wiring_check.parameter_file_problems(DATA[VENDOR], rows)
-    assert problems == [
-        "kyHoliday_Days names no register of MODBUS_REGISTERS.md",
-    ]
+    assert problems == ["kyHoliday_Days names no register"]
 
 
 def test_wiring_check_reports_a_set_command():

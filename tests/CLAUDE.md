@@ -9,10 +9,10 @@ decoding, guards and writes all run for real; only the device is fake.
 | **In-process** (default) | `ha/` | The real Home Assistant core inside pytest (`pytest-homeassistant`) | about 1 min, measures coverage |
 | **Real HA** | `e2e/` | The official Home Assistant container, driven over REST/websocket | about 2.5 min, needs Docker |
 | Device model | `sim/test_device.py` | The simulator on its own | seconds |
-| Consistency | `wiring_check.py` | Register map, parameter files, translations, platforms; no HA installed | seconds |
+| Consistency | `wiring_check.py` | Everything that names a register against `MODBUS_REGISTERS.md` (ADR-0040), parameter files, translations, platforms; no HA installed | seconds |
 | Release script | `test_release_script.py` | `scripts/release.py` on temporary files (ADR-0031, ADR-0032) | seconds |
 | Plan check | `test_plans_check.py` | `plans_check.py` on temporary files (ADR-0038) | seconds |
-| Registers and `.map` files | `test_hrds_registers.py` | `scripts/hrds_registers.py`: register rows, key mapping, parameter files (ADR-0039) | seconds |
+| Registers and `.map` files | `test_hrds_registers.py` | `scripts/hrds_registers.py`: key mapping on the shared registers, parameter files (ADR-0039) | seconds |
 | Parameter backup and restore | `test_hrds_parameters.py` | `scripts/hrds_parameters.py` with its real client against the simulator (ADR-0039) | seconds |
 
 ## Where does my new test go?
@@ -60,8 +60,8 @@ dump, not from hardware: run
 `python3 scripts/diagnose_hrds.py <host> [--port N] [--unit N] [--json FILE]`
 reads a real unit (FC 03/04/43 only, it never writes) before the integration
 is installed: identification, connected probes, settings to review, and what
-the integration would write on first connect. It reuses `const.py` and the
-block plan; keep its `build_blocks` in sync with `_build_blocks` (ADR-0018).
+the integration would write on first connect. It shares `registers.py`
+and `const.py` with the integration, and the block plan; keep its `build_blocks` in sync with `_build_blocks` (ADR-0018).
 Needs only `pip install 'pymodbus>=3.13.1'`. Its `--json` output is a
 simulator seed (`devices/README.md`).
 
@@ -88,8 +88,8 @@ from the image's modbus manifest and installs that. A bare `pytest` skips
 (`.github/ha-versions/Dockerfile`).
 
 ## The simulator (`sim/`)
-* It does **not** import `const.py`: addresses come from
-  `doc/references/MODBUS_REGISTERS.md` (`sim/registers.py`) and behaviour from
+* It does **not** import the integration: `sim/registers.py` has its own addresses,
+  which `wiring_check.py` compares with `doc/references/MODBUS_REGISTERS.md`; behaviour is from
   `doc/references/UNIT_BEHAVIOUR.md` (`sim/device.py`). A wrong address in the
   integration then fails a test instead of being copied. When the device docs
   change, change the model.

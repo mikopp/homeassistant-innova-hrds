@@ -36,6 +36,9 @@ Do not restate ADR content in this file.
   and mirrors the devices (main / setup / installer). Change it in the same
   commit as any entity, group or device change; `wiring_check.py` fails on a
   difference (ADR-0036).
+* `MODBUS_REGISTERS.md` is the home of register facts, `translations/` of
+  entity names; the copies that remain are compared by `wiring_check.py`
+  (ADR-0040).
 * A bug in a released version gets an issue; its fix PR says `Fixes #N` and
   its CHANGELOG entry links the issue (ADR-0037).
 * Feature work starts from an approved plan in `plans/`; finished parts leave
@@ -49,17 +52,19 @@ Do not restate ADR content in this file.
 
 | File | Role |
 |---|---|
-| `const.py` | `ENTITIES_DICT` (every register), `init()` classification into typed dicts, key groups (`SETUP_KEYS`, `CONFIG_KEYS`, `DIAGNOSTIC_KEYS`, `FAN_KEYS`, `OPERATIONAL_KEYS`, `PENDING_KEYS`, `MODBUS_ENABLE_FOR`), option names and defaults |
+| `registers.py` | Every register of the unit (address, access, scale, range, enum values), shared with `scripts/`; no Home Assistant import |
+| `const.py` | `ENTITIES_DICT` (every entity's register), `init()` classification into typed dicts, key groups (`SETUP_KEYS`, `CONFIG_KEYS`, `DIAGNOSTIC_KEYS`, `FAN_KEYS`, `OPERATIONAL_KEYS`, `PENDING_KEYS`, `MODBUS_ENABLE_FOR`), option names and defaults |
 | `__init__.py` | Setup/unload, registry migrations, and `HrdsModbusHub`: poll (`_do_read_cycle`, `_read_blocks`), decode (`_decode_all`), headless sync, derived state (`active_season`, `int_effect`, `auto_capable`, `is_heating`, `is_cooling`, setup and water issues, `_compute_derived`), guards (`check_write_allowed`), writes (`write_entity_value`, `_write_registers`), pending requests, brine guard |
 | `entity_common.py` | `HubBackedEntity` (availability, hub callback), `setup_platform_from_types`, device infos |
 | `climate.py` | Composite entity (not one register) |
 | `sensor.py` … `button.py` | Generic platforms built from the typed dicts |
 | `identity.py` | FC 43 + register fingerprint check |
 | `config_flow.py` | Config and options flows (host, port, unit id, model, options) |
-| `installer_params.py` | Installer-menu rows (`inst_<code>` keys) |
+| `installer_params.py` | Installer-menu rows (`inst_<code>` keys), in the register page's sections |
 | `scripts/diagnose_hrds.py` | Read-only bring-up script for a real unit (`tests/CLAUDE.md`) |
 | `scripts/hrds_parameters.py` | Parameter backup and restore, a service tool outside the integration (ADR-0039) |
-| `scripts/hrds_registers.py` | Register rows of `MODBUS_REGISTERS.md`, parameter keys and `.map` files for the scripts and `wiring_check.py` |
+| `scripts/hrds_registers.py` | Parameter keys and `.map` files on top of `registers.py`, for the scripts and `wiring_check.py` |
+| `tests/register_doc.py` | Parser of `MODBUS_REGISTERS.md`, for the wiring check only |
 
 `hub.data[key]` holds decoded values: `"on"`/`"off"` or an enum slug for
 switches and selects, `float` for numbers, `None` for unknown. Entities
@@ -129,7 +134,7 @@ compressor, `HA` inputs, …, table in §3); §9 maps address ranges to sections
 
 ```
 ruff check . && ruff format .
-python3 tests/wiring_check.py   # registers, translations, platforms, groups; no HA needed
+python3 tests/wiring_check.py   # registers against the page, translations, platforms, groups; no HA needed (--registers: only the first)
 python3 tests/adr_check.py      # ADR format, scopes, folders, indexes, topic map (--fix)
 python3 tests/plans_check.py    # plan files: Status, Close, sizes, named plans exist
 python3 scripts/release.py check   # CHANGELOG under Unreleased, versions agree
@@ -141,7 +146,7 @@ change and `plans_check.py` after any plan change.
 
 ## CI
 
-GitHub Actions in `.github/workflows/`: `lint.yaml` (Ruff, wiring check, ADR
+GitHub Actions in `.github/workflows/`: `lint.yaml` (Ruff, register sync check, wiring check, ADR
 check, plans check, changelog check), `hassfest.yaml`, `hacs.yaml`, `tests.yaml` (in-process, coverage
 ≥ 90 %), `e2e.yaml` (real HA container), `release-draft.yaml` (drafts the release when a release PR is merged),
 `release.yaml` (version check, then all of them on the tag, then the zip). Triggers, permissions and pins: ADR-0020. Release

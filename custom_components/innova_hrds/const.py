@@ -1,6 +1,7 @@
-"""Constants and the central register table for the hej.luft HRDS+ integration.
+"""Constants and the central entity table for the hej.luft HRDS+ integration.
 
-All Modbus registers are declared once in ``ENTITIES_DICT``. ``init()`` (called
+Every register-backed entity is declared once in ``ENTITIES_DICT``, its register taken
+from ``registers.py``. ``init()`` (called
 at import time) classifies every entry into the typed dicts consumed by the
 platform files. See ``doc/references/MODBUS_REGISTERS.md`` for the source data.
 """
@@ -36,7 +37,8 @@ from homeassistant.const import (
 )
 from pymodbus.client import ModbusTcpClient
 
-from .installer_params import INSTALLER_PARAMS, installer_key
+from .installer_params import INSTALLER_PARAMS, VENDOR_LIMITS, installer_key
+from .registers import register
 
 thismodule = sys.modules[__name__]
 _LOGGER = logging.getLogger(__name__)
@@ -347,15 +349,26 @@ CLIMATE_TARGET_TEMP = C_SUMMER_SETPOINT
 CLIMATE_MIN_HUMIDITY = C_HUMIDITY_SETPOINT_MIN
 CLIMATE_MAX_HUMIDITY = C_HUMIDITY_SETPOINT_MAX
 
+
+def _register(name: str) -> Dict[str, Any]:
+    """RT, REG, DT and FAKTOR of a register, by code or name (registers.py)."""
+    row = register(name)
+    return {
+        "RT": C_REG_TYPE_HOLDING_REGISTERS
+        if row.writable
+        else C_REG_TYPE_INPUT_REGISTERS,
+        "REG": row.address,
+        "DT": C_DT_INT16 if row.signed else C_DT_UINT16,
+        "FAKTOR": row.factor,
+    }
+
+
 # ------------------------------------------------------------------
-# ENTITIES_DICT — the single source of truth.
+# ENTITIES_DICT — every register the integration uses.
 #
 # Fields:
-#   RT*    register type (input or holding)
-#   REG*   Modbus address (decimal, direct PDU address — no -1 offset)
-#   DT     data type (INT16 / UINT16); defaults to UINT16
-#   NAME   fallback display name (translations override this)
-#   FAKTOR multiplier applied on read (raw * FAKTOR); reciprocal on write
+#   RT, REG, DT, FAKTOR   register type, address, data type and scale (raw *
+#          FAKTOR on read); always **_register(code or name) from registers.py
 #   UNIT   unit string (drives device/state class via _unit_mapping)
 #   MIN/MAX/STEP   bounds for numbers
 #   VALUES enum map {raw: slug} for selects/enum sensors
@@ -363,314 +376,194 @@ CLIMATE_MAX_HUMIDITY = C_HUMIDITY_SETPOINT_MAX
 #   DC     explicit sensor device class (overrides the UNIT-derived default)
 #   DEFAULT  default raw value for a select
 #   PF     platform override (e.g. Platform.NUMBER to keep a temp off climate)
-#   (* = required)
+# Names are in translations/*.json only. wiring_check.py compares all of it with
+# doc/references/MODBUS_REGISTERS.md (ADR-0040).
 # ------------------------------------------------------------------
 ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
     # --- Read-only sensors (input registers, FC 04) ---
     C_ROOM_TEMPERATURE: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 499,
-        "DT": C_DT_INT16,
-        "FAKTOR": 0.1,
+        **_register("AI_TreturnRoom"),
         "UNIT": "°C",
-        "NAME": "Room temperature",
     },
     C_OUTDOOR_TEMPERATURE: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 500,
-        "DT": C_DT_INT16,
-        "FAKTOR": 0.1,
+        **_register("AI_Toutdoor"),
         "UNIT": "°C",
-        "NAME": "Outdoor temperature",
     },
     C_WATER_TEMPERATURE: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 501,
-        "DT": C_DT_INT16,
-        "FAKTOR": 0.1,
+        **_register("AI_Twater"),
         "UNIT": "°C",
-        "NAME": "Water temperature",
     },
     C_SUPPLY_TEMPERATURE: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 503,
-        "DT": C_DT_INT16,
-        "FAKTOR": 0.1,
+        **_register("AI_Tdischarge"),
         "UNIT": "°C",
-        "NAME": "Supply air temperature",
     },
     C_ROOM_HUMIDITY: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 505,
-        "DT": C_DT_INT16,
+        **_register("AI_HretRoom"),
         "UNIT": "%",
         "DC": SensorDeviceClass.HUMIDITY,
-        "NAME": "Room humidity",
     },
     C_AIR_QUALITY: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 506,
-        "DT": C_DT_INT16,
+        **_register("AI_AirQuality"),
         "UNIT": "ppm",
-        "NAME": "Air quality",
     },
     C_ACTUAL_SETPOINT: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 1111,
-        "DT": C_DT_INT16,
-        "FAKTOR": 0.1,
+        **_register("Actual_Setpoint"),
         "UNIT": "°C",
-        "NAME": "Active setpoint",
     },
     C_SUPPLY_FAN_OUTPUT: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 639,
-        "DT": C_DT_UINT16,
-        "FAKTOR": 0.01,
+        **_register("outAO_SupplyFan"),
         "UNIT": "%",
-        "NAME": "Supply fan output",
     },
     C_COMPRESSOR_OUTPUT: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 641,
-        "DT": C_DT_UINT16,
-        "FAKTOR": 0.01,
+        **_register("outAO_Cmp"),
         "UNIT": "%",
-        "NAME": "Compressor output",
     },
     C_SUPPLY_FAN_RPM: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 1117,
-        "DT": C_DT_UINT16,
+        **_register("actRPMsupplyFan"),
         "UNIT": "rpm",
-        "NAME": "Supply fan speed",
     },
     # --- Read-only enum sensors (input registers, FC 04) ---
     C_UNIT_STATUS: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 1104,
-        "DT": C_DT_UINT16,
+        **_register("sm_UnitStatus"),
         "VALUES": UNIT_STATUS,
-        "NAME": "Unit status",
     },
     C_MODE_STATUS: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 1110,
-        "DT": C_DT_UINT16,
+        **_register("ModeStatus"),
         "VALUES": MODE_STATUS,
-        "NAME": "Mode status",
     },
     C_SUPPLY_FAN_STATUS: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 1119,
-        "DT": C_DT_UINT16,
+        **_register("SupplyFan_Status"),
         "VALUES": FAN_STATUS,
-        "NAME": "Supply fan status",
     },
     C_COMPRESSOR_STATUS: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 1122,
-        "DT": C_DT_UINT16,
+        **_register("CmpStatus"),
         "VALUES": COMPRESSOR_STATUS,
-        "NAME": "Compressor status",
     },
     C_OPERATING_MODE: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 1583,
-        "DT": C_DT_UINT16,
+        **_register("Mode_OperatingMode"),
         "VALUES": OPERATING_MODE,
-        "NAME": "Operating mode (season)",
     },
     # --- Read-only binary sensors (0/1 input registers) ---
     C_DEHUM_REQUEST: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 1121,
-        "DT": C_DT_UINT16,
+        **_register("DehumRequest"),
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Dehumidify request active",
     },
     # "Fans integration request" (MB): a 0-100 % fan request like 1113-1116,
     # not a flag and not recirculation; 0 through dehumidify runs
     # (MODBUS_REGISTERS.md sections 5.3 and 7.2, UNIT_BEHAVIOUR.md T16, T18).
     C_FAN_INTEGRATION_REQUEST: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 1112,
-        "DT": C_DT_UINT16,
-        "FAKTOR": 0.01,
+        **_register("FanIntegration_Request"),
         "UNIT": "%",
-        "NAME": "Fan integration request",
     },
     C_RECIRCULATION_DAMPER: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 1134,
-        "DT": C_DT_UINT16,
+        **_register("outDO_RecircDamper"),
         "VALUES": RECIRCULATION_DAMPER,
-        "NAME": "Recirculation damper",
     },
     C_ALARM_ACTIVE: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 1103,
-        "DT": C_DT_UINT16,
+        **_register("OR_Alarms"),
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Alarm active",
     },
     # --- Read-write numbers (holding registers, FC 03) ---
     C_HUMIDITY_SETPOINT: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1586,
-        "DT": C_DT_UINT16,
+        **_register("PU01"),
         "UNIT": "%",
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Humidity setpoint",
     },
     C_SUMMER_SETPOINT: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1584,
-        "DT": C_DT_INT16,
-        "FAKTOR": 0.1,
+        **_register("SEtC_SummerSetpoint"),
         "UNIT": "°C",
         "MIN": 15.0,
         "MAX": 35.0,
         "STEP": 0.5,
         "PF": Platform.NUMBER,
-        "NAME": "Summer setpoint",
     },
     C_WINTER_SETPOINT: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1585,
-        "DT": C_DT_INT16,
-        "FAKTOR": 0.1,
+        **_register("SEtH_WinterSetpoint"),
         "UNIT": "°C",
         "MIN": 5.0,
         "MAX": 35.0,
         "STEP": 0.5,
         "PF": Platform.NUMBER,
-        "NAME": "Winter setpoint",
     },
     C_FAN_MIN_DEHUM: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1853,
-        "DT": C_DT_UINT16,
-        "FAKTOR": 0.01,
+        **_register("PF28"),
         "UNIT": "%",
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Fan min speed (dehumidify)",
     },
     C_FAN_MAX_DEHUM: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1647,
-        "DT": C_DT_UINT16,
-        "FAKTOR": 0.01,
+        **_register("PF10"),
         "UNIT": "%",
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Fan max speed (dehumidify)",
     },
     C_FAN_MIN_COOLING: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1852,
-        "DT": C_DT_UINT16,
-        "FAKTOR": 0.01,
+        **_register("PF27"),
         "UNIT": "%",
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Fan min speed (cooling)",
     },
     # PF07 - the third per-mode minimum, for VMC (ventilation-only) operation.
     # Completes the set alongside PF28 (dehumidify) and PF27 (integration).
     C_FAN_MIN_VMC: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1644,
-        "DT": C_DT_UINT16,
-        "FAKTOR": 0.01,
+        **_register("PF07"),
         "UNIT": "%",
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Fan min speed (VMC)",
     },
     C_FAN_MAX_COOLING: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1646,
-        "DT": C_DT_UINT16,
-        "FAKTOR": 0.01,
+        **_register("PF09"),
         "UNIT": "%",
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Fan max speed (cooling)",
     },
     # PM20, the unit's own manual fan request ("via Display (read only)",
     # handbook 5.3). Shown read-only: a written value does not hold, and one
     # outside the band is refused (UNIT_BEHAVIOUR.md 9.1, T23, T27, T28).
     C_FAN_MANUAL: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1614,
-        "DT": C_DT_UINT16,
-        "FAKTOR": 0.01,
+        **_register("PM20"),
         "UNIT": "%",
         "RW": 0,
-        "NAME": "Manual fan speed",
     },
     # --- Read-write switches (0/1 holding registers) ---
     C_UNIT_ON_OFF: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1105,
-        "DT": C_DT_UINT16,
+        **_register("Status_OnOff_byBMS"),
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Unit on/off request",
     },
     C_DEHUMIDIFY: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1140,
-        "DT": C_DT_UINT16,
+        **_register("Status_Dehum_byBMS"),
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Dehumidify request",
     },
     C_INTEGRATION_REQUEST: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1139,
-        "DT": C_DT_UINT16,
+        **_register("Status_Integ_byBMS"),
         "SWITCH": {"off": 0, "on": 1},
         # The INT request: dehumidify + cool in summer, HEAT in winter.
-        "NAME": "Integration request (BMS)",
     },
     # PH01: let a wired display switch the unit on/off. With no display the unit
     # stays OFF-by-display forever while this is 1, and an OFF from any source
     # beats a Modbus ON.
     C_ENABLE_ONOFF_DISPLAY: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1777,
-        "DT": C_DT_UINT16,
+        **_register("PH01"),
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Enable on/off via display (PH01)",
     },
     C_ENABLE_ONOFF_BMS: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1778,
-        "DT": C_DT_UINT16,
+        **_register("PH02"),
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Enable on/off via Modbus (PH02)",
     },
     C_ENABLE_DEHUM_BMS: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1870,
-        "DT": C_DT_UINT16,
+        **_register("PH28"),
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Enable dehumidify (DEU) via Modbus (PH28)",
     },
     C_ENABLE_INT_BMS: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1869,
-        "DT": C_DT_UINT16,
+        **_register("PH27"),
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Enable integration (INT) via Modbus (PH27)",
     },
     # --- Hardware-variant read-only sensors (holding registers, RW=0) ---
     # PG01_MachineType (1797): fan arrangement (supply only / supply + exhaust).
@@ -679,20 +572,14 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
     # PG02_EnableIntegration (1798): 0=cooling disabled, 1=cooling enabled on this unit.
     # RW=0 forces read-only classification even though RT is HOLDING.
     C_MACHINE_TYPE: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1797,
-        "DT": C_DT_UINT16,
+        **_register("PG01"),
         "VALUES": MACHINE_TYPE,
         "RW": 0,
-        "NAME": "Machine type (PG01)",
     },
     C_INTEGRATION_AVAILABLE: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1798,
-        "DT": C_DT_UINT16,
+        **_register("PG02"),
         "SWITCH": {"off": 0, "on": 1},
         "RW": 0,
-        "NAME": "Unit has integration function (PG02)",
     },
     # --- Installer configuration, exposed so the user can see how the unit is set
     # up and change what matters without a service tool. Read-only entries are
@@ -700,104 +587,68 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
     # handbook's parameter order, which matches every address the Modbus PDF
     # gives (PH05=1781, HA00=1803, HB04=1825, HD01=1838).
     C_TIME_PROGRAMS: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1779,
-        "DT": C_DT_UINT16,
+        **_register("PH03"),
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Enable time programs (PH03)",
     },
     C_REMOTE_ONOFF_INPUT: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1824,
-        "DT": C_DT_UINT16,
+        **_register("HB03"),
         "VALUES": REMOTE_ONOFF_INPUT,
         "RW": 0,
-        "NAME": "Remote on/off input (HB03)",
     },
     # The season switch over Modbus (HB04, see SEASON). Read-back is 1583.
     C_SEASON: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1825,
-        "DT": C_DT_UINT16,
+        **_register("HB04"),
         "VALUES": SEASON,
-        "NAME": "Season",
     },
     # PC12: a DI dehumidify/integration request starts the unit even with the
     # remote OFF contact open.
     C_ONOFF_BY_DI_REQUEST: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1894,
-        "DT": C_DT_UINT16,
+        **_register("PC12"),
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Unit on by DI request (PC12)",
     },
     # Relay K5: external water valve (V3V) and, switched with it, the pump
     # output (PM). The unit drives these itself; read-only on purpose.
     C_WATER_VALVE_PUMP: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 1126,
-        "DT": C_DT_UINT16,
+        **_register("outDO_WaterFlow"),
         "VALUES": OUTPUT_STATUS,
-        "NAME": "Water valve / pump output",
     },
     # Relay K4: internal water condenser valve (closed = all heat to water).
     C_WATER_CONDENSER_VALVE: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 1124,
-        "DT": C_DT_UINT16,
+        **_register("outDO_WaterCond"),
         "VALUES": OUTPUT_STATUS,
-        "NAME": "Water condenser valve",
     },
     C_SEASON_OWNER: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1878,
-        "DT": C_DT_UINT16,
+        **_register("PC11"),
         "VALUES": SEASON_OWNER,
         "RW": 0,
-        "NAME": "Season change owner (PC11)",
     },
     C_TEMPERATURE_UNIT: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1781,
-        "DT": C_DT_UINT16,
+        **_register("PH05"),
         "VALUES": TEMPERATURE_UNIT,
         "RW": 0,
-        "NAME": "Temperature unit (PH05)",
     },
     # Raw allocation codes: HC04 1 = 0-10 V supply fan; HD01 10 = recirculation
     # damper NO, 9 = NC. Shown raw so unfamiliar codes are not hidden.
     C_FAN_OUTPUT_ALLOCATION: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1832,
-        "DT": C_DT_UINT16,
+        **_register("HC04"),
         "RW": 0,
-        "NAME": "Supply fan output allocation (HC04)",
     },
     C_DAMPER_RELAY_ALLOCATION: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1838,
-        "DT": C_DT_UINT16,
+        **_register("HD01"),
         "RW": 0,
-        "NAME": "Recirculation damper relay allocation (HD01)",
     },
     C_DAMPER_PRESTART: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1698,
-        "DT": C_DT_UINT16,
+        **_register("PS01"),
         "UNIT": "s",
         "RW": 0,
-        "NAME": "Damper pre-start time (PS01)",
     },
     # Packed_logicDI1 bits 0-1 = remote ON/OFF contact. The field read 1 on a
     # unit with the factory wire bridge fitted, so 1 is taken to mean closed.
     # The 0/2 meanings are not documented: unverified.
     C_REMOTE_CONTACT_CLOSED: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 257,
-        "DT": C_DT_UINT16,
+        **_register("Packed_logicDI1"),
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 0,
-        "NAME": "Remote on/off contact closed",
     },
     # --- T/H probes: source (HA00) and the external probe inputs (HA02/HA03) ---
     # HA00 picks where room temperature and humidity come from. Without a
@@ -807,48 +658,33 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
     # raises AL28/AL34, so a sensor-less unit needs "unused" on both. The names
     # share a "T/H probe" prefix so the three sit together on the setup device.
     C_PROBE_SOURCE: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1803,
-        "DT": C_DT_UINT16,
+        **_register("HA00"),
         "VALUES": PROBE_SOURCE,
         "DEFAULT": 6,
-        "NAME": "T/H probe source (HA00)",
     },
     C_AI2_ALLOCATION: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1805,
-        "DT": C_DT_UINT16,
+        **_register("HA02"),
         "VALUES": ROOM_TEMP_PROBE_INPUT,
-        "NAME": "T/H probe temperature input (AI2, HA02)",
     },
     C_AI3_ALLOCATION: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1806,
-        "DT": C_DT_UINT16,
+        **_register("HA03"),
         "VALUES": ROOM_HUMIDITY_PROBE_INPUT,
-        "NAME": "T/H probe humidity input (AI3, HA03)",
     },
     # --- Probe-OK binary sensors derived from packed alarm registers ---
     # PackedAlarm_2 (reg 769): bit 11 = AL28 (room temperature probe fault).
     # PackedAlarm_3 (reg 770): bit  1 = AL34 (room humidity probe fault).
     # BITMASK: which bit to check; BITMASK_INVERT: alarm SET → probe NOT OK.
     C_TEMP_PROBE_OK: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 769,
-        "DT": C_DT_UINT16,
+        **_register("PackedAlarm_2"),
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 11,
         "BITMASK_INVERT": True,
-        "NAME": "Room temperature probe OK",
     },
     C_HUMIDITY_PROBE_OK: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 770,
-        "DT": C_DT_UINT16,
+        **_register("PackedAlarm_3"),
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 1,
         "BITMASK_INVERT": True,
-        "NAME": "Room humidity probe OK",
     },
     # --- Individual alarm sensors (PackedAlarm bit extraction; ON = alarm active) ---
     # PackedAlarm_1 (reg 768): bit N = AL(N+1).
@@ -856,189 +692,127 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
     #   This is the effective minimum-airflow protection: insufficient flow causes
     #   evaporator icing which triggers low refrigerant pressure.
     C_ALARM_COMPRESSOR_LP: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 768,
-        "DT": C_DT_UINT16,
+        **_register("PackedAlarm_1"),
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 10,
-        "NAME": "Alarm: compressor low-pressure / frost",
     },
     # AL12 (bit 11): compressor high-pressure switch — stops compressor.
     C_ALARM_COMPRESSOR_HP: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 768,
-        "DT": C_DT_UINT16,
+        **_register("PackedAlarm_1"),
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 11,
-        "NAME": "Alarm: compressor high-pressure",
     },
     # AL03 (bit 2): water above PC07 in summer - blocks cooling/dehumidify.
     C_ALARM_HIGH_WATER_TEMP: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 768,
-        "DT": C_DT_UINT16,
+        **_register("PackedAlarm_1"),
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 2,
-        "NAME": "Alarm: high water temperature",
     },
     # AL04 (bit 3): water below PC08 in winter - blocks heating.
     C_ALARM_LOW_WATER_TEMP: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 768,
-        "DT": C_DT_UINT16,
+        **_register("PackedAlarm_1"),
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 3,
-        "NAME": "Alarm: low water temperature",
     },
     # AL16 (bit 15): water-circuit antifreeze — stops fan.
     C_ALARM_ANTIFREEZE: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 768,
-        "DT": C_DT_UINT16,
+        **_register("PackedAlarm_1"),
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 15,
-        "NAME": "Alarm: water antifreeze",
     },
     # PackedAlarm_2 (reg 769): bit N = AL(N+17).
     # AL22 (bit 5): dirty filters — display-only, manual reset.
     C_ALARM_FILTER: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 769,
-        "DT": C_DT_UINT16,
+        **_register("PackedAlarm_2"),
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 5,
-        "NAME": "Alarm: dirty filter",
     },
     # --- Additional sensors (input registers, FC 04) ---
     C_EXHAUST_TEMPERATURE: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 502,
-        "DT": C_DT_INT16,
-        "FAKTOR": 0.1,
+        **_register("AI_Texhaust"),
         "UNIT": "\u00b0C",
-        "NAME": "Exhaust air temperature",
     },
     C_EVAPORATOR_TEMPERATURE: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 511,
-        "DT": C_DT_INT16,
-        "FAKTOR": 0.1,
+        **_register("AI_Tevaporation"),
         "UNIT": "\u00b0C",
-        "NAME": "Evaporator temperature",
     },
     # The *display's* manual fan request. Diagnostic only; 1614 (PM20) reads
     # the same and does not hold a Modbus write (UNIT_BEHAVIOUR.md T22, T23).
     C_FAN_MANUAL_REQUEST: {
-        "RT": C_REG_TYPE_INPUT_REGISTERS,
-        "REG": 1114,
-        "DT": C_DT_UINT16,
-        "FAKTOR": 0.01,
+        **_register("SupplyFan_ManualRequest"),
         "UNIT": "%",
-        "NAME": "Manual fan request (display)",
     },
     # --- Additional numbers (holding registers, FC 03) ---
     C_DEHUM_DIFFERENTIAL: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1694,
-        "DT": C_DT_UINT16,
+        **_register("PU07"),
         "UNIT": "%",
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Dehumidify differential (PU07)",
     },
     # PU13: the unit refuses to dehumidify below this room temperature. On a
     # unit with no room probe this interlock can block a Modbus request.
     C_MIN_ROOM_TEMP_DEHUM: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1889,
-        "DT": C_DT_INT16,
-        "FAKTOR": 0.1,
+        **_register("PU13"),
         "UNIT": "\u00b0C",
         "MIN": 0.0,
         "MAX": 30.0,
         "STEP": 0.1,
         "PF": Platform.NUMBER,
-        "NAME": "Min room temp for dehumidify (PU13)",
     },
     C_MIN_ROOM_TEMP_DIFF: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1890,
-        "DT": C_DT_INT16,
-        "FAKTOR": 0.1,
+        **_register("PU14"),
         "UNIT": "\u00b0C",
         "MIN": 0.1,
         "MAX": 20.0,
         "STEP": 0.1,
         "PF": Platform.NUMBER,
-        "NAME": "Min room temp differential (PU14)",
     },
     # PF01/PF03 are the device's own anti-short-cycle timers, so an external
     # controller usually does not need a minimum-runtime timer of its own.
     C_FAN_MIN_RUNTIME: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1638,
-        "DT": C_DT_UINT16,
+        **_register("PF01"),
         "UNIT": "s",
         "MIN": 0,
         "MAX": 999,
         "STEP": 1,
-        "NAME": "Fan minimum runtime (PF01)",
     },
     C_FAN_POST_RUN_TIME: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1640,
-        "DT": C_DT_UINT16,
+        **_register("PF03"),
         "UNIT": "s",
         "MIN": 0,
         "MAX": 999,
         "STEP": 1,
-        "NAME": "Fan post-run time (PF03)",
     },
     C_HUMIDITY_SETPOINT_MIN: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1892,
-        "DT": C_DT_UINT16,
+        **_register("PH29"),
         "UNIT": "%",
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Humidity setpoint min (PH29)",
     },
     C_HUMIDITY_SETPOINT_MAX: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1893,
-        "DT": C_DT_UINT16,
+        **_register("PH30"),
         "UNIT": "%",
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Humidity setpoint max (PH30)",
     },
     # --- Additional switches ---
     C_FORCE_DEHUM_IN_COOLING: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1692,
-        "DT": C_DT_UINT16,
+        **_register("PU05"),
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Force dehumidify when cooling (PU05)",
     },
     # When off, outdoor temperature (reg 500) is decoration, not a control input.
     C_ENABLE_FREE_COOLING: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1799,
-        "DT": C_DT_UINT16,
+        **_register("PG03"),
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Enable free cooling/heating (PG03)",
     },
     # --- Additional selects ---
     C_WINTER_DEHUM: {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": 1689,
-        "DT": C_DT_UINT16,
+        **_register("PU02"),
         "VALUES": WINTER_DEHUM,
         "DEFAULT": 0,
-        "NAME": "Winter dehumidification (PU02)",
     },
 }
 
@@ -1078,31 +852,25 @@ C_INSTALLER_REFRESH = "refresh_installer"
 C_INSTALLER_LAST_READ = "installer_last_read"
 # Installer-device entities that are not installer parameters.
 INSTALLER_DEVICE_EXTRA_KEYS = frozenset({C_INSTALLER_REFRESH, C_INSTALLER_LAST_READ})
-for _code, _reg, _kind, _factor, _min, _max, _unit, _en, _de, _on in INSTALLER_PARAMS:
-    _props: Dict[str, Any] = {
-        "RT": C_REG_TYPE_HOLDING_REGISTERS,
-        "REG": _reg,
-        # Offsets and temperature limits can be negative.
-        "DT": C_DT_INT16 if _min < 0 or _unit == "°C" else C_DT_UINT16,
-        "NAME": _en,
-        "NAME_DE": _de,
-        "ENABLED": _on,
-        "INSTALLER": _code,
-    }
+for _code, _kind, _on in INSTALLER_PARAMS:
+    _row = register(_code)
+    _props: Dict[str, Any] = {**_register(_code), "ENABLED": _on}
     if _kind == "s":
         _props["SWITCH"] = {"off": 0, "on": 1}
     else:
+        _low, _high = VENDOR_LIMITS.get(_code, (_row.low, _row.high))
+        if _row.words == 2:  # the integration reads and writes only the low word
+            _high = min(_high, 0xFFFF)
         _props.update(
             {
-                "FAKTOR": _factor,
-                "MIN": _min,
-                "MAX": _max,
-                "STEP": _factor if _factor < 1 else 1,
+                "MIN": _low,
+                "MAX": _high,
+                "STEP": min(_row.factor, 1),
                 "PF": Platform.NUMBER,
             }
         )
-        if _unit:
-            _props["UNIT"] = _unit
+        if _row.unit:
+            _props["UNIT"] = _row.unit
     if _kind == "r":
         _props["RW"] = 0
     ENTITIES_DICT[installer_key(_code)] = _props
@@ -1413,38 +1181,35 @@ def entity_category_for(key: str) -> EntityCategory | None:
 # Computed sensors: not backed by Modbus registers; values are written by the
 # hub after each decode cycle using model calibration parameters.
 COMPUTED_SENSORS: Dict[str, Dict[str, Any]] = {
-    C_MAX_TOTAL_AIRFLOW: {"NAME": "Max total airflow", "UNIT": "m³/h"},
-    C_SUPPLY_FAN_MAX_AIRFLOW: {"NAME": "Supply fan max airflow", "UNIT": "m³/h"},
-    C_SUPPLY_FAN_AIRFLOW: {"NAME": "Supply fan airflow", "UNIT": "m³/h"},
+    C_MAX_TOTAL_AIRFLOW: {"UNIT": "m³/h"},
+    C_SUPPLY_FAN_MAX_AIRFLOW: {"UNIT": "m³/h"},
+    C_SUPPLY_FAN_AIRFLOW: {"UNIT": "m³/h"},
     # OPTIONS makes it an enum sensor; the list of open issues is an attribute.
-    C_SETUP_CHECK: {"NAME": "Setup check", "OPTIONS": ["ok", "attention"]},
-    C_WATER_CHECK: {"NAME": "Water circuit check", "OPTIONS": ["ok", "attention"]},
+    C_SETUP_CHECK: {"OPTIONS": ["ok", "attention"]},
+    C_WATER_CHECK: {"OPTIONS": ["ok", "attention"]},
     C_INSTALLER_LAST_READ: {
-        "NAME": "Installer parameters last read",
         "DC": SensorDeviceClass.TIMESTAMP,
     },
     # Read once at setup (ADR-0009); None when the gateway does not forward
     # FC 43. A firmware update shows after a reload.
-    C_FIRMWARE: {"NAME": "Firmware"},
+    C_FIRMWARE: {},
 }
 # Computed binary sensors, written by the hub like COMPUTED_SENSORS. The brine
 # guard is a problem indicator: on = the guard blocks requests. It is only
 # created when a brine temperature entity is configured.
 COMPUTED_BINARY_SENSORS: Dict[str, Dict[str, Any]] = {
     C_BRINE_GUARD: {
-        "NAME": "Brine temperature guard",
         "DC": BinarySensorDeviceClass.PROBLEM,
     },
     # On while the unit, switched on in winter, can heat by itself; its
     # attributes say on what. Hidden when the unit has no room temperature
     # source or no integration function.
-    C_AUTO_HEATING: {"NAME": "Unit heats on its own"},
+    C_AUTO_HEATING: {},
     # On while the damper (1134) is open and the fan (1119) runs: the R
     # variant's recirculation. No register reports it (UNIT_BEHAVIOUR.md §9.3).
-    C_RECIRCULATION_ACTIVE: {"NAME": "Recirculation active"},
+    C_RECIRCULATION_ACTIVE: {},
     # The unit switches the fan with its requests; Modbus cannot (ADR-0034).
     C_SUPPLY_FAN_RUNNING: {
-        "NAME": "Supply fan running",
         "DC": BinarySensorDeviceClass.RUNNING,
     },
 }
@@ -1545,10 +1310,6 @@ def get_entity_props(entity: str) -> dict:
 
 def get_entity_type(props: Dict[str, Any]) -> int | None:
     return props.get("RT")
-
-
-def get_entity_name(props: Dict[str, Any], default: str | None = None) -> str | None:
-    return props.get("NAME", default)
 
 
 def get_entity_unit(props: Dict[str, Any], default: str | None = None) -> str | None:
@@ -1691,31 +1452,26 @@ def init() -> None:
     # always created manually.
     CLIMATE_TYPES["hrds_climate"] = MyClimateEntityDescription(
         key="hrds_climate",
-        name="Climate",
         translation_key="hrds_climate",
     )
     BUTTON_TYPES[C_INSTALLER_REFRESH] = MyButtonEntityDescription(
         key=C_INSTALLER_REFRESH,
-        name="Refresh installer parameters",
         translation_key=C_INSTALLER_REFRESH,
         entity_category=entity_category_for(C_INSTALLER_REFRESH),
     )
 
     OPERATION_TYPES[C_OPERATION_ALLOWED] = MyBinaryEntityDescription(
         key=C_OPERATION_ALLOWED,
-        name="Allow operational requests",
         translation_key=C_OPERATION_ALLOWED,
     )
 
     for key, props in ENTITIES_DICT.items():
-        name = get_entity_name(props, key)
         cls = _classify(props)
 
         if cls is MySensorEntityDescription:
             if is_entity_select(props):
                 SENSOR_TYPES[key] = MySensorEntityDescription(
                     key=key,
-                    name=name,
                     translation_key=key,
                     entity_category=entity_category_for(key),
                     entity_registry_enabled_default=props.get("ENABLED", True),
@@ -1729,7 +1485,6 @@ def init() -> None:
                 device_class = props.get("DC", device_class)
                 SENSOR_TYPES[key] = MySensorEntityDescription(
                     key=key,
-                    name=name,
                     translation_key=key,
                     entity_category=entity_category_for(key),
                     entity_registry_enabled_default=props.get("ENABLED", True),
@@ -1740,7 +1495,6 @@ def init() -> None:
         elif cls is MyBinarySensorEntityDescription:
             BINARYSENSOR_TYPES[key] = MyBinarySensorEntityDescription(
                 key=key,
-                name=name,
                 translation_key=key,
                 entity_category=entity_category_for(key),
                 entity_registry_enabled_default=props.get("ENABLED", True),
@@ -1748,7 +1502,6 @@ def init() -> None:
         elif cls is MyBinaryEntityDescription:
             BINARY_TYPES[key] = MyBinaryEntityDescription(
                 key=key,
-                name=name,
                 translation_key=key,
                 entity_category=entity_category_for(key),
                 entity_registry_enabled_default=props.get("ENABLED", True),
@@ -1757,7 +1510,6 @@ def init() -> None:
             values, default = get_entity_select_values_and_default(props)
             SELECT_TYPES[key] = MySelectEntityDescription(
                 key=key,
-                name=name,
                 translation_key=key,
                 entity_category=entity_category_for(key),
                 entity_registry_enabled_default=props.get("ENABLED", True),
@@ -1767,7 +1519,6 @@ def init() -> None:
         elif cls is MyNumberEntityDescription:
             NUMBER_TYPES[key] = MyNumberEntityDescription(
                 key=key,
-                name=name,
                 translation_key=key,
                 entity_category=entity_category_for(key),
                 entity_registry_enabled_default=props.get("ENABLED", True),
@@ -1784,7 +1535,6 @@ def init() -> None:
         if props.get("OPTIONS"):
             SENSOR_TYPES[key] = MySensorEntityDescription(
                 key=key,
-                name=props["NAME"],
                 translation_key=key,
                 entity_category=entity_category_for(key),
                 entity_registry_enabled_default=props.get("ENABLED", True),
@@ -1796,7 +1546,6 @@ def init() -> None:
         device_class = props.get("DC", device_class)
         SENSOR_TYPES[key] = MySensorEntityDescription(
             key=key,
-            name=props["NAME"],
             translation_key=key,
             entity_category=entity_category_for(key),
             native_unit_of_measurement=unit,
@@ -1807,7 +1556,6 @@ def init() -> None:
     for key, props in COMPUTED_BINARY_SENSORS.items():
         BINARYSENSOR_TYPES[key] = MyBinarySensorEntityDescription(
             key=key,
-            name=props["NAME"],
             translation_key=key,
             entity_category=entity_category_for(key),
             device_class=props.get("DC"),

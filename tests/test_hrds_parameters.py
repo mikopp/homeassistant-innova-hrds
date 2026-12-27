@@ -24,7 +24,7 @@ from tests.sim import HrdsDevice, HrdsSimServer
 import hrds_parameters as program  # isort: skip  (wiring_check adds scripts/)
 
 hr = wiring_check.hrds_registers
-ROWS = hr.read_registers()
+ROWS = hr.ROWS
 VENDOR = {p.stem: p for p in sorted(hr.PARAMETER_FILES.rglob("*.map"))}
 CNU2, HEADLESS = "HRDS+30_CNU2_FW9.3", "HRDS+50_noDisplay_FW9.2"
 
@@ -119,7 +119,7 @@ class Unit:
 
     def raw(self, at: int) -> int:
         row = ROWS[at]
-        table = self.device.input if row.access == "R/O" else self.device.holding
+        table = self.device.input if not row.writable else self.device.holding
         return hr.from_words(row, [table[at + n] for n in range(row.words)])
 
     @property
@@ -274,6 +274,18 @@ def test_map_is_written_only_with_map(unit, tmp_path, monkeypatch):
     names = sorted(p.name for p in tmp_path.glob("HRDS*"))
     assert re.fullmatch(r"HRDS_fw9\.2_\d{4}-\d\d-\d\d\.json", names[0])
     assert names[1:] == [names[0].replace(".json", ".map")]
+
+
+def test_hour_limits_use_both_words(unit, tmp_path):
+    """PM00 and PM03 above 65535 h survive a backup and a restore."""
+    unit.set({1602: 85536, 1608: 85537})
+    assert (unit.device.holding[1603], unit.device.holding[1609]) == (1, 1)
+    saved = unit.backup(tmp_path / "b.json")
+    found = {e["register"]: e["raw"] for e in saved["parameters"].values()}
+    assert (found[1602], found[1608]) == (85536, 85537)
+    unit.set({1602: 20000, 1608: 20000})
+    assert unit.run("restore", tmp_path / "b.json", *APPLY).code == 0
+    assert (unit.raw(1602), unit.raw(1608)) == (85536, 85537)
 
 
 @pytest.mark.parametrize("existing", ["b.json", "b.map"])
