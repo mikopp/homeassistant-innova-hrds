@@ -3,6 +3,7 @@
 Back to the [README](../README.md).
 
 - [Setup check needs attention](#setup-check-needs-attention)
+- [Cannot reach the unit](#cannot-reach-the-unit)
 - [The unit does not start](#the-unit-does-not-start)
 - [A request is refused](#a-request-is-refused)
 - [Entities are unavailable or unknown](#entities-are-unavailable-or-unknown)
@@ -35,6 +36,16 @@ item in plain words, in the Home Assistant language, with what to do about it.
 | `unit_heats_on_its_own` | In winter the unit heats by itself and *Allow winter heating* is off. Accept it (turn the option on) or stop it, see [The unit heats on its own](using.md#the-unit-heats-on-its-own). |
 | `unit_heats_on_its_own_on_brine` | The same on a brine circuit, where the unit pumps cold brine through the register instead of heating. Lower the winter setpoint (and [PH09](references/MODBUS_REGISTERS.md#ph09)) or switch the unit off in winter. |
 | `winter_heating_without_integration` | *Allow winter heating* is on but the unit has no integration function ([PG02](references/MODBUS_REGISTERS.md#pg02) = 0), so nothing can heat. Turn the option off or enable [PG02](references/MODBUS_REGISTERS.md#pg02) on the unit. |
+
+## Cannot reach the unit
+
+The HRDS+ has no network connection of its own, so Home Assistant always talks to
+the [Modbus gateway](setup.md#the-modbus-gateway). Check that:
+
+* the host is the gateway's address and the port is the gateway's Modbus TCP port;
+* the gateway converts to Modbus TCP and is not in a transparent mode;
+* its serial settings and the Modbus slave ID match the unit;
+* `RS+` and `RS−` are not swapped.
 
 ## The unit does not start
 

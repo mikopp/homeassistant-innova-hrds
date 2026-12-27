@@ -7,7 +7,7 @@
 
 Bring your **hej.luft HRDS+ 30 / 50** dehumidification and cooling module fully
 into Home Assistant: see everything it does, control it, and automate it. It runs
-locally over Modbus TCP, without any cloud.
+locally over Modbus, without any cloud.
 
 <img src="doc/images/controls.png" width="420" alt="Controls of the HRDS+ device in Home Assistant: climate, dehumidify request, integration request, season and unit on/off">
 
@@ -44,7 +44,10 @@ alarm comes up. This works even if the unit has no display and no room probes.
 * A [hej.luft HRDS+](https://www.hejluft.at/hrds) with its Modbus control board.
   Not sure about yours, or have the same unit under another brand? See
   [Tested units and installations](doc/tested-setups.md).
-* A gateway from Modbus RTU (RS-485) to Modbus TCP, and its IP address.
+* **A Modbus gateway, which you buy separately.** The HRDS+ has no network
+  connection and no Modbus TCP of its own, only a serial port (Modbus RTU over
+  RS-485). The gateway connects that port to your network.
+  [How it works and what to set](doc/setup.md#the-modbus-gateway)
 * Home Assistant 2026.11 or newer.
 
 A display or room probes are optional. Without them, Home Assistant decides when

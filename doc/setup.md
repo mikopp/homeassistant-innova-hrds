@@ -3,6 +3,7 @@
 Everything about setting up the integration that the short version in the
 README leaves out. Back to the [README](../README.md).
 
+- [The Modbus gateway](#the-modbus-gateway)
 - [Fields and options](#fields-and-options)
 - [Is it really an HRDS+?](#is-it-really-an-hrds)
 - [Without a display](#without-a-display)
@@ -12,12 +13,44 @@ README leaves out. Back to the [README](../README.md).
 - [Probe requirements](#probe-requirements)
 - [Updating](#updating)
 
+## The Modbus gateway
+
+The HRDS+ **does not speak Modbus TCP itself**. Its control board only has a serial
+port: Modbus RTU over RS-485, on the terminals `RS+` and `RS−`. Home Assistant
+speaks Modbus TCP over the network. A gateway (also sold as a converter) sits
+between them and translates:
+
+```
+HRDS+  ── RS-485, two wires (Modbus RTU) ──  Gateway  ── network (Modbus TCP) ──  Home Assistant
+```
+
+**Choosing one.** It must convert **Modbus RTU to Modbus TCP**. An adapter that only
+passes the serial data on unchanged ("transparent" or "RTU over TCP" mode) does not
+work with this integration. Many devices can do both: select the Modbus TCP mode.
+
+**Setting it up.** The serial side of the gateway must match the unit. Factory
+settings of the HRDS+ ([details](references/MODBUS_REGISTERS.md#1-transport-and-framing)):
+
+| Setting | Value |
+|---|---|
+| Baud rate | 9600 |
+| Data bits, parity, stop bits | 8, none, 1 |
+| Modbus address | 1 |
+
+Give the gateway a fixed IP address. That address is the **Host** in Home Assistant,
+not an address of the HRDS+; the **Modbus slave ID** is the unit's Modbus address.
+
+**Wiring.** Have it done by a qualified person. The polarity matters: connect `+` to
+`+` and `−` to `−`. The vendor's
+[Modbus manual](references/HRDS+_Modbus_RTU_RS485_DE.pdf) (German) describes the
+cable and the termination switch on the board.
+
 ## Fields and options
 
 | Field | Default | Notes |
 |-------|---------|-------|
 | Name  | `HRDS+` | Display name / device name |
-| Host  | —       | IP / hostname of the Modbus-TCP gateway |
+| Host  | —       | IP / hostname of the [Modbus gateway](#the-modbus-gateway) |
 | Port  | [502](references/MODBUS_REGISTERS.md#reg-502)   | Modbus TCP port |
 | Modbus slave ID | `1` | Factory default unit address |
 | Scan interval | `30 s` | Polling period (min 5 s) |

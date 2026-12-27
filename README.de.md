@@ -7,7 +7,7 @@
 
 Holen Sie Ihr Entfeuchtungs- und Kühlmodul **hej.luft HRDS+ 30 / 50** vollständig
 in Home Assistant: sehen, was es tut, es steuern und automatisieren. Alles läuft
-lokal über Modbus TCP, ganz ohne Cloud.
+lokal über Modbus, ganz ohne Cloud.
 
 <img src="doc/images/controls.png" width="420" alt="Steuerelemente des HRDS+ in Home Assistant: Klima, Entfeuchten, Integration, Saison und Ein/Aus">
 
@@ -48,7 +48,10 @@ wenn das Gerät weder Display noch Raumfühler hat.
 * Ein [hej.luft HRDS+](https://www.hejluft.at/hrds) mit Modbus-Steuerplatine.
   Nicht sicher, oder haben Sie dasselbe Gerät unter einer anderen Marke? Siehe
   [Getestete Geräte und Anlagen](doc/tested-setups.md) (EN).
-* Ein Gateway von Modbus RTU (RS-485) auf Modbus TCP und dessen IP-Adresse.
+* **Ein Modbus-Gateway, das Sie separat kaufen.** Das HRDS+ hat selbst keinen
+  Netzwerkanschluss und kein Modbus TCP, nur eine serielle Schnittstelle (Modbus
+  RTU über RS-485). Das Gateway verbindet sie mit Ihrem Netzwerk.
+  [Wie das geht und was einzustellen ist](doc/setup.md#the-modbus-gateway) (EN)
 * Home Assistant 2026.11 oder neuer.
 
 Display und Raumfühler sind nicht nötig. Ohne sie entscheidet Home Assistant,
