@@ -116,7 +116,7 @@ Jahreszeit ein. Ohne Display oder Raumfühler läuft das Gerät, solange
 **Entfeuchten** oder **Kühlen** aktiv ist. Lassen Sie es daher von einer Automation
 oder einem Hygrostaten ein- und ausschalten.
 
-## Mehr erfahren
+## Mehr über die Integration
 
 Diese Seiten sind auf Englisch.
 
@@ -129,7 +129,6 @@ Diese Seiten sind auf Englisch.
 | die Lüfterdrehzahl ändern oder die Luftmenge ablesen | [Fan and airflow](doc/fan-and-airflow.md) |
 | eine Entität nachschlagen | [Entity reference](doc/entity-reference.md) |
 | sehen, welche Geräte und Anlagen funktionieren | [Tested units and installations](doc/tested-setups.md) |
-| wissen, wie sich das Gerät selbst verhält | [Unit behaviour](doc/references/UNIT_BEHAVIOUR.md) und [Modbus registers](doc/references/MODBUS_REGISTERS.md) |
 | sehen, was sich geändert hat | [Changelog](CHANGELOG.md) |
 | wissen, warum es so gebaut ist | [Design decisions](doc/adr/README.md) |
 
@@ -157,6 +156,24 @@ Bitte [eröffnen Sie ein Issue](https://github.com/mikopp/homeassistant-innova-h
 und hängen Sie die Diagnose-Ausgabe an.
 [So erstellen Sie sie](doc/troubleshooting.md#reporting-issues) (EN)
 
+## Wissen über das Gerät selbst
+
+Die Seiten oben handeln von der Integration. Alles, was über das **HRDS+ selbst**
+bekannt ist, steht gesammelt in [`doc/references/`](doc/references/README.md). Das hilft auch
+ohne Home Assistant, etwa bei der Planung, im Gespräch mit dem Installateur oder
+wenn Sie sich fragen, warum das Gerät etwas tut. Die Seiten sind auf Englisch, die
+Handbücher von hej.luft auf Deutsch.
+
+| Sie möchten wissen … | Seite |
+|---|---|
+| wie sich das Gerät verhält: Start und Stopp, Sommer und Winter, Lüfter, Kompressor, Wasser, Alarme, und was an einem echten Gerät getestet wurde | [Unit behaviour](doc/references/UNIT_BEHAVIOUR.md) |
+| welche Luftmenge, Kühlleistung und Leistungsaufnahme es hat | [Technical data](doc/references/README.md#technical-data-airflow-capacity-power) |
+| welche Parameterwerte hej.luft vorsieht und wie man sie nach einem Firmware-Update lädt | [Vendor parameters](doc/references/VENDOR_PARAMETERS.md) |
+| was ein Modbus-Register oder Parametercode (etwa PH02) bedeutet | [Modbus registers](doc/references/MODBUS_REGISTERS.md) |
+| was der Hersteller sagt: Handbücher, Hydraulikpläne und Modbus-Anleitung (PDF) | [Source documents](doc/references/README.md#source-documents) |
+
+Die Handbücher sind © hej.luft / INNOVA S.r.l.
+
 ## Danke
 
 * **Murphy08** von hej.luft für die geduldigen Antworten auf Fragen zum HRDS+ im
@@ -165,6 +182,3 @@ und hängen Sie die Diagnose-Ausgabe an.
 * **[hstrohmaier](https://github.com/hstrohmaier)**, dessen
   [`ha_comfoconnectpro`](https://github.com/hstrohmaier/ha_comfoconnectpro) als
   Grundgerüst für diese Integration gedient hat.
-
-Die Handbücher in [`doc/references/`](doc/references/README.md) sind © hej.luft /
-INNOVA S.r.l.

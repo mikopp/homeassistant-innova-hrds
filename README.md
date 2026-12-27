@@ -109,7 +109,7 @@ Without a display, set [*Season*](doc/entity-reference.md#season) to summer or w
 Without a display or room probe, the unit runs for as long as **Dry** or **Cool**
 is on, so let an automation or a hygrostat switch it on and off.
 
-## Learn more
+## More about the integration
 
 | I want to… | Read |
 |---|---|
@@ -120,7 +120,6 @@ is on, so let an automation or a hygrostat switch it on and off.
 | change the fan speed or read the airflow | [Fan and airflow](doc/fan-and-airflow.md) |
 | look up an entity | [Entity reference](doc/entity-reference.md) |
 | see which units and installations work | [Tested units and installations](doc/tested-setups.md) |
-| know how the unit itself behaves | [Unit behaviour](doc/references/UNIT_BEHAVIOUR.md) and [Modbus registers](doc/references/MODBUS_REGISTERS.md) |
 | see what changed | [Changelog](CHANGELOG.md) |
 | know why it is built this way | [Design decisions](doc/adr/README.md) |
 
@@ -145,6 +144,23 @@ proven itself, planned for summer 2027 ([open items](plans/todo.md)).
 Please [open an issue](https://github.com/mikopp/homeassistant-innova-hrds/issues/new/choose)
 and attach the diagnostic output. [How to create it](doc/troubleshooting.md#reporting-issues)
 
+## Knowledge about the unit itself
+
+The pages above are about the integration. Everything known about the **HRDS+
+itself** is collected in [`doc/references/`](doc/references/README.md). It is useful even
+without Home Assistant, for example when you plan the installation, talk to your
+installer or wonder why the unit does something.
+
+| You want to know… | Look here |
+|---|---|
+| how the unit behaves: start and stop, summer and winter, fan, compressor, water, alarms, and what was tested on a real unit | [Unit behaviour](doc/references/UNIT_BEHAVIOUR.md) |
+| the airflow, cooling capacity and power draw | [Technical data](doc/references/README.md#technical-data-airflow-capacity-power) |
+| which parameter values hej.luft intends, and how to load them after a firmware update | [Vendor parameters](doc/references/VENDOR_PARAMETERS.md) |
+| what a Modbus register or parameter code (such as PH02) means | [Modbus registers](doc/references/MODBUS_REGISTERS.md) |
+| what the manufacturer says: handbooks, hydraulic plans and Modbus manual (PDF, in German) | [Source documents](doc/references/README.md#source-documents) |
+
+The manuals are © hej.luft / INNOVA S.r.l.
+
 ## Thank you
 
 * **Murphy08** of hej.luft, for patiently answering questions about the HRDS+ in
@@ -153,6 +169,3 @@ and attach the diagnostic output. [How to create it](doc/troubleshooting.md#repo
 * **[hstrohmaier](https://github.com/hstrohmaier)**, whose
   [`ha_comfoconnectpro`](https://github.com/hstrohmaier/ha_comfoconnectpro) was
   used as the skeleton for this integration.
-
-The manuals in [`doc/references/`](doc/references/README.md) are © hej.luft /
-INNOVA S.r.l.
