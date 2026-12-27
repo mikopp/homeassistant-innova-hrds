@@ -245,22 +245,31 @@ change one, just that register is read back.
 which the water check and the heating logic use, are read once at start even
 without the installer device.)
 
-The parameters are **not listed one by one** here; the full list with
-addresses and scaling is
-[`references/MODBUS_REGISTERS.md` §6 to §8](references/MODBUS_REGISTERS.md#3-menus-and-parameter-groups).
+The parameters are grouped as in the unit's menus and the register reference.
+They are **not listed one by one** here: each section links to the full list
+with addresses, ranges and scaling. Because each name starts with its code, Home
+Assistant shows a group together, as far as it separates writable parameters
+(*Configuration*) from read-only ones (*Diagnostic*).
 
-* Writable parameters are configuration entities: fans (PF), compressor (PE),
-  water valves (Pb), dehumidification (PU), alarms (PA), season change (PC),
-  setpoint limits ([PH07](references/MODBUS_REGISTERS.md#ph07)–[PH10](references/MODBUS_REGISTERS.md#ph10)),
-  probe offsets (PM8x) and hour counters ([PM00](references/MODBUS_REGISTERS.md#pm00)–[PM04](references/MODBUS_REGISTERS.md#pm04)).
-* Read-only, diagnostic entities: the Modbus/CAN link
-  ([PH11](references/MODBUS_REGISTERS.md#ph11)–[PH17](references/MODBUS_REGISTERS.md#ph17);
-  changing them would cut the connection), the I/O allocation (HA, HB, HC, HD;
-  manufacturer level), refrigerant and pressure-probe ranges, the compressor
-  safety-time bypass ([PE05](references/MODBUS_REGISTERS.md#pe05)), the
-  compressor's fixed speeds ([PE27](references/MODBUS_REGISTERS.md#pe27),
-  [PE28](references/MODBUS_REGISTERS.md#pe28)), forced
-  compressor ([PM21](references/MODBUS_REGISTERS.md#pm21)) and test mode (PT).
+| Section | Holds | In Home Assistant |
+|---|---|---|
+| [§6 Maintenance menu (level 2)](references/MODBUS_REGISTERS.md#6-maintenance-menu-level-2) | Hour counters, probe offsets, manual settings | Configuration entities; read-only: hour counters [PM02](references/MODBUS_REGISTERS.md#pm02) and [PM04](references/MODBUS_REGISTERS.md#pm04), forced compressor [PM21](references/MODBUS_REGISTERS.md#pm21), pressure probe offset [PM89](references/MODBUS_REGISTERS.md#pm89) |
+| [§7.1 Control (PC)](references/MODBUS_REGISTERS.md#71-control-pc) | Season change, water temperature limits, sniffing cycles | Configuration entities |
+| [§7.2 Fans (PF)](references/MODBUS_REGISTERS.md#72-fans-pf) | Fan speeds, steps and timing | Configuration entities |
+| [§7.3 Compressor (PE)](references/MODBUS_REGISTERS.md#73-compressor-pe) | Compressor times, output, speed and pressure pre-alarm | Configuration entities; read-only: safety-time bypass [PE05](references/MODBUS_REGISTERS.md#pe05), fixed speeds [PE27](references/MODBUS_REGISTERS.md#pe27) and [PE28](references/MODBUS_REGISTERS.md#pe28) |
+| [§7.4 Water valves (Pb)](references/MODBUS_REGISTERS.md#74-water-valves-pb) | Valve delays, anti-stagnation, preheating | Configuration entities |
+| [§7.5 Dehumidification (PU)](references/MODBUS_REGISTERS.md#75-dehumidification-pu) | Dehumidify conditions, evaporator setpoint | Configuration entities |
+| [§7.6 Dampers (PS)](references/MODBUS_REGISTERS.md#76-dampers-ps) | External damper and free cooling | Configuration entities |
+| [§7.7 Heat recovery (Pr)](references/MODBUS_REGISTERS.md#77-heat-recovery-pr) | Heat exchanger | Configuration entities |
+| [§7.8 Protection and alarm settings (PA)](references/MODBUS_REGISTERS.md#78-protection-and-alarm-settings-pa) | Alarm delays, relays and limits | Configuration entities |
+| [§7.9 Other: Modbus link, enables, limits and display (PH)](references/MODBUS_REGISTERS.md#79-other-modbus-link-enables-limits-and-display-ph) | Setpoint limits, Modbus and CAN link, probe ranges, refrigerant | Configuration entities: [PH04](references/MODBUS_REGISTERS.md#ph04), setpoint limits [PH07](references/MODBUS_REGISTERS.md#ph07)–[PH10](references/MODBUS_REGISTERS.md#ph10), [PH23](references/MODBUS_REGISTERS.md#ph23); the rest is read-only (changing the link would cut the connection) |
+| [§7.10 Test mode (PT)](references/MODBUS_REGISTERS.md#710-test-mode-pt) | Test mode | Read-only, diagnostic |
+| [§8.1 Configuration (PG)](references/MODBUS_REGISTERS.md#81-configuration-pg) | Heat exchanger type, expansion module | Read-only, diagnostic |
+| [§8.2 Analog inputs (HA)](references/MODBUS_REGISTERS.md#82-analog-inputs-ha) | Allocation of the analog inputs | Read-only, diagnostic |
+| [§8.3 Digital inputs (HB)](references/MODBUS_REGISTERS.md#83-digital-inputs-hb) | Allocation of the digital inputs | Read-only, diagnostic |
+| [§8.4 Analog outputs (HC)](references/MODBUS_REGISTERS.md#84-analog-outputs-hc) | Allocation of the analog outputs, PWM frequencies | Read-only, diagnostic |
+| [§8.5 Digital outputs (HD)](references/MODBUS_REGISTERS.md#85-digital-outputs-hd) | Allocation of the digital outputs | Read-only, diagnostic |
+
 * Parameters the HRDS+ does not use (return fan, air quality, heat-recovery
   defrost, external damper, rotary exchanger, expansion I/O, condenser valve
   switch time [PE16](references/MODBUS_REGISTERS.md#pe16), compressor step 2

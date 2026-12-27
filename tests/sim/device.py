@@ -95,7 +95,7 @@ class HrdsDevice:
             self.input: dict[int, int] = dict(self._seed.input)
             self.holding: dict[int, int] = dict(self._seed.holding)
             # Alarm reset registers are writable even though no dump reads them.
-            for addr in R.ALARM_RESET_RANGE:
+            for addr in R.ALARM_RESETS:
                 self.holding.setdefault(addr, 0)
             self.identity: dict[int, str] = dict(self._seed.identity)
             self.unit_id = self._seed.unit
@@ -200,9 +200,9 @@ class HrdsDevice:
             high = self.holding.get(R.PH30_HUM_MAX, 100)
             self.holding[address] = max(low, min(high, value))
             return True
-        if address in R.ALARM_RESET_RANGE:
+        if address in R.ALARM_RESETS:
             if value == 1:
-                self.alarms.discard(f"AL{address - R.ALARM_RESET_BASE:02d}")
+                self.alarms.discard(R.ALARM_RESETS[address])
             self.holding[address] = 0
             return True
         if address == R.FAN_MANUAL:

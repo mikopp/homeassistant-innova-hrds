@@ -18,6 +18,13 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 ### 📚 Documentation
 
 - **The guide now says what to do when the supply air gets too cold while dehumidifying.** This can happen with cold brine or a high water flow: throttle the flow first, then raise the airflow ([#121](https://github.com/mikopp/homeassistant-innova-hrds/issues/121)).
+- **The installer device is now described by section,** as in the unit's menus and the register reference: which parameters each section holds and which you can change.
+- **The register reference is more complete.** Scale and range are filled in for the hour counters, the output percentages and the room temperature limit for dehumidifying ([PU13, PU14](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#75-dehumidification-pu)).
+
+### 🧪 Tests and CI
+
+- **The checks on every pull request now compare each place that names a Modbus register with the register reference:** address, code, access, scale, range, values, installer names and sections, and every link. Names and addresses that were kept twice are gone where possible.
+- The simulated unit resets the right alarm for each reset register.
 
 ---
 

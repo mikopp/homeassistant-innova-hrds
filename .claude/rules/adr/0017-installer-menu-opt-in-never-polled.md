@@ -28,8 +28,8 @@ paths:
   (clear alarm history). Link settings, I/O allocation, PE05 and test mode
   MUST be read-only. MUST NOT add registers above 1900.
 - Rows live in `installer_params.py` (code, register, kind n/s/r, scale,
-  range, unit, en/de name, enabled by default); translations are generated
-  from them and `MODBUS_REGISTERS.md` §6 to §8 list them.
+  range, unit, enabled by default); their names are in `translations/*.json`
+  and `MODBUS_REGISTERS.md` §6 to §8 list them (kept in sync by ADR-0039).
 
 ## Context
 

@@ -10,6 +10,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
+from tests import register_doc
+
 
 def test_wiring_check():
     script = Path(__file__).with_name("wiring_check.py")
@@ -17,3 +21,35 @@ def test_wiring_check():
         [sys.executable, str(script)], capture_output=True, text=True, timeout=120
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+PAGE = register_doc.REGISTER_DOC.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "problem"),
+    [
+        ("| 1853 |", "| 1854 |", "0x073D is 1853"),
+        ('<a id="pf28">', '<a id="pf38">', "code anchor is pf38"),
+        ("### 7.2 Fans (PF)", "### 7.2 Fans (PE)", "does not belong in §7.2"),
+        ("| 1637–1660 |", "| 1637–1661 |", "§9 lists ('1637–1661'"),
+        ("[PH02](#ph02)", "[PH02](#ph03)", "[PH02] links to #ph03"),
+        ("([1778](#reg-1778))", "([1779](#reg-1779))", "PH02 is 1778, not 1779"),
+    ],
+)
+def test_register_page_problems_are_found(old, new, problem):
+    assert old in PAGE
+    text = PAGE.replace(old, new, 1)
+    rows = register_doc.parse_registers(text)
+    problems = [
+        *register_doc.table_problems(rows),
+        *register_doc.address_map_problems(text, rows),
+        *register_doc.citation_problems(text, rows, is_page=True),
+    ]
+    assert any(problem in found for found in problems), problems
+
+
+def test_register_ranges_are_not_read_as_pairs():
+    rows = register_doc.parse_registers(PAGE)
+    text = "PF27/PF28 (1852/1853), PF09 to PF10, `PH02` (1778), HA00 (reg 1803)"
+    assert register_doc.citation_problems(text, rows, is_page=False) == []

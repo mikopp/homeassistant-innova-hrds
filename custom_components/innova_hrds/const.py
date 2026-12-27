@@ -348,13 +348,12 @@ CLIMATE_MIN_HUMIDITY = C_HUMIDITY_SETPOINT_MIN
 CLIMATE_MAX_HUMIDITY = C_HUMIDITY_SETPOINT_MAX
 
 # ------------------------------------------------------------------
-# ENTITIES_DICT — the single source of truth.
+# ENTITIES_DICT — every register the integration uses.
 #
 # Fields:
 #   RT*    register type (input or holding)
 #   REG*   Modbus address (decimal, direct PDU address — no -1 offset)
 #   DT     data type (INT16 / UINT16); defaults to UINT16
-#   NAME   fallback display name (translations override this)
 #   FAKTOR multiplier applied on read (raw * FAKTOR); reciprocal on write
 #   UNIT   unit string (drives device/state class via _unit_mapping)
 #   MIN/MAX/STEP   bounds for numbers
@@ -364,6 +363,8 @@ CLIMATE_MAX_HUMIDITY = C_HUMIDITY_SETPOINT_MAX
 #   DEFAULT  default raw value for a select
 #   PF     platform override (e.g. Platform.NUMBER to keep a temp off climate)
 #   (* = required)
+# Names are in translations/*.json only, everything else about a register in
+# doc/references/MODBUS_REGISTERS.md; wiring_check.py compares them (ADR-0039).
 # ------------------------------------------------------------------
 ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
     # --- Read-only sensors (input registers, FC 04) ---
@@ -373,7 +374,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_INT16,
         "FAKTOR": 0.1,
         "UNIT": "°C",
-        "NAME": "Room temperature",
     },
     C_OUTDOOR_TEMPERATURE: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
@@ -381,7 +381,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_INT16,
         "FAKTOR": 0.1,
         "UNIT": "°C",
-        "NAME": "Outdoor temperature",
     },
     C_WATER_TEMPERATURE: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
@@ -389,7 +388,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_INT16,
         "FAKTOR": 0.1,
         "UNIT": "°C",
-        "NAME": "Water temperature",
     },
     C_SUPPLY_TEMPERATURE: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
@@ -397,7 +395,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_INT16,
         "FAKTOR": 0.1,
         "UNIT": "°C",
-        "NAME": "Supply air temperature",
     },
     C_ROOM_HUMIDITY: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
@@ -405,14 +402,12 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_INT16,
         "UNIT": "%",
         "DC": SensorDeviceClass.HUMIDITY,
-        "NAME": "Room humidity",
     },
     C_AIR_QUALITY: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
         "REG": 506,
         "DT": C_DT_INT16,
         "UNIT": "ppm",
-        "NAME": "Air quality",
     },
     C_ACTUAL_SETPOINT: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
@@ -420,7 +415,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_INT16,
         "FAKTOR": 0.1,
         "UNIT": "°C",
-        "NAME": "Active setpoint",
     },
     C_SUPPLY_FAN_OUTPUT: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
@@ -428,7 +422,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "FAKTOR": 0.01,
         "UNIT": "%",
-        "NAME": "Supply fan output",
     },
     C_COMPRESSOR_OUTPUT: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
@@ -436,14 +429,12 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "FAKTOR": 0.01,
         "UNIT": "%",
-        "NAME": "Compressor output",
     },
     C_SUPPLY_FAN_RPM: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
         "REG": 1117,
         "DT": C_DT_UINT16,
         "UNIT": "rpm",
-        "NAME": "Supply fan speed",
     },
     # --- Read-only enum sensors (input registers, FC 04) ---
     C_UNIT_STATUS: {
@@ -451,35 +442,30 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "REG": 1104,
         "DT": C_DT_UINT16,
         "VALUES": UNIT_STATUS,
-        "NAME": "Unit status",
     },
     C_MODE_STATUS: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
         "REG": 1110,
         "DT": C_DT_UINT16,
         "VALUES": MODE_STATUS,
-        "NAME": "Mode status",
     },
     C_SUPPLY_FAN_STATUS: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
         "REG": 1119,
         "DT": C_DT_UINT16,
         "VALUES": FAN_STATUS,
-        "NAME": "Supply fan status",
     },
     C_COMPRESSOR_STATUS: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
         "REG": 1122,
         "DT": C_DT_UINT16,
         "VALUES": COMPRESSOR_STATUS,
-        "NAME": "Compressor status",
     },
     C_OPERATING_MODE: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
         "REG": 1583,
         "DT": C_DT_UINT16,
         "VALUES": OPERATING_MODE,
-        "NAME": "Operating mode (season)",
     },
     # --- Read-only binary sensors (0/1 input registers) ---
     C_DEHUM_REQUEST: {
@@ -487,7 +473,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "REG": 1121,
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Dehumidify request active",
     },
     # "Fans integration request" (MB): a 0-100 % fan request like 1113-1116,
     # not a flag and not recirculation; 0 through dehumidify runs
@@ -498,21 +483,18 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "FAKTOR": 0.01,
         "UNIT": "%",
-        "NAME": "Fan integration request",
     },
     C_RECIRCULATION_DAMPER: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
         "REG": 1134,
         "DT": C_DT_UINT16,
         "VALUES": RECIRCULATION_DAMPER,
-        "NAME": "Recirculation damper",
     },
     C_ALARM_ACTIVE: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
         "REG": 1103,
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Alarm active",
     },
     # --- Read-write numbers (holding registers, FC 03) ---
     C_HUMIDITY_SETPOINT: {
@@ -523,7 +505,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Humidity setpoint",
     },
     C_SUMMER_SETPOINT: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -535,7 +516,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MAX": 35.0,
         "STEP": 0.5,
         "PF": Platform.NUMBER,
-        "NAME": "Summer setpoint",
     },
     C_WINTER_SETPOINT: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -547,7 +527,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MAX": 35.0,
         "STEP": 0.5,
         "PF": Platform.NUMBER,
-        "NAME": "Winter setpoint",
     },
     C_FAN_MIN_DEHUM: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -558,7 +537,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Fan min speed (dehumidify)",
     },
     C_FAN_MAX_DEHUM: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -569,7 +547,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Fan max speed (dehumidify)",
     },
     C_FAN_MIN_COOLING: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -580,7 +557,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Fan min speed (cooling)",
     },
     # PF07 - the third per-mode minimum, for VMC (ventilation-only) operation.
     # Completes the set alongside PF28 (dehumidify) and PF27 (integration).
@@ -593,7 +569,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Fan min speed (VMC)",
     },
     C_FAN_MAX_COOLING: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -604,7 +579,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Fan max speed (cooling)",
     },
     # PM20, the unit's own manual fan request ("via Display (read only)",
     # handbook 5.3). Shown read-only: a written value does not hold, and one
@@ -616,7 +590,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "FAKTOR": 0.01,
         "UNIT": "%",
         "RW": 0,
-        "NAME": "Manual fan speed",
     },
     # --- Read-write switches (0/1 holding registers) ---
     C_UNIT_ON_OFF: {
@@ -624,14 +597,12 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "REG": 1105,
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Unit on/off request",
     },
     C_DEHUMIDIFY: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
         "REG": 1140,
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Dehumidify request",
     },
     C_INTEGRATION_REQUEST: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -639,7 +610,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
         # The INT request: dehumidify + cool in summer, HEAT in winter.
-        "NAME": "Integration request (BMS)",
     },
     # PH01: let a wired display switch the unit on/off. With no display the unit
     # stays OFF-by-display forever while this is 1, and an OFF from any source
@@ -649,28 +619,24 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "REG": 1777,
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Enable on/off via display (PH01)",
     },
     C_ENABLE_ONOFF_BMS: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
         "REG": 1778,
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Enable on/off via Modbus (PH02)",
     },
     C_ENABLE_DEHUM_BMS: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
         "REG": 1870,
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Enable dehumidify (DEU) via Modbus (PH28)",
     },
     C_ENABLE_INT_BMS: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
         "REG": 1869,
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Enable integration (INT) via Modbus (PH27)",
     },
     # --- Hardware-variant read-only sensors (holding registers, RW=0) ---
     # PG01_MachineType (1797): fan arrangement (supply only / supply + exhaust).
@@ -684,7 +650,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "VALUES": MACHINE_TYPE,
         "RW": 0,
-        "NAME": "Machine type (PG01)",
     },
     C_INTEGRATION_AVAILABLE: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -692,7 +657,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
         "RW": 0,
-        "NAME": "Unit has integration function (PG02)",
     },
     # --- Installer configuration, exposed so the user can see how the unit is set
     # up and change what matters without a service tool. Read-only entries are
@@ -704,7 +668,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "REG": 1779,
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Enable time programs (PH03)",
     },
     C_REMOTE_ONOFF_INPUT: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -712,7 +675,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "VALUES": REMOTE_ONOFF_INPUT,
         "RW": 0,
-        "NAME": "Remote on/off input (HB03)",
     },
     # The season switch over Modbus (HB04, see SEASON). Read-back is 1583.
     C_SEASON: {
@@ -720,7 +682,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "REG": 1825,
         "DT": C_DT_UINT16,
         "VALUES": SEASON,
-        "NAME": "Season",
     },
     # PC12: a DI dehumidify/integration request starts the unit even with the
     # remote OFF contact open.
@@ -729,7 +690,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "REG": 1894,
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Unit on by DI request (PC12)",
     },
     # Relay K5: external water valve (V3V) and, switched with it, the pump
     # output (PM). The unit drives these itself; read-only on purpose.
@@ -738,7 +698,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "REG": 1126,
         "DT": C_DT_UINT16,
         "VALUES": OUTPUT_STATUS,
-        "NAME": "Water valve / pump output",
     },
     # Relay K4: internal water condenser valve (closed = all heat to water).
     C_WATER_CONDENSER_VALVE: {
@@ -746,7 +705,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "REG": 1124,
         "DT": C_DT_UINT16,
         "VALUES": OUTPUT_STATUS,
-        "NAME": "Water condenser valve",
     },
     C_SEASON_OWNER: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -754,7 +712,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "VALUES": SEASON_OWNER,
         "RW": 0,
-        "NAME": "Season change owner (PC11)",
     },
     C_TEMPERATURE_UNIT: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -762,7 +719,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "VALUES": TEMPERATURE_UNIT,
         "RW": 0,
-        "NAME": "Temperature unit (PH05)",
     },
     # Raw allocation codes: HC04 1 = 0-10 V supply fan; HD01 10 = recirculation
     # damper NO, 9 = NC. Shown raw so unfamiliar codes are not hidden.
@@ -771,14 +727,12 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "REG": 1832,
         "DT": C_DT_UINT16,
         "RW": 0,
-        "NAME": "Supply fan output allocation (HC04)",
     },
     C_DAMPER_RELAY_ALLOCATION: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
         "REG": 1838,
         "DT": C_DT_UINT16,
         "RW": 0,
-        "NAME": "Recirculation damper relay allocation (HD01)",
     },
     C_DAMPER_PRESTART: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -786,7 +740,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "UNIT": "s",
         "RW": 0,
-        "NAME": "Damper pre-start time (PS01)",
     },
     # Packed_logicDI1 bits 0-1 = remote ON/OFF contact. The field read 1 on a
     # unit with the factory wire bridge fitted, so 1 is taken to mean closed.
@@ -797,7 +750,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 0,
-        "NAME": "Remote on/off contact closed",
     },
     # --- T/H probes: source (HA00) and the external probe inputs (HA02/HA03) ---
     # HA00 picks where room temperature and humidity come from. Without a
@@ -812,21 +764,18 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "VALUES": PROBE_SOURCE,
         "DEFAULT": 6,
-        "NAME": "T/H probe source (HA00)",
     },
     C_AI2_ALLOCATION: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
         "REG": 1805,
         "DT": C_DT_UINT16,
         "VALUES": ROOM_TEMP_PROBE_INPUT,
-        "NAME": "T/H probe temperature input (AI2, HA02)",
     },
     C_AI3_ALLOCATION: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
         "REG": 1806,
         "DT": C_DT_UINT16,
         "VALUES": ROOM_HUMIDITY_PROBE_INPUT,
-        "NAME": "T/H probe humidity input (AI3, HA03)",
     },
     # --- Probe-OK binary sensors derived from packed alarm registers ---
     # PackedAlarm_2 (reg 769): bit 11 = AL28 (room temperature probe fault).
@@ -839,7 +788,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 11,
         "BITMASK_INVERT": True,
-        "NAME": "Room temperature probe OK",
     },
     C_HUMIDITY_PROBE_OK: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
@@ -848,7 +796,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 1,
         "BITMASK_INVERT": True,
-        "NAME": "Room humidity probe OK",
     },
     # --- Individual alarm sensors (PackedAlarm bit extraction; ON = alarm active) ---
     # PackedAlarm_1 (reg 768): bit N = AL(N+1).
@@ -861,7 +808,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 10,
-        "NAME": "Alarm: compressor low-pressure / frost",
     },
     # AL12 (bit 11): compressor high-pressure switch — stops compressor.
     C_ALARM_COMPRESSOR_HP: {
@@ -870,7 +816,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 11,
-        "NAME": "Alarm: compressor high-pressure",
     },
     # AL03 (bit 2): water above PC07 in summer - blocks cooling/dehumidify.
     C_ALARM_HIGH_WATER_TEMP: {
@@ -879,7 +824,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 2,
-        "NAME": "Alarm: high water temperature",
     },
     # AL04 (bit 3): water below PC08 in winter - blocks heating.
     C_ALARM_LOW_WATER_TEMP: {
@@ -888,7 +832,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 3,
-        "NAME": "Alarm: low water temperature",
     },
     # AL16 (bit 15): water-circuit antifreeze — stops fan.
     C_ALARM_ANTIFREEZE: {
@@ -897,7 +840,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 15,
-        "NAME": "Alarm: water antifreeze",
     },
     # PackedAlarm_2 (reg 769): bit N = AL(N+17).
     # AL22 (bit 5): dirty filters — display-only, manual reset.
@@ -907,7 +849,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
         "BITMASK": 5,
-        "NAME": "Alarm: dirty filter",
     },
     # --- Additional sensors (input registers, FC 04) ---
     C_EXHAUST_TEMPERATURE: {
@@ -916,7 +857,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_INT16,
         "FAKTOR": 0.1,
         "UNIT": "\u00b0C",
-        "NAME": "Exhaust air temperature",
     },
     C_EVAPORATOR_TEMPERATURE: {
         "RT": C_REG_TYPE_INPUT_REGISTERS,
@@ -924,7 +864,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_INT16,
         "FAKTOR": 0.1,
         "UNIT": "\u00b0C",
-        "NAME": "Evaporator temperature",
     },
     # The *display's* manual fan request. Diagnostic only; 1614 (PM20) reads
     # the same and does not hold a Modbus write (UNIT_BEHAVIOUR.md T22, T23).
@@ -934,7 +873,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "FAKTOR": 0.01,
         "UNIT": "%",
-        "NAME": "Manual fan request (display)",
     },
     # --- Additional numbers (holding registers, FC 03) ---
     C_DEHUM_DIFFERENTIAL: {
@@ -945,7 +883,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Dehumidify differential (PU07)",
     },
     # PU13: the unit refuses to dehumidify below this room temperature. On a
     # unit with no room probe this interlock can block a Modbus request.
@@ -959,7 +896,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MAX": 30.0,
         "STEP": 0.1,
         "PF": Platform.NUMBER,
-        "NAME": "Min room temp for dehumidify (PU13)",
     },
     C_MIN_ROOM_TEMP_DIFF: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -971,7 +907,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MAX": 20.0,
         "STEP": 0.1,
         "PF": Platform.NUMBER,
-        "NAME": "Min room temp differential (PU14)",
     },
     # PF01/PF03 are the device's own anti-short-cycle timers, so an external
     # controller usually does not need a minimum-runtime timer of its own.
@@ -983,7 +918,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MIN": 0,
         "MAX": 999,
         "STEP": 1,
-        "NAME": "Fan minimum runtime (PF01)",
     },
     C_FAN_POST_RUN_TIME: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -993,7 +927,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MIN": 0,
         "MAX": 999,
         "STEP": 1,
-        "NAME": "Fan post-run time (PF03)",
     },
     C_HUMIDITY_SETPOINT_MIN: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -1003,7 +936,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Humidity setpoint min (PH29)",
     },
     C_HUMIDITY_SETPOINT_MAX: {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
@@ -1013,7 +945,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MIN": 0,
         "MAX": 100,
         "STEP": 1,
-        "NAME": "Humidity setpoint max (PH30)",
     },
     # --- Additional switches ---
     C_FORCE_DEHUM_IN_COOLING: {
@@ -1021,7 +952,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "REG": 1692,
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Force dehumidify when cooling (PU05)",
     },
     # When off, outdoor temperature (reg 500) is decoration, not a control input.
     C_ENABLE_FREE_COOLING: {
@@ -1029,7 +959,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "REG": 1799,
         "DT": C_DT_UINT16,
         "SWITCH": {"off": 0, "on": 1},
-        "NAME": "Enable free cooling/heating (PG03)",
     },
     # --- Additional selects ---
     C_WINTER_DEHUM: {
@@ -1038,7 +967,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "DT": C_DT_UINT16,
         "VALUES": WINTER_DEHUM,
         "DEFAULT": 0,
-        "NAME": "Winter dehumidification (PU02)",
     },
 }
 
@@ -1078,16 +1006,13 @@ C_INSTALLER_REFRESH = "refresh_installer"
 C_INSTALLER_LAST_READ = "installer_last_read"
 # Installer-device entities that are not installer parameters.
 INSTALLER_DEVICE_EXTRA_KEYS = frozenset({C_INSTALLER_REFRESH, C_INSTALLER_LAST_READ})
-for _code, _reg, _kind, _factor, _min, _max, _unit, _en, _de, _on in INSTALLER_PARAMS:
+for _code, _reg, _kind, _factor, _min, _max, _unit, _on in INSTALLER_PARAMS:
     _props: Dict[str, Any] = {
         "RT": C_REG_TYPE_HOLDING_REGISTERS,
         "REG": _reg,
         # Offsets and temperature limits can be negative.
         "DT": C_DT_INT16 if _min < 0 or _unit == "°C" else C_DT_UINT16,
-        "NAME": _en,
-        "NAME_DE": _de,
         "ENABLED": _on,
-        "INSTALLER": _code,
     }
     if _kind == "s":
         _props["SWITCH"] = {"off": 0, "on": 1}
@@ -1413,38 +1338,35 @@ def entity_category_for(key: str) -> EntityCategory | None:
 # Computed sensors: not backed by Modbus registers; values are written by the
 # hub after each decode cycle using model calibration parameters.
 COMPUTED_SENSORS: Dict[str, Dict[str, Any]] = {
-    C_MAX_TOTAL_AIRFLOW: {"NAME": "Max total airflow", "UNIT": "m³/h"},
-    C_SUPPLY_FAN_MAX_AIRFLOW: {"NAME": "Supply fan max airflow", "UNIT": "m³/h"},
-    C_SUPPLY_FAN_AIRFLOW: {"NAME": "Supply fan airflow", "UNIT": "m³/h"},
+    C_MAX_TOTAL_AIRFLOW: {"UNIT": "m³/h"},
+    C_SUPPLY_FAN_MAX_AIRFLOW: {"UNIT": "m³/h"},
+    C_SUPPLY_FAN_AIRFLOW: {"UNIT": "m³/h"},
     # OPTIONS makes it an enum sensor; the list of open issues is an attribute.
-    C_SETUP_CHECK: {"NAME": "Setup check", "OPTIONS": ["ok", "attention"]},
-    C_WATER_CHECK: {"NAME": "Water circuit check", "OPTIONS": ["ok", "attention"]},
+    C_SETUP_CHECK: {"OPTIONS": ["ok", "attention"]},
+    C_WATER_CHECK: {"OPTIONS": ["ok", "attention"]},
     C_INSTALLER_LAST_READ: {
-        "NAME": "Installer parameters last read",
         "DC": SensorDeviceClass.TIMESTAMP,
     },
     # Read once at setup (ADR-0009); None when the gateway does not forward
     # FC 43. A firmware update shows after a reload.
-    C_FIRMWARE: {"NAME": "Firmware"},
+    C_FIRMWARE: {},
 }
 # Computed binary sensors, written by the hub like COMPUTED_SENSORS. The brine
 # guard is a problem indicator: on = the guard blocks requests. It is only
 # created when a brine temperature entity is configured.
 COMPUTED_BINARY_SENSORS: Dict[str, Dict[str, Any]] = {
     C_BRINE_GUARD: {
-        "NAME": "Brine temperature guard",
         "DC": BinarySensorDeviceClass.PROBLEM,
     },
     # On while the unit, switched on in winter, can heat by itself; its
     # attributes say on what. Hidden when the unit has no room temperature
     # source or no integration function.
-    C_AUTO_HEATING: {"NAME": "Unit heats on its own"},
+    C_AUTO_HEATING: {},
     # On while the damper (1134) is open and the fan (1119) runs: the R
     # variant's recirculation. No register reports it (UNIT_BEHAVIOUR.md §9.3).
-    C_RECIRCULATION_ACTIVE: {"NAME": "Recirculation active"},
+    C_RECIRCULATION_ACTIVE: {},
     # The unit switches the fan with its requests; Modbus cannot (ADR-0034).
     C_SUPPLY_FAN_RUNNING: {
-        "NAME": "Supply fan running",
         "DC": BinarySensorDeviceClass.RUNNING,
     },
 }
@@ -1545,10 +1467,6 @@ def get_entity_props(entity: str) -> dict:
 
 def get_entity_type(props: Dict[str, Any]) -> int | None:
     return props.get("RT")
-
-
-def get_entity_name(props: Dict[str, Any], default: str | None = None) -> str | None:
-    return props.get("NAME", default)
 
 
 def get_entity_unit(props: Dict[str, Any], default: str | None = None) -> str | None:
@@ -1691,31 +1609,26 @@ def init() -> None:
     # always created manually.
     CLIMATE_TYPES["hrds_climate"] = MyClimateEntityDescription(
         key="hrds_climate",
-        name="Climate",
         translation_key="hrds_climate",
     )
     BUTTON_TYPES[C_INSTALLER_REFRESH] = MyButtonEntityDescription(
         key=C_INSTALLER_REFRESH,
-        name="Refresh installer parameters",
         translation_key=C_INSTALLER_REFRESH,
         entity_category=entity_category_for(C_INSTALLER_REFRESH),
     )
 
     OPERATION_TYPES[C_OPERATION_ALLOWED] = MyBinaryEntityDescription(
         key=C_OPERATION_ALLOWED,
-        name="Allow operational requests",
         translation_key=C_OPERATION_ALLOWED,
     )
 
     for key, props in ENTITIES_DICT.items():
-        name = get_entity_name(props, key)
         cls = _classify(props)
 
         if cls is MySensorEntityDescription:
             if is_entity_select(props):
                 SENSOR_TYPES[key] = MySensorEntityDescription(
                     key=key,
-                    name=name,
                     translation_key=key,
                     entity_category=entity_category_for(key),
                     entity_registry_enabled_default=props.get("ENABLED", True),
@@ -1729,7 +1642,6 @@ def init() -> None:
                 device_class = props.get("DC", device_class)
                 SENSOR_TYPES[key] = MySensorEntityDescription(
                     key=key,
-                    name=name,
                     translation_key=key,
                     entity_category=entity_category_for(key),
                     entity_registry_enabled_default=props.get("ENABLED", True),
@@ -1740,7 +1652,6 @@ def init() -> None:
         elif cls is MyBinarySensorEntityDescription:
             BINARYSENSOR_TYPES[key] = MyBinarySensorEntityDescription(
                 key=key,
-                name=name,
                 translation_key=key,
                 entity_category=entity_category_for(key),
                 entity_registry_enabled_default=props.get("ENABLED", True),
@@ -1748,7 +1659,6 @@ def init() -> None:
         elif cls is MyBinaryEntityDescription:
             BINARY_TYPES[key] = MyBinaryEntityDescription(
                 key=key,
-                name=name,
                 translation_key=key,
                 entity_category=entity_category_for(key),
                 entity_registry_enabled_default=props.get("ENABLED", True),
@@ -1757,7 +1667,6 @@ def init() -> None:
             values, default = get_entity_select_values_and_default(props)
             SELECT_TYPES[key] = MySelectEntityDescription(
                 key=key,
-                name=name,
                 translation_key=key,
                 entity_category=entity_category_for(key),
                 entity_registry_enabled_default=props.get("ENABLED", True),
@@ -1767,7 +1676,6 @@ def init() -> None:
         elif cls is MyNumberEntityDescription:
             NUMBER_TYPES[key] = MyNumberEntityDescription(
                 key=key,
-                name=name,
                 translation_key=key,
                 entity_category=entity_category_for(key),
                 entity_registry_enabled_default=props.get("ENABLED", True),
@@ -1784,7 +1692,6 @@ def init() -> None:
         if props.get("OPTIONS"):
             SENSOR_TYPES[key] = MySensorEntityDescription(
                 key=key,
-                name=props["NAME"],
                 translation_key=key,
                 entity_category=entity_category_for(key),
                 entity_registry_enabled_default=props.get("ENABLED", True),
@@ -1796,7 +1703,6 @@ def init() -> None:
         device_class = props.get("DC", device_class)
         SENSOR_TYPES[key] = MySensorEntityDescription(
             key=key,
-            name=props["NAME"],
             translation_key=key,
             entity_category=entity_category_for(key),
             native_unit_of_measurement=unit,
@@ -1807,7 +1713,6 @@ def init() -> None:
     for key, props in COMPUTED_BINARY_SENSORS.items():
         BINARYSENSOR_TYPES[key] = MyBinarySensorEntityDescription(
             key=key,
-            name=props["NAME"],
             translation_key=key,
             entity_category=entity_category_for(key),
             device_class=props.get("DC"),

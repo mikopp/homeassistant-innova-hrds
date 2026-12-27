@@ -288,14 +288,14 @@ request, the unofficial I/O workaround) is in
 | `0x027F` | 639 | <a id="reg-639"></a>`outAO_SupplyFan` | R/O | ×0.01 | 0–100 % | Actual supply-fan analog output %: the speed the fan is driven at |
 | `0x045F` | 1119 | <a id="reg-1119"></a>`SupplyFan_Status` | R/O | — | — | `0=Disable`, `1=OFF`, `2=Wait ON`, `3=ON`, `4=Wait OFF`, `5=Alarm` |
 | `0x045D` | 1117 | <a id="reg-1117"></a>`actRPMsupplyFan` | R/O | — | 0–65535 rpm | Supply-fan actual RPM. Needs an input allocated to the tachometer (input function 45 or 46, §8.2 and §8.3); 0 without one ([UNIT_BEHAVIOUR §9.1](UNIT_BEHAVIOUR.md#91-bands-and-sources)) |
-| `0x0458` | 1112 | <a id="reg-1112"></a>`FanIntegration_Request` | R/O | — | 0–100 % | "Fans integration request": the fan request of the integration (INT) fan control ([PF31](#pf31)) [MB p.14]. Not a 0/1 flag and not the INT request ([1139](#reg-1139)), see §5.1. Read 0 while the fan ran during two dehumidify requests ([UNIT_BEHAVIOUR T16, T18](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)) |
+| `0x0458` | 1112 | <a id="reg-1112"></a>`FanIntegration_Request` | R/O | ×0.01 | 0–100 % | "Fans integration request": the fan request of the integration (INT) fan control ([PF31](#pf31)) [MB p.14]. Not a 0/1 flag and not the INT request ([1139](#reg-1139)), see §5.1. Read 0 while the fan ran during two dehumidify requests ([UNIT_BEHAVIOUR T16, T18](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)) |
 | `0x0459` | 1113 | <a id="reg-1113"></a>`Supply_AirQualityRequest` | R/O | — | 0–100 % | Supply-fan air-quality request [MB p.14] |
-| `0x045A` | 1114 | <a id="reg-1114"></a>`SupplyFan_ManualRequest` | R/O | — | 0–100 % | Current manual (display) fan request; reads the same as [PM20](#pm20) |
+| `0x045A` | 1114 | <a id="reg-1114"></a>`SupplyFan_ManualRequest` | R/O | ×0.01 | 0–100 % | Current manual (display) fan request; reads the same as [PM20](#pm20) |
 | `0x045B` | 1115 | <a id="reg-1115"></a>`Supply_TimeBandsRequest` | R/O | — | 0–100 % | Supply-fan time-band request [MB p.15] |
 | `0x045C` | 1116 | <a id="reg-1116"></a>`SupplyFan_RemoteRequest` | R/O | — | 0–100 % | Current potentiometer (0–10 V) fan request |
 | `0x045E` | 1118 | <a id="reg-1118"></a>`actRPMreturnFan` | R/O | — | 0–65535 rpm | Return-fan actual RPM (no return fan on an HRDS+) |
 | `0x0460` | 1120 | <a id="reg-1120"></a>`ReturnFan_Status` | R/O | — | — | `0=Disable`, `1=OFF`, `2=Wait ON`, `3=ON`, `4=Wait OFF`, `5=Alarm` |
-| `0x0280` | 640 | <a id="reg-640"></a>`outAO_ReturnFan` | R/O | — | — | Return-fan output % (×0.01) |
+| `0x0280` | 640 | <a id="reg-640"></a>`outAO_ReturnFan` | R/O | ×0.01 | 0–100 % | Return-fan output |
 | `0x046F` | 1135 | <a id="reg-1135"></a>`Return_AirQualityRequest` | R/O | — | 0–100 % | Return-fan air-quality request [MB p.15] |
 | `0x0470` | 1136 | <a id="reg-1136"></a>`Return_ManualRequest` | R/O | — | 0–100 % | Return-fan manual request |
 | `0x0471` | 1137 | <a id="reg-1137"></a>`Return_TimeBandsRequest` | R/O | — | 0–100 % | Return-fan time-band request |
@@ -305,7 +305,7 @@ request, the unofficial I/O workaround) is in
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0281` | 641 | <a id="reg-641"></a>`outAO_Cmp` | R/O | — | — | Compressor output % (×0.01) |
+| `0x0281` | 641 | <a id="reg-641"></a>`outAO_Cmp` | R/O | ×0.01 | 0–100 % | Compressor output |
 | `0x0462` | 1122 | <a id="reg-1122"></a>`CmpStatus` | R/O | — | — | `0=Disable`, `1=Alarm`, `2=Manual`, `3=Wait ON`, `4=ON`, `5=Wait OFF`, `6=OFF` — compressor (active cooling/dehum) |
 | `0x0463` | 1123 | <a id="reg-1123"></a>`DefrostStatus` | R/O | — | — | Compressor defrost: `0=OFF`, `1=ON`, `2=Dripping` |
 
@@ -314,7 +314,7 @@ request, the unofficial I/O workaround) is in
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x046E` | 1134 | <a id="reg-1134"></a>`outDO_RecircDamper` | R/O | — | — | `0=OFF` (damper closed), `1=ON` (damper open), `2=Disable` (no damper output allocated; expected on a non-`R` unit) |
-| `0x0282` | 642 | <a id="reg-642"></a>`outAO_ExternalDamper` | R/O | — | — | External damper output % (×0.01) |
+| `0x0282` | 642 | <a id="reg-642"></a>`outAO_ExternalDamper` | R/O | ×0.01 | 0–100 % | External damper output |
 | `0x0467` | 1127 | <a id="reg-1127"></a>`ExtDamperModulating` | R/O | — | — | Modulating external damper position, % (×0.01) |
 | `0x0468` | 1128 | <a id="reg-1128"></a>`ExtDamper_Status` | R/O | — | — | External damper: `0=Disable`, `1=OFF`, `2=Wait OFF`, `3=ON` |
 
@@ -604,9 +604,9 @@ the reference unit the low word holds whole hours and the odd neighbours read 0
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0642` | 1602 | <a id="pm00"></a><a id="reg-1602"></a>`PM00_Limit_FansHours` | R/W | — | — | Fan running-hours alarm limit (h; the display shows ÷ 10) |
+| `0x0642` | 1602 | <a id="pm00"></a><a id="reg-1602"></a>`PM00_Limit_FansHours` | R/W | ×1 | 0…65535 h | Fan hours alarm limit (the display shows ÷ 10) |
 | `0x0643` | 1603 | <a id="reg-1603"></a>`PM00_Limit_FansHours (High)` | R/W | — | — | High word of [PM00](#pm00) (hours, whole hours in one word on the reference unit) |
-| `0x0644` | 1604 | <a id="pm01"></a><a id="reg-1604"></a>`PM01_SupplyFan_Hours` | R/W | — | — | Fan running-hours counter (write 0 to reset filter alarm AL22) |
+| `0x0644` | 1604 | <a id="pm01"></a><a id="reg-1604"></a>`PM01_SupplyFan_Hours` | R/W | ×1 | 0…65535 h | Supply fan hours (0 resets AL22): running-hours counter; write 0 to reset the filter alarm |
 | `0x0645` | 1605 | <a id="reg-1605"></a>`PM01_SupplyFan_Hours (High)` | R/W | — | — | High word of [PM01](#pm01) |
 | `0x0646` | 1606 | <a id="reg-1606"></a><a id="pm02"></a>`PM02_ReturnFan_Hours` | R/W | ×1 | 0…65535 h | Return fan hours |
 | `0x0647` | 1607 | <a id="reg-1607"></a>`PM02_ReturnFan_Hours (High)` | R/W | — | — | High word of [PM02](#pm02) |
@@ -626,7 +626,7 @@ the reference unit the low word holds whole hours and the odd neighbours read 0
 | `0x0655` | 1621 | <a id="reg-1621"></a><a id="pm85"></a>`PM85_Calibration_CmpDefrostProbe` | R/W | ×0.1 | -10…10 °C | Defrost probe offset |
 | `0x0656` | 1622 | <a id="reg-1622"></a><a id="pm86"></a>`PM86_Calibration_HreturnRoomProbe` | R/W | ×1 | -10…10 % | Room humidity probe offset |
 | `0x0657` | 1623 | <a id="reg-1623"></a><a id="pm87"></a>`PM87_Calibration_AirQualityProbe` | R/W | ×1 | -100…100 ppm | Air quality probe offset |
-| `0x0658` | 1624 | <a id="reg-1624"></a><a id="pm88"></a>`PM88_Calibration_RemoteFansProbe` | R/W | ×1 | -10…10 % | Fan potentiometer calibration (offset) |
+| `0x0658` | 1624 | <a id="reg-1624"></a><a id="pm88"></a>`PM88_Calibration_RemoteFansProbe` | R/W | ×1 | -10…10 % | Fan potentiometer offset (calibration) |
 | `0x0659` | 1625 | <a id="reg-1625"></a><a id="pm89"></a>`PM89_Calibration_HighPressureProbe` | R/W | ×0.1 | -20…20 bar | Pressure probe offset |
 | `0x065A` | 1626 | <a id="reg-1626"></a><a id="psd2"></a>`PSd2_MaintainPassword` | R/W | — | −999…9999 | Maintenance password |
 | `0x0742` | 1858 | <a id="reg-1858"></a><a id="pm22"></a>`PM22_ReturnFan_Manual` | R/W | ×0.01 | 0…100 % | Return fan manual setpoint |
@@ -782,8 +782,8 @@ humidity setpoint [PU01](#pu01) is in [§5.2](#52-setpoints).
 | `0x06A1` | 1697 | <a id="pu10"></a><a id="reg-1697"></a>`PU10_DehumOutBandTime` | R/W | ×1 | 0…240 min | Delay before compressor second step |
 | `0x0751` | 1873 | <a id="pu11"></a><a id="reg-1873"></a>`PU11_Evaporation_Setpoint` | R/W | ×0.1 | 0…68 °C | Evaporator temperature setpoint (vendor advice: 5 to 12 °C) |
 | `0x0752` | 1874 | <a id="pu12"></a><a id="reg-1874"></a>`PU12_Evaporation_DeadZone` | R/W | ×0.1 | 0.1…18 °C | Evaporator dead band |
-| `0x0761` | 1889 | <a id="reg-1889"></a><a id="pu13"></a>`PU13_MinTRoom_disableDEU` | R/W | — | 0-30.0 °C (×0.1) | Room temperature below which dehumidification (and the compressor) is disabled. |
-| `0x0762` | 1890 | <a id="reg-1890"></a><a id="pu14"></a>`PU14_TRoomDIFF_enableDEU` | R/W | — | 0.1-20.0 °C (×0.1) | Differential above [PU13](#pu13) at which dehumidification is re-enabled. |
+| `0x0761` | 1889 | <a id="reg-1889"></a><a id="pu13"></a>`PU13_MinTRoom_disableDEU` | R/W | ×0.1 | 0–30.0 °C | Room temperature below which dehumidification (and the compressor) is disabled. |
+| `0x0762` | 1890 | <a id="reg-1890"></a><a id="pu14"></a>`PU14_TRoomDIFF_enableDEU` | R/W | ×0.1 | 0.1–20.0 °C | Differential above [PU13](#pu13) at which dehumidification is re-enabled. |
 
 ### 7.6 Dampers (PS)
 
@@ -836,7 +836,7 @@ humidity setpoint [PU01](#pu01) is in [§5.2](#52-setpoints).
 | `0x06C4` | 1732 | <a id="pa16"></a><a id="reg-1732"></a>`PA16_Delay_TemperatureAlarm` | R/W | ×1 | 1…999 s | High/low water temperature alarm delay |
 | `0x06C5` | 1733 | <a id="pa17"></a><a id="reg-1733"></a>`PA17_Diff_TemperatureAlarm` | R/W | ×0.1 | 0.1…10 °C | High/low water temperature alarm differential |
 | `0x06C6` | 1734 | <a id="reg-1734"></a><a id="pa18"></a>`PA18_TempAlarm_SignalType` | R/W | ×1 | 0…2 | High/low water temperature alarm relay |
-| `0x06C7` | 1735 | <a id="pa19"></a><a id="reg-1735"></a>`PA19_Setpoint_HighHumWarning` | R/W | ×1 | 0…100 %RH | Humidity above which the high-humidity warning AL02 is triggered. Default 70 %RH. |
+| `0x06C7` | 1735 | <a id="pa19"></a><a id="reg-1735"></a>`PA19_Setpoint_HighHumWarning` | R/W | ×1 | 0…100 %RH | High humidity warning setpoint: above it the warning AL02 is triggered. Default 70 %RH. |
 | `0x06C8` | 1736 | <a id="reg-1736"></a><a id="pa20"></a>`PA20_Diff_HighHumWarning` | R/W | ×1 | 0…100 % | High humidity warning differential |
 | `0x06C9` | 1737 | <a id="pa21"></a><a id="reg-1737"></a>`PA21_OutbandTime_HighHumAlarm` | R/W | ×1 | 0…60 min | High humidity time before alarm |
 | `0x06CA` | 1738 | <a id="reg-1738"></a><a id="pa22"></a>`PA22_NumberEvents_HighHum` | R/W | ×1 | 0…99 | High humidity events |
@@ -897,7 +897,7 @@ The Modbus link ([PH11](#ph11)–[PH14](#ph14)) can only be changed at the displ
 | `0x06F7` | 1783 | <a id="ph07"></a><a id="reg-1783"></a>`PH07_MinValue_SetpointCold` | R/W | ×0.1 | -15…70 °C | Summer setpoint min |
 | `0x06F8` | 1784 | <a id="ph08"></a><a id="reg-1784"></a>`PH08_MaxValue_SetpointCold` | R/W | ×0.1 | -15…70 °C | Summer setpoint max |
 | `0x06F9` | 1785 | <a id="ph09"></a><a id="reg-1785"></a>`PH09_MinValue_SetpointHot` | R/W | ×0.1 | -15…70 °C | Winter setpoint min |
-| `0x06FA` | 1786 | <a id="ph10"></a><a id="reg-1786"></a>`PH10_MaxValue_SetpointHot` | R/W | ×0.1 | -15…70 °C | Winter setpoint max (caps [SEtH](#seth)) |
+| `0x06FA` | 1786 | <a id="ph10"></a><a id="reg-1786"></a>`PH10_MaxValue_SetpointHot` | R/W | ×0.1 | -15…70 °C | Winter setpoint max (caps the unit's own heating, factory 14 °C): upper limit of [SEtH](#seth) |
 | `0x06ED` | 1773 | <a id="ph11"></a><a id="reg-1773"></a>`PH11_Modbus_Address` | R/W | ×1 | 1…247 | Modbus address |
 | `0x06EE` | 1774 | <a id="reg-1774"></a><a id="ph12"></a>`PH12_Modbus_Baud` | R/W | ×1 | 0…7 | Modbus baud rate code |
 | `0x06EF` | 1775 | <a id="reg-1775"></a><a id="ph13"></a>`PH13_Modbus_Parity` | R/W | ×1 | 0…2 | Modbus parity code |

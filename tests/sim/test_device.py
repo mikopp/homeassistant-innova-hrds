@@ -160,7 +160,10 @@ def test_compressor_alarm_and_reset_register():
     dev.raise_alarm("AL11")
     assert dev.input[R.COMPRESSOR_STATUS] == 1
     assert dev.input[R.ANY_ALARM] == 1
-    dev.write(R.ALARM_RESET_BASE + 11, 1)
+    resets = {alarm: address for address, alarm in R.ALARM_RESETS.items()}
+    dev.write(resets["AL01"], 1)
+    assert dev.input[R.COMPRESSOR_STATUS] == 1
+    dev.write(resets["AL11"], 1)
     assert dev.input[R.COMPRESSOR_STATUS] == 4
 
 

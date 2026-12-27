@@ -36,6 +36,9 @@ Do not restate ADR content in this file.
   and mirrors the devices (main / setup / installer). Change it in the same
   commit as any entity, group or device change; `wiring_check.py` fails on a
   difference (ADR-0036).
+* `MODBUS_REGISTERS.md` is the home of register facts, `translations/` of
+  entity names; the copies that remain are compared by `wiring_check.py`
+  (ADR-0039).
 * A bug in a released version gets an issue; its fix PR says `Fixes #N` and
   its CHANGELOG entry links the issue (ADR-0037).
 * Feature work starts from an approved plan in `plans/`; finished parts leave
@@ -53,7 +56,8 @@ Do not restate ADR content in this file.
 | `sensor.py` … `button.py` | Generic platforms built from the typed dicts |
 | `identity.py` | FC 43 + register fingerprint check |
 | `config_flow.py` | Config and options flows (host, port, unit id, model, options) |
-| `installer_params.py` | Installer-menu rows (`inst_<code>` keys) |
+| `installer_params.py` | Installer-menu rows (`inst_<code>` keys), in the register page's sections |
+| `tests/register_doc.py` | Parser of `MODBUS_REGISTERS.md` for the wiring check, simulator and bring-up script |
 | `tests/diagnose_hrds.py` | Read-only bring-up script for a real unit (`tests/CLAUDE.md`) |
 
 `hub.data[key]` holds decoded values: `"on"`/`"off"` or an enum slug for
@@ -123,7 +127,7 @@ compressor, `HA` inputs, …, table in §3); §9 maps address ranges to sections
 
 ```
 ruff check . && ruff format .
-python3 tests/wiring_check.py   # registers, translations, platforms, groups; no HA needed
+python3 tests/wiring_check.py   # registers against the page, translations, platforms, groups; no HA needed
 python3 tests/adr_check.py      # ADR format, scopes, folders, indexes, topic map (--fix)
 python3 tests/plans_check.py    # plan files: Status, Close, sizes, named plans exist
 python3 scripts/release.py check   # CHANGELOG under Unreleased, versions agree

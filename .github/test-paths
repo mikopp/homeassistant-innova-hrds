@@ -1,5 +1,6 @@
 ^custom_components/
 ^tests/
+^doc/references/MODBUS_REGISTERS\.md$
 ^scripts/
 ^requirements_test\.txt$
 ^pyproject\.toml$
