@@ -189,9 +189,9 @@ The manuals are © hej.luft / INNOVA S.r.l.
 
 ## Thank you
 
-* **Murphy08** of hej.luft, for patiently answering questions about the HRDS+ in
-  the [energiesparhaus.at forum](https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636).
-  Much of what this project knows about the unit comes from those answers.
+* **Murphy08** from hej.luft, for patiently answering questions about the HRDS+ in
+  the [energiesparhaus.at forum](https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636)
+  and via email. Much of what this project knows about the unit comes from those answers.
 * **[hstrohmaier](https://github.com/hstrohmaier)**, whose
   [`ha_comfoconnectpro`](https://github.com/hstrohmaier/ha_comfoconnectpro) was
   used as the skeleton for this integration.

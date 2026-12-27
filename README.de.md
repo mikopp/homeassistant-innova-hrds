@@ -204,8 +204,8 @@ Die Handbücher sind © hej.luft / INNOVA S.r.l.
 ## Danke
 
 * **Murphy08** von hej.luft für die geduldigen Antworten auf Fragen zum HRDS+ im
-  [Forum energiesparhaus.at](https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636).
-  Vieles, was dieses Projekt über das Gerät weiß, stammt daraus.
+  [Forum energiesparhaus.at](https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636)
+  und per E-Mail. Vieles, was dieses Projekt über das Gerät weiß, stammt daraus.
 * **[hstrohmaier](https://github.com/hstrohmaier)**, dessen
   [`ha_comfoconnectpro`](https://github.com/hstrohmaier/ha_comfoconnectpro) als
   Grundgerüst für diese Integration gedient hat.
