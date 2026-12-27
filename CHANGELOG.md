@@ -13,7 +13,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ### ✨ Highlights
 
-- **New: back up and restore the unit's parameters over Modbus, for example around a firmware update.** A small program, separate from the integration, writing values back is so far tested only against a simulated unit ([how to use it](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/parameter-backup.md)).
+- **New: back up and restore the unit's parameters over Modbus, for example around a firmware update.** A small program, separate from the integration; writing values back is so far tested only against a simulated unit ([how to use it](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/parameter-backup.md)).
 
 ### 🛠️ Fixes and other changes
 
