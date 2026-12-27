@@ -92,7 +92,7 @@ handbook's variants 1 to 6 and the separate ground loop).
 ### Operating modes
 
 | Mode | Status | Notes |
-|------|----------|--------|-------|
+|------|--------|-------|
 | Dehumidify (DEU) request over Modbus, summer | **Works** | Valve and pump, damper, fan and compressor start and stop in order, no alarm, the climate entity shows *Drying* [T11 to T19]. Seen on 0.9.4 at a stop: *Drying* changed to *Fan* when the request ended and to *Idle* when the compressor was off, while the fan could still be running on [T19, T36]. [*Supply fan running*](entity-reference.md#supply-fan-running) has not been through a run yet. The passive cold-water path (water below [PU08](references/MODBUS_REGISTERS.md#pu08), compressor off) is open |
 | Integration (INT) request over Modbus, summer (cooling) | Not tested | |
 | Season switch without a display ([*Season*](entity-reference.md#season), [HB04](references/MODBUS_REGISTERS.md#hb04)) | **Partly** | Summer to winter works. The select shows the old season right after the write and the new one at the next read cycle [T31]. Back to summer is not tested |
