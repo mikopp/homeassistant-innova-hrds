@@ -1,0 +1,96 @@
+{
+  "format": "hrds-parameters",
+  "version": 1,
+  "created": "2026-12-28",
+  "comment": "hej.luft values for the HRDS+ 30 on firmware 9.2, as agreed on 2026-02-25. A subset, not a backup. Register numbers are the addresses this repository uses; hej.luft's table counts from 1, so its numbers are one higher.",
+  "device": {
+    "vendor": null,
+    "product": null,
+    "model": "HRDS+ 30",
+    "firmware": "9.2"
+  },
+  "passwords_included": false,
+  "parameters": {
+    "kyPF01_MinTimeOnFan": {
+      "register": 1638,
+      "raw": 10,
+      "value": 10,
+      "unit": "s"
+    },
+    "kyPF03_MinTimePostFan": {
+      "register": 1640,
+      "raw": 0,
+      "value": 0,
+      "unit": "s"
+    },
+    "kyPE04_TminFanCmp": {
+      "register": 1666,
+      "raw": 120,
+      "value": 120,
+      "unit": "s"
+    },
+    "kyPE07_CmpMod_MaxPerc": {
+      "register": 1669,
+      "raw": 5500,
+      "value": 55.0,
+      "unit": "%"
+    },
+    "kyPb01_DelayOff_WaterValve": {
+      "register": 1683,
+      "raw": 30,
+      "value": 30,
+      "unit": "s"
+    },
+    "kyPb02_ActiveTime_SniffingValve": {
+      "register": 1684,
+      "raw": 60,
+      "value": 60,
+      "unit": "s"
+    },
+    "kyPS01_PreStartTime_RecircDamper": {
+      "register": 1698,
+      "raw": 20,
+      "value": 20
+    },
+    "kyPA11_NumberEvents_WaterFlow": {
+      "register": 1727,
+      "raw": 3,
+      "value": 3
+    },
+    "kyPA16_Delay_TemperatureAlarm": {
+      "register": 1732,
+      "raw": 600,
+      "value": 600,
+      "unit": "s"
+    },
+    "kyPH19_MinPPM_AirQuality": {
+      "register": 1791,
+      "raw": 16,
+      "value": 16
+    },
+    "kyPb08_WaitTime_SniffingWaterValve": {
+      "register": 1850,
+      "raw": 99,
+      "value": 99,
+      "unit": "min"
+    },
+    "kyPE22_MaxPerc_CmpIntegration": {
+      "register": 1871,
+      "raw": 5500,
+      "value": 55.0,
+      "unit": "%"
+    },
+    "kyPU12_Evaporation_DeadZone": {
+      "register": 1874,
+      "raw": 10,
+      "value": 1.0,
+      "unit": "°C"
+    },
+    "kyPE32_MaxTime_UnderLevel1": {
+      "register": 1887,
+      "raw": 255,
+      "value": 255,
+      "unit": "min"
+    }
+  }
+}

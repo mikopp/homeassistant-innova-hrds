@@ -4,7 +4,7 @@ date: 2026-12-27
 decision-makers: mikopp
 topics: [modbus-writes]
 paths:
-  - "scripts/{diagnose_hrds,hrds_parameters,hrds_registers}.py"
+  - "scripts/{diagnose_hrds,hrds_load,hrds_parameters,hrds_registers}.py"
 ---
 
 # ADR-0039: A service tool outside the integration may restore parameters, only when the owner applies it
@@ -75,7 +75,7 @@ changing the serial settings cuts the connection.
 The integration does not use the tool:
 
 ```sh
-! grep -rnE "hrds_parameters|hrds_registers" --include="*.py" custom_components/
+! grep -rnE "hrds_parameters|hrds_registers|hrds_load" --include="*.py" custom_components/
 ```
 
 ## More information

@@ -13,8 +13,8 @@
 #                       run per real-device dump in tests/devices
 #   * tests/test_wiring.py - tests/wiring_check.py (no-HA consistency checks)
 #   * tests/test_release_script.py, tests/test_plans_check.py,
-#     tests/test_hrds_registers.py, tests/test_hrds_parameters.py - the
-#     repository scripts, without HA
+#     tests/test_hrds_registers.py, tests/test_hrds_parameters.py,
+#     tests/test_hrds_load.py - the repository scripts, without HA
 # The Docker layer (real HA container, only what needs one) is e2e.yaml; the
 # rule for which layer a test belongs in is tests/CLAUDE.md.
 name: Tests
@@ -84,7 +84,7 @@ jobs:
         run: >-
           pytest tests/sim tests/ha tests/test_wiring.py tests/test_release_script.py
           tests/test_plans_check.py tests/test_hrds_registers.py
-          tests/test_hrds_parameters.py
+          tests/test_hrds_parameters.py tests/test_hrds_load.py
           --timeout=120
           --cov=custom_components.innova_hrds
           --cov-report=term-missing

@@ -6,6 +6,7 @@ Assistant. The check of every stored file is in ``wiring_check.py``.
 
 from __future__ import annotations
 
+import re
 from dataclasses import replace
 
 import pytest
@@ -227,3 +228,42 @@ def test_wiring_check_reports_a_set_command():
     data = hr.render_map(replace(FILES[VENDOR], items=items))
     problems = wiring_check.parameter_file_problems(data, ROWS)
     assert problems == ["command kyPH15_RestoreDefault is 1, not 0"]
+
+
+def test_loadable_parameters():
+    """Written out by address, so that a wider list is noticed (ADR-0041)."""
+    allowed = {row.address for row in ROWS.values() if hr.loadable(row)}
+    codes = {ROWS[at].code for at in allowed}
+    assert {re.sub(r"\d+$", "", code) for code in codes} == {
+        *("PF", "PE", "Pb", "PS", "PU", "PA", "PC", "Pr", "PH")
+    }
+    assert {code for code in codes if code.startswith("PH")} == {"PH19"}
+    refused = {
+        *("PU01", "PC05", "PC06", "PC11", "PC12"),
+        *("PE27", "PE28", "PE29"),
+        *("PSd1", "PSd2", "PSd3", "PSd4", "PSdM"),
+    }
+    assert not codes & refused
+    assert refused <= {row.code for row in ROWS.values()}
+    # No command, password or serial setting, whatever its code.
+    assert not allowed & set(hr.key_groups(ROWS))
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "named"),
+    [
+        ('"raw": 120', '"raw": 121', "kyPE04"),
+        ('"register": 1666', '"register": 1667', "kyPE04"),
+        ('"firmware": "9.2"', '"firmware": "9.3"', "names firmware 9.3"),
+    ],
+)
+def test_wiring_check_reports_a_wrong_value_file(tmp_path, old, new, named):
+    folder = hr.PARAMETER_FILES / "fw9.2"
+    for path in folder.glob("HRDS+30_*"):
+        (tmp_path / path.name).write_bytes(path.read_bytes())
+    path = tmp_path / "HRDS+30_vendor_values_FW9.2.json"
+    assert wiring_check.value_file_problems(path, ROWS) == []
+    text = path.read_text(encoding="utf-8")
+    assert old in text
+    path.write_text(text.replace(old, new), encoding="utf-8")
+    assert named in str(wiring_check.value_file_problems(path, ROWS))

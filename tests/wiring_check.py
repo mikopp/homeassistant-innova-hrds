@@ -779,6 +779,39 @@ def parameter_file_problems(data: bytes, rows: hrds_registers.Registers) -> list
     return problems
 
 
+def value_file_problems(path: pathlib.Path, rows: hrds_registers.Registers) -> list:
+    """How a value file (ADR-0041) differs from the .map files of its size.
+
+    ``HRDS+30_vendor_values_FW9.2.json`` belongs to ``HRDS+30_*_FW9.2.map``.
+    """
+    content = json.loads(path.read_text("utf-8"))
+    size, firmware = path.stem.split("_")[0], path.stem.rpartition("_FW")[2]
+    maps = sorted(path.parent.glob(f"{size}_*_FW{firmware}.map"))
+    problems = [] if maps else ["no .map file of this size and firmware"]
+    if content["device"]["firmware"] != firmware:
+        problems.append(f"names firmware {content['device']['firmware']}")
+    for file in maps:
+        items = {i.key: i for i in hrds_registers.parse_map(file.read_bytes()).items}
+        for key, entry in content["parameters"].items():
+            if key not in items:
+                problems.append(f"{key} is not in {file.name}")
+                continue
+            row = hrds_registers.resolve_key(key, rows)
+            raw = hrds_registers.item_raw(items[key])
+            enum = items[key].internal is not None
+            wanted = {
+                "register": row.address,
+                "raw": raw,
+                "value": items[key].usr if enum else round(raw * row.factor, 4),
+                **({"unit": row.unit} if row.unit else {}),
+            }
+            if entry != wanted:
+                problems.append(f"{key} is {entry}, {file.name} has {wanted}")
+            if not hrds_registers.loadable(row):
+                problems.append(f"{key} may not be loaded")
+    return problems
+
+
 def check_parameter_files() -> None:
     """The stored parameter files and the registers fit together (ADR-0039)."""
     print("== parameter files resolve against the registers ==")
@@ -803,6 +836,12 @@ def check_parameter_files() -> None:
             parsed = hrds_registers.parse_map(data)
             key_lists.add(tuple(item.key for item in parsed.items))
         check(len(key_lists) == 1, "all parameter files list the same keys in order")
+        for path in sorted(hrds_registers.PARAMETER_FILES.rglob("*.json")):
+            problems = value_file_problems(path, rows)
+            check(not problems, f"{path.name}: {problems or 'as in the .map files'}")
+        codes = {row.code for row in rows.values()}
+        odd = {*hrds_registers.LOAD_NEVER, *hrds_registers.LOAD_EXTRA} - codes
+        check(not odd, f"LOAD_NEVER and LOAD_EXTRA name parameters (odd: {odd})")
         # The vendor's table is a second source for the addresses.
         vendor = (ROOT / "doc/references/VENDOR_PARAMETERS.md").read_text("utf-8")
         listed = set(map(int, re.findall(r"^\| \[(\d+)\]\(", vendor, re.M)))

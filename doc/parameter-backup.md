@@ -7,11 +7,12 @@ gateway the integration uses. Back to the [README](../README.md).
 - [What you need](#what-you-need)
 - [Back up](#back-up)
 - [Restore](#restore)
+- [Load a few values](#load-a-few-values)
 - [What is left out, and the options](#what-is-left-out-and-the-options)
 - [Before you restore](#before-you-restore)
 
 **Backup and dry run have worked on a real unit (HRDS+ 30, firmware 9.2).
-Writing values back has been tested only against a simulated unit.** Check the dry run's table
+Writing values, by a restore or by a load, has been tested only against a simulated unit.** Check the dry run's table
 before you write anything.
 
 ## When you need it
@@ -94,6 +95,39 @@ again to write what still differs.
 
 If the program refuses a file and names an entry, you can remove that entry from
 a JSON backup; it is then not written.
+
+## Load a few values
+
+To change some settings and leave the rest, for example a list of values from
+hej.luft, use the second program. It takes a JSON file in the format of the
+backup, with only the parameters to change:
+
+```
+python3 scripts/hrds_load.py <gateway-ip> values.json
+python3 scripts/hrds_load.py <gateway-ip> values.json --apply
+```
+
+As with a restore, the first line is a dry run and the second writes after your
+`yes`, and [Before you restore](#before-you-restore) applies. Before the first
+write it saves the old values as `HRDS_undo_<date>_<time>.json` in the current
+folder and prints the command that puts them back.
+
+It refuses the whole file, and writes nothing, if
+
+* one entry is more than a plain setting: commands, passwords, serial settings,
+  setpoints, fan speeds per mode, schedule and holiday, the on/off and request enables,
+  season selection, inputs and outputs, machine type, and the compressor speeds
+  hej.luft fixed ([PE27](references/MODBUS_REGISTERS.md#pe27) to
+  [PE29](references/MODBUS_REGISTERS.md#pe29));
+* a value is outside the range the vendor advises;
+* the file is for another firmware than the unit runs, or names none;
+* a register number does not belong to its parameter. hej.luft's lists count
+  registers from 1, so their numbers are one higher than the ones used here.
+
+For an HRDS+ 30 with firmware 9.2 there is a ready file with
+[hej.luft's 14 values](references/VENDOR_PARAMETERS.md#the-14-values-of-february-2026).
+To make your own, copy it, keep the entries you need and change `raw`: the value
+as the unit holds it (55 % is `5500`, 1.0 °C is `10`).
 
 ## What is left out, and the options
 

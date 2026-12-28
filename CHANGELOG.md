@@ -14,6 +14,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 ### ✨ Highlights
 
 - **New: back up and restore the unit's parameters over Modbus, for example around a firmware update.** A small program, separate from the integration; writing values back is so far tested only against a simulated unit ([how to use it](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/parameter-backup.md)).
+- **New: change a few parameters in one go, for example a list of values from hej.luft.** A second small program loads them from a file, accepts only plain settings, and saves the old values first; a file for the HRDS+ 30 with firmware 9.2 is included. So far tested only against a simulated unit ([how to use it](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/parameter-backup.md#load-a-few-values)).
 
 ### 🛠️ Fixes and other changes
 
