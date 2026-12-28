@@ -803,6 +803,9 @@ def check_parameter_files() -> None:
             parsed = hrds_registers.parse_map(data)
             key_lists.add(tuple(item.key for item in parsed.items))
         check(len(key_lists) == 1, "all parameter files list the same keys in order")
+        codes = {row.code for row in rows.values()}
+        odd = {*hrds_registers.LOAD_NEVER, *hrds_registers.LOAD_EXTRA} - codes
+        check(not odd, f"LOAD_NEVER and LOAD_EXTRA name parameters (odd: {odd})")
         # The vendor's table is a second source for the addresses.
         vendor = (ROOT / "doc/references/VENDOR_PARAMETERS.md").read_text("utf-8")
         listed = set(map(int, re.findall(r"^\| \[(\d+)\]\(", vendor, re.M)))

@@ -227,3 +227,31 @@ def test_wiring_check_reports_a_set_command():
     data = hr.render_map(replace(FILES[VENDOR], items=items))
     problems = wiring_check.parameter_file_problems(data, ROWS)
     assert problems == ["command kyPH15_RestoreDefault is 1, not 0"]
+
+
+PSD = {"PSd1", "PSd2", "PSd3", "PSd4", "PSdM"}
+# What hrds_load.py must refuse of the vendor's parameters, written out here so
+# that a wider or narrower list is noticed (ADR-0041).
+REFUSED = {
+    # commands, passwords, serial settings
+    *(1107, 1787, 1790, *range(1897, 1906), 1912, 1913),
+    *(row.address for row in ROWS.values() if row.code in PSD),
+    *range(1773, 1777),
+    # holiday, schedule, mode in effect, setpoints and offsets
+    *range(1497, 1595),
+    1780,
+    # season, on/off and request enables, scheduler
+    *(1631, 1632, 1878, 1894, 1777, 1778, 1779, 1869, 1870),
+    # CAN, pressure ranges, refrigerant, machine type, allocation
+    *(1788, 1789, 1793, 1794, 1866, 1867, 1868),
+    *range(1797, 1802),
+    *range(1803, 1849),
+    # fixed by the vendor
+    *(1882, 1883, 1884),
+}
+
+
+def test_loadable_parameters():
+    vendor = {hr.resolve_key(key, ROWS).address for key in ITEMS}
+    refused = {at for at in vendor if not hr.loadable(ROWS[at])}
+    assert refused == REFUSED & vendor

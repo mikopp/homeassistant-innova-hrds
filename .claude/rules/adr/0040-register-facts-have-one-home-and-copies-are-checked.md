@@ -11,7 +11,7 @@ paths:
   - "tests/register_doc.py"
   - "tests/wiring_check.py"
   - "tests/sim/registers.py"
-  - "scripts/{diagnose_hrds,hrds_parameters,hrds_registers}.py"
+  - "scripts/{diagnose_hrds,hrds_load,hrds_parameters,hrds_registers}.py"
 ---
 
 # ADR-0040: Register facts have one home, and every copy that remains is checked

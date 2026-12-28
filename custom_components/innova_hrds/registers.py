@@ -103,7 +103,7 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     (1139, "Status_Integ_byBMS", "rw", 1, False, None, None, None),
     (1140, "Status_Dehum_byBMS", "rw", 1, False, None, None, None),
     # --- §5.2 Setpoints ---
-    (1584, "SEtC_SummerSetpoint", "rw", 0.1, True, 15, 158, "°C"),
+    (1584, "SEtC_SummerSetpoint", "rw", 0.1, True, -15, 158, "°C"),
     (1585, "SEtH_WinterSetpoint", "rw", 0.1, True, -15, 70, "°C"),
     (1586, "PU01_Humidity_Setpoint", "rw", 1, False, 0, 100, "%"),
     (1111, "Actual_Setpoint", "r", 0.1, True, None, None, "°C"),
@@ -424,7 +424,7 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     (1889, "PU13_MinTRoom_disableDEU", "rw", 0.1, True, 0, 30, "°C"),
     (1890, "PU14_TRoomDIFF_enableDEU", "rw", 0.1, True, 0.1, 20, "°C"),
     # --- §7.6 Dampers (PS) ---
-    (1698, "PS01_PreStartTime_RecircDamper", "rw", 1, False, None, None, None),
+    (1698, "PS01_PreStartTime_RecircDamper", "rw", 1, False, 0, 9999, "s"),
     (1699, "PS02_PreStartTime_ExtDamper", "rw", 1, False, 0, 9999, "s"),
     (1700, "PS03_DelayOff_ExtDamper", "rw", 1, False, 0, 9999, "s"),
     (1701, "PS04_MinExtDamperMod", "rw", 0.01, False, 0, 100, "%"),

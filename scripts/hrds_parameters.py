@@ -45,7 +45,7 @@ import pathlib
 import re
 import sys
 import textwrap
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
@@ -499,6 +499,9 @@ class Source:
     firmware: str | None
     raws: dict[str, int]
     problems: list[str] = field(default_factory=list)
+    # What a hand-made file may add, for ``hrds_load.py``.
+    model: str | None = None
+    comment: str | None = None
 
 
 def is_int(value: Any) -> bool:
@@ -545,6 +548,9 @@ def parse_json(data: bytes, cat: Catalogue) -> Source:
 
     about = f"backup of {created or 'unknown date'}, firmware {firmware or 'not given'}"
     source = Source(about, firmware or None, {})
+    model, comment = device.get("model"), content.get("comment")
+    source.model = model if isinstance(model, str) else None
+    source.comment = comment if isinstance(comment, str) else None
     for key, entry in parameters.items():
         # Never the value in a message: it may be a password.
         if not isinstance(entry, dict) or not is_int(entry.get("raw")):
@@ -590,7 +596,7 @@ def parse_map(data: bytes, cat: Catalogue) -> Source:
     return source
 
 
-def load_source(path: pathlib.Path, cat: Catalogue) -> Source:
+def load_source(path: pathlib.Path, cat: Catalogue, allow_map: bool = True) -> Source:
     """Read a file; its content, not its name, says which format it has."""
     try:
         data = path.read_bytes()
@@ -600,6 +606,8 @@ def load_source(path: pathlib.Path, cat: Catalogue) -> Source:
     try:
         if start == b"{":
             return parse_json(data, cat)
+        if start == b"<" and not allow_map:
+            raise Stop(f"{path} is a .map file; load it with hrds_parameters.py.")
         if start == b"<":
             return parse_map(data, cat)
     except ParameterError as err:
@@ -827,10 +835,26 @@ def restore(args: argparse.Namespace, cat: Catalogue) -> int:
     print(f"File: {args.file}, {source.about}")
     device = check_device(args)
     report_left_out(cat, keys, args, restoring=True)
+    return compare_and_write(args, cat, source, device, settings, read_only)
 
+
+def compare_and_write(
+    args: argparse.Namespace,
+    cat: Catalogue,
+    source: Source,
+    device: Any,
+    settings: list[Setting],
+    read_only: Iterable[Setting] = (),
+    before_write: Callable[[list[Setting], dict[int, int]], None] | None = None,
+) -> int:
+    """Show what differs; with ``--apply`` and a yes, write it.
+
+    ``before_write`` gets the changes and the unit's values just before the first
+    write; a Stop from it means that nothing is written.
+    """
     link = Link(args.host, args.port, args.unit)
     try:
-        held = read_or_stop(link, {s.key: s.row for s in settings + read_only})
+        held = read_or_stop(link, {s.key: s.row for s in [*settings, *read_only]})
         for s in read_only:
             if held[s.row.address] != s.raw:
                 print(
@@ -863,6 +887,8 @@ def restore(args: argparse.Namespace, cat: Catalogue) -> int:
         elif not confirmed(question):
             print("Not confirmed, nothing was written.")
             return REFUSED
+        if before_write:
+            before_write(changes, held)
         job = Restore(link, cat, changes, held)
         job.run()
         return job.report()
@@ -952,7 +978,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = parse_args(argv)
+    return execute(parse_args(argv))
+
+
+def execute(args: argparse.Namespace) -> int:
+    """Run the chosen command; the exit code."""
     try:
         return args.run(args, Catalogue())
     except Stop as stop:
