@@ -18,14 +18,14 @@ from tests.test_hrds_parameters import (  # noqa: F401  (unit, a fixture)
     Run,
     Terminal,
     address,
-    hr,
+    by_address,
+    raws,
     unit,
 )
 
 import hrds_load as program  # isort: skip
 import hrds_parameters as restore_program  # isort: skip
 
-VALUES = hr.PARAMETER_FILES / "fw9.2/HRDS+30_vendor_values_FW9.2.json"
 # hej.luft's table of 2026-02-25, HRDS+30, firmware 9.2: register (counted from
 # 0 here, from 1 there) and raw value.
 TABLE = {
@@ -103,35 +103,72 @@ def undo_files(tmp_path) -> list:
     return sorted(tmp_path.glob("HRDS_undo_*.json"))
 
 
-def test_the_stored_values_are_the_vendors_table():
-    stored = json.loads(VALUES.read_text(encoding="utf-8"))["parameters"].values()
-    assert {e["register"]: e["raw"] for e in stored} == TABLE
+def test_the_vendors_table_equals_the_parameter_file():
+    held = by_address(raws(VENDOR["HRDS+30_noDisplay_FW9.2"].read_bytes()))
+    assert {at: held[at] for at in TABLE} == TABLE
+
+
+@pytest.fixture
+def values(tmp_path):
+    """The vendor's table as a file, outside the current folder."""
+    keys = {
+        address(key): key
+        for key in raws(VENDOR["HRDS+30_noDisplay_FW9.2"].read_bytes())
+    }
+    content = {
+        "format": "hrds-parameters",
+        "version": 1,
+        "comment": "A list by hej.luft",
+        "device": {"model": "HRDS+ 30", "firmware": "9.2"},
+        "parameters": {
+            keys[at]: {"register": at, "raw": raw} for at, raw in TABLE.items()
+        },
+    }
+    path = tmp_path.parent / f"{tmp_path.name}_values.json"
+    path.write_text(json.dumps(content), encoding="utf-8")
+    return path
+
+
+PLAIN = {
+    "kyFSC_SupplyFan_Comfort": 5500,
+    "kyFRN_ReturnFan_Night": 3500,
+    "kyPM82_Calibration_WaterProbe": -5,
+    "kyPM03_Limit_CmpHours": 15000,
+    "kyPH30_MaxValue_SetpointHumidity": 70,
+    "kyLNG_Language": 1,
+}
+
+
+def test_plain_settings_outside_the_table_are_written(box, file):
+    run = load(box, file(PLAIN), "--apply", "--yes")
+    assert run.code == 0, run.out + run.err
+    assert {key: box.raw(address(key)) for key in PLAIN} == PLAIN
 
 
 @pytest.mark.parametrize("options", [(), ("--yes",)])
-def test_dry_run_by_default(box, tmp_path, options):
-    run = load(box, VALUES, *options)
+def test_dry_run_by_default(box, tmp_path, options, values):
+    run = load(box, values, *options)
     assert (run.code, box.touched("write")) == (0, set())
     assert "13 of 14 writable registers differ" in run.out
-    assert "HRDS+ 30, firmware 9.2" in run.out and "counts from 1" in run.out
+    assert "HRDS+ 30, firmware 9.2" in run.out and "A list by hej.luft" in run.out
     assert not list(tmp_path.iterdir())
 
 
-def test_apply_writes_only_what_differs(box):
-    run = load(box, VALUES, "--apply", "--yes")
+def test_apply_writes_only_what_differs(box, values):
+    run = load(box, values, "--apply", "--yes")
     assert run.code == 0 and "13 of 13 parameters written and read back" in run.out
     assert dict(box.written) == {at: TABLE[at] for at in SHIPPED}
     assert len(box.written) == len(SHIPPED)
     assert {at: box.raw(at) for at in TABLE} == TABLE
-    again = load(box, VALUES, "--apply", "--yes")
+    again = load(box, values, "--apply", "--yes")
     assert (again.code, box.written) == (0, []) and "Nothing to write" in again.out
 
 
 @pytest.mark.parametrize("answer", ["n\n", "\n", None])
-def test_no_yes_writes_nothing(box, tmp_path, monkeypatch, answer):
+def test_no_yes_writes_nothing(box, tmp_path, monkeypatch, answer, values):
     if answer is not None:
         monkeypatch.setattr(sys, "stdin", Terminal(answer))
-    run = load(box, VALUES, "--apply")
+    run = load(box, values, "--apply")
     assert (run.code, box.touched("write")) == (1, set())
     assert not list(tmp_path.iterdir())
 
@@ -148,7 +185,7 @@ def test_no_yes_writes_nothing(box, tmp_path, monkeypatch, answer):
         "kyMOdE_OperatingMode",
         "kySEtC_SummerSetpoint",
         "kyPU01_Humidity_Setpoint",
-        "kyFSC_SupplyFan_Comfort",
+        "kyOEC_Economy_OffsetCold",
         "kyF1_Monday_h1",
         "kyHoliday_Days",
         "kyPH01_Enable_OnOffByKey",
@@ -163,7 +200,9 @@ def test_no_yes_writes_nothing(box, tmp_path, monkeypatch, answer):
         "kyPG01_MachineType",
         "kyPE28_Frequency_Level1",
         "kypE28_other_spelling",
-        "kyPM00_Limit_SupplyFanHours",
+        "kyPC12_EnableOnOff_ThermoDehDI",
+        "kyPH17_CAN_1st_MyNode",
+        "kyPH26_RefrigerationType",
     ],
 )
 def test_one_forbidden_entry_refuses_the_file(box, file, key):
@@ -221,18 +260,18 @@ def test_unknown_unit_firmware_leaves_it_to_the_question(box, file, monkeypatch)
     assert box.written == [(1638, 10)]
 
 
-def test_wrong_device_is_refused(box):
+def test_wrong_device_is_refused(box, values):
     box.sim.identity_override = {0: "ACME", 1: "Heat pump", 2: "1"}
     box.sim.apply_identity()
-    run = load(box, VALUES, "--apply", "--yes")
+    run = load(box, values, "--apply", "--yes")
     assert (run.code, box.touched("write")) == (1, set())
     assert "not an HRDS+" in run.err
 
 
-def test_undo_file_is_saved_first_and_restores(box, tmp_path):
+def test_undo_file_is_saved_first_and_restores(box, tmp_path, values):
     seen = []
     box.on_write = lambda at: seen.append(len(undo_files(tmp_path)))
-    run = load(box, VALUES, "--apply", "--yes")
+    run = load(box, values, "--apply", "--yes")
     assert run.code == 0 and seen and set(seen) == {1}
     (undo,) = undo_files(tmp_path)
     # The printed command is complete: it is a valid command line as it stands.
@@ -245,22 +284,22 @@ def test_undo_file_is_saved_first_and_restores(box, tmp_path):
     undo = undo.rename(tmp_path / "old.json")
     assert load(box, undo, "--apply", "--yes").code == 0
     assert {at: box.raw(at) for at in SHIPPED} == SHIPPED
-    assert load(box, VALUES).out.count("13 of 14") == 1
+    assert load(box, values).out.count("13 of 14") == 1
     assert box.run("restore", undo).code == 0
 
 
-def test_no_undo_file_no_write(box, monkeypatch):
+def test_no_undo_file_no_write(box, monkeypatch, values):
     def full(*args):
         raise restore_program.Stop("Cannot write: disk full")
 
     monkeypatch.setattr(restore_program, "write_new", full)
-    run = load(box, VALUES, "--apply", "--yes")
+    run = load(box, values, "--apply", "--yes")
     assert (run.code, box.touched("write")) == (1, set()) and "disk full" in run.err
 
 
-def test_failed_write_exits_1_and_names_it(box):
+def test_failed_write_exits_1_and_names_it(box, values):
     box.on_write = lambda at: box.device.set_holding(1638, 60) if at == 1638 else None
-    run = load(box, VALUES, "--apply", "--yes")
+    run = load(box, values, "--apply", "--yes")
     assert run.code == 1 and re.search(r"Not taken over.*PF01", run.out, re.S)
     assert box.raw(1887) == 255
 
@@ -270,15 +309,15 @@ def test_comment_cannot_send_control_characters(box, file):
     assert "a[2Jb c" in run.out and "\x1b" not in run.out
 
 
-def test_options_of_restore_do_not_exist(box, monkeypatch):
+def test_options_of_restore_do_not_exist(box, monkeypatch, values):
     monkeypatch.setattr(sys, "stdin", io.StringIO(""))
     for option in ("--include-passwords", "--include-serial"):
         with pytest.raises(SystemExit) as end:
-            load(box, VALUES, option)
+            load(box, values, option)
         assert end.value.code == 1
 
 
-def test_without_parameters_it_shows_help_with_examples(capsys):
+def test_without_parameters_it_shows_help_with_examples(capsys, values):
     with pytest.raises(SystemExit) as end:
         program.main([])
     assert end.value.code == 1

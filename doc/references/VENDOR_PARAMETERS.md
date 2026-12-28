@@ -33,16 +33,15 @@ Read the unit before relying on a value here.
   parameter definitions (`Drv970AA09`). Both, and the firmware, come from
   hej.luft.
 
-### The 14 values of February 2026
+### The table of February 2026
 
-[`HRDS+30_vendor_values_FW9.2.json`](parameter-files/fw9.2/HRDS+30_vendor_values_FW9.2.json)
-holds the values of hej.luft's table "agreed on February 25, 2026" for the
-HRDS+ 30 on firmware 9.2 [VC]: PF01, PF03, PE04, PE07, PE22, Pb01, Pb02, Pb08,
-PS01, PA11, PA16, PH19, PU12 and PE32. They equal the 9.2 parameter files above; the file is
-for units that came with other values
-([load a few values](../parameter-backup.md#load-a-few-values)). hej.luft's table
-counts registers from 1: its numbers are one higher than the addresses here.
-Size codes 15 and 16 in PH19 mean the same model, and hej.luft says to set 16 [VC].
+hej.luft's table "agreed on February 25, 2026" lists 14 parameters to correct on
+units that came with other values [VC]: PF01, PF03, PE04, PE07, PE22, Pb01, Pb02,
+Pb08, PS01, PA11, PA16, PH19, PU12 and PE32. For the HRDS+ 30 on firmware 9.2 its
+values equal the parameter files above; they can be
+[loaded on their own](../parameter-backup.md#load-a-few-values). The table counts registers from
+1: its numbers are one higher than the addresses here. Size codes 15 and 16 in
+PH19 mean the same model, and hej.luft says to set 16 [VC].
 
 ## Firmware updates
 

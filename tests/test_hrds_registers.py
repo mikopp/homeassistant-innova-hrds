@@ -6,7 +6,6 @@ Assistant. The check of every stored file is in ``wiring_check.py``.
 
 from __future__ import annotations
 
-import re
 from dataclasses import replace
 
 import pytest
@@ -230,40 +229,29 @@ def test_wiring_check_reports_a_set_command():
     assert problems == ["command kyPH15_RestoreDefault is 1, not 0"]
 
 
+PSD = {"PSd1", "PSd2", "PSd3", "PSd4", "PSdM"}
+# What hrds_load.py must refuse of the vendor's parameters, written out here so
+# that a wider or narrower list is noticed (ADR-0041).
+REFUSED = {
+    # commands, passwords, serial settings
+    *(1107, 1787, 1790, *range(1897, 1906), 1912, 1913),
+    *(row.address for row in ROWS.values() if row.code in PSD),
+    *range(1773, 1777),
+    # holiday, schedule, mode in effect, setpoints and offsets
+    *range(1497, 1595),
+    1780,
+    # season, on/off and request enables, scheduler
+    *(1631, 1632, 1878, 1894, 1777, 1778, 1779, 1869, 1870),
+    # CAN, pressure ranges, refrigerant, machine type, allocation
+    *(1788, 1789, 1793, 1794, 1866, 1867, 1868),
+    *range(1797, 1802),
+    *range(1803, 1849),
+    # fixed by the vendor
+    *(1882, 1883, 1884),
+}
+
+
 def test_loadable_parameters():
-    """Written out by address, so that a wider list is noticed (ADR-0041)."""
-    allowed = {row.address for row in ROWS.values() if hr.loadable(row)}
-    codes = {ROWS[at].code for at in allowed}
-    assert {re.sub(r"\d+$", "", code) for code in codes} == {
-        *("PF", "PE", "Pb", "PS", "PU", "PA", "PC", "Pr", "PH")
-    }
-    assert {code for code in codes if code.startswith("PH")} == {"PH19"}
-    refused = {
-        *("PU01", "PC05", "PC06", "PC11", "PC12"),
-        *("PE27", "PE28", "PE29"),
-        *("PSd1", "PSd2", "PSd3", "PSd4", "PSdM"),
-    }
-    assert not codes & refused
-    assert refused <= {row.code for row in ROWS.values()}
-    # No command, password or serial setting, whatever its code.
-    assert not allowed & set(hr.key_groups(ROWS))
-
-
-@pytest.mark.parametrize(
-    ("old", "new", "named"),
-    [
-        ('"raw": 120', '"raw": 121', "kyPE04"),
-        ('"register": 1666', '"register": 1667', "kyPE04"),
-        ('"firmware": "9.2"', '"firmware": "9.3"', "names firmware 9.3"),
-    ],
-)
-def test_wiring_check_reports_a_wrong_value_file(tmp_path, old, new, named):
-    folder = hr.PARAMETER_FILES / "fw9.2"
-    for path in folder.glob("HRDS+30_*"):
-        (tmp_path / path.name).write_bytes(path.read_bytes())
-    path = tmp_path / "HRDS+30_vendor_values_FW9.2.json"
-    assert wiring_check.value_file_problems(path, ROWS) == []
-    text = path.read_text(encoding="utf-8")
-    assert old in text
-    path.write_text(text.replace(old, new), encoding="utf-8")
-    assert named in str(wiring_check.value_file_problems(path, ROWS))
+    vendor = {hr.resolve_key(key, ROWS).address for key in ITEMS}
+    refused = {at for at in vendor if not hr.loadable(ROWS[at])}
+    assert refused == REFUSED & vendor

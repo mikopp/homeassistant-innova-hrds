@@ -115,8 +115,9 @@ folder and prints the command that puts them back.
 It refuses the whole file, and writes nothing, if
 
 * one entry is more than a plain setting: commands, passwords, serial settings,
-  setpoints, fan speeds per mode, schedule and holiday, the on/off and request enables,
-  season selection, inputs and outputs, machine type, and the compressor speeds
+  temperature and humidity setpoints, schedule and holiday, the on/off and request enables,
+  season selection, hardware setup (inputs and outputs, machine type, CAN,
+  pressure ranges, refrigerant), and the compressor speeds
   hej.luft fixed ([PE27](references/MODBUS_REGISTERS.md#pe27) to
   [PE29](references/MODBUS_REGISTERS.md#pe29));
 * a value is outside the range the vendor advises;
@@ -124,10 +125,20 @@ It refuses the whole file, and writes nothing, if
 * a register number does not belong to its parameter. hej.luft's lists count
   registers from 1, so their numbers are one higher than the ones used here.
 
-For an HRDS+ 30 with firmware 9.2 there is a ready file with
-[hej.luft's 14 values](references/VENDOR_PARAMETERS.md#the-14-values-of-february-2026).
-To make your own, copy it, keep the entries you need and change `raw`: the value
-as the unit holds it (55 % is `5500`, 1.0 °C is `10`).
+To make a file, copy a backup, keep the entries you need under `parameters` and
+change `raw`: the value as the unit holds it (55 % is `5500`, 1.0 °C is `10`).
+`value` and `unit` are only for reading and may be left out:
+
+```
+{
+  "format": "hrds-parameters",
+  "version": 1,
+  "device": {"firmware": "9.2"},
+  "parameters": {
+    "kyPA16_Delay_TemperatureAlarm": {"register": 1732, "raw": 600}
+  }
+}
+```
 
 ## What is left out, and the options
 

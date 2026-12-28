@@ -18,9 +18,12 @@ paths:
 - What it may write MUST be a list of what is allowed (`hrds_registers.loadable`:
   `LOAD_GROUPS` and `LOAD_EXTRA` without `LOAD_NEVER`), by parameter code. It
   MUST NOT include commands, passwords, serial settings, operational values
-  (setpoints, fan speeds per mode, schedule, holiday), the on/off and request
-  enables, season selection, input/output allocation, the machine type, or
-  values the vendor fixed (PE27, PE28, PE29).
+  (temperature and humidity setpoints and their offsets, schedule, holiday),
+  the on/off, request and scheduler enables, season selection, hardware setup
+  (input/output allocation, machine type, CAN, pressure ranges, refrigerant),
+  or values the vendor fixed (PE27, PE28, PE29).
+- Any other parameter of the vendor's files is plain configuration and SHOULD
+  be allowed; what a particular list needs is no criterion.
 - One entry that is not allowed, or a value outside `VENDOR_LIMITS`, MUST
   refuse the whole file before anything is written. No option MAY lift this.
 - The file MUST name its firmware, and it MUST equal the unit's; `--yes` MUST

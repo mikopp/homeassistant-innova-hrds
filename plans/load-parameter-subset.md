@@ -2,18 +2,18 @@
 
 The program is built: `scripts/hrds_load.py` sets a few configuration
 parameters from a JSON file. Its rules are in ADR-0041, its use in
-[Load a few values](../doc/parameter-backup.md#load-a-few-values), the first value
-file in [`VENDOR_PARAMETERS.md`](../doc/references/VENDOR_PARAMETERS.md#the-14-values-of-february-2026).
+[Load a few values](../doc/parameter-backup.md#load-a-few-values), the first values
+to load in [`VENDOR_PARAMETERS.md`](../doc/references/VENDOR_PARAMETERS.md#the-table-of-february-2026).
+The owner keeps the value file itself; it is not in the repository.
 
 ## Status
 
-2026-12-28: approved by the owner with the strict list of refused parameters;
-steps 1 to 7 done, tested only against the simulator. Next: step 8, the
+2026-12-28: approved by the owner, plain settings allowed (ADR-0041); steps 1 to 7 done, tested only against the simulator. Next: step 8, the
 owner's, on the reference unit.
 
 ## Steps
 
-1. [DONE] ADR, program, value file, tests and documents (steps 1 to 7): ADR-0041.
+1. [DONE] ADR, program, tests and documents (steps 1 to 7): ADR-0041.
 8. [TODO] Hardware, owner: backup, dry run, then `--apply` on the reference
    unit. Recommended: a copy of the file without PE04 and PS01, which the
    start-delay test of

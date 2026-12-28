@@ -86,7 +86,16 @@ SERIAL_KEYS = (
 # What ``hrds_load.py`` may write, by parameter code (ADR-0041). Everything
 # else is refused, so a new register is too until it is added here.
 LOAD_GROUPS = ("PF", "PE", "Pb", "PS", "PU", "PA", "PC", "Pr")
-LOAD_EXTRA = ("PH19",)  # the vendor's size code
+LOAD_EXTRA = (
+    *("FSC", "FSE", "FSN", "FRC", "FRE", "FRN"),  # fan speeds of the time bands
+    *("PM00", "PM03"),  # service hour limits, not the counters
+    *("PM80", "PM81", "PM82", "PM83", "PM84", "PM85"),  # probe calibration
+    *("PM86", "PM87", "PM88", "PM89", "PM91", "PM92"),
+    *("PH07", "PH08", "PH09", "PH10", "PH29", "PH30"),  # limits of the setpoints
+    *("PH19", "PH20"),  # air quality probe; PH19 is the vendor's size code
+    *("BKM", "BKU", "BKT", "LNG", "PH05", "PH06", "PH23"),  # display, units, LEDs
+    *("PH31", "PH32", "PH33", "PH34", "PH35"),
+)
 LOAD_NEVER = (
     "PU01",  # humidity setpoint
     "PC05",  # season selection, its probe and its priority
