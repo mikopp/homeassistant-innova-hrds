@@ -40,6 +40,10 @@ decisions about the integration, not hardware questions.
 Data: `tests/devices/runs/` and T11–T22, T32–T38. Log at 5 s with
 `diagnose_hrds.py --watch` for the items below.
 
+- [ ] **Does [PE32](../doc/references/MODBUS_REGISTERS.md#pe32) end long runs?** At 90 min the compressor stopped 92 to 94
+      minutes after each start (T34); hej.luft's value is 255 min. Log a
+      dehumidify run of over 2 hours at 255 min: if it runs past 94 minutes, the
+      [INFERRED] on PE32 in `UNIT_BEHAVIOUR.md` §10 is settled.
 - [ ] **Run-on times after a stop.** Seen only at 1-minute resolution (T19, T36,
       T38). Log the compressor stop against [PE02](../doc/references/MODBUS_REGISTERS.md#pe02),
       V3V + PM closing against [Pb01](../doc/references/MODBUS_REGISTERS.md#pb01) and the fan run-on against
@@ -170,8 +174,8 @@ No INT request has been run yet. One summer INT run answers most of these.
       installer row yet.
 - [ ] **`hrds_parameters.py restore --apply` on a real unit** (ADR-0039,
       [user page](../doc/parameter-backup.md)). Backup and dry run work (T42).
-      Open: `--apply`; the first real write is planned in
-      [`load-parameter-subset.md`](load-parameter-subset.md).
+      `hrds_load.py --apply` too, through the same write code (T43). Open: a full
+      `restore --apply`.
 - [ ] **Serial settings over Modbus.** Can [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) be written?
       `VENDOR_PARAMETERS.md` implies it, `UNIT_BEHAVIOUR.md` §14 says only the
       display or the service software can. `restore --include-serial` tries.
@@ -216,9 +220,6 @@ No INT request has been run yet. One summer INT run answers most of these.
       the HRDS+ one? Needs a diagnostic dump from an owner.
 - [ ] **Non-`R` unit read-back.** Does `outDO_RecircDamper` ([1134](../doc/references/MODBUS_REGISTERS.md#reg-1134)) read
       `2 = Disable` without recirculation, and what do the fan registers read?
-- [ ] **Reference unit parameter set.** Loading hej.luft's current values:
-      [`load-parameter-subset.md`](load-parameter-subset.md). Open besides:
-      hej.luft has asked Innova why the unit came with an older size's set.
 - [ ] **Extra brine pump speed (high summer).** Following handbook §8.2
       ("Verdampfertemperatur prüfen"), run a dehumidify request once with only
       the unit's pump and once with both pumps running; the evaporator

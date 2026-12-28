@@ -11,9 +11,9 @@ gateway the integration uses. Back to the [README](../README.md).
 - [What is left out, and the options](#what-is-left-out-and-the-options)
 - [Before you restore](#before-you-restore)
 
-**Backup and dry run have worked on a real unit (HRDS+ 30, firmware 9.2).
-Writing values, by a restore or by a load, has been tested only against a simulated unit.** Check the dry run's table
-before you write anything.
+**Backup, dry run and [loading a few values](#load-a-few-values) have worked on
+a real unit (HRDS+ 30, firmware 9.2). Writing a full restore has been tested only
+against a simulated unit.** Check the dry run's table before you write anything.
 
 ## When you need it
 
