@@ -89,7 +89,11 @@ def load(args: argparse.Namespace, cat: base.Catalogue) -> int:
         old = [base.Setting(s.key, s.row, held[s.row.address]) for s in changes]
         path = pathlib.Path(f"HRDS_undo_{now:%Y-%m-%d_%H%M%S}.json")
         base.write_new(path, base.render_json(cat, old, device, now), False)
-        print(f"To undo: hrds_parameters.py {args.host} restore {path} --apply")
+        link = f"{args.host} --port {args.port} --unit {args.unit}"
+        print(
+            "To undo:\n  python3 scripts/hrds_parameters.py "
+            f"{link} restore {path} --apply"
+        )
 
     return base.compare_and_write(
         args, cat, source, device, settings, before_write=save_undo

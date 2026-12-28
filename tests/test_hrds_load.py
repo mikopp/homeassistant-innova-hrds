@@ -232,9 +232,13 @@ def test_wrong_device_is_refused(box):
 def test_undo_file_is_saved_first_and_restores(box, tmp_path):
     seen = []
     box.on_write = lambda at: seen.append(len(undo_files(tmp_path)))
-    assert load(box, VALUES, "--apply", "--yes").code == 0
-    assert seen and set(seen) == {1}
+    run = load(box, VALUES, "--apply", "--yes")
+    assert run.code == 0 and seen and set(seen) == {1}
     (undo,) = undo_files(tmp_path)
+    # The printed command is complete: it is a valid command line as it stands.
+    hint = re.search(r"python3 scripts/hrds_parameters\.py (.*)", run.out)[1]
+    args = restore_program.parse_args(hint.split())
+    assert (args.port, args.file, args.apply) == (box.sim.port, undo.name, True)
     saved = json.loads(undo.read_text(encoding="utf-8"))["parameters"].values()
     assert {e["register"]: e["raw"] for e in saved} == SHIPPED
     # Both programs take it back. Renamed: two undo files of one second collide.
