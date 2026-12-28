@@ -86,16 +86,6 @@ With the integration, after the update:
 * The HRDS+ 30 and 50 differ only in [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22), the maximum compressor
   output (55 % and 68 %), and in [PH19](MODBUS_REGISTERS.md#ph19), which hej.luft uses as size code
   (16 = HRDS+ 30, 18 = HRDS+ 50; the HRDS+ has no air-quality probe) [FW, VC].
-* hej.luft's list for firmware 9.2 has four internal models, which differ only in
-  these three parameters [FW]:
-
-  | Internal model | Sold as | PE07 / PE22 | PH19 |
-  |---|---|---|---|
-  | 30 | no longer; the same as 40 [VC] | 50 % | 15 |
-  | 40 | HRDS+ 30 | 55 % | 16 |
-  | 50 | no longer | 62 % | 17 |
-  | 60 | HRDS+ 50 | 68 % | 18 |
-
 * There are no values for the HRDS with an on/off compressor [VC].
 
 ## Firmware 9.2 and 9.3 / 9.4
@@ -517,7 +507,7 @@ are not parameters and not part of the files, so they are not listed.
 | [1913](MODBUS_REGISTERS.md#reg-1913) | [PT11](MODBUS_REGISTERS.md#pt11) Compressor percentage in test mode | 0 % | 0 % |
 | [1914](MODBUS_REGISTERS.md#reg-1914) | [PH35](MODBUS_REGISTERS.md#ph35) Summer/Winter icon type | Sun = summer | Sun = summer |
 
-¹ Older units can carry the set of an [earlier internal model](#sizes): [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) 50 % or 62 %, size code 15 or 17. Same hardware; current units should carry the HRDS+ 30 or 50 set [VC].
+¹ Older units can carry the set of an earlier size: [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) 50 % or 62 %, size code 15 or 17. Same hardware; current units should carry the HRDS+ 30 or 50 set [VC].
 
 ² Changed with firmware 9.2.
 
