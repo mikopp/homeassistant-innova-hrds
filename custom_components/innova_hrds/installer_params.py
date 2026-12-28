@@ -12,8 +12,8 @@ and PE21 from 20 to 40 % (0 to 100).
 Parameters that already have an entity of their own (setup or configuration)
 are not repeated here. Registers above 1900 (PT05-PT11 test relays, display
 backlight/LED/icon PH31-PH35, external damper PA61/PA62) are not polled: none
-of them is used on the HRDS+ and their readability is unverified, and one bad
-address would push a whole block onto the slow per-register fallback. Deliberately left out altogether: passwords (PSd*),
+of them is used on the HRDS+ (ADR-0017). PH31-PH35 and PA61/PA62 were read
+without an error on firmware 9.2 (UNIT_BEHAVIOUR.md T42). Deliberately left out altogether: passwords (PSd*),
 PH15 "restore factory defaults" and PH18 "clear alarm history".
 
 Each row: (code, kind, enabled by default).

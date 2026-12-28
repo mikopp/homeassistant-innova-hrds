@@ -158,16 +158,7 @@ No INT request has been run yet. One summer INT run answers most of these.
       `const.py`). 120 got no reply through the gateway (T9); 10 covers the
       map. The hub halves a block that is not answered and falls back to
       per-register reads on an error. Find the real limit (gateway or
-      controller) and raise the cap if it is safe, and note which addresses
-      answer "illegal data address". The Home Assistant log holds no such
-      warning since its last restart; older ones are gone.
-- [ ] **Registers above 1900** ([PT05](../doc/references/MODBUS_REGISTERS.md#pt05)–[PT11](../doc/references/MODBUS_REGISTERS.md#pt11), [PH31](../doc/references/MODBUS_REGISTERS.md#ph31)–[PH35](../doc/references/MODBUS_REGISTERS.md#ph35), [PA61](../doc/references/MODBUS_REGISTERS.md#pa61)/[PA62](../doc/references/MODBUS_REGISTERS.md#pa62)): the dump's
-      holding snapshot ends at 1900. Read them with
-      `diagnose_hrds.py --sweep 1901-1914`. Adding them to the installer device
-      needs an ADR that supersedes ADR-0017.
-- [ ] **Installer scaling spot-checks.** [PM81](../doc/references/MODBUS_REGISTERS.md#pm81) ([1617](../doc/references/MODBUS_REGISTERS.md#reg-1617)) reads 0, so its ×0.1
-      is unseen; [PA20](../doc/references/MODBUS_REGISTERS.md#pa20) ([1736](../doc/references/MODBUS_REGISTERS.md#reg-1736), not in the PDF table) reads 1 and is not an
-      installer row yet.
+      controller) and raise the cap if it is safe.
 - [ ] **`hrds_parameters.py restore --apply` on a real unit** (ADR-0039,
       [user page](../doc/parameter-backup.md)). Backup and dry run work (T42).
       Open: `--apply` with one harmless value changed.
@@ -271,6 +262,8 @@ No INT request has been run yet. One summer INT run answers most of these.
 - [ ] **Alarm detail.** AL03, AL04, AL11, AL12, AL16, AL22, AL28 and AL34 are
       binary sensors. Expose the other alarm bits and the `BMS_ALxx` reset
       registers ([785](../doc/references/MODBUS_REGISTERS.md#reg-785)/[786](../doc/references/MODBUS_REGISTERS.md#reg-786)/[791](../doc/references/MODBUS_REGISTERS.md#reg-791))?
+- [ ] **[PA20](../doc/references/MODBUS_REGISTERS.md#pa20) as an installer row?** It is readable (T42) but has no row;
+      it only matters with a humidity probe (AL02).
 - [ ] **Remote fan request** ([1116](../doc/references/MODBUS_REGISTERS.md#reg-1116), R/O) is not exposed; the display's manual
       request ([1114](../doc/references/MODBUS_REGISTERS.md#reg-1114)) is ([*Manual fan request (display)*](../doc/entity-reference.md#manual-fan-request-display)). Expose it?
 

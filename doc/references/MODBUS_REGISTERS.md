@@ -107,9 +107,10 @@ Factory serial defaults:
     ([1101](#reg-1101)/[1102](#reg-1102)) counts seconds since 2000-01-01 00:00
     ([UNIT_BEHAVIOUR T41](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)).
   * The scale of the installer parameters (§6 to §8) was checked against a
-    real unit's raw read-back, except for 22 rows that take the scale of their
-    neighbours: [PF22](#pf22), [PS03](#ps03), [PA20](#pa20), [PA54](#pa54), [PH15](#ph15), [PH18](#ph18),
+    real unit's raw read-back, except for 21 rows that take the scale of their
+    neighbours: [PF22](#pf22), [PS03](#ps03), [PA54](#pa54), [PH15](#ph15), [PH18](#ph18),
     [PE23](#pe23), [PE29](#pe29), [PT05](#pt05)–[PT11](#pt11), [PH31](#ph31)–[PH35](#ph35), [PA61](#pa61), [PA62](#pa62).
+    [PA20](#pa20) is ×1: hej.luft's [parameter files](VENDOR_PARAMETERS.md) hold it as a whole 5 %.
   * **[PE24](#pe24)–[PE26](#pe26) scale.** The Modbus manual gives raw 0…200 for the
     handbook's 0…20 rps range, which fits ×0.1 (the reference unit's raw
     2 / 12 / 8 = 0.2 / 1.2 / 0.8 rps). The technical handbook (Dec. 2026)
