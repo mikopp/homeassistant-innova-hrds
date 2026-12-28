@@ -170,7 +170,8 @@ No INT request has been run yet. One summer INT run answers most of these.
       installer row yet.
 - [ ] **`hrds_parameters.py restore --apply` on a real unit** (ADR-0039,
       [user page](../doc/parameter-backup.md)). Backup and dry run work (T42).
-      Open: `--apply` with one harmless value changed.
+      Open: `--apply`; the first real write is planned in
+      [`load-parameter-subset.md`](load-parameter-subset.md).
 - [ ] **Serial settings over Modbus.** Can [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) be written?
       `VENDOR_PARAMETERS.md` implies it, `UNIT_BEHAVIOUR.md` §14 says only the
       display or the service software can. `restore --include-serial` tries.
@@ -215,14 +216,9 @@ No INT request has been run yet. One summer INT run answers most of these.
       the HRDS+ one? Needs a diagnostic dump from an owner.
 - [ ] **Non-`R` unit read-back.** Does `outDO_RecircDamper` ([1134](../doc/references/MODBUS_REGISTERS.md#reg-1134)) read
       `2 = Disable` without recirculation, and what do the fan registers read?
-- [ ] **Reference unit parameter set.** The reference unit carries an older
-      size's set for PE07/PE22 (50 %) and PH19 (15); hej.luft recommends the
-      current values and has asked Innova why the unit came with it. Set the
-      HRDS+ 30 values for firmware 9.2 (PE07/PE22 55 %, PH19 16, and PE04,
-      PE32, PU12, PF01, PF03, PS01, Pb02, Pb08, PA16, PA11), keep Pb01 at 30 s
-      on 9.2, then log it as a T entry. Run the start-delay test of
-      [#95](https://github.com/mikopp/homeassistant-innova-hrds/issues/95) first: this set changes PE04 and PS01. Values:
-      [`VENDOR_PARAMETERS.md`](../doc/references/VENDOR_PARAMETERS.md).
+- [ ] **Reference unit parameter set.** Loading hej.luft's current values:
+      [`load-parameter-subset.md`](load-parameter-subset.md). Open besides:
+      hej.luft has asked Innova why the unit came with an older size's set.
 - [ ] **Extra brine pump speed (high summer).** Following handbook §8.2
       ("Verdampfertemperatur prüfen"), run a dehumidify request once with only
       the unit's pump and once with both pumps running; the evaporator
