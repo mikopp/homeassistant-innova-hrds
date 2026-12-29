@@ -25,8 +25,7 @@ paths:
   `ENTITIES_DICT`, no name in an `INSTALLER_PARAMS` row or comment).
 - `custom_components/innova_hrds/registers.py` MUST be the only Python table of
   registers (address, name, access, scale, sign, range, unit, names of raw
-  values), complete and in
-  the page's order. The integration and the service scripts
+  values), complete and in the page's order. The integration and the service scripts
   (`scripts/diagnose_hrds.py`, `scripts/hrds_parameters.py`, later ones) MUST take registers from it by code
   or name and MUST NOT repeat an address. It MUST stay free of Home Assistant
   and pymodbus imports. Being in it does not make a register an entity.
@@ -40,8 +39,10 @@ paths:
   the installer device by the same sections. In Home Assistant it stays one
   device.
 - The meaning of an installer register MUST start with the English entity
-  name without its code. A range narrower than the page's MUST be that row's
-  "vendor advice: X to Y" and in `VENDOR_LIMITS`.
+  name without its code.
+- The page MUST show hej.luft's HRDS+ range where there is one (footnote ¹, then
+  the controller's), else the controller's (²). `VENDOR_LIMITS` MUST hold the
+  first for installer rows, `registers.py` the controller's (backup, restore).
 - Every link to a register, and every code written next to an address, in a
   document or a code comment MUST agree with the page. A new place that
   needs register facts MUST use `registers.py` or be added to `check_registers`.
@@ -58,8 +59,7 @@ simulator reset the wrong alarms. Only "is the address documented" was checked.
   programs then depend on the layout of a document. Rejected by the owner.
 - The simulator using `registers.py`: a wrong address would be wrong on both
   sides of every test.
-- The shared table outside the integration (`scripts/`): HACS installs only the
-  integration folder.
+- The shared table in `scripts/`: HACS installs only the integration folder.
 - Generating `const.py` or the page from the other: the page carries prose and
   sources, the code carries entity choices; a check is smaller.
 - One child device per section, the only way to show the sections in Home
@@ -70,7 +70,7 @@ simulator reset the wrong alarms. Only "is the address documented" was checked.
 
 - Good: a wrong address, scale or name fails lint, naming the place.
 - Bad: a register change is two edits (page, `registers.py`), three if the
-  simulator models it; a wording change of an installer name is two edits (page, translation).
+  simulator models it; an installer name is two (page, translation).
 
 ## Confirmation
 
@@ -86,5 +86,4 @@ simulator reset the wrong alarms. Only "is the address documented" was checked.
 
 ## More information
 
-Extends ADR-0002 (the entity table), ADR-0019 (the simulator stays
-independent of the integration) and ADR-0027 (one home per topic).
+Extends ADR-0002 (entity table), ADR-0019 (simulator) and ADR-0027 (one home).

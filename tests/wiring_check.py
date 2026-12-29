@@ -459,7 +459,6 @@ def check_entity_links(names: list[str]) -> None:
 # --------------------------------------------------------------------------
 # Registers: every place that names one agrees with MODBUS_REGISTERS.md
 # --------------------------------------------------------------------------
-VENDOR_ADVICE = re.compile(r"vendor advice: ([\d.]+) to ([\d.]+)")
 SECTION_COMMENT = re.compile(r"^    # --- §([\d.]+) (.+?)(?:; .*)? ---$")
 
 
@@ -564,10 +563,10 @@ def installer_row_problems(params: tuple, vendor_limits: dict, row, name: str) -
         problems.append("the page gives no range")
     elif kind == "s" and row.limits[:2] != (0, 1):
         problems.append("is a switch but not 0/1")
-    advice = VENDOR_ADVICE.search(row.meaning)
-    wanted = tuple(map(float, advice.groups())) if advice else None
-    if vendor_limits.get(code) != wanted:
-        problems.append(f"VENDOR_LIMITS is {vendor_limits.get(code)}, not {wanted}")
+    if vendor_limits.get(code) != row.vendor_limits:
+        problems.append(
+            f"VENDOR_LIMITS is {vendor_limits.get(code)}, not {row.vendor_limits}"
+        )
     meaning = register_doc.plain(row.meaning)
     if not re.match(re.escape(name.removeprefix(f"{code} ")) + r"(?!\w)", meaning):
         problems.append(f"is named '{name}', the page says '{meaning[:60]}'")

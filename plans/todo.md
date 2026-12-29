@@ -254,7 +254,7 @@ No INT request has been run yet. One summer INT run answers most of these.
 - [ ] **HRDS+ limits for the other parameters.** The ranges in both manuals
       are mostly the controller's. The vendor considers printing the limits of
       the HRDS+ in the technical handbook ([V#205]). When they are out, add
-      them as "vendor advice" and to `VENDOR_LIMITS` (ADR-0040). Today only
+      them to the page (footnote ¹) and to `VENDOR_LIMITS` (ADR-0040). Today only
       [PE06](../doc/references/MODBUS_REGISTERS.md#pe06), [PE07](../doc/references/MODBUS_REGISTERS.md#pe07), [PE21](../doc/references/MODBUS_REGISTERS.md#pe21), [PE22](../doc/references/MODBUS_REGISTERS.md#pe22) and [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) have one.
 - [ ] **[PA20](../doc/references/MODBUS_REGISTERS.md#pa20) as an installer row?** It is readable (T42) but has no row;
       it only matters with a humidity probe (AL02).

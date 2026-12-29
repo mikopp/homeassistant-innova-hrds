@@ -4,6 +4,7 @@
 one that also supports other machines and hardware. The registers here exist and
 answer over Modbus, but belong to hardware or functions the HRDS+ does not have.
 The registers the HRDS+ uses are in [`MODBUS_REGISTERS.md`](MODBUS_REGISTERS.md).
+Every range here is the controller's, none is meant for the HRDS+.
 
 The page exists because backups, parameter files and diagnostic dumps contain
 these registers too, and to explain what they are.

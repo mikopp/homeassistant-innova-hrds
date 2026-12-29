@@ -25,6 +25,9 @@ _NUMBER = r"(-?\d+(?:\.\d+)?)(?![\d.])"
 _RANGE = re.compile(rf"^{_NUMBER}\s*[…–-]\s*{_NUMBER}(?:\s+([^\s(]+))?")
 _REF_RANGE = re.compile(r"^\[\w+\]\([^)#]*#(\w+)\)…\[\w+\]\([^)#]*#(\w+)\)")
 _TIME_RANGE = "0:00:00–23:59:59"
+# Footnotes of the range column: hej.luft's HRDS+ range, or only the controller's.
+_FOOTNOTE = re.compile(r"\s*\[([¹²])\]\(#range-(?:hrds|controller)\)")
+_CONTROLLER = "; controller "  # "20…40 % ¹; controller 0…100 %"
 CODED = re.compile(r"(\d+)=([^`,]+)")  # `0=Off`, `0=Off,1=On`
 QUOTED = re.compile(r"(?:`(\d+)`/)?`(\d+)`\s*=\s*([^,;.`)*]+)(?=[,;.)])")  # `0`=unused
 LISTED = re.compile(r"\((\d+ [^()=]+)\)")  # (0 none, 1 light)
@@ -47,7 +50,11 @@ class Register:
     page: str  # file name of the page that has the row
     values: dict[int, str] = field(default_factory=dict)
     closed: bool = False  # ``values`` lists every allowed value
-    limits: tuple[float, float, str | None] | None = None  # (min, max, unit)
+    limits: tuple[float, float, str | None] | None = (
+        None  # (min, max, unit), controller
+    )
+    vendor_limits: tuple[float, float] | None = None  # hej.luft's for the HRDS+
+    footnote: str | None = None  # "¹": HRDS+ range, "²": controller range
 
     @property
     def code(self) -> str | None:
@@ -120,6 +127,18 @@ def _limits(text: str) -> tuple[float, float, str | None] | None:
     return (float(match[1]), float(match[2]), match[3]) if match else None
 
 
+def _range_cell(text: str) -> dict:
+    """Range column: the footnote, the controller's range and hej.luft's."""
+    note = _FOOTNOTE.search(text)
+    first, _, controller = _FOOTNOTE.sub("", text).partition(_CONTROLLER)
+    vendor = _limits(first) if controller else None
+    return {
+        "footnote": note and note[1],
+        "limits": _limits(controller or first),
+        "vendor_limits": vendor and vendor[:2],
+    }
+
+
 def parse_registers(text: str, unused: str = "") -> list[Register]:
     """Every register row, in page order.
 
@@ -183,7 +202,7 @@ def _parse_page(text: str, page: str) -> list[Register]:
                 page=page,
                 values=values,
                 closed=run or bool(values and "Only " in cells[6]),
-                limits=_limits(cells[5]),
+                **_range_cell(cells[5]),
             )
         )
     return rows
@@ -220,6 +239,8 @@ def table_problems(rows: list[Register]) -> list[str]:
             if key in seen:
                 problems.append(f"{where}: {key} is also at {seen[key]}")
             seen[key] = row.address
+        if row.page == REGISTER_DOC.name and row.footnote != _wanted_footnote(row):
+            problems.append(f"{where}: range footnote is {row.footnote}")
         named = re.match(CODE, row.name)
         high_word = row.name.endswith("(High)")  # the low word carries the anchor
         if named and not high_word and named.group().lower() != row.code:
@@ -231,6 +252,16 @@ def table_problems(rows: list[Register]) -> list[str]:
             if not row.code.startswith(group.lower()):
                 problems.append(f"{where}: does not belong in §{row.section}")
     return problems
+
+
+def _wanted_footnote(row: Register) -> str | None:
+    """A writable number says whose range it shows; a time or date does not."""
+    if _CONTROLLER in row.range:
+        return "¹"
+    own_range = row.limits and row.range != _TIME_RANGE
+    if row.access == "R/W" and own_range and not _REF_RANGE.match(row.range):
+        return "²"
+    return None
 
 
 def address_map(rows: list[Register]) -> list[tuple[str, str, str, str]]:

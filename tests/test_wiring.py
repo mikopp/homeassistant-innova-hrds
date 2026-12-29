@@ -39,6 +39,8 @@ UNUSED = register_doc.UNUSED_DOC.read_text(encoding="utf-8")
         ("| 1637–1660 |", "| 1637–1661 |", "§9 lists ('1637–1661'"),
         ("[PH02](#ph02)", "[PH02](#ph03)", "[PH02] links to #ph03"),
         ("[PH02](#ph02)", "[Pr01](#pr01)", "is on MODBUS_REGISTERS_UNUSED.md"),
+        ("0…999 s [²](#range-controller)", "0…999 s", "range footnote is None"),
+        ("[¹](#range-hrds)", "[²](#range-controller)", "range footnote is ²"),
         ("([1778](#reg-1778))", "([1779](#reg-1779))", "PH02 is 1778, not 1779"),
     ],
 )
