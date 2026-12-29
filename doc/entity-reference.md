@@ -259,6 +259,14 @@ change one, just that register is read back.
 which the water check and the heating logic use, are read once at start even
 without the installer device.)
 
+**A value Home Assistant accepts here is not always a good one for the HRDS+.**
+Most parameters can be set in the full range of the controller, which is made for
+other units too. Only where hej.luft gave a tighter limit does the entity keep to
+it: [PE06](references/MODBUS_REGISTERS.md#pe06), [PE07](references/MODBUS_REGISTERS.md#pe07),
+[PE21](references/MODBUS_REGISTERS.md#pe21), [PE22](references/MODBUS_REGISTERS.md#pe22) and
+[PU11](references/MODBUS_REGISTERS.md#pu11). Change the others only if you know what they do, and
+compare with [hej.luft's values](references/VENDOR_PARAMETERS.md).
+
 The parameters are grouped as in the unit's menus and the register reference.
 They are **not listed one by one** here: each section links to the full list
 with addresses, ranges and scaling. Because each name starts with its code, Home

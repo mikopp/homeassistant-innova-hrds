@@ -251,6 +251,11 @@ No INT request has been run yet. One summer INT run answers most of these.
 - [ ] **Alarm detail.** AL03, AL04, AL11, AL12, AL16, AL22, AL28 and AL34 are
       binary sensors. Expose the other alarm bits and the `BMS_ALxx` reset
       registers ([785](../doc/references/MODBUS_REGISTERS.md#reg-785)/[786](../doc/references/MODBUS_REGISTERS.md#reg-786)/[791](../doc/references/MODBUS_REGISTERS.md#reg-791))?
+- [ ] **HRDS+ limits for the other parameters.** The ranges in both manuals
+      are mostly the controller's. The vendor considers printing the limits of
+      the HRDS+ in the technical handbook ([V#205]). When they are out, add
+      them as "vendor advice" and to `VENDOR_LIMITS` (ADR-0040). Today only
+      [PE06](../doc/references/MODBUS_REGISTERS.md#pe06), [PE07](../doc/references/MODBUS_REGISTERS.md#pe07), [PE21](../doc/references/MODBUS_REGISTERS.md#pe21), [PE22](../doc/references/MODBUS_REGISTERS.md#pe22) and [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) have one.
 - [ ] **[PA20](../doc/references/MODBUS_REGISTERS.md#pa20) as an installer row?** It is readable (T42) but has no row;
       it only matters with a humidity probe (AL02).
 - [ ] **Remote fan request** ([1116](../doc/references/MODBUS_REGISTERS.md#reg-1116), R/O) is not exposed; the display's manual
@@ -260,3 +265,4 @@ No INT request has been run yet. One summer INT run answers most of these.
 [V#78]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#927224
 [V#116]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_6#930842
 [V#202]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_11#947813
+[V#205]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_11#947833

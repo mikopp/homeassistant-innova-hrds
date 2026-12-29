@@ -92,6 +92,16 @@ Factory serial defaults:
 * **Everything is analog.** The manufacturer explicitly states that even 0/1
   status flags are analog registers — **there are no Modbus coils or discrete
   inputs** on this device.
+* **The `Range` column is what the controller accepts, not what the HRDS+
+  allows.** The controller is a general one for many units, so a value inside
+  its range can be wrong or harmful for the HRDS+. The Modbus manual's
+  minimum and maximum are these absolute limits [V#205].
+  The handbook's parameter list (HB 5.3) gives nearly the same ones today: 0…68 °C
+  for [PU11](#pu11), for example, although hej.luft allows at most 12 °C [V#106].
+  A tighter limit that hej.luft gave for the HRDS+ is in the row's meaning as
+  "vendor advice: X to Y", and the integration offers only that range. **A row
+  without one has no known HRDS+ limit**; it does not mean that the whole range is
+  safe. hej.luft's values are in [`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md).
 * **Signed vs unsigned:** registers whose `Min` is negative (e.g. temperatures
   with `Min -3276.8`) are **INT16**; the rest are **UINT16**.
 * **Scaling** (derived from the `Min/Max`/`Default` columns and the in-text
@@ -1026,6 +1036,8 @@ A written request reads back late (several polls on a real unit), see
 **Check errors / status** — read [1103](#reg-1103) (any-alarm flag) then [768](#reg-768)/[769](#reg-769)/[770](#reg-770)
 (per-bit alarm codes); decode with the alarm codes in [§5.6](#56-alarms).
 
+[V#106]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_6#929229
 [V#200]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#947520
 [V#202]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_11#947813
 [V#203]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_11#947815
+[V#205]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_11#947833

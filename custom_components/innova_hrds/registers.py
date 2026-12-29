@@ -28,7 +28,9 @@ class Register(NamedTuple):
     access: str  # "r": input register (FC 04), "rw": holding register (FC 03/06/16)
     factor: float  # value = raw * factor
     signed: bool  # INT16, otherwise UINT16
-    low: float | None  # range, already scaled; None if it is not a number range
+    # Range the controller accepts, already scaled; None if it is not a number range.
+    # Not a safe range for the HRDS+: tighter limits are in VENDOR_LIMITS.
+    low: float | None
     high: float | None
     unit: str | None
 
