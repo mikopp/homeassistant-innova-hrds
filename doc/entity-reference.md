@@ -25,7 +25,7 @@ three different audiences and three different risks:
 |---|---|---|---|
 | **HRDS+** | Operating the unit, the tuning that belongs to it, and diagnostics | The page a household looks at. It is for operating and watching the unit; no one-off installation task is on it | Daily; configuration entities occasionally; the *Diagnostic* section when troubleshooting |
 | **HRDS+ setup** (linked to HRDS+) | What decides whether the unit can run at all: the setup check, the operation gate, the Modbus enables, probe and wiring facts | A checklist, not a control surface. Keeping it off the main page leaves the operating surface clean, and these are the settings that put a unit into "off by display" when wrong | Once after installing, again when the wiring changes |
-| **HRDS+ installer** (linked to HRDS+, **opt-in**) | The installer menu of the handbook (§5.3), about 240 parameters | Rarely needed and partly dangerous (link settings, I/O allocation); reading them all would make the regular poll too heavy | Rarely, by an installer; off by default |
+| **HRDS+ installer** (linked to HRDS+, **opt-in**) | The installer menu of the handbook (§5.3): about 120 parameters | Rarely needed and partly dangerous (link settings, I/O allocation); reading them all would make the regular poll too heavy | Rarely, by an installer; off by default |
 
 ## HRDS+
 
@@ -111,7 +111,7 @@ configuration and diagnostic entities that belong to operating the unit.
 - **Season**: Summer or winter, for a unit without a display ([HB04](references/MODBUS_REGISTERS.md#hb04), [1825](references/MODBUS_REGISTERS.md#reg-1825)): the Modbus manual's method, it flips how the open DI4 contact is read. *Operating mode (season)* shows what the unit uses. Switching to winter is refused while an integration request is on (it would turn into heating) and, on brine, while dehumidifying. <a id="season"></a>
   - **Options**: Summer, Winter.
   - **Remarks**: **If a contact is wired to DI4, closing it inverts the meaning.**
-- **Winter dehumidification**: Whether and how the unit dehumidifies in the heating season ([PU02](references/MODBUS_REGISTERS.md#pu02), [1689](references/MODBUS_REGISTERS.md#reg-1689)). <a id="winter-dehumidification"></a>
+- **Winter dehumidification**: Whether and how the unit dehumidifies in the heating season; the option without water does not work on an HRDS+ ([PU02](references/MODBUS_REGISTERS.md#pu02), [1689](references/MODBUS_REGISTERS.md#reg-1689)). <a id="winter-dehumidification"></a>
   - **Options**: Disabled, With water, Without water.
   - **Remarks**: Configuration entity.
 
@@ -134,7 +134,7 @@ configuration and diagnostic entities that belong to operating the unit.
 - **Active setpoint**: The room temperature setpoint the unit uses right now, in °C ([1111](references/MODBUS_REGISTERS.md#reg-1111)). <a id="active-setpoint"></a>
 - **Supply fan output**: The speed the fan is driven at, in % ([639](references/MODBUS_REGISTERS.md#reg-639)). <a id="supply-fan-output"></a>
   - **Available for**: `R` units.
-- **Supply fan speed**: Fan speed in rpm. **Unknown** unless an input of the unit is allocated to the fan tachometer (input function 45 or 46 on [HA01](references/MODBUS_REGISTERS.md#ha01), [HA04](references/MODBUS_REGISTERS.md#ha04)–[HA18](references/MODBUS_REGISTERS.md#ha18), [HB01](references/MODBUS_REGISTERS.md#hb01), [HB02](references/MODBUS_REGISTERS.md#hb02), [HB05](references/MODBUS_REGISTERS.md#hb05)–[HB07](references/MODBUS_REGISTERS.md#hb07), read at start); without one the unit reports 0 with the fan running ([1117](references/MODBUS_REGISTERS.md#reg-1117)). <a id="supply-fan-speed"></a>
+- **Supply fan speed**: Fan speed in rpm. **Unknown** unless an input of the unit is allocated to the fan tachometer (input function 45 or 46 on [HA01](references/MODBUS_REGISTERS.md#ha01), [HA04](references/MODBUS_REGISTERS.md#ha04)–[HA07](references/MODBUS_REGISTERS.md#ha07), [HB01](references/MODBUS_REGISTERS.md#hb01), [HB02](references/MODBUS_REGISTERS.md#hb02), read at start); without one the unit reports 0 with the fan running ([1117](references/MODBUS_REGISTERS.md#reg-1117)). <a id="supply-fan-speed"></a>
   - **Available for**: `R` units.
 - **Supply fan status**: The unit's fan status: Off, Starting, On, Stopping or Alarm ([1119](references/MODBUS_REGISTERS.md#reg-1119)). <a id="supply-fan-status"></a>
   - **Available for**: `R` units.
@@ -225,8 +225,9 @@ The **Setup check** sensor lists what is left to fix; the
 
 ## HRDS+ installer
 
-**Why it exists.** The handbook's installer menu (§5.3) has about 240
-parameters with a Modbus address. They are not needed for setup or normal use.
+**Why it exists.** The handbook's installer menu (§5.3) has about 120
+parameters that the HRDS+ uses and that have no entity on the other devices. They
+are not needed for setup or normal use.
 **Why it is separate and opt-in:** a few of them cut the connection or are
 destructive, and reading them all makes the poll too heavy for the real unit,
 so the device is **off by default** and its registers are never part of the
@@ -253,28 +254,25 @@ Assistant shows a group together, as far as it separates writable parameters
 
 | Section | Holds | In Home Assistant |
 |---|---|---|
-| [§6 Maintenance menu (level 2)](references/MODBUS_REGISTERS.md#6-maintenance-menu-level-2) | Hour counters, probe offsets, manual settings | Configuration entities; read-only: hour counters [PM02](references/MODBUS_REGISTERS.md#pm02) and [PM04](references/MODBUS_REGISTERS.md#pm04), forced compressor [PM21](references/MODBUS_REGISTERS.md#pm21), pressure probe offset [PM89](references/MODBUS_REGISTERS.md#pm89) |
-| [§7.1 Control (PC)](references/MODBUS_REGISTERS.md#71-control-pc) | Season change, water temperature limits, sniffing cycles | Configuration entities |
+| [§6 Maintenance menu (level 2)](references/MODBUS_REGISTERS.md#6-maintenance-menu-level-2) | Hour counters, probe offsets, manual settings | Configuration entities; read-only: compressor hours [PM04](references/MODBUS_REGISTERS.md#pm04), forced compressor [PM21](references/MODBUS_REGISTERS.md#pm21) |
+| [§7.1 Control (PC)](references/MODBUS_REGISTERS.md#71-control-pc) | Season change, water temperature limits | Configuration entities |
 | [§7.2 Fans (PF)](references/MODBUS_REGISTERS.md#72-fans-pf) | Fan speeds, steps and timing | Configuration entities |
-| [§7.3 Compressor (PE)](references/MODBUS_REGISTERS.md#73-compressor-pe) | Compressor times, output, speed and pressure pre-alarm | Configuration entities; read-only: safety-time bypass [PE05](references/MODBUS_REGISTERS.md#pe05), fixed speeds [PE27](references/MODBUS_REGISTERS.md#pe27) and [PE28](references/MODBUS_REGISTERS.md#pe28) |
-| [§7.4 Water valves (Pb)](references/MODBUS_REGISTERS.md#74-water-valves-pb) | Valve delays, anti-stagnation, preheating | Configuration entities |
+| [§7.3 Compressor (PE)](references/MODBUS_REGISTERS.md#73-compressor-pe) | Compressor times, output and speed | Configuration entities; read-only: safety-time bypass [PE05](references/MODBUS_REGISTERS.md#pe05), fixed speeds [PE27](references/MODBUS_REGISTERS.md#pe27) and [PE28](references/MODBUS_REGISTERS.md#pe28) |
+| [§7.4 Water valves (Pb)](references/MODBUS_REGISTERS.md#74-water-valves-pb) | Valve delays, anti-stagnation | Configuration entities |
 | [§7.5 Dehumidification (PU)](references/MODBUS_REGISTERS.md#75-dehumidification-pu) | Dehumidify conditions, evaporator setpoint | Configuration entities |
-| [§7.6 Dampers (PS)](references/MODBUS_REGISTERS.md#76-dampers-ps) | External damper and free cooling | Configuration entities |
-| [§7.7 Heat recovery (Pr)](references/MODBUS_REGISTERS.md#77-heat-recovery-pr) | Heat exchanger | Configuration entities |
 | [§7.8 Protection and alarm settings (PA)](references/MODBUS_REGISTERS.md#78-protection-and-alarm-settings-pa) | Alarm delays, relays and limits | Configuration entities |
-| [§7.9 Other: Modbus link, enables, limits and display (PH)](references/MODBUS_REGISTERS.md#79-other-modbus-link-enables-limits-and-display-ph) | Setpoint limits, Modbus and CAN link, probe ranges, refrigerant | Configuration entities: [PH04](references/MODBUS_REGISTERS.md#ph04), setpoint limits [PH07](references/MODBUS_REGISTERS.md#ph07)–[PH10](references/MODBUS_REGISTERS.md#ph10), [PH23](references/MODBUS_REGISTERS.md#ph23); the rest is read-only (changing the link would cut the connection) |
+| [§7.9 Other: Modbus link, enables, limits and display (PH)](references/MODBUS_REGISTERS.md#79-other-modbus-link-enables-limits-and-display-ph) | Setpoint limits, Modbus and CAN link, refrigerant | Configuration entities: [PH04](references/MODBUS_REGISTERS.md#ph04), setpoint limits [PH07](references/MODBUS_REGISTERS.md#ph07)–[PH10](references/MODBUS_REGISTERS.md#ph10); the rest is read-only (changing the link would cut the connection) |
 | [§7.10 Test mode (PT)](references/MODBUS_REGISTERS.md#710-test-mode-pt) | Test mode | Read-only, diagnostic |
-| [§8.1 Configuration (PG)](references/MODBUS_REGISTERS.md#81-configuration-pg) | Heat exchanger type, expansion module | Read-only, diagnostic |
 | [§8.2 Analog inputs (HA)](references/MODBUS_REGISTERS.md#82-analog-inputs-ha) | Allocation of the analog inputs | Read-only, diagnostic |
 | [§8.3 Digital inputs (HB)](references/MODBUS_REGISTERS.md#83-digital-inputs-hb) | Allocation of the digital inputs | Read-only, diagnostic |
-| [§8.4 Analog outputs (HC)](references/MODBUS_REGISTERS.md#84-analog-outputs-hc) | Allocation of the analog outputs, PWM frequencies | Read-only, diagnostic |
+| [§8.4 Analog outputs (HC)](references/MODBUS_REGISTERS.md#84-analog-outputs-hc) | Allocation of the analog outputs | Read-only, diagnostic |
 | [§8.5 Digital outputs (HD)](references/MODBUS_REGISTERS.md#85-digital-outputs-hd) | Allocation of the digital outputs | Read-only, diagnostic |
 
-* Parameters the HRDS+ does not use (return fan, air quality, heat-recovery
-  defrost, external damper, rotary exchanger, expansion I/O, condenser valve
-  switch time [PE16](references/MODBUS_REGISTERS.md#pe16), compressor step 2
-  time [PE31](references/MODBUS_REGISTERS.md#pe31)) exist but are
-  **disabled by default**; enable them in the entity settings if needed.
+* Parameters the HRDS+ does not use (for example for a return fan, a heat
+  exchanger or an expansion board) have no entity; see
+  [the list](references/MODBUS_REGISTERS_UNUSED.md).
+* A few that only matter with extra probes or contacts, or for a function not
+  intended for the HRDS+ (automatic season change), are **disabled by default**.
 * Never exposed: passwords, [PH15](references/MODBUS_REGISTERS.md#ph15)
   *restore factory defaults*, [PH18](references/MODBUS_REGISTERS.md#ph18)
   *clear alarm history*.

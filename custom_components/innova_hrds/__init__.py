@@ -157,7 +157,7 @@ from .const import (
 )
 from .entity_common import device_registry_kwargs
 from .identity import CannotConnect, DeviceIdentity, WrongDevice, verify_device
-from .installer_params import installer_key
+from .installer_params import INSTALLER_PREFIX, installer_key
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -329,6 +329,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             Platform.NUMBER, DOMAIN, f"{entry.entry_id}-{key}"
         ):
             ent_registry.async_remove(old_id)
+    # Installer parameters that lost their row: the HRDS+ does not use them (ADR-0042).
+    for old in er.async_entries_for_config_entry(ent_registry, entry.entry_id):
+        key = old.unique_id.removeprefix(f"{entry.entry_id}-")
+        if key.startswith(INSTALLER_PREFIX) and key not in INSTALLER_KEYS:
+            ent_registry.async_remove(old.entity_id)
     # The fan entity up to 0.9.4: Modbus can neither switch the fan nor set its
     # speed, so it is shown by sensors now (ADR-0034).
     if old_id := ent_registry.async_get_entity_id(

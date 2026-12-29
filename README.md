@@ -27,7 +27,7 @@ runs locally over Modbus, without any cloud.
 
 **The whole unit in Home Assistant.** One climate entity to dry, cool and heat,
 live readings of temperatures, compressor, fan, water circuit and alarms, and the
-unit's settings. If you want, even the installer menu with about 240 parameters.
+unit's settings. If you want, even the installer menu with about 120 parameters.
 [All entities](doc/entity-reference.md)
 
 **Full automation.** Every reading can trigger an automation, and every control

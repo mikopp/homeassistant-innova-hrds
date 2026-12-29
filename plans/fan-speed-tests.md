@@ -137,7 +137,7 @@ Cheapest and least risky first. The letters are fixed labels, not an order.
     ([639](../doc/references/MODBUS_REGISTERS.md#reg-639)), [*Manual fan request (display)*](../doc/entity-reference.md#manual-fan-request-display) ([1114](../doc/references/MODBUS_REGISTERS.md#reg-1114)), [*Manual fan speed*](../doc/entity-reference.md#manual-fan-speed)
     ([1614](../doc/references/MODBUS_REGISTERS.md#reg-1614)), [*Supply fan status*](../doc/entity-reference.md#supply-fan-status) ([1119](../doc/references/MODBUS_REGISTERS.md#reg-1119)), [*Fan integration request*](../doc/entity-reference.md#fan-integration-request)
     ([1112](../doc/references/MODBUS_REGISTERS.md#reg-1112)).
-  * For 1–5 s resolution, and for registers without an entity ([1113](../doc/references/MODBUS_REGISTERS.md#reg-1113), [1115](../doc/references/MODBUS_REGISTERS.md#reg-1115),
+  * For 1–5 s resolution, and for registers without an entity ([1113](../doc/references/MODBUS_REGISTERS_UNUSED.md#reg-1113), [1115](../doc/references/MODBUS_REGISTERS.md#reg-1115),
     [1116](../doc/references/MODBUS_REGISTERS.md#reg-1116)), run `python3 scripts/diagnose_hrds.py <host> --no-snapshot --watch
     <seconds> --interval 1`. It is read-only and prints every change of
     the registers 380–390, 495–515 (so [507](../doc/references/MODBUS_REGISTERS.md#reg-507)), 630–645, 768–775 and 1100–1140, of
@@ -174,7 +174,7 @@ probe is fitted, with [PF31](../doc/references/MODBUS_REGISTERS.md#pf31) = 2 (an
 
 1. With [PG02](../doc/references/MODBUS_REGISTERS.md#pg02) = 1, [PH27](../doc/references/MODBUS_REGISTERS.md#ph27) on and summer, start INT
    ([*Integration request (cool in summer, heat in winter)*](../doc/entity-reference.md#integration-request-cool-in-summer-heat-in-winter) on). Leave DEU off.
-2. Log [1112](../doc/references/MODBUS_REGISTERS.md#reg-1112), [1113](../doc/references/MODBUS_REGISTERS.md#reg-1113), [1114](../doc/references/MODBUS_REGISTERS.md#reg-1114), [1115](../doc/references/MODBUS_REGISTERS.md#reg-1115), [1116](../doc/references/MODBUS_REGISTERS.md#reg-1116) and [639](../doc/references/MODBUS_REGISTERS.md#reg-639) for 10 minutes.
+2. Log [1112](../doc/references/MODBUS_REGISTERS.md#reg-1112), [1113](../doc/references/MODBUS_REGISTERS_UNUSED.md#reg-1113), [1114](../doc/references/MODBUS_REGISTERS.md#reg-1114), [1115](../doc/references/MODBUS_REGISTERS.md#reg-1115), [1116](../doc/references/MODBUS_REGISTERS.md#reg-1116) and [639](../doc/references/MODBUS_REGISTERS.md#reg-639) for 10 minutes.
 3. Read [PF31](../doc/references/MODBUS_REGISTERS.md#pf31) ([1856](../doc/references/MODBUS_REGISTERS.md#reg-1856); the reference unit ships it at 1), [PF27](../doc/references/MODBUS_REGISTERS.md#pf27) and [PF09](../doc/references/MODBUS_REGISTERS.md#pf09).
 
 Expected [INFERRED]: [1112](../doc/references/MODBUS_REGISTERS.md#reg-1112) reads a percentage inside [PF27](../doc/references/MODBUS_REGISTERS.md#pf27)..[PF09](../doc/references/MODBUS_REGISTERS.md#pf09), not only 0 or 1.
@@ -332,8 +332,8 @@ while an input with function 19 or 20 is active [HB 5.3].
   HV1/HV2 are the pressure switches ([HB01](../doc/references/MODBUS_REGISTERS.md#hb01) = 27, [HB02](../doc/references/MODBUS_REGISTERS.md#hb02) = 26), and M9 is the season
   input ([HB04](../doc/references/MODBUS_REGISTERS.md#hb04) = 4; no contact is wired, the season is switched over Modbus,
   T31, so M9 must not get another function). The expansion inputs
-  ([HB05](../doc/references/MODBUS_REGISTERS.md#hb05)–[HB07](../doc/references/MODBUS_REGISTERS.md#hb07), [HA08](../doc/references/MODBUS_REGISTERS.md#ha08)…) belong to an optional expansion board
-  ([PG05](../doc/references/MODBUS_REGISTERS.md#pg05) "Enable expansion", off) that is not fitted.
+  ([HB05](../doc/references/MODBUS_REGISTERS_UNUSED.md#hb05)–[HB07](../doc/references/MODBUS_REGISTERS_UNUSED.md#hb07), [HA08](../doc/references/MODBUS_REGISTERS_UNUSED.md#ha08)…) belong to an optional expansion board
+  ([PG05](../doc/references/MODBUS_REGISTERS_UNUSED.md#pg05) "Enable expansion", off) that is not fitted.
 * **Contact:** a potential-free relay contact (a Shelly or similar) between
   the terminal and its common. Check the wiring diagram in the technical
   handbook PDF for M2/M3 and the common terminal; the text does not

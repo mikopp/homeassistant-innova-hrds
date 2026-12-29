@@ -239,22 +239,27 @@ async def test_failed_refresh_raises(setup, clock):
     await s.sim.start()
 
 
-def test_pr05_counts_minutes():
-    """Disabled by default, so checked in the register table."""
-    props = ENTITIES_DICT["inst_pr05"]
-    assert (props["UNIT"], props["FAKTOR"]) == ("min", 1)
+def test_greyed_out_rows_that_stay_are_disabled_by_default():
+    """The vendor greys them out; a used function still depends on them (ADR-0042)."""
+    for code in ("pc06", "pc09", "pc10", "pf08", "pf13", "pf23", "pa04", "pm81"):
+        assert ENTITIES_DICT[f"inst_{code}"]["ENABLED"] is False, code
 
 
-def test_pe16_counts_tenths_of_a_second():
-    """The vendor's correction of the handbook's "msec"; not used on the HRDS+."""
-    props = ENTITIES_DICT["inst_pe16"]
-    assert (props["UNIT"], props["FAKTOR"], props["MAX"]) == ("s", 0.1, 99.9)
-    assert props["ENABLED"] is False
-
-
-def test_pe31_is_disabled_by_default():
-    """The vendor: the HRDS+ does not use the compressor's step 2."""
-    assert ENTITIES_DICT["inst_pe31"]["ENABLED"] is False
+async def test_entities_of_unused_parameters_are_removed(hass, sim):
+    """Rows the HRDS+ does not use existed as entities in earlier releases."""
+    s = await add_entry(hass, sim, installer_device=True)
+    registry = er.async_get(hass)
+    old = [
+        registry.async_get_or_create(
+            platform, DOMAIN, f"{s.entry.entry_id}-{key}", config_entry=s.entry
+        ).entity_id
+        for platform, key in (("number", "inst_pr05"), ("switch", "inst_pu04"))
+    ]
+    kept = s.entity_id("number", "inst_pa03")
+    await hass.config_entries.async_reload(s.entry.entry_id)
+    await hass.async_block_till_done()
+    assert [registry.async_get(entity_id) for entity_id in old] == [None, None]
+    assert registry.async_get(kept) is not None
 
 
 async def test_water_check_uses_pc07_without_the_installer_device(hass, sim, clock):

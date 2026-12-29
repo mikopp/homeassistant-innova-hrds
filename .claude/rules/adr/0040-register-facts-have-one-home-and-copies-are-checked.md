@@ -1,13 +1,13 @@
 ---
 status: accepted
-date: 2026-12-27
+date: 2026-12-29
 decision-makers: mikopp
 topics: [entities, docs, tests]
 paths:
   - "custom_components/innova_hrds/const.py"
   - "custom_components/innova_hrds/installer_params.py"
   - "custom_components/innova_hrds/registers.py"
-  - "doc/references/MODBUS_REGISTERS.md"
+  - "doc/references/MODBUS_REGISTERS*.md"
   - "tests/register_doc.py"
   - "tests/wiring_check.py"
   - "tests/sim/registers.py"
@@ -19,7 +19,8 @@ paths:
 ## Decision
 
 - `doc/references/MODBUS_REGISTERS.md` MUST be the home of a register's
-  address, code, access, scale, range, values, meaning and section;
+  address, code, access, scale, range, values, meaning and section
+  (with its sub page `MODBUS_REGISTERS_UNUSED.md` for those the HRDS+ does not use, ADR-0042);
   `translations/*.json` MUST be the only home of entity names (no `NAME` in
   `ENTITIES_DICT`, no name in an `INSTALLER_PARAMS` row or comment).
 - `custom_components/innova_hrds/registers.py` MUST be the only Python table of

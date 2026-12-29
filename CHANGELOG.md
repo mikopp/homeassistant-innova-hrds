@@ -11,6 +11,11 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ## Unreleased
 
+### ⚠️ Breaking changes
+
+- **The installer device now holds only parameters the HRDS+ uses.** About half of its entities are gone, for example those for a return fan, a heat exchanger or an expansion board: hej.luft asked not to offer them. The backup and restore programs still cover them ([full list](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS_UNUSED.md)).
+  - If an automation, script or dashboard uses one of them, remove it there.
+
 ### ✨ Highlights
 
 - **New: back up and restore the unit's parameters over Modbus, for example around a firmware update.** A small program, separate from the integration; writing values back is so far tested only against a simulated unit ([how to use it](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/parameter-backup.md)).
@@ -22,12 +27,13 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 - **The diagnostic script for issue reports is now `scripts/diagnose_hrds.py`.** Run it from there when you [report a problem](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/troubleshooting.md#reporting-issues).
 - **You can now see where a dehumidify request comes from.** [*Dehumidify request active*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#dehumidify-request-active) has a new attribute `sources`: Modbus, the `DEU` contact, an integration request, or the unit's own display or room probe ([#99](https://github.com/mikopp/homeassistant-innova-hrds/issues/99), [using it](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/using.md#where-a-dehumidify-request-comes-from)).
 
-
 ### 📚 Documentation
 
+- **Registers the HRDS+ does not use are on their own page,** [with the reason for each](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS_UNUSED.md).
+- **Answers from hej.luft are included:** the VMC contact switches together with the recirculation damper, the analog outputs AO2 and AO3 cannot be set over Modbus, and winter dehumidifying without water does not work on the HRDS+.
 - **The guide now says what to do when the supply air gets too cold while dehumidifying.** This can happen with cold brine or a high water flow: throttle the flow first, then raise the airflow ([#121](https://github.com/mikopp/homeassistant-innova-hrds/issues/121)).
 - **The installer device is now described by section,** as in the unit's menus and the register reference: which parameters each section holds and which you can change.
-- **The register reference has the right lower limit for the summer setpoint,** −15 °C instead of 15 °C. The range offered in Home Assistant is unchanged ([#130](https://github.com/mikopp/homeassistant-innova-hrds/issues/130)).
+- **The register reference has the right lower limit for the summer setpoint,** −15 °C instead of 15 °C, and the right upper limit, 70 °C instead of 158 ([#130](https://github.com/mikopp/homeassistant-innova-hrds/issues/130)).
 - **The register reference is more complete.** Scale and range are filled in for the hour counters, the output percentages and the room temperature limit for dehumidifying ([PU13, PU14](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#75-dehumidification-pu)).
 
 ### 🧪 Tests and CI

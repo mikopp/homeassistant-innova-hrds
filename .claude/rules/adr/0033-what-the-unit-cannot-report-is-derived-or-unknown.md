@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-10-23
+date: 2026-12-29
 decision-makers: mikopp
 topics: [state, entities, fan]
 paths:
@@ -19,7 +19,7 @@ paths:
   `update_hidden_keys`.
 - `supply_fan_rpm` (1117) MUST be unknown unless an input is allocated to the
   fan tachometer (`TACHOMETER_INPUT_CODES` 45/46 on one of
-  `TACHOMETER_ALLOCATION_KEYS`: HA01, HA04–HA18, HB01, HB02, HB05–HB07).
+  `TACHOMETER_ALLOCATION_KEYS`: HA01, HA04–HA07, HB01, HB02).
   These are read at setup as `INSTALLER_LOGIC_KEYS` (ADR-0017), never
   polled. An allocation that was not read MUST count as a possible
   tachometer.
@@ -56,7 +56,7 @@ read as a fact about the unit.
 
 - Good: no entity claims a speed, a healthy probe or a recirculation state
   the unit did not report.
-- Bad: wiring a tachometer or a probe later needs a reload; 21 more
+- Bad: wiring a tachometer or a probe later needs a reload; 7 more
   registers are read at setup.
 
 ## Confirmation

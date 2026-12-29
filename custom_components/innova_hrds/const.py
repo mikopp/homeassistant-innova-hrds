@@ -830,13 +830,8 @@ TACHOMETER_INPUT_CODES = frozenset({45, 46})
 TACHOMETER_ALLOCATION_KEYS: frozenset[str] = frozenset(
     installer_key(code)
     for code in (
-        "HA01",
-        *(f"HA{n:02}" for n in range(4, 19)),
-        "HB01",
-        "HB02",
-        "HB05",
-        "HB06",
-        "HB07",
+        *("HA01", "HA04", "HA05", "HA06", "HA07"),
+        *("HB01", "HB02"),
     )
 )
 INSTALLER_LOGIC_KEYS: frozenset[str] = (

@@ -647,7 +647,7 @@ def text_files() -> list[str]:
 def check_registers(const) -> None:
     print("== registers agree with MODBUS_REGISTERS.md ==")
     text = register_doc.REGISTER_DOC.read_text("utf-8")
-    rows = register_doc.parse_registers(text)
+    rows = register_doc.load_registers()
     by_address = {row.address: row for row in rows}
 
     def report(what: str, problems: list[str]) -> None:
@@ -677,6 +677,12 @@ def check_registers(const) -> None:
             if props["REG"] in by_address
             for problem in entity_register_problems(props, by_address[props["REG"]])
         ],
+    )
+
+    unused = {r.address for r in rows if r.page == register_doc.UNUSED_DOC.name}
+    report(
+        "no entity uses a register the HRDS+ does not use",
+        [k for k, props in const.ENTITIES_DICT.items() if props["REG"] in unused],
     )
 
     by_code = {row.code: row for row in rows if row.code}
@@ -727,14 +733,17 @@ def check_registers(const) -> None:
         "entity reference: installer sections",
         reference_section_problems(const, reference, rows),
     )
-    page = register_doc.REGISTER_DOC.relative_to(ROOT).as_posix()
+    pages = {
+        page.relative_to(ROOT).as_posix(): page.name
+        for page in (register_doc.REGISTER_DOC, register_doc.UNUSED_DOC)
+    }
     report(
         "documents and comments: links, codes and addresses",
         [
             f"{name}: {problem}"
             for name in text_files()
             for problem in register_doc.citation_problems(
-                (ROOT / name).read_text("utf-8"), rows, name == page
+                (ROOT / name).read_text("utf-8"), rows, pages.get(name, "")
             )
         ],
     )

@@ -6,7 +6,7 @@
 #   * `ruff check`  -> static lint rules (pyflakes/pycodestyle/isort, see ruff.toml)
 #   * `ruff format --check` -> fails if any file is not formatted
 #   * tests/wiring_check.py --registers -> every place naming a register agrees
-#     with MODBUS_REGISTERS.md (ADR-0040); a step of its own, before the full
+#     with MODBUS_REGISTERS.md and its sub page (ADR-0040); a step of its own, before the full
 #     run, so that a mismatch is named in the job
 #   * tests/wiring_check.py -> the same, and classification, platforms,
 #     translations and block plan, with Home Assistant stubbed out

@@ -197,9 +197,6 @@ No INT request has been run yet. One summer INT run answers most of these.
       9.4 unit answers it.
 - [ ] **Firmware 4.7 and lower over Modbus.** Does a 2025 unit accept DEU
       and INT requests over Modbus (PH27/PH28)?
-- [ ] **PA22 on firmware 9.x.** [PA22](../doc/references/MODBUS_REGISTERS.md#pa22) ([1738](../doc/references/MODBUS_REGISTERS.md#reg-1738)) and PE23 are not in the
-      parameter definitions `AA09`. 1738 and PE23 read 0 on the reference unit
-      (factory dump). Decide whether to drop the installer row of PA22.
 - [ ] **HRDS (on/off)** (asked the vendor 2026-11). Innova's
       declaration of conformity lists HRDS (DHAD…) and HRDS+ (DHAI…). Vortice
       HRDS 30/50 (R) DC and VMC Group MDR K / MDR K R are the on/off HRDS:
@@ -212,6 +209,10 @@ No INT request has been run yet. One summer INT run answers most of these.
       the HRDS+ one? Needs a diagnostic dump from an owner.
 - [ ] **Non-`R` unit read-back.** Does `outDO_RecircDamper` ([1134](../doc/references/MODBUS_REGISTERS.md#reg-1134)) read
       `2 = Disable` without recirculation, and what do the fan registers read?
+- [ ] **What does [503](../doc/references/MODBUS_REGISTERS.md#reg-503) measure?** The integration calls it the supply air
+      temperature. The handbook's input function 49 is "Compressor discharge gas
+      temperature", and [PM84](../doc/references/MODBUS_REGISTERS.md#pm84), its offset, is the compressor outlet probe.
+      Ask the vendor; if so, [*Supply air temperature*](../doc/entity-reference.md#supply-air-temperature) has the wrong name.
 - [ ] **Supply-air temperature.** The unit's supply probe ([503](../doc/references/MODBUS_REGISTERS.md#reg-503)) is not fitted,
       so none has been read on the reference unit. The vendor's measurements
       ([V#116]) are in `UNIT_BEHAVIOUR.md` §6. Log an external sensor downstream
