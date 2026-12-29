@@ -27,6 +27,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 - **The climate card offers only summer target temperatures the unit accepts.** The unit limits the target to its own minimum and maximum (PH07 and PH08), so a value outside them had no effect; winter already worked this way.
 - **You can now change these limits on the HRDS+ device itself,** without the installer device: minimum and maximum of the summer and winter setpoint are in its *Configuration* section, for units with a display or a room temperature probe ([setting targets](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/using.md#setting-target-humidity-and-target-temperature)).
+- **Three reset types on the installer device offer only the two values that exist,** 0 (automatic) and 1 (manual): PA49, PA51 and PA53 also accepted 2.
 - **The diagnostic script for issue reports is now `scripts/diagnose_hrds.py`.** Run it from there when you [report a problem](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/troubleshooting.md#reporting-issues).
 - **You can now see where a dehumidify request comes from.** [*Dehumidify request active*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#dehumidify-request-active) has a new attribute `sources`: Modbus, the `DEU` contact, an integration request, or the unit's own display or room probe ([#99](https://github.com/mikopp/homeassistant-innova-hrds/issues/99), [using it](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/using.md#where-a-dehumidify-request-comes-from)).
 
@@ -39,6 +40,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 - **The guide now says what to do when the supply air gets too cold while dehumidifying.** This can happen with cold brine or a high water flow: throttle the flow first, then raise the airflow ([#121](https://github.com/mikopp/homeassistant-innova-hrds/issues/121)).
 - **The installer device is now described by section,** as in the unit's menus and the register reference: which parameters each section holds and which you can change.
 - **The register reference has the right lower limit for the summer setpoint,** −15 °C instead of 15 °C, and the right upper limit, 70 °C instead of 158 ([#130](https://github.com/mikopp/homeassistant-innova-hrds/issues/130)).
+- **hej.luft's parameter page now shows which values units are delivered with,** for firmware 9.2 and 9.4, next to the intended ones ([table](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/VENDOR_PARAMETERS.md#what-units-are-delivered-with)).
 - **The register reference is more complete.** Scale and range are filled in for the hour counters, the output percentages and the room temperature limit for dehumidifying ([PU13, PU14](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#75-dehumidification-pu)).
 
 ### 🧪 Tests and CI
