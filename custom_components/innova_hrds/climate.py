@@ -52,11 +52,15 @@ from .const import (
     C_HUMIDITY_PROBE_OK,
     C_INTEGRATION_AVAILABLE,
     C_INTEGRATION_REQUEST,
+    C_SUMMER_SETPOINT_MAX,
+    C_SUMMER_SETPOINT_MIN,
     C_SUPPLY_FAN_RUNNING,
     C_TEMP_PROBE_OK,
     C_UNIT_ON_OFF,
     C_UNIT_STATUS,
     C_WINTER_SETPOINT,
+    C_WINTER_SETPOINT_MAX,
+    C_WINTER_SETPOINT_MIN,
     CLIMATE_CURRENT_HUMIDITY,
     CLIMATE_CURRENT_TEMP,
     CLIMATE_MAX_HUMIDITY,
@@ -68,7 +72,6 @@ from .const import (
     MyClimateEntityDescription,
 )
 from .entity_common import HubBackedEntity, setup_platform_from_types
-from .installer_params import installer_key
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -182,11 +185,13 @@ class HrdsClimate(HubBackedEntity, ClimateEntity):
         # clamps SEtC to PH07..PH08 and SEtH to PH09..PH10 (factory 14 degC
         # both); offer that range, within the setpoint's own limits.
         if self._hub.active_season == "winter":
-            lowest, low_code, high_code = _WINTER_MIN_TEMP, "PH09", "PH10"
+            lowest = _WINTER_MIN_TEMP
+            low = data.get(C_WINTER_SETPOINT_MIN)
+            high = data.get(C_WINTER_SETPOINT_MAX)
         else:
-            lowest, low_code, high_code = _SUMMER_MIN_TEMP, "PH07", "PH08"
-        low = data.get(installer_key(low_code))
-        high = data.get(installer_key(high_code))
+            lowest = _SUMMER_MIN_TEMP
+            low = data.get(C_SUMMER_SETPOINT_MIN)
+            high = data.get(C_SUMMER_SETPOINT_MAX)
         self._attr_min_temp = max(lowest, low or lowest)
         self._attr_max_temp = max(
             self._attr_min_temp, min(_MAX_TEMP, high or _MAX_TEMP)

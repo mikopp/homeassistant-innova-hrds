@@ -16,6 +16,8 @@ from .const import (
     C_INTEGRATION_AVAILABLE,
     C_ROOM_TEMPERATURE,
     C_WINTER_SETPOINT,
+    C_WINTER_SETPOINT_MAX,
+    C_WINTER_SETPOINT_MIN,
     MyBinarySensorEntityDescription,
 )
 from .entity_common import HubBackedEntity, setup_platform_from_types
@@ -88,8 +90,8 @@ class HrdsBinarySensor(HubBackedEntity, BinarySensorEntity):
             "dead_band": d.get(installer_key("PF12")),
             "starts_below": starts,
             "stops_above": stops,
-            "winter_setpoint_min": d.get(installer_key("PH09")),
-            "winter_setpoint_max": d.get(installer_key("PH10")),
+            "winter_setpoint_min": d.get(C_WINTER_SETPOINT_MIN),
+            "winter_setpoint_max": d.get(C_WINTER_SETPOINT_MAX),
             "integration_function": d.get(C_INTEGRATION_AVAILABLE),
             "season": hub.active_season,
             "winter_heating_allowed": hub.allow_winter_heating,

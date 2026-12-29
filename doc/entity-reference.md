@@ -105,6 +105,18 @@ configuration and diagnostic entities that belong to operating the unit.
   - **Remarks**: Configuration entity.
 - **Humidity setpoint maximum**: Highest humidity setpoint the unit accepts, 0–100 %RH ([PH30](references/MODBUS_REGISTERS.md#ph30), [1893](references/MODBUS_REGISTERS.md#reg-1893)). <a id="humidity-setpoint-maximum"></a>
   - **Remarks**: Configuration entity.
+- **Summer setpoint minimum**: Lowest summer setpoint the unit accepts, 5–35 °C; hej.luft's value is 14 °C ([PH07](references/MODBUS_REGISTERS.md#ph07), [1783](references/MODBUS_REGISTERS.md#reg-1783)). <a id="summer-setpoint-minimum"></a>
+  - **Available for**: units with a display or a room temperature probe.
+  - **Remarks**: Configuration entity.
+- **Summer setpoint maximum**: Highest summer setpoint the unit accepts, 5–35 °C; hej.luft's value is 28 °C ([PH08](references/MODBUS_REGISTERS.md#ph08), [1784](references/MODBUS_REGISTERS.md#reg-1784)). <a id="summer-setpoint-maximum"></a>
+  - **Available for**: units with a display or a room temperature probe.
+  - **Remarks**: Configuration entity.
+- **Winter setpoint minimum**: Lowest winter setpoint the unit accepts, 5–35 °C (factory 14 °C). Raising it above the winter setpoint makes the unit heat earlier on its own; lower it, then the winter setpoint, to stop that ([PH09](references/MODBUS_REGISTERS.md#ph09), [1785](references/MODBUS_REGISTERS.md#reg-1785)). <a id="winter-setpoint-minimum"></a>
+  - **Available for**: units with a display or a room temperature probe.
+  - **Remarks**: Configuration entity.
+- **Winter setpoint maximum**: Highest winter setpoint the unit accepts, 5–35 °C (factory 14 °C) ([PH10](references/MODBUS_REGISTERS.md#ph10), [1786](references/MODBUS_REGISTERS.md#reg-1786)). <a id="winter-setpoint-maximum"></a>
+  - **Available for**: units with a display or a room temperature probe.
+  - **Remarks**: Configuration entity.
 
 ### Selects
 
@@ -243,9 +255,8 @@ The parameters are read when the option is turned on, at each start of the
 integration, and when you press **Refresh installer parameters**; after you
 change one, just that register is read back.
 ([PC07](references/MODBUS_REGISTERS.md#pc07), [PC08](references/MODBUS_REGISTERS.md#pc08),
-[PU08](references/MODBUS_REGISTERS.md#pu08), [PF12](references/MODBUS_REGISTERS.md#pf12)
-and [PH07](references/MODBUS_REGISTERS.md#ph07) to [PH10](references/MODBUS_REGISTERS.md#ph10),
-which the water check, the heating logic and the target temperature use, are read once at start even
+[PU08](references/MODBUS_REGISTERS.md#pu08) and [PF12](references/MODBUS_REGISTERS.md#pf12),
+which the water check and the heating logic use, are read once at start even
 without the installer device.)
 
 The parameters are grouped as in the unit's menus and the register reference.
@@ -263,7 +274,7 @@ Assistant shows a group together, as far as it separates writable parameters
 | [§7.4 Water valves (Pb)](references/MODBUS_REGISTERS.md#74-water-valves-pb) | Valve delays, anti-stagnation | Configuration entities |
 | [§7.5 Dehumidification (PU)](references/MODBUS_REGISTERS.md#75-dehumidification-pu) | Dehumidify conditions, evaporator setpoint | Configuration entities |
 | [§7.8 Protection and alarm settings (PA)](references/MODBUS_REGISTERS.md#78-protection-and-alarm-settings-pa) | Alarm delays, relays and limits | Configuration entities |
-| [§7.9 Other: Modbus link, enables, limits and display (PH)](references/MODBUS_REGISTERS.md#79-other-modbus-link-enables-limits-and-display-ph) | Setpoint limits, Modbus and CAN link, refrigerant | Configuration entities: [PH04](references/MODBUS_REGISTERS.md#ph04), setpoint limits [PH07](references/MODBUS_REGISTERS.md#ph07)–[PH10](references/MODBUS_REGISTERS.md#ph10); the rest is read-only (changing the link would cut the connection) |
+| [§7.9 Other: Modbus link, enables, limits and display (PH)](references/MODBUS_REGISTERS.md#79-other-modbus-link-enables-limits-and-display-ph) | Holiday program, Modbus and CAN link, refrigerant | Configuration entity: [PH04](references/MODBUS_REGISTERS.md#ph04); the rest is read-only (changing the link would cut the connection) |
 | [§7.10 Test mode (PT)](references/MODBUS_REGISTERS.md#710-test-mode-pt) | Test mode | Read-only, diagnostic |
 | [§8.2 Analog inputs (HA)](references/MODBUS_REGISTERS.md#82-analog-inputs-ha) | Allocation of the analog inputs | Read-only, diagnostic |
 | [§8.3 Digital inputs (HB)](references/MODBUS_REGISTERS.md#83-digital-inputs-hb) | Allocation of the digital inputs | Read-only, diagnostic |

@@ -43,7 +43,8 @@ paths:
   register. The FAN action stays: it reports what the unit does.
 - Targets: humidity ← `humidity_setpoint` within PH29/PH30; temperature ←
   SEtC within PH07..PH08 in summer, SEtH within PH09..PH10 in winter (the
-  unit's own clamps), inside 15–35 °C and 5–35 °C.
+  unit's own clamps), inside 15–35 °C and 5–35 °C. The limits are configuration
+  numbers on the main device, created with the setpoints (ADR-0011).
 
 ## Context
 

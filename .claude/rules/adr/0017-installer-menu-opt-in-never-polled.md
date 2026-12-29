@@ -21,7 +21,7 @@ paths:
   poll (`_poll_keys`), and no poll block may span one. They are read at
   setup, on `button.refresh_installer`, and one register after its write;
   `sensor.installer_last_read` shows when. With the option off only
-  `INSTALLER_LOGIC_KEYS` (PC07, PC08, PU08, PF12, PH07 to PH10, PU11, PU12, and
+  `INSTALLER_LOGIC_KEYS` (PC07, PC08, PU08, PF12, PU11, PU12, and
   the input allocations `TACHOMETER_ALLOCATION_KEYS` of ADR-0033) are read,
   once at setup.
 - MUST NOT expose passwords (PSd*), PH15 (restore factory defaults) or PH18
@@ -59,5 +59,5 @@ python3 -c "import runpy,sys; d='custom_components/innova_hrds/'; r=runpy.run_pa
 
 ## More information
 
-PR #15 (installer device), PR #28 (opt-in, never polled), PR #37 (PF12,
-PH09, PH10 as logic keys).
+PR #15 (installer device), PR #28 (opt-in, never polled), PR #37 (PF12
+as a logic key).

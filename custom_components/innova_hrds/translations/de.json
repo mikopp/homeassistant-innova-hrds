@@ -553,6 +553,18 @@
       "humidity_setpoint_max": {
         "name": "Feuchte-Sollwert Maximum"
       },
+      "summer_setpoint_min": {
+        "name": "Sommer-Sollwert Minimum"
+      },
+      "summer_setpoint_max": {
+        "name": "Sommer-Sollwert Maximum"
+      },
+      "winter_setpoint_min": {
+        "name": "Winter-Sollwert Minimum"
+      },
+      "winter_setpoint_max": {
+        "name": "Winter-Sollwert Maximum"
+      },
       "inst_pm00": {
         "name": "PM00 Betriebsstundengrenze Ventilatoren"
       },
@@ -780,18 +792,6 @@
       },
       "inst_ph04": {
         "name": "PH04 Zustand im Urlaub (0 aus, 1 an)"
-      },
-      "inst_ph07": {
-        "name": "PH07 Min. Sollwert Sommer"
-      },
-      "inst_ph08": {
-        "name": "PH08 Max. Sollwert Sommer"
-      },
-      "inst_ph09": {
-        "name": "PH09 Min. Sollwert Winter"
-      },
-      "inst_ph10": {
-        "name": "PH10 Max. Sollwert Winter (begrenzt selbständiges Heizen, werkseitig 14 °C)"
       }
     },
     "button": {

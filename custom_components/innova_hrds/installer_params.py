@@ -136,10 +136,6 @@ INSTALLER_PARAMS: list[tuple[str, str, bool]] = [
     # --- §7.9 Other: Modbus link, enables, limits and display (PH) ---
     ("PH04", "n", True),
     ("PH06", "r", True),
-    ("PH07", "n", True),
-    ("PH08", "n", True),
-    ("PH09", "n", True),
-    ("PH10", "n", True),
     ("PH11", "r", True),
     ("PH12", "r", True),
     ("PH13", "r", True),

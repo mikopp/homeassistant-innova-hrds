@@ -553,6 +553,18 @@
       "humidity_setpoint_max": {
         "name": "Humidity setpoint maximum"
       },
+      "summer_setpoint_min": {
+        "name": "Summer setpoint minimum"
+      },
+      "summer_setpoint_max": {
+        "name": "Summer setpoint maximum"
+      },
+      "winter_setpoint_min": {
+        "name": "Winter setpoint minimum"
+      },
+      "winter_setpoint_max": {
+        "name": "Winter setpoint maximum"
+      },
       "inst_pm00": {
         "name": "PM00 Fan hours alarm limit"
       },
@@ -780,18 +792,6 @@
       },
       "inst_ph04": {
         "name": "PH04 Unit state on holiday (0 off, 1 on)"
-      },
-      "inst_ph07": {
-        "name": "PH07 Summer setpoint min"
-      },
-      "inst_ph08": {
-        "name": "PH08 Summer setpoint max"
-      },
-      "inst_ph09": {
-        "name": "PH09 Winter setpoint min"
-      },
-      "inst_ph10": {
-        "name": "PH10 Winter setpoint max (caps the unit's own heating, factory 14 °C)"
       }
     },
     "button": {
