@@ -110,7 +110,7 @@ Columns, encodings and section numbers are those of
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x065B` | 1627 | <a id="reg-1627"></a><a id="pc01"></a>`PC01_Enable_SniffingMode` | R/W | ×1 | 0…1 | Room temperature sniffing cycles |
-| `0x065C` | 1628 | <a id="reg-1628"></a><a id="pc02"></a>`PC02_WaitTime_Sniffing` | R/W | ×1 | 1…99 min | Sniffing wait time |
+| `0x065C` | 1628 | <a id="reg-1628"></a><a id="pc02"></a>`PC02_WaitTime_Sniffing` | R/W | ×1 | 0…999 min | Sniffing wait time |
 | `0x065D` | 1629 | <a id="reg-1629"></a><a id="pc03"></a>`PC03_ActiveTime_Sniffing` | R/W | ×1 | 1…30 min | Sniffing active time |
 | `0x065E` | 1630 | <a id="reg-1630"></a><a id="pc04"></a>`PC04_EnableBothFans_Sniffing` | R/W | ×1 | 0…1 | Both fans in sniffing cycle |
 
@@ -208,7 +208,7 @@ Columns, encodings and section numbers are those of
 | `0x06BF` | 1727 | <a id="reg-1727"></a><a id="pa11"></a>`PA11_NumberEvents_WaterFlow` | R/W | ×1 | 0…5 | Water-flow alarms per hour before manual reset |
 | `0x06C0` | 1728 | <a id="reg-1728"></a><a id="pa12"></a>`PA12_WaterFlowAlarm_SignalType` | R/W | ×1 | 0…2 | Water-flow alarm relay |
 | `0x06C1` | 1729 | <a id="reg-1729"></a><a id="pa13"></a>`PA13_Delay_AirFilterAlarm` | R/W | ×1 | 0…999 s | Filter alarm delay |
-| `0x06C2` | 1730 | <a id="reg-1730"></a><a id="pa14"></a>`PA14_ResetType_AirFilterAlarm` | R/W | ×1 | 0…1 | Filter alarm reset type |
+| `0x06C2` | 1730 | <a id="reg-1730"></a><a id="pa14"></a>`PA14_ResetType_AirFilterAlarm` | R/W | ×1 | 0…2 | Filter alarm reset type |
 | `0x06C3` | 1731 | <a id="reg-1731"></a><a id="pa15"></a>`PA15_AirFilterAlarm_SignalType` | R/W | ×1 | 0…2 | Filter alarm relay |
 | `0x06CA` | 1738 | <a id="reg-1738"></a><a id="pa22"></a>`PA22_NumberEvents_HighHum` | R/W | ×1 | 0…99 | High humidity events |
 | `0x06CB` | 1739 | <a id="pa23"></a><a id="reg-1739"></a>`PA23_StartupDelay_TachoFan` | R/W | ×1 | 0…999 s | Fan speed sensor alarm delay after reset |
@@ -216,7 +216,7 @@ Columns, encodings and section numbers are those of
 | `0x06CD` | 1741 | <a id="pa25"></a><a id="reg-1741"></a>`PA25_MaxRPM_TachoFan` | R/W | ×1 | 0…9999 rpm | Fan max speed for speed sensor alarm |
 | `0x06CE` | 1742 | <a id="reg-1742"></a><a id="pa26"></a>`PA26_FansAlarm_SignalType` | R/W | ×1 | 0…2 | Fan alarm relay |
 | `0x06CF` | 1743 | <a id="reg-1743"></a><a id="pa27"></a>`PA27_Delay_ThermalCmpAlarm` | R/W | ×1 | 0…999 s | Compressor thermal switch alarm delay |
-| `0x06D0` | 1744 | <a id="reg-1744"></a><a id="pa28"></a>`PA28_ResetType_ThermalCmpAlarm` | R/W | ×1 | 0…1 | Compressor thermal switch reset type |
+| `0x06D0` | 1744 | <a id="reg-1744"></a><a id="pa28"></a>`PA28_ResetType_ThermalCmpAlarm` | R/W | ×1 | 0…2 | Compressor thermal switch reset type |
 | `0x06D1` | 1745 | <a id="reg-1745"></a><a id="pa29"></a>`PA29_ThermalCmpAlarm_SignalType` | R/W | ×1 | 0…2 | Compressor thermal switch relay |
 | `0x06D5` | 1749 | <a id="reg-1749"></a><a id="pa33"></a>`PA33_Setpoint_HPalarm` | R/W | ×0.1 | 16…45 bar | High-pressure alarm setpoint |
 | `0x06D6` | 1750 | <a id="reg-1750"></a><a id="pa34"></a>`PA34_Diff_HPalarm` | R/W | ×0.1 | 0.1…10 bar | High-pressure alarm differential |
