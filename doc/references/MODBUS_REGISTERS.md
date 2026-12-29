@@ -241,7 +241,7 @@ fan ran for a dehumidify request ([UNIT_BEHAVIOUR T16](UNIT_BEHAVIOUR.md#13-evid
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0630` | 1584 | <a id="reg-1584"></a><a id="setc"></a>`SEtC_SummerSetpoint` | R/W | ×0.1 | 15.0…158.0 °C | Summer (cooling) room setpoint. Default 24.0 °C. |
+| `0x0630` | 1584 | <a id="reg-1584"></a><a id="setc"></a>`SEtC_SummerSetpoint` | R/W | ×0.1 | −15.0…158.0 °C | Summer (cooling) room setpoint. Default 24.0 °C. |
 | `0x0631` | 1585 | <a id="reg-1585"></a><a id="seth"></a>`SEtH_WinterSetpoint` | R/W | INT16 ×0.1 °C | [PH09](#ph09)…[PH10](#ph10) | Winter (heating) room setpoint. Default 14.0 °C. The Modbus manual's 20.0 °C and 15.0…158.0 °C do not fit the HRDS+ ([UNIT_BEHAVIOUR §3.4](UNIT_BEHAVIOUR.md#34-setpoints)). |
 | `0x0632` | 1586 | <a id="reg-1586"></a><a id="pu01"></a>`PU01_Humidity_Setpoint` | R/W | ×1 | 0…100 %RH | Humidity setpoint of the unit's own dehumidifying. Default 55 %RH. |
 | `0x0457` | 1111 | <a id="reg-1111"></a>`Actual_Setpoint` | R/O | INT16 ×0.1 °C | — | Active room setpoint in use |
@@ -792,7 +792,7 @@ humidity setpoint [PU01](#pu01) is in [§5.2](#52-setpoints).
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x06A2` | 1698 | <a id="reg-1698"></a><a id="ps01"></a>`PS01_PreStartTime_RecircDamper` | R/W | — | — | Damper pre-start time before the fan starts, in seconds (handbook default 20; a real unit read 90). |
+| `0x06A2` | 1698 | <a id="reg-1698"></a><a id="ps01"></a>`PS01_PreStartTime_RecircDamper` | R/W | ×1 | 0…9999 s | Damper pre-start time before the fan starts (handbook default 20; a real unit read 90). |
 | `0x06A3` | 1699 | <a id="reg-1699"></a><a id="ps02"></a>`PS02_PreStartTime_ExtDamper` | R/W | ×1 | 0…9999 s | Outdoor damper pre-start time |
 | `0x06A4` | 1700 | <a id="reg-1700"></a><a id="ps03"></a>`PS03_DelayOff_ExtDamper` | R/W | ×1 | 0…9999 s | External damper OFF delay |
 | `0x06A5` | 1701 | <a id="reg-1701"></a><a id="ps04"></a>`PS04_MinExtDamperMod` | R/W | ×0.01 | 0…100 % | External damper min opening |

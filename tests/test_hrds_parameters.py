@@ -239,7 +239,9 @@ def test_without_parameters_it_shows_help_with_examples(capsys):
 
 
 @pytest.mark.skipif(os.name == "nt", reason="Windows has no such file modes")
-@pytest.mark.parametrize("name", ["diagnose_hrds.py", "hrds_parameters.py"])
+@pytest.mark.parametrize(
+    "name", ["diagnose_hrds.py", "hrds_load.py", "hrds_parameters.py"]
+)
 def test_user_scripts_can_be_started_directly(name):
     path = hr.ROOT / "scripts" / name
     assert path.read_bytes().startswith(b"#!/usr/bin/env python3\n")

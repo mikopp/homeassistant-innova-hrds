@@ -25,13 +25,32 @@ Read the unit before relying on a value here.
 * The 9.3 files are hej.luft's (November 2026) [FW], with [Pb01](MODBUS_REGISTERS.md#pb01) and, in the
   HRDS+ 50 files, [PH19](MODBUS_REGISTERS.md#ph19) set to the values in the table below. The 9.2 files are made here from
   them by setting [Pb01](MODBUS_REGISTERS.md#pb01) to 30 s, hej.luft's 9.2 value; nothing else differs between
-  the two firmware versions. Both use the same parameter definitions, so the
-  9.2 files should load on 9.2 [INFERRED].
+  the two firmware versions. Every value of the 9.2 files with display is the same
+  in hej.luft's full list for 9.2 of 2026-02-25 [FW]. Both versions use the same
+  parameter definitions, so the 9.2 files should load on 9.2 [INFERRED].
 * "Without display" sets [PH01](MODBUS_REGISTERS.md#ph01) to Disabled and [HA00](MODBUS_REGISTERS.md#ha00) to None; otherwise the
   files with and without display are the same.
 * The files are for the EVCO Parameters Manager, which also needs hej.luft's
   parameter definitions (`Drv970AA09`). Both, and the firmware, come from
   hej.luft.
+
+### The table of February 2026
+
+hej.luft's table "agreed on February 25, 2026" lists 14 parameters to correct on
+units that came with other values [VC]: PF01, PF03, PE04, PE07, PE22, Pb01, Pb02,
+Pb08, PS01, PA11, PA16, PH19, PU12 and PE32. For the HRDS+ 30 on firmware 9.2 its
+values equal the parameter files above; they can be
+[loaded on their own](../parameter-backup.md#load-a-few-values). The table counts registers from
+1: its numbers are one higher than the addresses here. Size codes 15 and 16 in
+PH19 mean the same model, and hej.luft says to set 16 [VC].
+
+The table is an extract of hej.luft's full list of the same date, which names
+every parameter with its raw value, minimum and maximum [FW]. For an address
+use its *HEX* column: it equals the addresses here, while *Dec* counts from 1 and
+is wrong by more in four rows ([PF05](MODBUS_REGISTERS.md#pf05), [PF13](MODBUS_REGISTERS.md#pf13), [PF23](MODBUS_REGISTERS.md#pf23), [PU05](MODBUS_REGISTERS.md#pu05)). Its
+decimals do not prove a scale: [PF11](MODBUS_REGISTERS.md#pf11) is listed as 1.00 to 100.00 with a raw
+value of 7. Its maxima of many temperatures look like °F values (158 °F = 70 °C,
+68 °F = 20 °C) [INFERRED].
 
 ## Firmware updates
 
