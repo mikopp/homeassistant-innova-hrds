@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-10-23
+date: 2026-12-29
 decision-makers: mikopp
 topics: [climate, requests, fan]
 paths:
@@ -42,7 +42,8 @@ paths:
   (ADR-0034). FAN_ONLY is only Standby renamed and MUST NOT write any fan
   register. The FAN action stays: it reports what the unit does.
 - Targets: humidity ← `humidity_setpoint` within PH29/PH30; temperature ←
-  SEtC (15–35 °C) in summer, SEtH clamped to PH09..PH10 in winter.
+  SEtC within PH07..PH08 in summer, SEtH within PH09..PH10 in winter (the
+  unit's own clamps), inside 15–35 °C and 5–35 °C.
 
 ## Context
 

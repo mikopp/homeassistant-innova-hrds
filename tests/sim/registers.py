@@ -62,6 +62,7 @@ PF10_FAN_MAX_DEU = 1647  # PF10_MaxSpeedFan_Dehum
 PS01_DAMPER_PRESTART = 1698  # PS01_PreStartTime_RecircDamper; s
 PH01_ONOFF_DISPLAY = 1777  # PH01_Enable_OnOffByKey
 PH02_ONOFF_BMS = 1778  # PH02_Enable_OnOffByBMS
+PH07_SUMMER_SETPOINT_MIN = 1783  # PH07_MinValue_SetpointCold; x0.1 degC; SEtC clamp
 PH09_WINTER_SETPOINT_MIN = 1785  # PH09_MinValue_SetpointHot; x0.1 degC; SEtH clamp
 PH10_WINTER_SETPOINT_MAX = 1786  # PH10_MaxValue_SetpointHot
 PG02_INTEGRATION = 1798  # PG02_EnableIntegration

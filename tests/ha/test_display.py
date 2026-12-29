@@ -62,7 +62,7 @@ async def test_real_room_readings(setup):
     assert s.state("binary_sensor", "humidity_probe_ok").state == "on"
 
 
-async def test_setpoints_offered_and_written_per_season(setup, clock):
+async def test_setpoints_offered_and_written_per_season(hass, setup, clock):
     s = setup
     for key in ("summer_setpoint", "winter_setpoint", "humidity_setpoint"):
         assert s.entity_id("number", key), key
@@ -70,6 +70,16 @@ async def test_setpoints_offered_and_written_per_season(setup, clock):
     assert climate["supported_features"] & ClimateEntityFeature.TARGET_TEMPERATURE
     assert climate["supported_features"] & ClimateEntityFeature.TARGET_HUMIDITY
     assert climate["temperature"] == 28.0  # summer setpoint
+    # The unit clamps SEtC to PH07..PH08 (28 degC both on the reference unit).
+    with pytest.raises(ServiceValidationError, match="28.0 to 28.0"):
+        await s.service("climate", "set_temperature", CLIMATE, temperature=26.5)
+
+    # Opened to the handbook's 14 degC; the setpoint itself starts at 15 degC.
+    s.device.set_holding(R.PH07_SUMMER_SETPOINT_MIN, 140)
+    await hass.config_entries.async_reload(s.entry.entry_id)
+    await hass.async_block_till_done()
+    climate = s.state("climate", CLIMATE).attributes
+    assert (climate["min_temp"], climate["max_temp"]) == (15.0, 28.0)
 
     await s.service("climate", "set_temperature", CLIMATE, temperature=26.5)
     await clock.settle()
@@ -243,10 +253,10 @@ async def test_lowered_winter_setpoint_ends_the_own_heating_issue(setup, clock):
 
 
 async def test_target_temperature_range_follows_the_season(setup, clock):
-    """SEtH is clamped to PH09..PH10 (factory 14 degC both)."""
+    """PH07..PH08 in summer and PH09..PH10 in winter, as the unit shipped them."""
     s = setup
     climate = s.state("climate", CLIMATE).attributes
-    assert (climate["min_temp"], climate["max_temp"]) == (15.0, 35.0)
+    assert (climate["min_temp"], climate["max_temp"]) == (28.0, 28.0)
     await s.service("select", "select_option", "season", option="winter")
     await clock.settle()
     climate = s.state("climate", CLIMATE).attributes

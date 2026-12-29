@@ -270,9 +270,9 @@ The vendor on these connections:
 | `FAN+`/`FAN−` | input 0–10 V | Fan speed request, linear across the active mode's band (0 V = band minimum, 10 V = band maximum); the higher of 0–10 V and display wins; > 10 V disables the signal. | [HB 4.5] |
 | `V3V` | output 230 V | External 2-point valve; opens on a request; anti-stagnation pulses. | [HB 4.5, 6.4] |
 | `PM` | output 230 V | Pump; **always switched together with V3V**. | [HB 4.5] |
-| `VMC` | potential-free | Closed on every DEU or INT request, opens when the request ends. For the MVHR speed or the heat pump's cooling mode. It is output DO3 (relay K3), allocated as a second recirculation-damper output ([HD03](MODBUS_REGISTERS.md#hd03) = 10). By the vendor's sequence it opens together with the damper, after the valve run-on [Pb01](MODBUS_REGISTERS.md#pb01): **the sources differ** on the moment, open in [#93](https://github.com/mikopp/homeassistant-innova-hrds/issues/93). | [HB 2.7, 4.5, 5.3; FW; [V#68], [V#76]] |
+| `VMC` | potential-free | Closed on every DEU or INT request, opens together with the recirculation damper. For the MVHR speed or the heat pump's cooling mode. It is output DO3 (relay K3), allocated as a second recirculation-damper output ([HD03](MODBUS_REGISTERS.md#hd03) = 10): the controller gives DO1 (damper) and DO3 the same command, also on a blocking alarm and on firmware 9.2 [V#202]. When the damper closes depends on the firmware (§1.2). | [HB 2.7, 4.5, 5.3; FW; [V#68], [V#76], [V#202]] |
 | `ALL` | potential-free | Closed while at least one alarm is active. | [HB 4.5] |
-| `RS+`/`RS−` | Modbus RTU | Address, baud, parity, stop bits only settable at the display or service software; power-cycle after a change. | [MB p.5, p.11] |
+| `RS+`/`RS−` | Modbus RTU | Address, baud, parity, stop bits: §14; power-cycle after a change. | [MB p.11] |
 | `12 0 C+ D−` | CAN | CNU2 display (A+/B− for the older CNU). | [HB 4.5, 4.6] |
 
 Fixed internal inputs: evaporator probe (AI4), water probe (AI5),
@@ -292,7 +292,9 @@ optional expansion board ([PG05](MODBUS_REGISTERS.md#pg05) "Enable expansion", f
 potentiometer functions 45–62 [HB 5.3, input functions].
 
 The analog outputs AO2 and AO3 are unallocated ([HC02](MODBUS_REGISTERS.md#hc02) = [HC03](MODBUS_REGISTERS.md#hc03) = 0)
-[HB 5.3; FW].
+[HB 5.3; FW]. Modbus cannot set their value: an output can only be given one of
+the controller's functions (0 disabled, 1/2 supply fan 0–10 V / PWM, 3/4 return
+fan, 5/6 compressor, 7 external air damper 0–10 V) [V#202; HB 5.3].
 
 ---
 
@@ -340,8 +342,14 @@ terminals and Modbus [HB 2.2, 5.1]. How they combine:
   to return to summer is untested [`plans/todo.md`].
 * Automatic season: [PC05](MODBUS_REGISTERS.md#pc05) 0 manual / 1 manual + automatic / 2 automatic,
   [PC06](MODBUS_REGISTERS.md#pc06) chooses the water or room probe; with the room probe the unit
-  switches to summer above [PC09](MODBUS_REGISTERS.md#pc09) and to winter below [PC10](MODBUS_REGISTERS.md#pc10) [HB 5.3]. How the
-  water-probe variant decides is not described [INFERRED: unknown].
+  switches to summer above [PC09](MODBUS_REGISTERS.md#pc09) and to winter below [PC10](MODBUS_REGISTERS.md#pc10) [HB 5.3].
+  This automatic change is not intended for the HRDS+ [V#202]. With the water probe
+  ([PC05](MODBUS_REGISTERS.md#pc05) = 2, [PC06](MODBUS_REGISTERS.md#pc06) = 0), [PC07](MODBUS_REGISTERS.md#pc07) and [PC08](MODBUS_REGISTERS.md#pc08) change their
+  meaning and decide the season: summer with the water below [PC07](MODBUS_REGISTERS.md#pc07), winter
+  above [PC08](MODBUS_REGISTERS.md#pc08), in between the last season stays. The unit compares them only
+  at the end of an anti-stagnation cycle, or on a request after the water has
+  flowed for [Pb07](MODBUS_REGISTERS.md#pb07); with a water flow switch alarm (AL17) the last
+  season stays [V#202].
 * Read back the season in force with `ModeStatus` (1110: summer/winter ×
   manual/auto/DI) and `Mode_OperatingMode` ([1583](MODBUS_REGISTERS.md#reg-1583)) [MB p.6, p.9]. As delivered
   the season followed the `E/I` contact through [HB04](MODBUS_REGISTERS.md#hb04), read as summer
@@ -465,7 +473,7 @@ Sources: HB 2.7 (OFF, ON-standby, DEU, INT), HB 6.2–6.5 (sequences), HB 7.3
 | INT summer, [PU05](MODBUS_REGISTERS.md#pu05) = 1 | open / on, band [PF27](MODBUS_REGISTERS.md#pf27)..[PF09](MODBUS_REGISTERS.md#pf09) | on | **closed** (heat to water) | open | closed | dry and cold | [HB 2.6.1, 2.7, 6.2, 6.4] |
 | Summer DEU/INT, water < [PU08](MODBUS_REGISTERS.md#pu08) | open / on | **off** (second step after [PU10](MODBUS_REGISTERS.md#pu10) if [PU09](MODBUS_REGISTERS.md#pu09) = 1) | open | open | closed | cooled and dried by the cold water | [HB 6.3]; internal valve [INFERRED from HB 6.4: only activated with the compressor on] |
 | INT winter | open / on | **off** | open | open | closed | warmed only if the water is warm | [HB 2.6.2, 2.7, 4.5, 6.4] |
-| BLOCKED (blocking alarm) | closed immediately | off | — | closed immediately | — | untreated | [HB 6.4, 6.5, 7.3] |
+| BLOCKED (blocking alarm) | closed immediately | off | — | closed immediately | open (with the damper) | untreated | [HB 6.4, 6.5, 7.3; [V#202]] |
 
 ### 4.3 Start sequence
 
@@ -486,7 +494,9 @@ Sources: HB 2.7 (OFF, ON-standby, DEU, INT), HB 6.2–6.5 (sequences), HB 7.3
    compressor stop was only 18 minutes back and the previous start 58 minutes,
    with [PE01](MODBUS_REGISTERS.md#pe01) and [PE03](MODBUS_REGISTERS.md#pe03) long past: the hold counts from the request or the
    fan, not from the last compressor event, and `CmpStatus` reads OFF during
-   it [T32]. Which parameter sets it is open [INFERRED; [#95](https://github.com/mikopp/homeassistant-innova-hrds/issues/95)].
+   it [T32]. The vendor: the manufacturer sets the wait with the safety
+   parameters [PE01](MODBUS_REGISTERS.md#pe01) to [PE04](MODBUS_REGISTERS.md#pe04); hej.luft has asked whether they may be shortened
+   [V#202]. Which of them it is, and from when it counts, is open [INFERRED; [#95](https://github.com/mikopp/homeassistant-innova-hrds/issues/95)].
 
 The compressor does not start (step 4) while: a blocking alarm is active, a
 time program blocks it, room T < [PU13](MODBUS_REGISTERS.md#pu13), or (summer) water < [PU08](MODBUS_REGISTERS.md#pu08) [HB 6.3].
@@ -502,7 +512,7 @@ time program blocks it, room T < [PU13](MODBUS_REGISTERS.md#pu13), or (summer) w
 4. Fan runs on for [PF03](MODBUS_REGISTERS.md#pf03) at speed [PF26](MODBUS_REGISTERS.md#pf26), keeps its minimum run time [PF01](MODBUS_REGISTERS.md#pf01),
    and **in any case until V3V has closed** [HB 6.2].
 5. Damper closes after the request has ended, the compressor is off and V3V
-   has closed [HB 6.5].
+   has closed [HB 6.5]; the `VMC` contact opens with it [V#202].
 6. After the valve closes, the anti-stagnation cycle starts counting [HB 6.4].
 7. With [PU09](MODBUS_REGISTERS.md#pu09) second step active, the request counts as finished only after
    [PU10](MODBUS_REGISTERS.md#pu10) has passed since the compressor stopped; water keeps flowing
@@ -558,7 +568,7 @@ DEU = deu_auto or DEU_DI or (PH28 == 1 and Status_Dehum_byBMS)
 # ---------- outputs while unit_on and DEU or INT ----------
 VMC = closed                                                               # HB 4.5
 V3V = PM = open  if season == summer (DEU or INT) or season == winter INT  # HB 6.4
-           (winter DEU with PU02 == 1 "with water": INFERRED open; PU02 == 2 "without water": INFERRED closed)
+           or (winter DEU and PU02 == 1)                                   # [V#202]; PU02 == 2 keeps it closed, not for the HRDS+
 damper = open (R only)                                                     # HB 6.5
 fan = on after PS01, band PF28..PF10 (DEU) or PF27..PF09 (INT)             # HB 6.2
 
@@ -634,7 +644,8 @@ the flow is reduced [F#156]. That a higher airflow gives warmer supply air is
 | INT | water < [PC08](MODBUS_REGISTERS.md#pc08) for [PA16](MODBUS_REGISTERS.md#pa16) | **AL04**: heating blocked, valve sniffing; clears above [PC08](MODBUS_REGISTERS.md#pc08) + [PA17](MODBUS_REGISTERS.md#pa17). MB: heating starts only above [PC08](MODBUS_REGISTERS.md#pc08) + 2 K | [HB 7.4; MB p.7] |
 | INT automatic | room T < [SEtH](MODBUS_REGISTERS.md#seth) − [PF12](MODBUS_REGISTERS.md#pf12) | The unit heats by itself whenever a room temperature is available (§3.3) | [HB 6.1.2] |
 | DEU | [PU02](MODBUS_REGISTERS.md#pu02) = 0 | No winter dehumidification | [HB 5.3 PU02; INFERRED that this also blocks DI/Modbus DEU] |
-| DEU | [PU02](MODBUS_REGISTERS.md#pu02) = 1 "with water" / `2` "without water" | Winter dehumidification enabled. What "with/without water" changes (V3V/PM open or not) is not described | [HB 5.3; INFERRED: unknown] |
+| DEU | [PU02](MODBUS_REGISTERS.md#pu02) = 1 "with water" | Winter dehumidification with V3V + PM open | [V#202] |
+| DEU | [PU02](MODBUS_REGISTERS.md#pu02) = 2 "without water" | V3V + PM stay closed unless there is also an INT request. **Not for the HRDS+**, which never dehumidifies without water; meant for the older HRDS with an on/off compressor | [V#202] |
 | any, brine circuit | — | Heating impossible; active winter DEU forbidden (coil freezing); switch the unit OFF in winter | [HB 3.8.7, 3.8.8] |
 
 * [PC08](MODBUS_REGISTERS.md#pc08): the reference unit ships with a lower value than the handbook and
@@ -819,7 +830,9 @@ Observations and consequences:
 * **The recirculated air cools the inverter.** On an `R` unit the inverter's
   heat sink sits in the recirculation section, and it always gets air because
   recirculation always runs with the compressor [V#44]. Whether the
-  compressor may run without that air is open: ask the vendor before trying it
+  compressor may run without that air is open: running without recirculation is
+  "eigentlich nicht vorgesehen" (not really intended), and the vendor offers no
+  supported way to switch it off [V#202]
   ([#96](https://github.com/mikopp/homeassistant-innova-hrds/issues/96)).
 * No register selects "dehumidify without recirculation" [MB].
 * No single register reports "recirculating": recirculation is the damper
@@ -944,6 +957,11 @@ refrigerant circuit works on MVHR flow alone follows from the design
   dehumidify/open position, which is also the standby position [INFERRED].
   It read 1 as well while dehumidifying with the compressor on [T11], as
   expected for the open position. Not yet read while cooling ([#92](https://github.com/mikopp/homeassistant-innova-hrds/issues/92)).
+  The vendor assumes, without having checked, that [1124](MODBUS_REGISTERS.md#reg-1124) follows those bits,
+  so 0 while cooling; he also says that K4, being NC, is in the cooling position
+  when it is **not** driven [V#202]. That is the opposite of HB 6.4, which
+  activates it for cooling: **the sources differ** on which position is the
+  driven one.
   The vendor's user-menu screenshot of an idle unit (no request, compressor
   off) shows "H2O Cond. Valve ON" too [V#68]; the output is allocated as
   "water condensation valve NC" ([HD04](MODBUS_REGISTERS.md#hd04) = 13) [HB 5.3; FW].
@@ -1136,6 +1154,8 @@ Forum posts (energiesparhaus.at):
 | [V#193] | vendor side, 2026-12-08 | Throttling is needed mainly with very cool water or brine; a higher flow can make the outlet air too cool |
 | [V#198] | vendor side, 2026-12-25 | [PE27](MODBUS_REGISTERS.md#pe27) and [PE28](MODBUS_REGISTERS.md#pe28): "Bitte keine Änderungen zulassen."; [PE06](MODBUS_REGISTERS.md#pe06) / [PE21](MODBUS_REGISTERS.md#pe21): "min.20% max. 40%"; [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22): "min. 46% max. 69,5%"; upper limit of the compressor 80 Hz |
 | [V#200] | vendor side, 2026-12-25 | Asked whether [PE29](MODBUS_REGISTERS.md#pe29) is a fixed value like [PE28](MODBUS_REGISTERS.md#pe28): "ja, bzw. hat der Level2 eigentlich keine Verwendung bei den HRDS Geräten." Differs from HB 6.3; the owner follows the vendor (2026-12-25) |
+| [V#202] | vendor side, 2026-12-29 | Answers to a list of questions: maximum of [SEtC](MODBUS_REGISTERS.md#setc) is 70 °C, the Modbus manual mixes °C and °F, and the handbook's parameter table is better checked; [SEtC](MODBUS_REGISTERS.md#setc) is limited by [PH07](MODBUS_REGISTERS.md#ph07)/[PH08](MODBUS_REGISTERS.md#ph08), [SEtH](MODBUS_REGISTERS.md#seth) by [PH09](MODBUS_REGISTERS.md#ph09)/[PH10](MODBUS_REGISTERS.md#ph10); ramps [PE24](MODBUS_REGISTERS.md#pe24)/[PE26](MODBUS_REGISTERS.md#pe26) 0.2 and 0.8 per second, unsure about [PE25](MODBUS_REGISTERS.md#pe25) ("könnte sogar 12 […] sein"); K4 and [1124](MODBUS_REGISTERS.md#reg-1124) (the register not checked by him); DO1 and DO3 are the same command; AO2/AO3 take no value over Modbus; the 7 minutes come from [PE01](MODBUS_REGISTERS.md#pe01)–[PE04](MODBUS_REGISTERS.md#pe04); [PU02](MODBUS_REGISTERS.md#pu02) and automatic season with excerpts of the controller manual; [PH11](MODBUS_REGISTERS.md#ph11)–[PH14](MODBUS_REGISTERS.md#ph14) are writable over Modbus, which **corrects** MB p.5; [506](MODBUS_REGISTERS.md#reg-506) is ppm, only for units with an extract fan; running without recirculation is not really intended |
+| [V#203] | vendor side, 2026-12-29 | The parameters greyed out in the handbook's list (HB 5.3) are not used on the HRDS+ and should not be freely accessible to every user; the controller also supports other hardware |
 | [V#341] | vendor side, 2025-10-18, thread [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219) | Minimum airflow of the HRDS+: frost protection of the evaporator, not overheating of the condenser |
 | [V#356] | vendor side, 2026-06-28, thread [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219) | Series connection and a heat pump with ΔT pump control |
 | [V#358] | vendor side, 2026-06-28, thread [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219) | What too little and very much water flow do |
@@ -1161,7 +1181,7 @@ write recipes are in
 | Reset filter alarm AL22 | Alarm menu or counters menu (fan hours → 0) [HB 7.4] | — | Write 0 to [PM01](MODBUS_REGISTERS.md#pm01) [MB p.9] | The registers count whole hours; the display shows them ÷ 10 as "Hours x10" [T29; HB 5.3] |
 | Time programs | Time program menu; disabled as delivered [HB 5.2.4] | — | [PH03](MODBUS_REGISTERS.md#ph03) | Can hold the unit OFF and block the compressor (§3.1, §10) |
 | Clock | `CLOCK` line [HB 5.2.4] | — | — | Lost after a long power cut → AL26 [HB 5.2.4] |
-| Modbus address / baud / parity / stop bits | Installer menu → MODBUS (installer password) [MB p.11] | — | Listed R/W, but only configurable at the display or service software [MB p.5] | Power-cycle after a change [MB p.11] |
+| Modbus address / baud / parity / stop bits | Installer menu → MODBUS (installer password) [MB p.11] | — | [PH11](MODBUS_REGISTERS.md#ph11)–[PH14](MODBUS_REGISTERS.md#ph14); writable [V#202], against the manual's "only at the display or service software" [MB p.5]. Not tested | The connection is lost until the gateway uses the new settings [V#202]; power-cycle after a change [MB p.11] |
 | Other parameters | Service, maintenance, installer, manufacturer menus (password levels; manufacturer only while OFF) [HB 5.2.4] | — | Most are holding registers ([`MODBUS_REGISTERS.md` §6 to §8](MODBUS_REGISTERS.md#3-menus-and-parameter-groups)) | Changes can void the warranty [HB 5.2.4] |
 
 ### 14.1 Settings that decide the flow
@@ -1269,3 +1289,5 @@ hej.luft has asked Innova why [VC].
 [V#193]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#946159
 [V#198]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#947511
 [V#200]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#947520
+[V#202]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_11#947813
+[V#203]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_11#947815

@@ -62,7 +62,7 @@ configuration and diagnostic entities that belong to operating the unit.
   - The action is *Cooling* only for a summer integration request the unit acts on with the compressor running and no AL03.
   - The action is *Heating* only when the unit can be doing it: there is a winter integration request (one from Home Assistant or a display, or the unit's own while the room is below [SEtH](references/MODBUS_REGISTERS.md#seth) + [PF12](references/MODBUS_REGISTERS.md#pf12)), the unit has the integration function ([PG02](references/MODBUS_REGISTERS.md#pg02)), the water valve / pump output is on, AL04 is not active, the compressor is off and the water is at least [PC08](references/MODBUS_REGISTERS.md#pc08). Otherwise the action is *Idle*, or *Drying* while the unit dehumidifies. *Allow winter heating* does not enter, because the unit knows nothing of it. On a brine circuit a winter integration request only circulates cold brine and never shows as *Heat* or *Heating*. Not tested on a real unit.
   - **Available for**: all units. Current temperature, target temperature and target humidity only with a display or a room probe.
-  - **Remarks**: The target humidity is limited to [PH29](references/MODBUS_REGISTERS.md#ph29)–[PH30](references/MODBUS_REGISTERS.md#ph30). The target temperature is [SEtC](references/MODBUS_REGISTERS.md#setc) in summer (15–35 °C) and [SEtH](references/MODBUS_REGISTERS.md#seth) in winter, limited to [PH09](references/MODBUS_REGISTERS.md#ph09)–[PH10](references/MODBUS_REGISTERS.md#ph10) (factory 14 °C both).
+  - **Remarks**: The target humidity is limited to [PH29](references/MODBUS_REGISTERS.md#ph29)–[PH30](references/MODBUS_REGISTERS.md#ph30). The target temperature is [SEtC](references/MODBUS_REGISTERS.md#setc) in summer, limited to [PH07](references/MODBUS_REGISTERS.md#ph07)–[PH08](references/MODBUS_REGISTERS.md#ph08), and [SEtH](references/MODBUS_REGISTERS.md#seth) in winter, limited to [PH09](references/MODBUS_REGISTERS.md#ph09)–[PH10](references/MODBUS_REGISTERS.md#ph10) (factory 14 °C both).
 
 ### Numbers
 
@@ -240,9 +240,9 @@ The parameters are read when the option is turned on, at each start of the
 integration, and when you press **Refresh installer parameters**; after you
 change one, just that register is read back.
 ([PC07](references/MODBUS_REGISTERS.md#pc07), [PC08](references/MODBUS_REGISTERS.md#pc08),
-[PU08](references/MODBUS_REGISTERS.md#pu08), [PF12](references/MODBUS_REGISTERS.md#pf12),
-[PH09](references/MODBUS_REGISTERS.md#ph09) and [PH10](references/MODBUS_REGISTERS.md#ph10),
-which the water check and the heating logic use, are read once at start even
+[PU08](references/MODBUS_REGISTERS.md#pu08), [PF12](references/MODBUS_REGISTERS.md#pf12)
+and [PH07](references/MODBUS_REGISTERS.md#ph07) to [PH10](references/MODBUS_REGISTERS.md#ph10),
+which the water check, the heating logic and the target temperature use, are read once at start even
 without the installer device.)
 
 The parameters are grouped as in the unit's menus and the register reference.

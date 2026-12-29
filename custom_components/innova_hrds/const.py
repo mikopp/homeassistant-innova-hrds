@@ -842,7 +842,10 @@ TACHOMETER_ALLOCATION_KEYS: frozenset[str] = frozenset(
 INSTALLER_LOGIC_KEYS: frozenset[str] = (
     frozenset(
         installer_key(code)
-        for code in ("PC07", "PC08", "PU08", "PF12", "PH09", "PH10", "PU11", "PU12")
+        for code in (
+            *("PC07", "PC08", "PU08", "PF12", "PU11", "PU12"),
+            *("PH07", "PH08", "PH09", "PH10"),  # limits of SEtC and SEtH
+        )
     )
     | TACHOMETER_ALLOCATION_KEYS
 )
