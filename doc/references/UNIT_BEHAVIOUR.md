@@ -831,11 +831,19 @@ Observations and consequences:
   setting the fan to 0 does not help, the damper opens anyway [V#78].
 * **The recirculated air cools the inverter.** On an `R` unit the inverter's
   heat sink sits in the recirculation section, and it always gets air because
-  recirculation always runs with the compressor [V#44]. Whether the
-  compressor may run without that air is open: running without recirculation is
-  "eigentlich nicht vorgesehen" (not really intended), and the vendor offers no
-  supported way to switch it off [V#202]
+  recirculation always runs with the compressor [V#44]. The MVHR air cools the
+  other electronics "slightly" [V#44]. Whether the compressor may run
+  without the recirculated air is open: running without recirculation is
+  "eigentlich nicht vorgesehen" (not really intended), and the vendor names no
+  supported way to switch it off [V#202], only a user's workaround
+  that reallocates the outputs [V#205]
   ([#96](https://github.com/mikopp/homeassistant-innova-hrds/issues/96)).
+* **No register shows the inverter's temperature**, and no alarm for it is
+  documented [MB, HB 7.4], so nothing over Modbus could guard such a run.
+* **Whether an output can be reallocated ([HC03](MODBUS_REGISTERS.md#hc03), [HC04](MODBUS_REGISTERS.md#hc04),
+  [HD01](MODBUS_REGISTERS.md#hd01)) while the unit runs is open.** The vendor is not
+  sure; it may need an off/on cycle [V#78]; at the display the manufacturer menu
+  with these parameters opens only while the unit is OFF [HB 5.3].
 * No register selects "dehumidify without recirculation" [MB].
 * No single register reports "recirculating": recirculation is the damper
   output ([1134](MODBUS_REGISTERS.md#reg-1134)) on with the fan running. `FanIntegration_Request` ([1112](MODBUS_REGISTERS.md#reg-1112))
@@ -1132,11 +1140,11 @@ Forum posts (energiesparhaus.at):
 | # | Who | What |
 |---|-----|------|
 | [V#1] | vendor side, 2025-08-24 | HRDS+ 30 and 50 use the same compressor, limited differently by parameters |
-| [V#44] | vendor side, 2025-12-04 | "Immer wenn der Kompressor läuft, ist auch der Umluftbetrieb aktiv"; the inverter's heat sink sits in the recirculation section and is cooled by that air, without recirculation it sits permanently in the airflow |
+| [V#44] | vendor side, 2025-12-04 | "Immer wenn der Kompressor läuft, ist auch der Umluftbetrieb aktiv"; the inverter's heat sink sits in the recirculation section and is cooled by that air, without recirculation it sits permanently in the airflow; the MVHR air cools the other electronics slightly |
 | [V#68] | vendor side, 2026-05-03 | Firmware current from March 2026; user-menu screenshot with the outputs and their relays |
 | [V#74] | vendor side, 2026-05-07 | Measured power draw of an HRDS+ 30 |
 | [V#76] | vendor side, 2026-05-08 | Dehumidification strictly coupled to recirculation; start order water valve, damper and VMC output, fan after a delay, then compressor |
-| [V#78] | vendor side, 2026-05-08 | Fan 0 "bringt ja nichts, weil die Klappe dann trotzdem aufgeht"; unsure whether [HD01](MODBUS_REGISTERS.md#hd01) = 0 works without a restart |
+| [V#78] | vendor side, 2026-05-08 | Fan 0 "bringt ja nichts, weil die Klappe dann trotzdem aufgeht"; unsure whether the outputs (fan and damper, [HD01](MODBUS_REGISTERS.md#hd01)) can be changed while running or need an off/on cycle |
 | [V#91] | vendor side, 2026-05-25 | "Über 69,5% bzw. 80Hz bitte auf keinen Fall gehen."; table of compressor speeds and limits (§10); HRDS+ 30 limited to 55 % because of its smaller coils |
 | [V#106] | vendor side, 2026-05-31 | Evaporator setpoint not above 12 °C; compressor data sheet: −15 to +12 °C |
 | [V#116] | vendor side, 2026-06-20 | Measured supply-air temperatures in three cases; [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) can be lowered to limit the output, "aber erstmal nicht unter 45,2%", the speed of every compressor start (oil lubrication) |
@@ -1158,7 +1166,7 @@ Forum posts (energiesparhaus.at):
 | [V#200] | vendor side, 2026-12-25 | Asked whether [PE29](MODBUS_REGISTERS.md#pe29) is a fixed value like [PE28](MODBUS_REGISTERS.md#pe28): "ja, bzw. hat der Level2 eigentlich keine Verwendung bei den HRDS Geräten." Differs from HB 6.3; the owner follows the vendor (2026-12-25) |
 | [V#202] | vendor side, 2026-12-29 | Answers to a list of questions: maximum of [SEtC](MODBUS_REGISTERS.md#setc) is 70 °C, the Modbus manual mixes °C and °F, and the handbook's parameter table is better checked; [SEtC](MODBUS_REGISTERS.md#setc) is limited by [PH07](MODBUS_REGISTERS.md#ph07)/[PH08](MODBUS_REGISTERS.md#ph08), [SEtH](MODBUS_REGISTERS.md#seth) by [PH09](MODBUS_REGISTERS.md#ph09)/[PH10](MODBUS_REGISTERS.md#ph10); ramps [PE24](MODBUS_REGISTERS.md#pe24)/[PE26](MODBUS_REGISTERS.md#pe26) 0.2 and 0.8 per second, unsure about [PE25](MODBUS_REGISTERS.md#pe25) ("könnte sogar 12 […] sein"); K4 and [1124](MODBUS_REGISTERS.md#reg-1124) (the register not checked by him); DO1 and DO3 are the same command; AO2/AO3 take no value over Modbus; the 7 minutes come from [PE01](MODBUS_REGISTERS.md#pe01)–[PE04](MODBUS_REGISTERS.md#pe04); [PU02](MODBUS_REGISTERS.md#pu02) and automatic season with excerpts of the controller manual; [PH11](MODBUS_REGISTERS.md#ph11)–[PH14](MODBUS_REGISTERS.md#ph14) are writable over Modbus, which **corrects** MB p.5; [506](MODBUS_REGISTERS_UNUSED.md#reg-506) is ppm, only for units with an extract fan; running without recirculation is not really intended |
 | [V#203] | vendor side, 2026-12-29 | The parameters greyed out in the handbook's list (HB 5.3) are not used on the HRDS+ and should not be freely accessible to every user; the controller also supports other hardware |
-| [V#205] | vendor side, 2026-12-29 | Considers giving the sensible, technically allowed minimum and maximum of each parameter in the technical handbook, and only in the Modbus manual "die absoluten min/max Werte die der Controller zulässt"; so the Modbus manual's ranges are the controller's, not the HRDS+'s. A proposal, not yet done |
+| [V#205] | vendor side, 2026-12-29 | Considers giving the sensible, technically allowed minimum and maximum of each parameter in the technical handbook, and only in the Modbus manual "die absoluten min/max Werte die der Controller zulässt"; so the Modbus manual's ranges are the controller's, not the HRDS+'s. A proposal, not yet done. For running without recirculation he links a user's workaround (post 79 of the thread) and says nothing about the inverter's cooling |
 | [V#341] | vendor side, 2025-10-18, thread [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219) | Minimum airflow of the HRDS+: frost protection of the evaporator, not overheating of the condenser |
 | [V#356] | vendor side, 2026-06-28, thread [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219) | Series connection and a heat pump with ΔT pump control |
 | [V#358] | vendor side, 2026-06-28, thread [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219) | What too little and very much water flow do |

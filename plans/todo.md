@@ -106,12 +106,12 @@ and the decision on a speed control through the band are in
     starts.
   * **D.** With B: [HC04](../doc/references/MODBUS_REGISTERS.md#hc04) ([1832](../doc/references/MODBUS_REGISTERS.md#reg-1832)) 1 → 0 and [HC03](../doc/references/MODBUS_REGISTERS.md#hc03) ([1831](../doc/references/MODBUS_REGISTERS.md#reg-1831)) 0 → 1, so the
     controller drives a "fan" on the empty AO3. Check whether the compressor
-    still starts. With no request active, write [HC03](../doc/references/MODBUS_REGISTERS.md#hc03) before [HC04](../doc/references/MODBUS_REGISTERS.md#hc04), and never leave
+    still starts and whether AL25 (I/O configuration) comes. With the unit OFF, write [HC03](../doc/references/MODBUS_REGISTERS.md#hc03) before [HC04](../doc/references/MODBUS_REGISTERS.md#hc04), and never leave
     [HC04](../doc/references/MODBUS_REGISTERS.md#hc04) = 0 alone: no output is then allocated to the supply fan.
 
   Side effects: after D, [639](../doc/references/MODBUS_REGISTERS.md#reg-639), [1119](../doc/references/MODBUS_REGISTERS.md#reg-1119), [1112](../doc/references/MODBUS_REGISTERS.md#reg-1112) and [*Supply fan airflow*](../doc/entity-reference.md#supply-fan-airflow)
-  are to be checked against what the fan really does. Whether HC/HD writes wear memory is
-  unknown: do not toggle them per run. Restore the values afterwards.
+  are to be checked against what the fan really does. With B the damper is open
+  whenever no request runs. Do not toggle HC/HD per run (memory wear, ADR-0023). Restore the values afterwards.
 
 ## 4. Integration request (INT) and cooling
 

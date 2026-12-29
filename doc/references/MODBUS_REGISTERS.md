@@ -307,7 +307,7 @@ compressor's settings are in [§7.3](#73-compressor-pe), the dampers' in [§7.6]
 valves' in [§7.4](#74-water-valves-pb).
 
 How the airflow behaves (passive MVHR flow, recirculation coupled to every
-request, the unofficial I/O workaround) is in
+request, what is known about running without it) is in
 [UNIT_BEHAVIOUR §9](UNIT_BEHAVIOUR.md#9-fan), in particular
 [§9.3 Recirculation is coupled to every request](UNIT_BEHAVIOUR.md#93-recirculation-is-coupled-to-every-request-r-variant).
 
