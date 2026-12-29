@@ -14,6 +14,11 @@ circuit, behind a ComfoAir Q350. Sections 1 to 7 can be tested on it; section 8
 needs another unit, a display, a probe or extra wiring. Section 9 holds
 decisions about the integration, not hardware questions.
 
+The integration and the tests here use only registers that are in the Modbus
+manual or in hej.luft's parameter list
+([`VENDOR_PARAMETERS.md`](../doc/references/VENDOR_PARAMETERS.md)). Only the
+read-only `diagnose_hrds.py --sweep` may read others, for diagnostics.
+
 ## 1. Requests, enables and persistence
 
 - [ ] **Enables gate the requests.** Confirm that with an enable off the unit
