@@ -14,6 +14,11 @@ circuit, behind a ComfoAir Q350. Sections 1 to 7 can be tested on it; section 8
 needs another unit, a display, a probe or extra wiring. Section 9 holds
 decisions about the integration, not hardware questions.
 
+The integration and the tests here use only registers that are in the Modbus
+manual or in hej.luft's parameter list
+([`VENDOR_PARAMETERS.md`](../doc/references/VENDOR_PARAMETERS.md)). Only the
+read-only `diagnose_hrds.py --sweep` may read others, for diagnostics.
+
 ## 1. Requests, enables and persistence
 
 - [ ] **Enables gate the requests.** Confirm that with an enable off the unit
@@ -162,16 +167,7 @@ No INT request has been run yet. One summer INT run answers most of these.
       `const.py`). 120 got no reply through the gateway (T9); 10 covers the
       map. The hub halves a block that is not answered and falls back to
       per-register reads on an error. Find the real limit (gateway or
-      controller) and raise the cap if it is safe, and note which addresses
-      answer "illegal data address". The Home Assistant log holds no such
-      warning since its last restart; older ones are gone.
-- [ ] **Registers above 1900** ([PT05](../doc/references/MODBUS_REGISTERS.md#pt05)–[PT11](../doc/references/MODBUS_REGISTERS.md#pt11), [PH31](../doc/references/MODBUS_REGISTERS.md#ph31)–[PH35](../doc/references/MODBUS_REGISTERS.md#ph35), [PA61](../doc/references/MODBUS_REGISTERS.md#pa61)/[PA62](../doc/references/MODBUS_REGISTERS.md#pa62)): the dump's
-      holding snapshot ends at 1900. Read them with
-      `diagnose_hrds.py --sweep 1901-1914`. Adding them to the installer device
-      needs an ADR that supersedes ADR-0017.
-- [ ] **Installer scaling spot-checks.** [PM81](../doc/references/MODBUS_REGISTERS.md#pm81) ([1617](../doc/references/MODBUS_REGISTERS.md#reg-1617)) reads 0, so its ×0.1
-      is unseen; [PA20](../doc/references/MODBUS_REGISTERS.md#pa20) ([1736](../doc/references/MODBUS_REGISTERS.md#reg-1736), not in the PDF table) reads 1 and is not an
-      installer row yet.
+      controller) and raise the cap if it is safe.
 - [ ] **`hrds_parameters.py restore --apply` on a real unit** (ADR-0039,
       [user page](../doc/parameter-backup.md)). Backup and dry run work (T42).
       `hrds_load.py --apply` too, through the same write code (T43). Open: a full
@@ -220,13 +216,6 @@ No INT request has been run yet. One summer INT run answers most of these.
       the HRDS+ one? Needs a diagnostic dump from an owner.
 - [ ] **Non-`R` unit read-back.** Does `outDO_RecircDamper` ([1134](../doc/references/MODBUS_REGISTERS.md#reg-1134)) read
       `2 = Disable` without recirculation, and what do the fan registers read?
-- [ ] **Extra brine pump speed (high summer).** Following handbook §8.2
-      ("Verdampfertemperatur prüfen"), run a dehumidify request once with only
-      the unit's pump and once with both pumps running; the evaporator
-      temperature should settle in the target range in both cases. If not,
-      reduce the brine flow and/or [PF09](../doc/references/MODBUS_REGISTERS.md#pf09) / [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) (hej.luft).
-      Since 0.10.0 [*Water circuit check*](../doc/entity-reference.md#water-circuit-check) shows `evaporator_above_target`
-      when it stays too warm.
 - [ ] **Supply-air temperature.** The unit's supply probe ([503](../doc/references/MODBUS_REGISTERS.md#reg-503)) is not fitted,
       so none has been read on the reference unit. The vendor's measurements
       ([V#116]) are in `UNIT_BEHAVIOUR.md` §6. Log an external sensor downstream
@@ -268,6 +257,8 @@ No INT request has been run yet. One summer INT run answers most of these.
 - [ ] **Alarm detail.** AL03, AL04, AL11, AL12, AL16, AL22, AL28 and AL34 are
       binary sensors. Expose the other alarm bits and the `BMS_ALxx` reset
       registers ([785](../doc/references/MODBUS_REGISTERS.md#reg-785)/[786](../doc/references/MODBUS_REGISTERS.md#reg-786)/[791](../doc/references/MODBUS_REGISTERS.md#reg-791))?
+- [ ] **[PA20](../doc/references/MODBUS_REGISTERS.md#pa20) as an installer row?** It is readable (T42) but has no row;
+      it only matters with a humidity probe (AL02).
 - [ ] **Remote fan request** ([1116](../doc/references/MODBUS_REGISTERS.md#reg-1116), R/O) is not exposed; the display's manual
       request ([1114](../doc/references/MODBUS_REGISTERS.md#reg-1114)) is ([*Manual fan request (display)*](../doc/entity-reference.md#manual-fan-request-display)). Expose it?
 
