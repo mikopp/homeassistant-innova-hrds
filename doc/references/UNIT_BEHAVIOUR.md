@@ -116,7 +116,7 @@ How to tell them apart from the controller: no register states size or `R`
   |---------|-------|-------|
   | 4.7 and lower | 2025 models | No CNU2 display support; the recirculation damper sometimes closes too early |
   | 9.2 | 2026 models | CNU2 support, new parameter sets; the same damper fault |
-  | 9.3 | units upgraded to it; never went into series production | No known faults; differences from 9.2 below |
+  | 9.3 | units upgraded to it; as far as we know, none shipped with it from the factory | No known faults; differences from 9.2 below |
   | 9.4 | built from November 2026 | Same functions as 9.3, for a new controller board with plug-in connectors; does not run on the older board |
 
   9.3 is the last version for boards built before November 2026 [VC]. The version
@@ -1233,12 +1233,8 @@ hej.luft's intended values for each parameter, per firmware and size, are in
 [`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md); the vendor confirms that units can come with other
 values [VC]. In every row below that has a handbook default, they equal it,
 except [Pb01](MODBUS_REGISTERS.md#pb01) (30 s on firmware 9.2, 250 s on 9.3 / 9.4), and [PH01](MODBUS_REGISTERS.md#ph01) and [HA00](MODBUS_REGISTERS.md#ha00) on units without a display [FW].
-The reference unit shipped with the set of the weaker size for [PE07](MODBUS_REGISTERS.md#pe07), [PE22](MODBUS_REGISTERS.md#pe22) and the size
-code [PH19](MODBUS_REGISTERS.md#ph19) (50 %, 50 %, 15), not that of the HRDS+ 30 (55 %, 55 %, 16) [T2, VC].
-It is not an older unit: Innova still keeps four sizes internally, 30/40 and 50/60, each
-pair the same hardware with another power setting. An HRDS+ 30 should get the set of
-size 40 (and a 50 that of 60), but with firmware 9.2 was delivered with that of 30.
-Whether 9.4 corrects it is not confirmed [VC].
+The reference unit shipped with other values for [PE07](MODBUS_REGISTERS.md#pe07), [PE22](MODBUS_REGISTERS.md#pe22) and the size
+code [PH19](MODBUS_REGISTERS.md#ph19) (50 %, 50 %, 15), not those intended for the HRDS+ 30 (55 %, 55 %, 16) [T2, VC].
 
 | Setting | Defined in | Handbook default | Shipped | Effect of the difference |
 |---------|------------|------------------|---------|--------------------------|
@@ -1276,7 +1272,7 @@ Whether 9.4 corrects it is not confirmed [VC].
 | [Pb01](MODBUS_REGISTERS.md#pb01) | HB 5.3, 6.4 | 255 s | 30 s | Shorter valve run-on |
 | [Pb02](MODBUS_REGISTERS.md#pb02) / [Pb03](MODBUS_REGISTERS.md#pb03) | HB 5.3, 6.4 | 60 s / 3 min | 360 s / 3 min | Longer valve opening in each sniffing step |
 | [Pb07](MODBUS_REGISTERS.md#pb07) / [Pb08](MODBUS_REGISTERS.md#pb08) | HB 5.3, 6.4 | 60 s / 99 min | 60 s / 60 min | Pulse every 61 min instead of every 100 min ([Pb08](MODBUS_REGISTERS.md#pb08) is minutes in the handbook's parameter table) |
-| [PH19](MODBUS_REGISTERS.md#ph19) | HB 5.3 | 16 (HRDS+ 30), 18 (HRDS+ 50) | 15 | Size code of the weaker size; no effect on operation (no air-quality probe) |
+| [PH19](MODBUS_REGISTERS.md#ph19) | HB 5.3 | 16 (HRDS+ 30), 18 (HRDS+ 50) | 15 | Not the intended size code; no effect on operation (no air-quality probe) |
 | [HD05](MODBUS_REGISTERS.md#hd05) | HB 5.3 | not checked | water valve | Water valve allocated to its output |
 
 [V#341]: https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219_17#901680

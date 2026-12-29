@@ -50,35 +50,8 @@ use its *HEX* column: it equals the addresses here, while *Dec* counts from 1 an
 is wrong by more in four rows ([PF05](MODBUS_REGISTERS_UNUSED.md#pf05), [PF13](MODBUS_REGISTERS.md#pf13), [PF23](MODBUS_REGISTERS.md#pf23), [PU05](MODBUS_REGISTERS.md#pu05)). Its
 decimals do not prove a scale: [PF11](MODBUS_REGISTERS.md#pf11) is listed as 1.00 to 100.00 with a raw
 value of 7. **Its values are hej.luft's for the HRDS+, but its minimum and maximum
-are the controller's, not limits for the HRDS+:** they follow the Modbus manual's, for example 0…100 % for
-[PE07](MODBUS_REGISTERS.md#pe07), and its temperature maxima are °F values (158 °F = 70 °C) [V#202].
-
-### What units are delivered with
-
-Raw values as in hej.luft's table [VC]; the parameters not named here were
-already right on firmware 9.2. The 9.4 values are what hej.luft has heard back
-from Innova so far.
-
-| Parameter | Intended (30 / 50) | Delivered with 9.2 (30 / 50) | Delivered with 9.4 (30 / 50) |
-|-----------|--------------------|------------------------------|------------------------------|
-| [PF01](MODBUS_REGISTERS.md#pf01) | 10 s | 60 | 10 |
-| [PF03](MODBUS_REGISTERS.md#pf03) | 0 s | 30 | 0 |
-| [PE04](MODBUS_REGISTERS.md#pe04) | 120 s | 180 | 120 |
-| [PE07](MODBUS_REGISTERS.md#pe07), [PE22](MODBUS_REGISTERS.md#pe22) | 55 % / 68 % | 5000 / 6200 | unclear: 5000 or 5500 / 6200 or 6800 |
-| [Pb01](MODBUS_REGISTERS.md#pb01) | 30 s up to 9.2, 250 s from 9.3 | 30 | 255 |
-| [Pb02](MODBUS_REGISTERS.md#pb02) | 60 s | 360 | 60 |
-| [Pb08](MODBUS_REGISTERS.md#pb08) | 99 min | 60 | 99 |
-| [PS01](MODBUS_REGISTERS.md#ps01) | 20 s | 90 | **60, not as intended** |
-| [PA11](MODBUS_REGISTERS_UNUSED.md#pa11) | 3 | 5 | 3 |
-| [PA16](MODBUS_REGISTERS.md#pa16) | 600 s | 900 | 600 |
-| [PH19](MODBUS_REGISTERS.md#ph19) | 16 / 18 | 15 / 17 | unclear: 15 or 16 / 17 or 18 |
-| [PU12](MODBUS_REGISTERS.md#pu12) | 1.0 °C | 15 (1.5 °C) | unclear: 10 or 15 |
-| [PE32](MODBUS_REGISTERS.md#pe32) | 255 min | 90 | 255 |
-
-So a unit with firmware 9.4 also needs a look at its values: at least
-[PS01](MODBUS_REGISTERS.md#ps01) differs, which Innova corrects only in later models. hej.luft had not
-seen a unit with 9.4 yet when it sent the table (2026-12-28). 255 s instead of 250 s for [Pb01](MODBUS_REGISTERS.md#pb01) is the handbook's default and
-marked as fine in the table.
+are the controller's, not limits for the HRDS+:** they follow the Modbus manual's, for
+example 0…100 % for [PE07](MODBUS_REGISTERS.md#pe07), and its temperature maxima are °F values (158 °F = 70 °C) [V#202].
 
 ## Firmware updates
 
@@ -535,7 +508,7 @@ are not parameters and not part of the files, so they are not listed.
 | [1913](MODBUS_REGISTERS.md#reg-1913) | [PT11](MODBUS_REGISTERS.md#pt11) Compressor percentage in test mode | 0 % | 0 % |
 | [1914](MODBUS_REGISTERS.md#reg-1914) | [PH35](MODBUS_REGISTERS.md#ph35) Summer/Winter icon type | Sun = summer | Sun = summer |
 
-¹ Units with firmware 9.2 are delivered with the set of the weaker size, 30 instead of 40 and 50 instead of 60: [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) 50 % or 62 %, size code 15 or 17. Same hardware; they should carry the values shown here [VC].
+¹ A unit can carry other values: [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) 50 % or 62 %, size code 15 or 17. The hardware is the same; the values shown here are the intended ones [VC].
 
 ² Changed with firmware 9.2.
 
