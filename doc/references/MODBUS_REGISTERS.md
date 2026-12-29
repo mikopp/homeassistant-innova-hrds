@@ -648,7 +648,7 @@ parameters' defaults and shipped values are in
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x065B` | 1627 | <a id="reg-1627"></a><a id="pc01"></a>`PC01_Enable_SniffingMode` | R/W | ×1 | 0…1 | Room temperature sniffing cycles |
-| `0x065C` | 1628 | <a id="reg-1628"></a><a id="pc02"></a>`PC02_WaitTime_Sniffing` | R/W | ×1 | 0…999 min | Sniffing wait time |
+| `0x065C` | 1628 | <a id="reg-1628"></a><a id="pc02"></a>`PC02_WaitTime_Sniffing` | R/W | ×1 | 1…99 min | Sniffing wait time |
 | `0x065D` | 1629 | <a id="reg-1629"></a><a id="pc03"></a>`PC03_ActiveTime_Sniffing` | R/W | ×1 | 1…30 min | Sniffing active time |
 | `0x065E` | 1630 | <a id="reg-1630"></a><a id="pc04"></a>`PC04_EnableBothFans_Sniffing` | R/W | ×1 | 0…1 | Both fans in sniffing cycle |
 | `0x065F` | 1631 | <a id="pc05"></a><a id="reg-1631"></a>`PC05_ChangeMode_Type` | R/W | ×1 | 0…2 | Season change (0 manual, 1 manual+auto, 2 auto) |
@@ -834,7 +834,7 @@ humidity setpoint [PU01](#pu01) is in [§5.2](#52-setpoints).
 | `0x06BF` | 1727 | <a id="reg-1727"></a><a id="pa11"></a>`PA11_NumberEvents_WaterFlow` | R/W | ×1 | 0…5 | Water-flow alarms per hour before manual reset |
 | `0x06C0` | 1728 | <a id="reg-1728"></a><a id="pa12"></a>`PA12_WaterFlowAlarm_SignalType` | R/W | ×1 | 0…2 | Water-flow alarm relay |
 | `0x06C1` | 1729 | <a id="reg-1729"></a><a id="pa13"></a>`PA13_Delay_AirFilterAlarm` | R/W | ×1 | 0…999 s | Filter alarm delay |
-| `0x06C2` | 1730 | <a id="reg-1730"></a><a id="pa14"></a>`PA14_ResetType_AirFilterAlarm` | R/W | ×1 | 0…2 | Filter alarm reset type |
+| `0x06C2` | 1730 | <a id="reg-1730"></a><a id="pa14"></a>`PA14_ResetType_AirFilterAlarm` | R/W | ×1 | 0…1 | Filter alarm reset type |
 | `0x06C3` | 1731 | <a id="reg-1731"></a><a id="pa15"></a>`PA15_AirFilterAlarm_SignalType` | R/W | ×1 | 0…2 | Filter alarm relay |
 | `0x06C4` | 1732 | <a id="pa16"></a><a id="reg-1732"></a>`PA16_Delay_TemperatureAlarm` | R/W | ×1 | 1…999 s | High/low water temperature alarm delay |
 | `0x06C5` | 1733 | <a id="pa17"></a><a id="reg-1733"></a>`PA17_Diff_TemperatureAlarm` | R/W | ×0.1 | 0.1…10 °C | High/low water temperature alarm differential |
@@ -848,7 +848,7 @@ humidity setpoint [PU01](#pu01) is in [§5.2](#52-setpoints).
 | `0x06CD` | 1741 | <a id="pa25"></a><a id="reg-1741"></a>`PA25_MaxRPM_TachoFan` | R/W | ×1 | 0…9999 rpm | Fan max speed for speed sensor alarm |
 | `0x06CE` | 1742 | <a id="reg-1742"></a><a id="pa26"></a>`PA26_FansAlarm_SignalType` | R/W | ×1 | 0…2 | Fan alarm relay |
 | `0x06CF` | 1743 | <a id="reg-1743"></a><a id="pa27"></a>`PA27_Delay_ThermalCmpAlarm` | R/W | ×1 | 0…999 s | Compressor thermal switch alarm delay |
-| `0x06D0` | 1744 | <a id="reg-1744"></a><a id="pa28"></a>`PA28_ResetType_ThermalCmpAlarm` | R/W | ×1 | 0…2 | Compressor thermal switch reset type |
+| `0x06D0` | 1744 | <a id="reg-1744"></a><a id="pa28"></a>`PA28_ResetType_ThermalCmpAlarm` | R/W | ×1 | 0…1 | Compressor thermal switch reset type |
 | `0x06D1` | 1745 | <a id="reg-1745"></a><a id="pa29"></a>`PA29_ThermalCmpAlarm_SignalType` | R/W | ×1 | 0…2 | Compressor thermal switch relay |
 | `0x06D2` | 1746 | <a id="pa30"></a><a id="reg-1746"></a>`PA30_BypassTime_LowPressure` | R/W | ×1 | 0…999 s | Low-pressure alarm bypass time |
 | `0x06D3` | 1747 | <a id="pa31"></a><a id="reg-1747"></a>`PA31_Delay_LowPressureAlarm` | R/W | ×1 | 0…999 s | Low-pressure alarm delay |
@@ -869,11 +869,11 @@ humidity setpoint [PU01](#pu01) is in [§5.2](#52-setpoints).
 | `0x06E2` | 1762 | <a id="reg-1762"></a><a id="pa46"></a>`PA46_Type_FireAlarm` | R/W | ×1 | 0…1 | Fire/smoke alarm type |
 | `0x06E3` | 1763 | <a id="reg-1763"></a><a id="pa47"></a>`PA47_FireSmokeAlarm_SignalType` | R/W | ×1 | 0…2 | Fire/smoke alarm relay |
 | `0x06E4` | 1764 | <a id="reg-1764"></a><a id="pa48"></a>`PA48_Delay_GenericWarning` | R/W | ×1 | 0…999 s | Generic warning delay |
-| `0x06E5` | 1765 | <a id="reg-1765"></a><a id="pa49"></a>`PA49_ResetType_GenericWarning` | R/W | ×1 | 0…2 | Generic warning reset type |
+| `0x06E5` | 1765 | <a id="reg-1765"></a><a id="pa49"></a>`PA49_ResetType_GenericWarning` | R/W | ×1 | 0…1 | Generic warning reset type |
 | `0x06E6` | 1766 | <a id="reg-1766"></a><a id="pa50"></a>`PA50_Delay_GenericAlarm` | R/W | ×1 | 0…999 s | Generic alarm delay |
-| `0x06E7` | 1767 | <a id="reg-1767"></a><a id="pa51"></a>`PA51_ResetType_GenericAlarm` | R/W | ×1 | 0…2 | Generic alarm reset type |
+| `0x06E7` | 1767 | <a id="reg-1767"></a><a id="pa51"></a>`PA51_ResetType_GenericAlarm` | R/W | ×1 | 0…1 | Generic alarm reset type |
 | `0x06E8` | 1768 | <a id="reg-1768"></a><a id="pa52"></a>`PA52_Enable_RTCalarm` | R/W | ×1 | 0…1 | Clock (RTC) alarm |
-| `0x06E9` | 1769 | <a id="reg-1769"></a><a id="pa53"></a>`PA53_ResetType_RTCalarm` | R/W | ×1 | 0…2 | Clock alarm reset type |
+| `0x06E9` | 1769 | <a id="reg-1769"></a><a id="pa53"></a>`PA53_ResetType_RTCalarm` | R/W | ×1 | 0…1 | Clock alarm reset type |
 | `0x06EA` | 1770 | <a id="reg-1770"></a><a id="pa54"></a>`PA54_RTCalarm_SignalType` | R/W | ×1 | 0…2 | RTC alarm signal type (0 none, 1 light, 2 serious) |
 | `0x06EB` | 1771 | <a id="reg-1771"></a><a id="pa55"></a>`PA55_PhasesSequence_SignalType` | R/W | ×1 | 0…2 | Phase sequence alarm relay |
 | `0x06EC` | 1772 | <a id="reg-1772"></a><a id="pa56"></a>`PA56_ExpansionAlarm_SignalType` | R/W | ×1 | 0…2 | Expansion alarm relay |

@@ -18,6 +18,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ### 🛠️ Fixes and other changes
 
+- **Six numbers on the installer device no longer offer values that do not exist.** The reset types PA14, PA28, PA49, PA51 and PA53 now take only 0 (automatic) or 1 (manual), and PC02 1 to 99 minutes ([#134](https://github.com/mikopp/homeassistant-innova-hrds/issues/134)).
 - **The diagnostic script for issue reports is now `scripts/diagnose_hrds.py`.** Run it from there when you [report a problem](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/troubleshooting.md#reporting-issues).
 - **You can now see where a dehumidify request comes from.** [*Dehumidify request active*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#dehumidify-request-active) has a new attribute `sources`: Modbus, the `DEU` contact, an integration request, or the unit's own display or room probe ([#99](https://github.com/mikopp/homeassistant-innova-hrds/issues/99), [using it](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/using.md#where-a-dehumidify-request-comes-from)).
 
