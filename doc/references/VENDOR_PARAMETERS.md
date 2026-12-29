@@ -76,7 +76,8 @@ from Innova so far.
 | [PE32](MODBUS_REGISTERS.md#pe32) | 255 min | 90 | 255 |
 
 So a unit with firmware 9.4 also needs a look at its values: at least
-[PS01](MODBUS_REGISTERS.md#ps01) differs. 255 s instead of 250 s for [Pb01](MODBUS_REGISTERS.md#pb01) is the handbook's default and
+[PS01](MODBUS_REGISTERS.md#ps01) differs, which Innova corrects only in later models. hej.luft had not
+seen a unit with 9.4 yet when it sent the table (2026-12-28). 255 s instead of 250 s for [Pb01](MODBUS_REGISTERS.md#pb01) is the handbook's default and
 marked as fine in the table.
 
 ## Firmware updates
@@ -534,7 +535,7 @@ are not parameters and not part of the files, so they are not listed.
 | [1913](MODBUS_REGISTERS.md#reg-1913) | [PT11](MODBUS_REGISTERS.md#pt11) Compressor percentage in test mode | 0 % | 0 % |
 | [1914](MODBUS_REGISTERS.md#reg-1914) | [PH35](MODBUS_REGISTERS.md#ph35) Summer/Winter icon type | Sun = summer | Sun = summer |
 
-¹ Older units can carry the set of an earlier size: [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) 50 % or 62 %, size code 15 or 17. Same hardware; current units should carry the HRDS+ 30 or 50 set [VC].
+¹ Units with firmware 9.2 are delivered with the set of the weaker size, 30 instead of 40 and 50 instead of 60: [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) 50 % or 62 %, size code 15 or 17. Same hardware; they should carry the values shown here [VC].
 
 ² Changed with firmware 9.2.
 

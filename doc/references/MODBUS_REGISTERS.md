@@ -96,7 +96,7 @@ Factory serial defaults:
   many machines, and the Modbus manual gives the range the controller accepts
   [V#205]. The handbook's parameter list (HB 5.3) gives nearly the same ranges.
   * <a id="range-hrds"></a>**¹ HRDS+ range:** comes from hej.luft, specifically for
-    the HRDS+ ([V#198], [V#200], [V#106]). Stay
+    the HRDS+ ([V#198], [V#200]; [PU11](#pu11): [V#106] and by mail, 2026-11-08). Stay
     inside it; the integration offers nothing else. The controller's wider range
     follows it.
   * <a id="range-controller"></a>**² Controller range:** the only one known.
