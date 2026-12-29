@@ -20,7 +20,7 @@ reason in the table below. "Not wired" describes the unit as delivered.
 | Missing hardware or function | Registers | Note |
 |---|---|---|
 | Return fan | [FRC](#frc), [FRE](#fre), [FRN](#frn), [PM02](#pm02), [PM22](#pm22), [PF02](#pf02), [PF29](#pf29), [PF30](#pf30), [PF32](#pf32), [PF33](#pf33), [PF34](#pf34), [509](#reg-509), [640](#reg-640), [1118](#reg-1118), [1120](#reg-1120), [1135](#reg-1135), [1136](#reg-1136), [1137](#reg-1137), [1138](#reg-1138) | The HRDS+ has one fan |
-| Air quality probe | [PM87](#pm87), [PF05](#pf05), [PF15](#pf15), [PF16](#pf16), [PF17](#pf17), [PF18](#pf18), [PF19](#pf19), [PH20](#ph20), [1113](#reg-1113) | Only for units with an extract fan [V#202] |
+| Air quality probe | [PM87](#pm87), [PF05](#pf05), [PF15](#pf15), [PF16](#pf16), [PF17](#pf17), [PF18](#pf18), [PF19](#pf19), [PH20](#ph20), [506](#reg-506), [1113](#reg-1113) | Only for units with an extract fan, which the HRDS+ does not have [V#202]. The reading [506](#reg-506) therefore has no entity either: it could only show unknown |
 | Heat exchanger | [Pr01](#pr01), [Pr02](#pr02), [Pr03](#pr03), [Pr04](#pr04), [Pr05](#pr05), [Pr06](#pr06), [Pr07](#pr07), [Pr08](#pr08), [Pr09](#pr09), [Pr10](#pr10), [PF20](#pf20), [PF21](#pf21), [PF22](#pf22), [PG04](#pg04), [1129](#reg-1129), [1130](#reg-1130), [1131](#reg-1131) | Not fitted |
 | Compressor defrost | [PM85](#pm85), [PF04](#pf04), [PE10](#pe10), [PE11](#pe11), [PE12](#pe12), [PE13](#pe13), [PE14](#pe14), [PE15](#pe15), [504](#reg-504), [1123](#reg-1123) | No active defrost [HB 6.3] |
 | Pressure probes | [PM89](#pm89), [PE17](#pe17), [PE18](#pe18), [PE19](#pe19), [PE20](#pe20), [PA33](#pa33), [PA34](#pa34), [PH21](#ph21), [PH22](#ph22), [PH24](#ph24), [PH25](#ph25), [508](#reg-508), [512](#reg-512) | The unit has pressure switches, no probes [HB 6.3] |
@@ -84,6 +84,7 @@ Columns, encodings and section numbers are those of
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x01F8` | 504 | <a id="reg-504"></a>`AI_TcmpDefrost` | R/O | INT16 ×0.1 °C | — | Compressor defrost temperature probe |
+| `0x01FA` | 506 | <a id="reg-506"></a>`AI_AirQuality` | R/O | INT16 ppm/raw | — | Air quality probe, in ppm |
 | `0x01FC` | 508 | <a id="reg-508"></a>`AI_HighPressure` | R/O | INT16 ×0.1 | — | High-pressure condenser probe |
 | `0x01FD` | 509 | <a id="reg-509"></a>`AI_RemoteReturn` | R/O | INT16 ×0.01 | — | Remote return-fan potentiometer |
 | `0x01FE` | 510 | <a id="reg-510"></a>`AI_TfreeCooling` | R/O | INT16 ×0.1 °C | — | Free-cooling temperature probe |

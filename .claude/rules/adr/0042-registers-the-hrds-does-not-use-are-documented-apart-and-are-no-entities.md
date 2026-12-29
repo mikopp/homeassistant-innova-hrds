@@ -23,8 +23,9 @@ paths:
   these with the reason.
 - An entity MUST NOT use a register of the sub page. A greyed-out parameter that
   stays MUST be disabled by default if it is an installer row.
-- An installer entity whose row is dropped MUST be removed from the registry at
-  setup (`async_setup_entry` does it for every `inst_` key without a row).
+- An entity dropped for this reason MUST be removed from the registry at setup
+  (`async_setup_entry` does it for every `inst_` key without a row, and for
+  `air_quality`).
 - `registers.py` MUST keep the unused registers, last in their section: backup,
   restore, load and the diagnostic script cover them (ADR-0039, ADR-0041).
 
@@ -34,7 +35,8 @@ The controller is a general one. The vendor asked that parameters the HRDS+ does
 not use are not open to every user ([V#203] in `UNIT_BEHAVIOUR.md`). 130 of the 237
 installer rows were greyed out, 42 of them enabled by default. Of the 151 greyed-out
 parameters 25 turned out to matter (PH19 is the size code, PG03 ships switched on,
-PF07 and PF08 limit PF26).
+PF07 and PF08 limit PF26). The air quality reading (506) belongs to units with an
+extract fan ([V#202]); its sensor on the main device could only show unknown.
 
 ## Considered options
 

@@ -240,7 +240,6 @@ C_OUTDOOR_TEMPERATURE = "outdoor_temperature"
 C_WATER_TEMPERATURE = "water_temperature"
 C_SUPPLY_TEMPERATURE = "supply_temperature"
 C_ROOM_HUMIDITY = "room_humidity"
-C_AIR_QUALITY = "air_quality"
 C_ACTUAL_SETPOINT = "actual_setpoint"
 C_SUPPLY_FAN_OUTPUT = "supply_fan_output"
 C_COMPRESSOR_OUTPUT = "compressor_output"
@@ -401,10 +400,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         **_register("AI_HretRoom"),
         "UNIT": "%",
         "DC": SensorDeviceClass.HUMIDITY,
-    },
-    C_AIR_QUALITY: {
-        **_register("AI_AirQuality"),
-        "UNIT": "ppm",
     },
     C_ACTUAL_SETPOINT: {
         **_register("Actual_Setpoint"),

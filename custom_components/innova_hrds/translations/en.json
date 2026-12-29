@@ -89,9 +89,6 @@
       "room_humidity": {
         "name": "Room humidity"
       },
-      "air_quality": {
-        "name": "Air quality"
-      },
       "actual_setpoint": {
         "name": "Active setpoint"
       },

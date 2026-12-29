@@ -253,12 +253,16 @@ async def test_entities_of_unused_parameters_are_removed(hass, sim):
         registry.async_get_or_create(
             platform, DOMAIN, f"{s.entry.entry_id}-{key}", config_entry=s.entry
         ).entity_id
-        for platform, key in (("number", "inst_pr05"), ("switch", "inst_pu04"))
+        for platform, key in (
+            ("number", "inst_pr05"),
+            ("switch", "inst_pu04"),
+            ("sensor", "air_quality"),
+        )
     ]
     kept = s.entity_id("number", "inst_pa03")
     await hass.config_entries.async_reload(s.entry.entry_id)
     await hass.async_block_till_done()
-    assert [registry.async_get(entity_id) for entity_id in old] == [None, None]
+    assert [registry.async_get(entity_id) for entity_id in old] == [None] * 3
     assert registry.async_get(kept) is not None
 
 

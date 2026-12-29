@@ -990,10 +990,6 @@ def main() -> int:
             const.SENSOR_TYPES[key].device_class is None,
             f"{key} is not mislabelled as humidity",
         )
-    check(
-        const.SENSOR_TYPES["air_quality"].device_class is None,
-        "air_quality does not pair ppm with AQI (AQI permits only a None unit)",
-    )
 
     print("== climate features ==")
     features = const.CLIMATE_TYPES["hrds_climate"].supported_features

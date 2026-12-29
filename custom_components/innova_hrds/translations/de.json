@@ -89,9 +89,6 @@
       "room_humidity": {
         "name": "Raumluftfeuchtigkeit"
       },
-      "air_quality": {
-        "name": "Luftqualität"
-      },
       "actual_setpoint": {
         "name": "Aktiver Sollwert"
       },

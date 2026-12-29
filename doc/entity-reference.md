@@ -129,8 +129,6 @@ configuration and diagnostic entities that belong to operating the unit.
 - **Exhaust air temperature**: Exhaust air temperature in °C, for monitoring ([502](references/MODBUS_REGISTERS.md#reg-502)). <a id="exhaust-air-temperature"></a>
   - **Available for**: units with an exhaust air probe (NTC).
 - **Evaporator temperature**: Evaporator temperature in °C; the unit modulates the compressor on it ([511](references/MODBUS_REGISTERS.md#reg-511)). <a id="evaporator-temperature"></a>
-- **Air quality**: Air quality in ppm, for monitoring ([506](references/MODBUS_REGISTERS.md#reg-506)). <a id="air-quality"></a>
-  - **Available for**: units with an air quality sensor.
 - **Active setpoint**: The room temperature setpoint the unit uses right now, in °C ([1111](references/MODBUS_REGISTERS.md#reg-1111)). <a id="active-setpoint"></a>
 - **Supply fan output**: The speed the fan is driven at, in % ([639](references/MODBUS_REGISTERS.md#reg-639)). <a id="supply-fan-output"></a>
   - **Available for**: `R` units.
@@ -147,6 +145,10 @@ configuration and diagnostic entities that belong to operating the unit.
 - **Compressor status**: The compressor's status: Off, Wait, On, Alarm or Manual ([1122](references/MODBUS_REGISTERS.md#reg-1122)). <a id="compressor-status"></a>
 - **Mode status**: Summer or winter, each as manual, automatic or set by a digital input ([1110](references/MODBUS_REGISTERS.md#reg-1110)). <a id="mode-status"></a>
 - **Operating mode (season)**: The season setting: Summer, Winter or Auto ([1583](references/MODBUS_REGISTERS.md#reg-1583)). <a id="operating-mode-season"></a>
+
+There is no air quality sensor, although the controller has a register for one
+([506](references/MODBUS_REGISTERS_UNUSED.md#reg-506)): hej.luft says such a probe
+is only meant for units with an extract fan, which the HRDS+ does not have.
 
 ### Switches
 

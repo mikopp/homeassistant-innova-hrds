@@ -351,7 +351,6 @@ Read-only values, FC 04.
 | `0x01F6` | 502 | <a id="reg-502"></a>`AI_Texhaust` | R/O | INT16 ×0.1 °C | — | Exhaust air temperature |
 | `0x01F7` | 503 | <a id="reg-503"></a>`AI_Tdischarge` | R/O | INT16 ×0.1 °C | — | Discharge (supply) air temperature |
 | `0x01F9` | 505 | <a id="reg-505"></a>`AI_HretRoom` | R/O | INT16 %RH | — | Return/room relative humidity (needs display or external probe) |
-| `0x01FA` | 506 | <a id="reg-506"></a>`AI_AirQuality` | R/O | INT16 ppm/raw | — | Air-quality probe, in ppm; only meant for units with an extract fan, so not for the HRDS+ [V#202] |
 | `0x01FB` | 507 | <a id="reg-507"></a>`AI_RemoteSupply` | R/O | INT16 ×0.01 | — | Remote supply-fan potentiometer |
 | `0x01FF` | 511 | <a id="reg-511"></a>`AI_Tevaporation` | R/O | INT16 ×0.1 °C | — | Evaporator temperature (inverter-compressor version only) |
 
@@ -365,7 +364,6 @@ Read-only values, FC 04.
 | `AI_Texhaust` | [502](#reg-502) | configurable input | NTC 10 kΩ B 3435 | — |
 | `AI_Tdischarge` | [503](#reg-503) | configurable input | NTC 10 kΩ B 3435 | — |
 | `AI_HretRoom` | [505](#reg-505) | AI3 (M3) when [HA03](#ha03) = 53/54, or the display | 4–20 mA (`53`) or 0–10 V (`54`), 0–100 %RH | Probe fault: AL34 |
-| `AI_AirQuality` | [506](#reg-506) | configurable input | 0–10 V / 4–20 mA | — |
 | `AI_Tevaporation` | [511](#reg-511) | AI4 (M4), factory wired | — | Inverter version only; probe fault: AL39 |
 
 The high- and low-pressure switches (DI1/DI2, the frost thermostat on DI2's
@@ -387,7 +385,7 @@ The source of the room temperature and humidity is [HA00](#ha00) ([§8.2](#82-an
 
 Observed on an HRDS+ 30 with no display and no external probes ([HA00](#ha00) = 2,
 [PH01](#ph01) = 1): `AI_TreturnRoom` ([499](#reg-499)), `AI_Toutdoor` ([500](#reg-500)), `AI_Texhaust` ([502](#reg-502)),
-`AI_Tdischarge` ([503](#reg-503)), `AI_HretRoom` ([505](#reg-505)) and `AI_AirQuality` ([506](#reg-506)) all read raw
+`AI_Tdischarge` ([503](#reg-503)), `AI_HretRoom` ([505](#reg-505)) and `AI_AirQuality` ([506](MODBUS_REGISTERS_UNUSED.md#reg-506)) all read raw
 `32772` (`0x8004`); register [507](#reg-507) read `32762` (`0x7FFA`). Decoded as INT16 ×0.1
 that is **-3276.4 °C** (and -32764 %RH), which is never a real reading. The
 factory-wired `AI_Twater` ([501](#reg-501)) and `AI_Tevaporation` ([511](#reg-511)) read normally.

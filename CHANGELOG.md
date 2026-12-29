@@ -15,6 +15,8 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 - **The installer device now holds only parameters the HRDS+ uses.** About half of its entities are gone, for example those for a return fan, a heat exchanger or an expansion board: hej.luft asked not to offer them. The backup and restore programs still cover them ([full list](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS_UNUSED.md)).
   - If an automation, script or dashboard uses one of them, remove it there.
+- **The *Air quality* sensor is gone.** hej.luft: an air quality probe is only meant for units with an extract fan, and the HRDS+ has none, so the sensor could only show unknown.
+  - If a dashboard shows it, remove it there.
 
 ### ✨ Highlights
 

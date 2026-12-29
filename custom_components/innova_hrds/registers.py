@@ -163,11 +163,11 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     (502, "AI_Texhaust", "r", 0.1, True, None, None, "°C"),
     (503, "AI_Tdischarge", "r", 0.1, True, None, None, "°C"),
     (505, "AI_HretRoom", "r", 1, True, None, None, "%"),
-    (506, "AI_AirQuality", "r", 1, True, None, None, "ppm"),
     (507, "AI_RemoteSupply", "r", 0.01, True, None, None, None),
     (511, "AI_Tevaporation", "r", 0.1, True, None, None, "°C"),
     # not used on the HRDS+ (MODBUS_REGISTERS_UNUSED.md)
     (504, "AI_TcmpDefrost", "r", 0.1, True, None, None, "°C"),
+    (506, "AI_AirQuality", "r", 1, True, None, None, "ppm"),
     (508, "AI_HighPressure", "r", 0.1, True, None, None, None),
     (509, "AI_RemoteReturn", "r", 0.01, True, None, None, None),
     (510, "AI_TfreeCooling", "r", 0.1, True, None, None, "°C"),
