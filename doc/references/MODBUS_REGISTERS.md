@@ -901,8 +901,8 @@ CNU2 [PH01](#ph01) = 0, [HA00](#ha00) = 0. A real unit without a display shipped
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0725` | 1829 | <a id="reg-1829"></a><a id="hc01"></a>HC01 | R/W | ×1 | 0…7 | AO1 allocation (compressor) |
-| `0x0726` | 1830 | <a id="reg-1830"></a><a id="hc02"></a>HC02 | R/W | ×1 | 0…7 | AO2 allocation |
-| `0x0727` | 1831 | <a id="hc03"></a><a id="reg-1831"></a>HC03 | R/W | ×1 | 0…7 | AO3 allocation |
+| `0x0726` | 1830 | <a id="reg-1830"></a><a id="hc02"></a>HC02 | R/W | ×1 | 0…7 | AO2 allocation. Free as shipped (0). It takes a function of the controller, never a value: Modbus cannot set the output ([UNIT_BEHAVIOUR §2.3](UNIT_BEHAVIOUR.md#23-terminals-inputs-and-outputs)) |
+| `0x0727` | 1831 | <a id="hc03"></a><a id="reg-1831"></a>HC03 | R/W | ×1 | 0…7 | AO3 allocation. Free as shipped (0). It takes a function of the controller, never a value: Modbus cannot set the output ([UNIT_BEHAVIOUR §2.3](UNIT_BEHAVIOUR.md#23-terminals-inputs-and-outputs)) |
 | `0x0728` | 1832 | <a id="reg-1832"></a><a id="hc04"></a>`HC04` | R/W | — | — | Analog output allocation of the supply fan (raw code; `1` = 0-10 V supply fan). |
 
 ### 8.5 Digital outputs (HD)
@@ -911,7 +911,7 @@ CNU2 [PH01](#ph01) = 0, [HA00](#ha00) = 0. A real unit without a display shipped
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x072E` | 1838 | <a id="reg-1838"></a><a id="hd01"></a>`HD01` | R/W | — | — | Relay DO1 allocation (raw code; `10` = recirculation damper NO, `9` = NC). |
 | `0x072F` | 1839 | <a id="reg-1839"></a><a id="hd02"></a>HD02 | R/W | ×1 | 0…30 | DO2 allocation (serious alarm) |
-| `0x0730` | 1840 | <a id="reg-1840"></a><a id="hd03"></a>HD03 | R/W | ×1 | 0…30 | DO3 allocation (VMC contact, switches with the recirculation damper) |
+| `0x0730` | 1840 | <a id="reg-1840"></a><a id="hd03"></a>HD03 | R/W | ×1 | 0…30 | DO3 allocation (VMC contact, switches with the recirculation damper). Shipped with the same function as [HD01](#hd01), recirculation damper NO |
 | `0x0731` | 1841 | <a id="reg-1841"></a><a id="hd04"></a>HD04 | R/W | ×1 | 0…30 | DO4 allocation (water condensation valve) |
 | `0x0732` | 1842 | <a id="hd05"></a><a id="reg-1842"></a>HD05 | R/W | ×1 | 0…30 | DO5 allocation (external water valve / pump) |
 | `0x0733` | 1843 | <a id="reg-1843"></a><a id="hd06"></a>HD06 | R/W | ×1 | 0…30 | DO6 allocation (compressor) |

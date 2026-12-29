@@ -31,8 +31,9 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ### 📚 Documentation
 
+- **The guide explains when the unit's VMC contact opens,** for those who switch their ventilation unit or heat pump with it ([VMC contact](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/fan-and-airflow.md#the-vmc-contact-for-the-mvhr), [#93](https://github.com/mikopp/homeassistant-innova-hrds/issues/93)).
 - **Registers the HRDS+ does not use are on their own page,** [with the reason for each](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS_UNUSED.md).
-- **Answers from hej.luft are included:** the VMC contact switches together with the recirculation damper, the analog outputs AO2 and AO3 cannot be set over Modbus, and winter dehumidifying without water does not work on the HRDS+.
+- **Answers from hej.luft are included:** the analog outputs AO2 and AO3 cannot be set over Modbus ([#106](https://github.com/mikopp/homeassistant-innova-hrds/issues/106)), and winter dehumidifying without water does not work on the HRDS+.
 - **The guide now says what to do when the supply air gets too cold while dehumidifying.** This can happen with cold brine or a high water flow: throttle the flow first, then raise the airflow ([#121](https://github.com/mikopp/homeassistant-innova-hrds/issues/121)).
 - **The installer device is now described by section,** as in the unit's menus and the register reference: which parameters each section holds and which you can change.
 - **The register reference has the right lower limit for the summer setpoint,** −15 °C instead of 15 °C, and the right upper limit, 70 °C instead of 158 ([#130](https://github.com/mikopp/homeassistant-innova-hrds/issues/130)).

@@ -18,6 +18,23 @@ Sources, vendor statements and an unofficial field workaround:
 [UNIT_BEHAVIOUR §9.3](references/UNIT_BEHAVIOUR.md#93-recirculation-is-coupled-to-every-request-r-variant)
 and [§9.4](references/UNIT_BEHAVIOUR.md#94-non-r-variant).
 
+## The VMC contact for the MVHR
+
+The unit's potential-free `VMC` contact can tell the MVHR to change its speed, or
+a heat pump to go into cooling mode, while the unit works. It closes and opens
+together with the recirculation damper, so it can stay closed after the request has
+ended:
+
+* **Firmware 9.2 and older:** it opens when the request ends.
+* **Firmware 9.3:** it opens after the water has run on, up to about 4 minutes later
+  with hej.luft's settings ([Pb01](references/MODBUS_REGISTERS.md#pb01)).
+
+A blocking alarm opens it at once. These times follow from hej.luft's description
+and are not measured. There is no entity for the contact; on an `R` unit
+[*Recirculation damper*](entity-reference.md#recirculation-damper) shows the same
+command. Details:
+[UNIT_BEHAVIOUR §2.3](references/UNIT_BEHAVIOUR.md#23-terminals-inputs-and-outputs).
+
 ## Airflow sensors
 
 Three computed sensors estimate the recirculation airflow from the fan output:

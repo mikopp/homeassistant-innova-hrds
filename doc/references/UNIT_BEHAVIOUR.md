@@ -270,7 +270,7 @@ The vendor on these connections:
 | `FAN+`/`FAN−` | input 0–10 V | Fan speed request, linear across the active mode's band (0 V = band minimum, 10 V = band maximum); the higher of 0–10 V and display wins; > 10 V disables the signal. | [HB 4.5] |
 | `V3V` | output 230 V | External 2-point valve; opens on a request; anti-stagnation pulses. | [HB 4.5, 6.4] |
 | `PM` | output 230 V | Pump; **always switched together with V3V**. | [HB 4.5] |
-| `VMC` | potential-free | Closed on every DEU or INT request, opens together with the recirculation damper. For the MVHR speed or the heat pump's cooling mode. It is output DO3 (relay K3), allocated as a second recirculation-damper output ([HD03](MODBUS_REGISTERS.md#hd03) = 10): the controller gives DO1 (damper) and DO3 the same command, also on a blocking alarm and on firmware 9.2 [V#202]. When the damper closes depends on the firmware (§1.2). | [HB 2.7, 4.5, 5.3; FW; [V#68], [V#76], [V#202]] |
+| `VMC` | potential-free | Closed on every DEU or INT request, opens together with the recirculation damper. For the MVHR speed or the heat pump's cooling mode. It is output DO3 (relay K3), allocated as a second recirculation-damper output ([HD03](MODBUS_REGISTERS.md#hd03) = 10): the controller gives DO1 (damper) and DO3 the same command, also on a blocking alarm and on firmware 9.2 [V#202]. When it opens therefore depends on the firmware (§1.2): on 9.2 at the end of the request, as HB 4.5 says, on 9.3 only after the run-on [Pb01](MODBUS_REGISTERS.md#pb01), up to about 4 minutes later [INFERRED]. No register shows K3 itself, [1134](MODBUS_REGISTERS.md#reg-1134) shows the damper; the contact has not been measured. | [HB 2.7, 4.5, 5.3; FW; [V#68], [V#76], [V#202]] |
 | `ALL` | potential-free | Closed while at least one alarm is active. | [HB 4.5] |
 | `RS+`/`RS−` | Modbus RTU | Address, baud, parity, stop bits: §14; power-cycle after a change. | [MB p.11] |
 | `12 0 C+ D−` | CAN | CNU2 display (A+/B− for the older CNU). | [HB 4.5, 4.6] |
@@ -294,7 +294,9 @@ potentiometer functions 45–62 [HB 5.3, input functions].
 The analog outputs AO2 and AO3 are unallocated ([HC02](MODBUS_REGISTERS.md#hc02) = [HC03](MODBUS_REGISTERS.md#hc03) = 0)
 [HB 5.3; FW]. Modbus cannot set their value: an output can only be given one of
 the controller's functions (0 disabled, 1/2 supply fan 0–10 V / PWM, 3/4 return
-fan, 5/6 compressor, 7 external air damper 0–10 V) [V#202; HB 5.3].
+fan, 5/6 compressor, 7 external air damper 0–10 V) [V#202; HB 5.3]. So they cannot
+drive something of your own, such as a 0–10 V valve, from Home Assistant.
+[PT03](MODBUS_REGISTERS.md#pt03) and [PT04](MODBUS_REGISTERS.md#pt04) act in test mode only.
 
 ---
 
@@ -566,7 +568,7 @@ DEU = deu_auto or DEU_DI or (PH28 == 1 and Status_Dehum_byBMS)
 # DehumRequest (1121) reads DEU; INT itself is not readable                # MB p.9
 
 # ---------- outputs while unit_on and DEU or INT ----------
-VMC = closed                                                               # HB 4.5
+VMC = closed (same command as the damper output)                           # HB 4.5, [V#202]
 V3V = PM = open  if season == summer (DEU or INT) or season == winter INT  # HB 6.4
            or (winter DEU and PU02 == 1)                                   # [V#202]; PU02 == 2 keeps it closed, not for the HRDS+
 damper = open (R only)                                                     # HB 6.5
