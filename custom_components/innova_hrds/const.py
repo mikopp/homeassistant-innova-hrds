@@ -240,7 +240,6 @@ C_OUTDOOR_TEMPERATURE = "outdoor_temperature"
 C_WATER_TEMPERATURE = "water_temperature"
 C_SUPPLY_TEMPERATURE = "supply_temperature"
 C_ROOM_HUMIDITY = "room_humidity"
-C_AIR_QUALITY = "air_quality"
 C_ACTUAL_SETPOINT = "actual_setpoint"
 C_SUPPLY_FAN_OUTPUT = "supply_fan_output"
 C_COMPRESSOR_OUTPUT = "compressor_output"
@@ -284,6 +283,10 @@ C_FAN_MIN_RUNTIME = "fan_min_runtime"
 C_FAN_POST_RUN_TIME = "fan_post_run_time"
 C_HUMIDITY_SETPOINT_MIN = "humidity_setpoint_min"
 C_HUMIDITY_SETPOINT_MAX = "humidity_setpoint_max"
+C_SUMMER_SETPOINT_MIN = "summer_setpoint_min"
+C_SUMMER_SETPOINT_MAX = "summer_setpoint_max"
+C_WINTER_SETPOINT_MIN = "winter_setpoint_min"
+C_WINTER_SETPOINT_MAX = "winter_setpoint_max"
 # Read-write switches
 C_UNIT_ON_OFF = "unit_on_off"
 C_DEHUMIDIFY = "dehumidify"
@@ -401,10 +404,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         **_register("AI_HretRoom"),
         "UNIT": "%",
         "DC": SensorDeviceClass.HUMIDITY,
-    },
-    C_AIR_QUALITY: {
-        **_register("AI_AirQuality"),
-        "UNIT": "ppm",
     },
     C_ACTUAL_SETPOINT: {
         **_register("Actual_Setpoint"),
@@ -798,6 +797,39 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "MAX": 100,
         "STEP": 1,
     },
+    # The unit clamps SEtC to PH07..PH08 and SEtH to PH09..PH10.
+    C_SUMMER_SETPOINT_MIN: {
+        **_register("PH07"),
+        "UNIT": "°C",
+        "MIN": 5.0,
+        "MAX": 35.0,
+        "STEP": 0.5,
+        "PF": Platform.NUMBER,
+    },
+    C_SUMMER_SETPOINT_MAX: {
+        **_register("PH08"),
+        "UNIT": "°C",
+        "MIN": 5.0,
+        "MAX": 35.0,
+        "STEP": 0.5,
+        "PF": Platform.NUMBER,
+    },
+    C_WINTER_SETPOINT_MIN: {
+        **_register("PH09"),
+        "UNIT": "°C",
+        "MIN": 5.0,
+        "MAX": 35.0,
+        "STEP": 0.5,
+        "PF": Platform.NUMBER,
+    },
+    C_WINTER_SETPOINT_MAX: {
+        **_register("PH10"),
+        "UNIT": "°C",
+        "MIN": 5.0,
+        "MAX": 35.0,
+        "STEP": 0.5,
+        "PF": Platform.NUMBER,
+    },
     # --- Additional switches ---
     C_FORCE_DEHUM_IN_COOLING: {
         **_register("PU05"),
@@ -830,19 +862,13 @@ TACHOMETER_INPUT_CODES = frozenset({45, 46})
 TACHOMETER_ALLOCATION_KEYS: frozenset[str] = frozenset(
     installer_key(code)
     for code in (
-        "HA01",
-        *(f"HA{n:02}" for n in range(4, 19)),
-        "HB01",
-        "HB02",
-        "HB05",
-        "HB06",
-        "HB07",
+        *("HA01", "HA04", "HA05", "HA06", "HA07"),
+        *("HB01", "HB02"),
     )
 )
 INSTALLER_LOGIC_KEYS: frozenset[str] = (
     frozenset(
-        installer_key(code)
-        for code in ("PC07", "PC08", "PU08", "PF12", "PH09", "PH10", "PU11", "PU12")
+        installer_key(code) for code in ("PC07", "PC08", "PU08", "PF12", "PU11", "PU12")
     )
     | TACHOMETER_ALLOCATION_KEYS
 )
@@ -994,12 +1020,12 @@ SETUP_ISSUE_TEXTS: Dict[str, tuple[str, str]] = {
         "Solekreis ohne Temperaturwächter erlaubt Winter-Entfeuchtung (Register kann einfrieren): 'Winter-Entfeuchtung' (PU02) deaktivieren oder Soleüberwachung einrichten",
     ),
     "unit_heats_on_its_own": (
-        "In winter the unit heats on its own when the room falls below its winter setpoint minus PF12 (see 'Unit heats on its own'), whatever 'Allow winter heating' says. Accept it by turning that option on, or stop it: lower 'PH09 Winter setpoint min' (installer device) and then the winter setpoint to 5 °C, or switch the unit off in winter",
-        "Im Winter heizt das Gerät selbständig, sobald der Raum unter den Winter-Sollwert minus PF12 fällt (siehe 'Gerät heizt selbständig'), unabhängig von 'Heizen im Winter erlauben'. Akzeptieren: diese Option einschalten. Verhindern: 'PH09 Min. Sollwert Winter' (Installateur-Gerät) und danach den Winter-Sollwert auf 5 °C senken, oder das Gerät im Winter ausschalten",
+        "In winter the unit heats on its own when the room falls below its winter setpoint minus PF12 (see 'Unit heats on its own'), whatever 'Allow winter heating' says. Accept it by turning that option on, or stop it: lower 'Winter setpoint minimum' and then the winter setpoint to 5 °C, or switch the unit off in winter",
+        "Im Winter heizt das Gerät selbständig, sobald der Raum unter den Winter-Sollwert minus PF12 fällt (siehe 'Gerät heizt selbständig'), unabhängig von 'Heizen im Winter erlauben'. Akzeptieren: diese Option einschalten. Verhindern: 'Winter-Sollwert Minimum' und danach den Winter-Sollwert auf 5 °C senken, oder das Gerät im Winter ausschalten",
     ),
     "unit_heats_on_its_own_on_brine": (
-        "On a brine circuit the unit cannot heat, yet in winter its room-temperature logic still raises an integration request and pumps cold brine through the register when the room falls below its winter setpoint minus PF12: lower 'PH09 Winter setpoint min' (installer device) and then the winter setpoint to 5 °C, or switch the unit off in winter",
-        "Am Solekreis kann das Gerät nicht heizen, stellt aber im Winter trotzdem eine Integrationsanforderung und pumpt kalte Sole durch das Register, sobald der Raum unter den Winter-Sollwert minus PF12 fällt: 'PH09 Min. Sollwert Winter' (Installateur-Gerät) und danach den Winter-Sollwert auf 5 °C senken, oder das Gerät im Winter ausschalten",
+        "On a brine circuit the unit cannot heat, yet in winter its room-temperature logic still raises an integration request and pumps cold brine through the register when the room falls below its winter setpoint minus PF12: lower 'Winter setpoint minimum' and then the winter setpoint to 5 °C, or switch the unit off in winter",
+        "Am Solekreis kann das Gerät nicht heizen, stellt aber im Winter trotzdem eine Integrationsanforderung und pumpt kalte Sole durch das Register, sobald der Raum unter den Winter-Sollwert minus PF12 fällt: 'Winter-Sollwert Minimum' und danach den Winter-Sollwert auf 5 °C senken, oder das Gerät im Winter ausschalten",
     ),
     "winter_heating_without_integration": (
         "'Allow winter heating' is on, but the unit has no integration function (PG02 = 0) and cannot heat: turn the option off",
@@ -1101,6 +1127,10 @@ CONFIG_KEYS = frozenset(
         C_FAN_POST_RUN_TIME,
         C_HUMIDITY_SETPOINT_MIN,
         C_HUMIDITY_SETPOINT_MAX,
+        C_SUMMER_SETPOINT_MIN,
+        C_SUMMER_SETPOINT_MAX,
+        C_WINTER_SETPOINT_MIN,
+        C_WINTER_SETPOINT_MAX,
         C_FORCE_DEHUM_IN_COOLING,
         C_WINTER_DEHUM,
     }
@@ -1148,7 +1178,16 @@ FAN_KEYS = frozenset(
 
 # Shown on the main device only when a room probe can make them act: without
 # one the unit ignores its setpoints, and Home Assistant must do the control.
-TEMPERATURE_TARGET_KEYS = frozenset({C_SUMMER_SETPOINT, C_WINTER_SETPOINT})
+TEMPERATURE_TARGET_KEYS = frozenset(
+    {
+        C_SUMMER_SETPOINT,
+        C_WINTER_SETPOINT,
+        C_SUMMER_SETPOINT_MIN,
+        C_SUMMER_SETPOINT_MAX,
+        C_WINTER_SETPOINT_MIN,
+        C_WINTER_SETPOINT_MAX,
+    }
+)
 HUMIDITY_TARGET_KEYS = frozenset({C_HUMIDITY_SETPOINT, C_DEHUM_DIFFERENTIAL})
 # HA02 / HA03 options that put a room probe on AI2 / AI3.
 ROOM_TEMP_PROBE_CODES = frozenset(v for k, v in ROOM_TEMP_PROBE_INPUT.items() if k)

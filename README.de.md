@@ -30,7 +30,7 @@ Die Bildschirmfotos und die weiterführenden Seiten sind auf Englisch (EN).
 **Das ganze Gerät in Home Assistant.** Eine Klima-Entität zum Entfeuchten, Kühlen
 und Heizen, Live-Messwerte zu Temperaturen, Kompressor, Lüfter, Wasserkreis und
 Alarmen, dazu die Einstellungen des Geräts. Auf Wunsch sogar das Installateurmenü
-mit rund 240 Parametern. [Alle Entitäten](doc/entity-reference.md) (EN)
+mit rund 120 Parametern. [Alle Entitäten](doc/entity-reference.md) (EN)
 
 **Volle Automatisierung.** Jeder Messwert kann eine Automation auslösen, und jedes
 Steuerelement lässt sich darin verwenden. Entfeuchten Sie, wenn Ihre eigenen

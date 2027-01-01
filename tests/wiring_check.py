@@ -459,7 +459,6 @@ def check_entity_links(names: list[str]) -> None:
 # --------------------------------------------------------------------------
 # Registers: every place that names one agrees with MODBUS_REGISTERS.md
 # --------------------------------------------------------------------------
-VENDOR_ADVICE = re.compile(r"vendor advice: ([\d.]+) to ([\d.]+)")
 SECTION_COMMENT = re.compile(r"^    # --- §([\d.]+) (.+?)(?:; .*)? ---$")
 
 
@@ -564,10 +563,10 @@ def installer_row_problems(params: tuple, vendor_limits: dict, row, name: str) -
         problems.append("the page gives no range")
     elif kind == "s" and row.limits[:2] != (0, 1):
         problems.append("is a switch but not 0/1")
-    advice = VENDOR_ADVICE.search(row.meaning)
-    wanted = tuple(map(float, advice.groups())) if advice else None
-    if vendor_limits.get(code) != wanted:
-        problems.append(f"VENDOR_LIMITS is {vendor_limits.get(code)}, not {wanted}")
+    if vendor_limits.get(code) != row.vendor_limits:
+        problems.append(
+            f"VENDOR_LIMITS is {vendor_limits.get(code)}, not {row.vendor_limits}"
+        )
     meaning = register_doc.plain(row.meaning)
     if not re.match(re.escape(name.removeprefix(f"{code} ")) + r"(?!\w)", meaning):
         problems.append(f"is named '{name}', the page says '{meaning[:60]}'")
@@ -647,7 +646,7 @@ def text_files() -> list[str]:
 def check_registers(const) -> None:
     print("== registers agree with MODBUS_REGISTERS.md ==")
     text = register_doc.REGISTER_DOC.read_text("utf-8")
-    rows = register_doc.parse_registers(text)
+    rows = register_doc.load_registers()
     by_address = {row.address: row for row in rows}
 
     def report(what: str, problems: list[str]) -> None:
@@ -677,6 +676,12 @@ def check_registers(const) -> None:
             if props["REG"] in by_address
             for problem in entity_register_problems(props, by_address[props["REG"]])
         ],
+    )
+
+    unused = {r.address for r in rows if r.page == register_doc.UNUSED_DOC.name}
+    report(
+        "no entity uses a register the HRDS+ does not use",
+        [k for k, props in const.ENTITIES_DICT.items() if props["REG"] in unused],
     )
 
     by_code = {row.code: row for row in rows if row.code}
@@ -727,14 +732,17 @@ def check_registers(const) -> None:
         "entity reference: installer sections",
         reference_section_problems(const, reference, rows),
     )
-    page = register_doc.REGISTER_DOC.relative_to(ROOT).as_posix()
+    pages = {
+        page.relative_to(ROOT).as_posix(): page.name
+        for page in (register_doc.REGISTER_DOC, register_doc.UNUSED_DOC)
+    }
     report(
         "documents and comments: links, codes and addresses",
         [
             f"{name}: {problem}"
             for name in text_files()
             for problem in register_doc.citation_problems(
-                (ROOT / name).read_text("utf-8"), rows, name == page
+                (ROOT / name).read_text("utf-8"), rows, pages.get(name, "")
             )
         ],
     )
@@ -981,10 +989,6 @@ def main() -> int:
             const.SENSOR_TYPES[key].device_class is None,
             f"{key} is not mislabelled as humidity",
         )
-    check(
-        const.SENSOR_TYPES["air_quality"].device_class is None,
-        "air_quality does not pair ppm with AQI (AQI permits only a None unit)",
-    )
 
     print("== climate features ==")
     features = const.CLIMATE_TYPES["hrds_climate"].supported_features

@@ -81,7 +81,11 @@ async def test_setup_switches_say_when_to_turn_them_off(setup):
 
 async def test_setpoints_hidden_without_room_probe(setup):
     s = setup
-    for key in ("summer_setpoint", "winter_setpoint", "humidity_setpoint"):
+    for key in (
+        *("summer_setpoint", "summer_setpoint_min", "summer_setpoint_max"),
+        *("winter_setpoint", "winter_setpoint_min", "winter_setpoint_max"),
+        "humidity_setpoint",
+    ):
         assert s.entity_id("number", key) is None, key
     features = s.state("climate", CLIMATE).attributes["supported_features"]
     assert not features & ClimateEntityFeature.TARGET_TEMPERATURE

@@ -62,6 +62,7 @@ PF10_FAN_MAX_DEU = 1647  # PF10_MaxSpeedFan_Dehum
 PS01_DAMPER_PRESTART = 1698  # PS01_PreStartTime_RecircDamper; s
 PH01_ONOFF_DISPLAY = 1777  # PH01_Enable_OnOffByKey
 PH02_ONOFF_BMS = 1778  # PH02_Enable_OnOffByBMS
+PH07_SUMMER_SETPOINT_MIN = 1783  # PH07_MinValue_SetpointCold; x0.1 degC; SEtC clamp
 PH09_WINTER_SETPOINT_MIN = 1785  # PH09_MinValue_SetpointHot; x0.1 degC; SEtH clamp
 PH10_WINTER_SETPOINT_MAX = 1786  # PH10_MaxValue_SetpointHot
 PG02_INTEGRATION = 1798  # PG02_EnableIntegration
@@ -121,22 +122,8 @@ TACHOMETER_ALLOCATIONS = (
     1808,  # HA05
     1809,  # HA06
     1810,  # HA07
-    1811,  # HA08
-    1812,  # HA09
-    1813,  # HA10
-    1814,  # HA11
-    1815,  # HA12
-    1816,  # HA13
-    1817,  # HA14
-    1818,  # HA15
-    1819,  # HA16
-    1820,  # HA17
-    1821,  # HA18
     1822,  # HB01
     1823,  # HB02
-    1826,  # HB05
-    1827,  # HB06
-    1828,  # HB07
 )
 TACHOMETER_CODES = (45, 46)
 

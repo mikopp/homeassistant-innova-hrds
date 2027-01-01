@@ -230,7 +230,7 @@ display is connected* left off) the integration sets [HA00](references/MODBUS_RE
 for you. The unit then responds only to explicit Modbus commands: dehumidify and
 cooling work normally; only the automatic setpoint-based triggers are inactive.
 Probe readings that are not wired (room temperature and humidity, outdoor,
-exhaust, supply air, air quality, the probe-OK flags) show **unknown**, and the
+exhaust, supply air, the probe-OK flags) show **unknown**, and the
 climate entity shows no current temperature or humidity. That is expected, not
 an error. The factory-wired water and evaporator temperatures keep working.
 

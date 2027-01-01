@@ -37,7 +37,7 @@ item in plain words, in the Home Assistant language, with what to do about it.
 | `water_pump_output_not_configured` | Relay K5 (external water valve and pump output) is not configured, so the unit cannot start the circulation pump. Check [HD05](references/MODBUS_REGISTERS.md#hd05) on the installer device (12 = water valve) and the wiring. |
 | `winter_dehumidify_on_brine` | Brine circuit, no brine temperature guard, but [PU02](references/MODBUS_REGISTERS.md#pu02) allows dehumidifying in winter: the coil can freeze. Set [*Winter dehumidification*](entity-reference.md#winter-dehumidification) to *Disabled*, or configure a [brine temperature guard](water-and-brine.md#brine-temperature-guard). |
 | `unit_heats_on_its_own` | In winter the unit heats by itself and *Allow winter heating* is off. Accept it (turn the option on) or stop it, see [The unit heats on its own](using.md#the-unit-heats-on-its-own). |
-| `unit_heats_on_its_own_on_brine` | The same on a brine circuit, where the unit pumps cold brine through the register instead of heating. Lower the winter setpoint (and [PH09](references/MODBUS_REGISTERS.md#ph09)) or switch the unit off in winter. |
+| `unit_heats_on_its_own_on_brine` | The same on a brine circuit, where the unit pumps cold brine through the register instead of heating. Lower [*Winter setpoint minimum*](entity-reference.md#winter-setpoint-minimum) and then the winter setpoint, or switch the unit off in winter. |
 | `winter_heating_without_integration` | *Allow winter heating* is on but the unit has no integration function ([PG02](references/MODBUS_REGISTERS.md#pg02) = 0), so nothing can heat. Turn the option off or enable [PG02](references/MODBUS_REGISTERS.md#pg02) on the unit. |
 
 ## Cannot reach the unit

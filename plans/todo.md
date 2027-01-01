@@ -83,8 +83,9 @@ and the decision on a speed control through the band are in
       expected not to work; listed so it is run once and recorded, not
       because any option is recommended.
       **Do not run it yet:** the recirculated air cools the inverter's heat sink
-      ([V#44], `UNIT_BEHAVIOUR.md` §9.3). First hej.luft has to say whether the
-      compressor may run without it
+      ([V#44], `UNIT_BEHAVIOUR.md` §9.3). The vendor calls running without
+      recirculation "not really intended" and offers no supported way
+      ([V#202]). Whether the compressor may run without that air is still open
       ([#96](https://github.com/mikopp/homeassistant-innova-hrds/issues/96)).
       1. Record [1614](../doc/references/MODBUS_REGISTERS.md#reg-1614), [1853](../doc/references/MODBUS_REGISTERS.md#reg-1853) ([PF28](../doc/references/MODBUS_REGISTERS.md#pf28)), [1647](../doc/references/MODBUS_REGISTERS.md#reg-1647) ([PF10](../doc/references/MODBUS_REGISTERS.md#pf10)), [1698](../doc/references/MODBUS_REGISTERS.md#reg-1698) ([PS01](../doc/references/MODBUS_REGISTERS.md#ps01)), [1831](../doc/references/MODBUS_REGISTERS.md#reg-1831) ([HC03](../doc/references/MODBUS_REGISTERS.md#hc03)),
          [1832](../doc/references/MODBUS_REGISTERS.md#reg-1832) ([HC04](../doc/references/MODBUS_REGISTERS.md#hc04)), [1838](../doc/references/MODBUS_REGISTERS.md#reg-1838) ([HD01](../doc/references/MODBUS_REGISTERS.md#hd01)) to restore them afterwards.
@@ -105,12 +106,12 @@ and the decision on a speed control through the band are in
     starts.
   * **D.** With B: [HC04](../doc/references/MODBUS_REGISTERS.md#hc04) ([1832](../doc/references/MODBUS_REGISTERS.md#reg-1832)) 1 → 0 and [HC03](../doc/references/MODBUS_REGISTERS.md#hc03) ([1831](../doc/references/MODBUS_REGISTERS.md#reg-1831)) 0 → 1, so the
     controller drives a "fan" on the empty AO3. Check whether the compressor
-    still starts. With no request active, write [HC03](../doc/references/MODBUS_REGISTERS.md#hc03) before [HC04](../doc/references/MODBUS_REGISTERS.md#hc04), and never leave
+    still starts and whether AL25 (I/O configuration) comes. With the unit OFF, write [HC03](../doc/references/MODBUS_REGISTERS.md#hc03) before [HC04](../doc/references/MODBUS_REGISTERS.md#hc04), and never leave
     [HC04](../doc/references/MODBUS_REGISTERS.md#hc04) = 0 alone: no output is then allocated to the supply fan.
 
   Side effects: after D, [639](../doc/references/MODBUS_REGISTERS.md#reg-639), [1119](../doc/references/MODBUS_REGISTERS.md#reg-1119), [1112](../doc/references/MODBUS_REGISTERS.md#reg-1112) and [*Supply fan airflow*](../doc/entity-reference.md#supply-fan-airflow)
-  are to be checked against what the fan really does. Whether HC/HD writes wear memory is
-  unknown: do not toggle them per run. Restore the values afterwards.
+  are to be checked against what the fan really does. With B the damper is open
+  whenever no request runs. Do not toggle HC/HD per run (memory wear, ADR-0023). Restore the values afterwards.
 
 ## 4. Integration request (INT) and cooling
 
@@ -155,11 +156,8 @@ No INT request has been run yet. One summer INT run answers most of these.
 - [ ] **Back to summer.** Only [HB04](../doc/references/MODBUS_REGISTERS.md#hb04) 4 → 3 has been written (T31), and the
       unit stands in winter since 2026-10-30. Write 3 → 4 with [*Season*](../doc/entity-reference.md#season)
       and check the read-back follows at the next read cycle.
-- [ ] **[PU02](../doc/references/MODBUS_REGISTERS.md#pu02) "with water" / "without water".** What changes between 1 and 2
-      (does V3V/PM open)? Does [PU02](../doc/references/MODBUS_REGISTERS.md#pu02) = 0 also block a Modbus or DI dehumidify
-      request in winter, or only the automatic one?
-- [ ] **Automatic season with the water probe** ([PC05](../doc/references/MODBUS_REGISTERS.md#pc05) = 2, [PC06](../doc/references/MODBUS_REGISTERS.md#pc06) = 0): which
-      thresholds decide? Not described in the handbook.
+- [ ] **Does [PU02](../doc/references/MODBUS_REGISTERS.md#pu02) = 0 also block a Modbus or DI dehumidify request in
+      winter,** or only the automatic one?
 
 ## 7. Registers, transport and setup checks
 
@@ -171,10 +169,8 @@ No INT request has been run yet. One summer INT run answers most of these.
 - [ ] **`hrds_parameters.py restore --apply` on a real unit** (ADR-0039,
       [user page](../doc/parameter-backup.md)). Backup and dry run work (T42).
       `hrds_load.py --apply` too, through the same write code (T43). Open: a full
-      `restore --apply`.
-- [ ] **Serial settings over Modbus.** Can [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) be written?
-      `VENDOR_PARAMETERS.md` implies it, `UNIT_BEHAVIOUR.md` §14 says only the
-      display or the service software can. `restore --include-serial` tries.
+      `restore --apply`, and `--include-serial` (the vendor says [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to
+      [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) can be written, [V#202]).
 - [ ] **Our `.map` in the Parameters Manager.** Does it load a file that lacks
       items (commands, passwords)?
 - [ ] **Digital inputs in `Packed_logicDI1` (257).** Confirm `remote_contact_closed`
@@ -201,9 +197,6 @@ No INT request has been run yet. One summer INT run answers most of these.
       9.4 unit answers it.
 - [ ] **Firmware 4.7 and lower over Modbus.** Does a 2025 unit accept DEU
       and INT requests over Modbus (PH27/PH28)?
-- [ ] **PA22 on firmware 9.x.** [PA22](../doc/references/MODBUS_REGISTERS.md#pa22) ([1738](../doc/references/MODBUS_REGISTERS.md#reg-1738)) and PE23 are not in the
-      parameter definitions `AA09`. 1738 and PE23 read 0 on the reference unit
-      (factory dump). Decide whether to drop the installer row of PA22.
 - [ ] **HRDS (on/off)** (asked the vendor 2026-11). Innova's
       declaration of conformity lists HRDS (DHAD…) and HRDS+ (DHAI…). Vortice
       HRDS 30/50 (R) DC and VMC Group MDR K / MDR K R are the on/off HRDS:
@@ -216,6 +209,10 @@ No INT request has been run yet. One summer INT run answers most of these.
       the HRDS+ one? Needs a diagnostic dump from an owner.
 - [ ] **Non-`R` unit read-back.** Does `outDO_RecircDamper` ([1134](../doc/references/MODBUS_REGISTERS.md#reg-1134)) read
       `2 = Disable` without recirculation, and what do the fan registers read?
+- [ ] **What does [503](../doc/references/MODBUS_REGISTERS.md#reg-503) measure?** The integration calls it the supply air
+      temperature. The handbook's input function 49 is "Compressor discharge gas
+      temperature", and [PM84](../doc/references/MODBUS_REGISTERS.md#pm84), its offset, is the compressor outlet probe.
+      Ask the vendor; if so, [*Supply air temperature*](../doc/entity-reference.md#supply-air-temperature) has the wrong name.
 - [ ] **Supply-air temperature.** The unit's supply probe ([503](../doc/references/MODBUS_REGISTERS.md#reg-503)) is not fitted,
       so none has been read on the reference unit. The vendor's measurements
       ([V#116]) are in `UNIT_BEHAVIOUR.md` §6. Log an external sensor downstream
@@ -227,9 +224,6 @@ No INT request has been run yet. One summer INT run answers most of these.
         ×0.1 (the clamps [PH29](../doc/references/MODBUS_REGISTERS.md#ph29)/[PH30](../doc/references/MODBUS_REGISTERS.md#ph30) read raw 55/65).
       * Target humidity acts only while on + dehumidifying, target
         temperature only in COOL/summer; the [PH29](../doc/references/MODBUS_REGISTERS.md#ph29)/[PH30](../doc/references/MODBUS_REGISTERS.md#ph30) clamps hold.
-- [ ] **Air quality ([506](../doc/references/MODBUS_REGISTERS.md#reg-506)).** Unit, scale and probe type. The device class is
-      unset (`AQI` takes no unit); if it is CO₂, `SensorDeviceClass.CO2` with
-      ppm.
 - [ ] **A failed (wired but broken) probe.** Only `0x8004` and `0x7FFA` have
       been seen in the sentinel window `0x7FF0..0x800F`. What does a broken
       probe read, and does it raise AL28/AL34?
@@ -257,6 +251,11 @@ No INT request has been run yet. One summer INT run answers most of these.
 - [ ] **Alarm detail.** AL03, AL04, AL11, AL12, AL16, AL22, AL28 and AL34 are
       binary sensors. Expose the other alarm bits and the `BMS_ALxx` reset
       registers ([785](../doc/references/MODBUS_REGISTERS.md#reg-785)/[786](../doc/references/MODBUS_REGISTERS.md#reg-786)/[791](../doc/references/MODBUS_REGISTERS.md#reg-791))?
+- [ ] **HRDS+ limits for the other parameters.** The ranges in both manuals
+      are mostly the controller's. The vendor considers printing the limits of
+      the HRDS+ in the technical handbook ([V#205]). When they are out, add
+      them to the page (footnote ¹) and to `VENDOR_LIMITS` (ADR-0040). Today only
+      [PE06](../doc/references/MODBUS_REGISTERS.md#pe06), [PE07](../doc/references/MODBUS_REGISTERS.md#pe07), [PE21](../doc/references/MODBUS_REGISTERS.md#pe21), [PE22](../doc/references/MODBUS_REGISTERS.md#pe22) and [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) have one.
 - [ ] **[PA20](../doc/references/MODBUS_REGISTERS.md#pa20) as an installer row?** It is readable (T42) but has no row;
       it only matters with a humidity probe (AL02).
 - [ ] **Remote fan request** ([1116](../doc/references/MODBUS_REGISTERS.md#reg-1116), R/O) is not exposed; the display's manual
@@ -265,3 +264,5 @@ No INT request has been run yet. One summer INT run answers most of these.
 [V#44]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_3#907283
 [V#78]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#927224
 [V#116]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_6#930842
+[V#202]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_11#947813
+[V#205]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_11#947833

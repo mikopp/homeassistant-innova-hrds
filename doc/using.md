@@ -159,8 +159,8 @@ The integration tells you instead of pretending otherwise:
 
 To react, either accept it (turn *Allow winter heating* on) or stop it:
 
-* **Lower the threshold**: set *[PH09](references/MODBUS_REGISTERS.md#ph09) Winter setpoint min* (installer device,
-  enable it in the options) to 5 °C or less, then the winter setpoint to 5 °C.
+* **Lower the threshold**: set [*Winter setpoint minimum*](entity-reference.md#winter-setpoint-minimum) to 5 °C,
+  then the winter setpoint to 5 °C.
   The unit then only heats below 4.5 °C.
 * **Switch the unit off in winter** (what the handbook recommends on brine).
 * Setting [PG02](references/MODBUS_REGISTERS.md#pg02) = 0 or unallocating the room probe also stops it, but takes
@@ -185,6 +185,13 @@ numbers: [*Humidity setpoint*](entity-reference.md#humidity-setpoint), [*Summer 
 * **Target temperature** is the summer setpoint, the room temperature the unit
   aims for in **Cool**. The winter setpoint is its own number, for the heating
   season.
+
+The card offers only temperatures within the unit's own limits. If the range is too
+narrow, or a single value, change the limits in the *Configuration* section of the
+HRDS+ device: [*Summer setpoint minimum*](entity-reference.md#summer-setpoint-minimum) and
+[*maximum*](entity-reference.md#summer-setpoint-maximum), and
+[*Winter setpoint minimum*](entity-reference.md#winter-setpoint-minimum) and
+[*maximum*](entity-reference.md#winter-setpoint-maximum).
 
 ## In automations
 

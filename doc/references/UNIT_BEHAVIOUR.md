@@ -146,7 +146,9 @@ How to tell them apart from the controller: no register states size or `R`
     20 Hz, so the water or brine must keep flowing until then [VC]. Use it only
     where the flow is controlled outside the unit. If the pump or valve is
     driven by the unit's valve / pump output (`PM`, `V3V`), [Pb01](MODBUS_REGISTERS.md#pb01) = 0 stops the
-    flow while the compressor still runs [INFERRED from VC].
+    flow while the compressor still runs [INFERRED from VC]. A pump controlled from
+    outside can follow the compressor: on while [1122](MODBUS_REGISTERS.md#reg-1122) reads ON, Wait ON or
+    Wait OFF [VC].
 
 ### 1.3 Variants seen so far
 
@@ -270,9 +272,9 @@ The vendor on these connections:
 | `FAN+`/`FAN−` | input 0–10 V | Fan speed request, linear across the active mode's band (0 V = band minimum, 10 V = band maximum); the higher of 0–10 V and display wins; > 10 V disables the signal. | [HB 4.5] |
 | `V3V` | output 230 V | External 2-point valve; opens on a request; anti-stagnation pulses. | [HB 4.5, 6.4] |
 | `PM` | output 230 V | Pump; **always switched together with V3V**. | [HB 4.5] |
-| `VMC` | potential-free | Closed on every DEU or INT request, opens when the request ends. For the MVHR speed or the heat pump's cooling mode. It is output DO3 (relay K3), allocated as a second recirculation-damper output ([HD03](MODBUS_REGISTERS.md#hd03) = 10). By the vendor's sequence it opens together with the damper, after the valve run-on [Pb01](MODBUS_REGISTERS.md#pb01): **the sources differ** on the moment, open in [#93](https://github.com/mikopp/homeassistant-innova-hrds/issues/93). | [HB 2.7, 4.5, 5.3; FW; [V#68], [V#76]] |
+| `VMC` | potential-free | Closed on every DEU or INT request, opens together with the recirculation damper. For the MVHR speed or the heat pump's cooling mode. It is output DO3 (relay K3), allocated as a second recirculation-damper output ([HD03](MODBUS_REGISTERS.md#hd03) = 10): the controller gives DO1 (damper) and DO3 the same command, also on a blocking alarm and on firmware 9.2 [V#202]. When it opens therefore depends on the firmware (§1.2): on 9.2 at the end of the request, as HB 4.5 says, on 9.3 only after the run-on [Pb01](MODBUS_REGISTERS.md#pb01), up to about 4 minutes later [INFERRED]. No register shows K3 itself, [1134](MODBUS_REGISTERS.md#reg-1134) shows the damper; the contact has not been measured. | [HB 2.7, 4.5, 5.3; FW; [V#68], [V#76], [V#202]] |
 | `ALL` | potential-free | Closed while at least one alarm is active. | [HB 4.5] |
-| `RS+`/`RS−` | Modbus RTU | Address, baud, parity, stop bits only settable at the display or service software; power-cycle after a change. | [MB p.5, p.11] |
+| `RS+`/`RS−` | Modbus RTU | Address, baud, parity, stop bits: §14; power-cycle after a change. | [MB p.11] |
 | `12 0 C+ D−` | CAN | CNU2 display (A+/B− for the older CNU). | [HB 4.5, 4.6] |
 
 Fixed internal inputs: evaporator probe (AI4), water probe (AI5),
@@ -285,14 +287,18 @@ Allocation of the main-board terminals on the reference unit [T21]: AI1
 [HA07](MODBUS_REGISTERS.md#ha07) = 8, the DEU and INT contacts; DI3 (M8) [HB03](MODBUS_REGISTERS.md#hb03) = 2, remote
 on/off; DI4 (M9) [HB04](MODBUS_REGISTERS.md#hb04) = 4, season, with no contact wired: the season is
 changed by writing [HB04](MODBUS_REGISTERS.md#hb04) 3/4 over Modbus [T31]. The expansion inputs
-([HB05](MODBUS_REGISTERS.md#hb05)–[HB07](MODBUS_REGISTERS.md#hb07) and the expansion allocations) are 0; they belong to an
-optional expansion board ([PG05](MODBUS_REGISTERS.md#pg05) "Enable expansion", factory off)
+([HB05](MODBUS_REGISTERS_UNUSED.md#hb05)–[HB07](MODBUS_REGISTERS_UNUSED.md#hb07) and the expansion allocations) are 0; they belong to an
+optional expansion board ([PG05](MODBUS_REGISTERS_UNUSED.md#pg05) "Enable expansion", factory off)
 [HB 5.3]. The allocation range is 0–60 for AI1 to AI3, 0–52 for AI4 to AI7 and
 0–46 for the digital inputs; the digital functions are 1–44, the probe and
 potentiometer functions 45–62 [HB 5.3, input functions].
 
 The analog outputs AO2 and AO3 are unallocated ([HC02](MODBUS_REGISTERS.md#hc02) = [HC03](MODBUS_REGISTERS.md#hc03) = 0)
-[HB 5.3; FW].
+[HB 5.3; FW]. Modbus cannot set their value: an output can only be given one of
+the controller's functions (0 disabled, 1/2 supply fan 0–10 V / PWM, 3/4 return
+fan, 5/6 compressor, 7 external air damper 0–10 V) [V#202; HB 5.3]. So they cannot
+drive something of your own, such as a 0–10 V valve, from Home Assistant.
+[PT03](MODBUS_REGISTERS.md#pt03) and [PT04](MODBUS_REGISTERS.md#pt04) act in test mode only.
 
 ---
 
@@ -340,8 +346,14 @@ terminals and Modbus [HB 2.2, 5.1]. How they combine:
   to return to summer is untested [`plans/todo.md`].
 * Automatic season: [PC05](MODBUS_REGISTERS.md#pc05) 0 manual / 1 manual + automatic / 2 automatic,
   [PC06](MODBUS_REGISTERS.md#pc06) chooses the water or room probe; with the room probe the unit
-  switches to summer above [PC09](MODBUS_REGISTERS.md#pc09) and to winter below [PC10](MODBUS_REGISTERS.md#pc10) [HB 5.3]. How the
-  water-probe variant decides is not described [INFERRED: unknown].
+  switches to summer above [PC09](MODBUS_REGISTERS.md#pc09) and to winter below [PC10](MODBUS_REGISTERS.md#pc10) [HB 5.3].
+  This automatic change is not intended for the HRDS+ [V#202]. With the water probe
+  ([PC05](MODBUS_REGISTERS.md#pc05) = 2, [PC06](MODBUS_REGISTERS.md#pc06) = 0), [PC07](MODBUS_REGISTERS.md#pc07) and [PC08](MODBUS_REGISTERS.md#pc08) change their
+  meaning and decide the season: summer with the water below [PC07](MODBUS_REGISTERS.md#pc07), winter
+  above [PC08](MODBUS_REGISTERS.md#pc08), in between the last season stays. The unit compares them only
+  at the end of an anti-stagnation cycle, or on a request after the water has
+  flowed for [Pb07](MODBUS_REGISTERS.md#pb07); with a water flow switch alarm (AL17) the last
+  season stays [V#202].
 * Read back the season in force with `ModeStatus` (1110: summer/winter ×
   manual/auto/DI) and `Mode_OperatingMode` ([1583](MODBUS_REGISTERS.md#reg-1583)) [MB p.6, p.9]. As delivered
   the season followed the `E/I` contact through [HB04](MODBUS_REGISTERS.md#hb04), read as summer
@@ -465,7 +477,7 @@ Sources: HB 2.7 (OFF, ON-standby, DEU, INT), HB 6.2–6.5 (sequences), HB 7.3
 | INT summer, [PU05](MODBUS_REGISTERS.md#pu05) = 1 | open / on, band [PF27](MODBUS_REGISTERS.md#pf27)..[PF09](MODBUS_REGISTERS.md#pf09) | on | **closed** (heat to water) | open | closed | dry and cold | [HB 2.6.1, 2.7, 6.2, 6.4] |
 | Summer DEU/INT, water < [PU08](MODBUS_REGISTERS.md#pu08) | open / on | **off** (second step after [PU10](MODBUS_REGISTERS.md#pu10) if [PU09](MODBUS_REGISTERS.md#pu09) = 1) | open | open | closed | cooled and dried by the cold water | [HB 6.3]; internal valve [INFERRED from HB 6.4: only activated with the compressor on] |
 | INT winter | open / on | **off** | open | open | closed | warmed only if the water is warm | [HB 2.6.2, 2.7, 4.5, 6.4] |
-| BLOCKED (blocking alarm) | closed immediately | off | — | closed immediately | — | untreated | [HB 6.4, 6.5, 7.3] |
+| BLOCKED (blocking alarm) | closed immediately | off | — | closed immediately | open (with the damper) | untreated | [HB 6.4, 6.5, 7.3; [V#202]] |
 
 ### 4.3 Start sequence
 
@@ -486,7 +498,9 @@ Sources: HB 2.7 (OFF, ON-standby, DEU, INT), HB 6.2–6.5 (sequences), HB 7.3
    compressor stop was only 18 minutes back and the previous start 58 minutes,
    with [PE01](MODBUS_REGISTERS.md#pe01) and [PE03](MODBUS_REGISTERS.md#pe03) long past: the hold counts from the request or the
    fan, not from the last compressor event, and `CmpStatus` reads OFF during
-   it [T32]. Which parameter sets it is open [INFERRED; [#95](https://github.com/mikopp/homeassistant-innova-hrds/issues/95)].
+   it [T32]. The vendor: the manufacturer sets the wait with the safety
+   parameters [PE01](MODBUS_REGISTERS.md#pe01) to [PE04](MODBUS_REGISTERS.md#pe04); hej.luft has asked whether they may be shortened
+   [V#202]. Which of them it is, and from when it counts, is open [INFERRED; [#95](https://github.com/mikopp/homeassistant-innova-hrds/issues/95)].
 
 The compressor does not start (step 4) while: a blocking alarm is active, a
 time program blocks it, room T < [PU13](MODBUS_REGISTERS.md#pu13), or (summer) water < [PU08](MODBUS_REGISTERS.md#pu08) [HB 6.3].
@@ -502,7 +516,7 @@ time program blocks it, room T < [PU13](MODBUS_REGISTERS.md#pu13), or (summer) w
 4. Fan runs on for [PF03](MODBUS_REGISTERS.md#pf03) at speed [PF26](MODBUS_REGISTERS.md#pf26), keeps its minimum run time [PF01](MODBUS_REGISTERS.md#pf01),
    and **in any case until V3V has closed** [HB 6.2].
 5. Damper closes after the request has ended, the compressor is off and V3V
-   has closed [HB 6.5].
+   has closed [HB 6.5]; the `VMC` contact opens with it [V#202].
 6. After the valve closes, the anti-stagnation cycle starts counting [HB 6.4].
 7. With [PU09](MODBUS_REGISTERS.md#pu09) second step active, the request counts as finished only after
    [PU10](MODBUS_REGISTERS.md#pu10) has passed since the compressor stopped; water keeps flowing
@@ -556,9 +570,9 @@ DEU = deu_auto or DEU_DI or (PH28 == 1 and Status_Dehum_byBMS)
 # DehumRequest (1121) reads DEU; INT itself is not readable                # MB p.9
 
 # ---------- outputs while unit_on and DEU or INT ----------
-VMC = closed                                                               # HB 4.5
+VMC = closed (same command as the damper output)                           # HB 4.5, [V#202]
 V3V = PM = open  if season == summer (DEU or INT) or season == winter INT  # HB 6.4
-           (winter DEU with PU02 == 1 "with water": INFERRED open; PU02 == 2 "without water": INFERRED closed)
+           or (winter DEU and PU02 == 1)                                   # [V#202]; PU02 == 2 keeps it closed, not for the HRDS+
 damper = open (R only)                                                     # HB 6.5
 fan = on after PS01, band PF28..PF10 (DEU) or PF27..PF09 (INT)             # HB 6.2
 
@@ -634,7 +648,8 @@ the flow is reduced [F#156]. That a higher airflow gives warmer supply air is
 | INT | water < [PC08](MODBUS_REGISTERS.md#pc08) for [PA16](MODBUS_REGISTERS.md#pa16) | **AL04**: heating blocked, valve sniffing; clears above [PC08](MODBUS_REGISTERS.md#pc08) + [PA17](MODBUS_REGISTERS.md#pa17). MB: heating starts only above [PC08](MODBUS_REGISTERS.md#pc08) + 2 K | [HB 7.4; MB p.7] |
 | INT automatic | room T < [SEtH](MODBUS_REGISTERS.md#seth) − [PF12](MODBUS_REGISTERS.md#pf12) | The unit heats by itself whenever a room temperature is available (§3.3) | [HB 6.1.2] |
 | DEU | [PU02](MODBUS_REGISTERS.md#pu02) = 0 | No winter dehumidification | [HB 5.3 PU02; INFERRED that this also blocks DI/Modbus DEU] |
-| DEU | [PU02](MODBUS_REGISTERS.md#pu02) = 1 "with water" / `2` "without water" | Winter dehumidification enabled. What "with/without water" changes (V3V/PM open or not) is not described | [HB 5.3; INFERRED: unknown] |
+| DEU | [PU02](MODBUS_REGISTERS.md#pu02) = 1 "with water" | Winter dehumidification with V3V + PM open | [V#202] |
+| DEU | [PU02](MODBUS_REGISTERS.md#pu02) = 2 "without water" | V3V + PM stay closed unless there is also an INT request. **Not for the HRDS+**, which never dehumidifies without water; meant for the older HRDS with an on/off compressor | [V#202] |
 | any, brine circuit | — | Heating impossible; active winter DEU forbidden (coil freezing); switch the unit OFF in winter | [HB 3.8.7, 3.8.8] |
 
 * [PC08](MODBUS_REGISTERS.md#pc08): the reference unit ships with a lower value than the handbook and
@@ -691,7 +706,7 @@ Observations and consequences:
   * Further fan requests in the register map, which HB 6.2 does not describe
     as sources during DEU or INT: the time bands [FSC](MODBUS_REGISTERS.md#fsc)/[FSE](MODBUS_REGISTERS.md#fse)/[FSN](MODBUS_REGISTERS.md#fsn) ([1115](MODBUS_REGISTERS.md#reg-1115)),
     whose range the handbook gives as the ventilation band [PF07](MODBUS_REGISTERS.md#pf07)..[PF08](MODBUS_REGISTERS.md#pf08);
-    air quality ([1113](MODBUS_REGISTERS.md#reg-1113), [PF15](MODBUS_REGISTERS.md#pf15)–[PF19](MODBUS_REGISTERS.md#pf19)); a digital input with function 19/20 at
+    air quality ([1113](MODBUS_REGISTERS_UNUSED.md#reg-1113), [PF15](MODBUS_REGISTERS_UNUSED.md#pf15)–[PF19](MODBUS_REGISTERS_UNUSED.md#pf19)); a digital input with function 19/20 at
     [PF23](MODBUS_REGISTERS.md#pf23) (below) [HB 5.3; MB p.14–15].
   * Manual and potentiometer act during DEU, and during INT with [PF31](MODBUS_REGISTERS.md#pf31) ≠ 0
     [HB 6.2]. On the reference unit, in standby: no display, [1116](MODBUS_REGISTERS.md#reg-1116) = 0, [507](MODBUS_REGISTERS.md#reg-507)
@@ -713,11 +728,11 @@ Observations and consequences:
     one leaves it where it is [T24, T26]; no source says why. The scaling
     itself was not tested, neither with a display nor with a voltage.
 * The Modbus map has one read-only register per request: integration
-  `FanIntegration_Request` ([1112](MODBUS_REGISTERS.md#reg-1112)), air quality ([1113](MODBUS_REGISTERS.md#reg-1113)), manual / display
+  `FanIntegration_Request` ([1112](MODBUS_REGISTERS.md#reg-1112)), air quality ([1113](MODBUS_REGISTERS_UNUSED.md#reg-1113)), manual / display
   ([1114](MODBUS_REGISTERS.md#reg-1114)), time bands ([1115](MODBUS_REGISTERS.md#reg-1115)), potentiometer ([1116](MODBUS_REGISTERS.md#reg-1116)), each 0–100 % [MB p.14–15].
   The output is the highest of the manual and potentiometer requests, and
   during INT of the temperature request ([PF31](MODBUS_REGISTERS.md#pf31)), within the band [HB 5.3, 6.2];
-  the handbook does not say how [1113](MODBUS_REGISTERS.md#reg-1113) and [1115](MODBUS_REGISTERS.md#reg-1115) combine with them [HB 6.2]. The time-band request follows the
+  the handbook does not say how [1113](MODBUS_REGISTERS_UNUSED.md#reg-1113) and [1115](MODBUS_REGISTERS.md#reg-1115) combine with them [HB 6.2]. The time-band request follows the
   setpoints [FSC](MODBUS_REGISTERS.md#fsc)/[FSE](MODBUS_REGISTERS.md#fse)/[FSN](MODBUS_REGISTERS.md#fsn) ([1595](MODBUS_REGISTERS.md#reg-1595)–[1597](MODBUS_REGISTERS.md#reg-1597)) only with time programs on ([PH03](MODBUS_REGISTERS.md#ph03))
   [MB p.18; INFERRED from HB 5.2.4]; [PF23](MODBUS_REGISTERS.md#pf23) ([1660](MODBUS_REGISTERS.md#reg-1660)) is the speed forced by a
   digital input [MB p.20].
@@ -779,7 +794,7 @@ Observations and consequences:
   ("AI: Return/room temp. / DI: Tachometer signal supply fan") or 46 (return
   fan) [HB 5.3, input functions]. No input of the reference unit is allocated
   to either [T21], and [1117](MODBUS_REGISTERS.md#reg-1117) read 0 with the fan running [T16, T18]: the 0 is
-  the unit's value, not a wrong read. The speed-sensor alarm ([PA23](MODBUS_REGISTERS.md#pa23)..[PA25](MODBUS_REGISTERS.md#pa25))
+  the unit's value, not a wrong read. The speed-sensor alarm ([PA23](MODBUS_REGISTERS_UNUSED.md#pa23)..[PA25](MODBUS_REGISTERS_UNUSED.md#pa25))
   can then not act either [INFERRED].
 * The unit writes the manual request itself: [PM20](MODBUS_REGISTERS.md#pm20) and the display request
   went from 0 to [PF28](MODBUS_REGISTERS.md#pf28) (50 %) in the poll in which the fan started and back
@@ -818,9 +833,19 @@ Observations and consequences:
   setting the fan to 0 does not help, the damper opens anyway [V#78].
 * **The recirculated air cools the inverter.** On an `R` unit the inverter's
   heat sink sits in the recirculation section, and it always gets air because
-  recirculation always runs with the compressor [V#44]. Whether the
-  compressor may run without that air is open: ask the vendor before trying it
+  recirculation always runs with the compressor [V#44]. The MVHR air cools the
+  other electronics "slightly" [V#44]. Whether the compressor may run
+  without the recirculated air is open: running without recirculation is
+  "eigentlich nicht vorgesehen" (not really intended), and the vendor names no
+  supported way to switch it off [V#202], only a user's workaround
+  that reallocates the outputs [V#205]
   ([#96](https://github.com/mikopp/homeassistant-innova-hrds/issues/96)).
+* **No register shows the inverter's temperature**, and no alarm for it is
+  documented [MB, HB 7.4], so nothing over Modbus could guard such a run.
+* **Whether an output can be reallocated ([HC03](MODBUS_REGISTERS.md#hc03), [HC04](MODBUS_REGISTERS.md#hc04),
+  [HD01](MODBUS_REGISTERS.md#hd01)) while the unit runs is open.** The vendor is not
+  sure; it may need an off/on cycle [V#78]; at the display the manufacturer menu
+  with these parameters opens only while the unit is OFF [HB 5.3].
 * No register selects "dehumidify without recirculation" [MB].
 * No single register reports "recirculating": recirculation is the damper
   output ([1134](MODBUS_REGISTERS.md#reg-1134)) on with the fan running. `FanIntegration_Request` ([1112](MODBUS_REGISTERS.md#reg-1112))
@@ -882,8 +907,8 @@ refrigerant circuit works on MVHR flow alone follows from the design
   * [PE27](MODBUS_REGISTERS.md#pe27) and [PE28](MODBUS_REGISTERS.md#pe28) are fixed values chosen for this compressor and
     must not be changed [V#198].
   * [PE29](MODBUS_REGISTERS.md#pe29) is a fixed value like [PE28](MODBUS_REGISTERS.md#pe28). Level 2
-    is not used on the HRDS units [V#200], so [PE31](MODBUS_REGISTERS.md#pe31) should have no effect
-    [INFERRED]. The handbook describes a hold at [PE29](MODBUS_REGISTERS.md#pe29) for [PE31](MODBUS_REGISTERS.md#pe31)
+    is not used on the HRDS units [V#200], so [PE31](MODBUS_REGISTERS_UNUSED.md#pe31) should have no effect
+    [INFERRED]. The handbook describes a hold at [PE29](MODBUS_REGISTERS.md#pe29) for [PE31](MODBUS_REGISTERS_UNUSED.md#pe31)
     [HB 6.3]; the owner decided on 2026-12-25 to follow the vendor. Not tested.
   * [PE06](MODBUS_REGISTERS.md#pe06) and [PE21](MODBUS_REGISTERS.md#pe21) are the lower limit of the modulation: the
     compressor does not run slower, even when less is needed. The vendor
@@ -944,6 +969,11 @@ refrigerant circuit works on MVHR flow alone follows from the design
   dehumidify/open position, which is also the standby position [INFERRED].
   It read 1 as well while dehumidifying with the compressor on [T11], as
   expected for the open position. Not yet read while cooling ([#92](https://github.com/mikopp/homeassistant-innova-hrds/issues/92)).
+  The vendor assumes, without having checked, that [1124](MODBUS_REGISTERS.md#reg-1124) follows those bits,
+  so 0 while cooling; he also says that K4, being NC, is in the cooling position
+  when it is **not** driven [V#202]. That is the opposite of HB 6.4, which
+  activates it for cooling: **the sources differ** on which position is the
+  driven one.
   The vendor's user-menu screenshot of an idle unit (no request, compressor
   off) shows "H2O Cond. Valve ON" too [V#68]; the output is allocated as
   "water condensation valve NC" ([HD04](MODBUS_REGISTERS.md#hd04) = 13) [HB 5.3; FW].
@@ -1058,7 +1088,7 @@ probes). "Dump" means
 |---|------|------|--------|
 | T1 | 2026-10 | FC 43/14 identity (basic, regular, extended): `EVCO` / `EPB9ORSINDEU` / `V01.00.09.02`; all four status registers hold documented enum values | dump |
 | T2 | 2026-10 | As-delivered settings: see [§15](#15-parameters-source-default-and-shipped-value). Unit status `off_by_display` (with [PH01](MODBUS_REGISTERS.md#ph01) = 1, no display) | dump |
-| T3 | 2026-10 | Unwired analog inputs [499](MODBUS_REGISTERS.md#reg-499), [500](MODBUS_REGISTERS.md#reg-500), [502](MODBUS_REGISTERS.md#reg-502)–[506](MODBUS_REGISTERS.md#reg-506), 508–510, [512](MODBUS_REGISTERS.md#reg-512) read `0x8004`; [507](MODBUS_REGISTERS.md#reg-507) reads `0x7FFA`; water ([501](MODBUS_REGISTERS.md#reg-501)) 18.7 °C and evaporator ([511](MODBUS_REGISTERS.md#reg-511)) 16.8 °C read real values; inputs 513–519 read 0 (unidentified); the potentiometer request [1116](MODBUS_REGISTERS.md#reg-1116) reads 0 | dump |
+| T3 | 2026-10 | Unwired analog inputs [499](MODBUS_REGISTERS.md#reg-499), [500](MODBUS_REGISTERS.md#reg-500), [502](MODBUS_REGISTERS.md#reg-502)–[506](MODBUS_REGISTERS_UNUSED.md#reg-506), 508–510, [512](MODBUS_REGISTERS_UNUSED.md#reg-512) read `0x8004`; [507](MODBUS_REGISTERS.md#reg-507) reads `0x7FFA`; water ([501](MODBUS_REGISTERS.md#reg-501)) 18.7 °C and evaporator ([511](MODBUS_REGISTERS.md#reg-511)) 16.8 °C read real values; inputs 513–519 read 0 (unidentified); the potentiometer request [1116](MODBUS_REGISTERS.md#reg-1116) reads 0 | dump |
 | T4 | 2026-10 | No alarm bits set ([768](MODBUS_REGISTERS.md#reg-768)/[769](MODBUS_REGISTERS.md#reg-769)/[770](MODBUS_REGISTERS.md#reg-770) = 0, `OR_Alarms` = 0) while OFF by display with no probes | dump |
 | T5 | 2026-10 | `R` unit: [PG01](MODBUS_REGISTERS.md#pg01) = 0; damper output [1134](MODBUS_REGISTERS.md#reg-1134) = 0 (off); fan status OFF; compressor status OFF; [1112](MODBUS_REGISTERS.md#reg-1112) = 0; K5 ([1126](MODBUS_REGISTERS.md#reg-1126)) = 0; **K4 ([1124](MODBUS_REGISTERS.md#reg-1124)) = 1** and `Packed_DO1` bits 12–13 = 1 in standby | dump |
 | T6 | 2026-10 | Season: [HB04](MODBUS_REGISTERS.md#hb04) = 4, `ModeStatus` = Summer DI, `Mode_OperatingMode` = summer, [PC05](MODBUS_REGISTERS.md#pc05) = 0 | dump |
@@ -1076,7 +1106,7 @@ probes). "Dump" means
 | T18 | 2026-10-23 | Second DEU run, MVHR at 140 to 163 m³/h: fan on 29 to 89 s after the request, compressor 6.4 to 7.4 min after it; evaporator 6.2, −9.6, −6.7, 1.2, 4.7, 6.5 °C, then 6.3 to 6.7 °C at 27 %, no alarm; [1117](MODBUS_REGISTERS.md#reg-1117) = 0, [1112](MODBUS_REGISTERS.md#reg-1112) = 0, K4 ([1124](MODBUS_REGISTERS.md#reg-1124)) = 1, [502](MODBUS_REGISTERS.md#reg-502)/[503](MODBUS_REGISTERS.md#reg-503) unknown; water probe 16.6 → 18.1 °C with no flow as warmer MVHR air arrived, 17.9 → 16.4 °C after the compressor started; MVHR supply flow 163 → 115 m³/h in the minute the fan started, back to 141 and 157 m³/h | [run file](../../tests/devices/runs/hrds_30+_dehumidify_run_2026-10-23.json) |
 | T19 | 2026-10-22 | DEU stop, request cleared 07:36:57: `CmpStatus` Wait OFF at 07:37:26; at 07:37:58 compressor off, V3V + PM ([1126](MODBUS_REGISTERS.md#reg-1126)) off, damper ([1134](MODBUS_REGISTERS.md#reg-1134)) off, fan Wait OFF at 40 %; fan off at 07:38:53 | [run file](../../tests/devices/runs/hrds_30+_dehumidify_run_2026-10-23.json) |
 | T20 | 2026-10-22 | After that stop (valve closed by 07:37:58) the first anti-stagnation pulse came at 09:39:57, then 10:40:53, 11:41:54 (hourly), unit ON throughout | HA history |
-| T21 | 2026-10 | No input allocated to the fan tachometer (functions 45/46): [HA01](MODBUS_REGISTERS.md#ha01) = 58, [HA02](MODBUS_REGISTERS.md#ha02) = [HA03](MODBUS_REGISTERS.md#ha03) = 0, [HA04](MODBUS_REGISTERS.md#ha04) = 52, [HA05](MODBUS_REGISTERS.md#ha05) = 47, [HA06](MODBUS_REGISTERS.md#ha06) = 6, [HA07](MODBUS_REGISTERS.md#ha07) = 8, [HA08](MODBUS_REGISTERS.md#ha08)..[HA18](MODBUS_REGISTERS.md#ha18) = 0, [HB01](MODBUS_REGISTERS.md#hb01) = 27, [HB02](MODBUS_REGISTERS.md#hb02) = 26, [HB03](MODBUS_REGISTERS.md#hb03) = 2, [HB04](MODBUS_REGISTERS.md#hb04) = 4, [HB05](MODBUS_REGISTERS.md#hb05)..[HB07](MODBUS_REGISTERS.md#hb07) = 0. Read again on the running unit on 2026-10-23 (fan on at 50 %): the same allocations, [1117](MODBUS_REGISTERS.md#reg-1117) = 0 | dump; `diagnose_hrds.py` 2026-10-23 |
+| T21 | 2026-10 | No input allocated to the fan tachometer (functions 45/46): [HA01](MODBUS_REGISTERS.md#ha01) = 58, [HA02](MODBUS_REGISTERS.md#ha02) = [HA03](MODBUS_REGISTERS.md#ha03) = 0, [HA04](MODBUS_REGISTERS.md#ha04) = 52, [HA05](MODBUS_REGISTERS.md#ha05) = 47, [HA06](MODBUS_REGISTERS.md#ha06) = 6, [HA07](MODBUS_REGISTERS.md#ha07) = 8, [HA08](MODBUS_REGISTERS_UNUSED.md#ha08)..[HA18](MODBUS_REGISTERS_UNUSED.md#ha18) = 0, [HB01](MODBUS_REGISTERS.md#hb01) = 27, [HB02](MODBUS_REGISTERS.md#hb02) = 26, [HB03](MODBUS_REGISTERS.md#hb03) = 2, [HB04](MODBUS_REGISTERS.md#hb04) = 4, [HB05](MODBUS_REGISTERS_UNUSED.md#hb05)..[HB07](MODBUS_REGISTERS_UNUSED.md#hb07) = 0. Read again on the running unit on 2026-10-23 (fan on at 50 %): the same allocations, [1117](MODBUS_REGISTERS.md#reg-1117) = 0 | dump; `diagnose_hrds.py` 2026-10-23 |
 | T22 | 2026-10-22/23 | [PM20](MODBUS_REGISTERS.md#pm20) ([1614](MODBUS_REGISTERS.md#reg-1614)) and the display request ([1114](MODBUS_REGISTERS.md#reg-1114)) 0 → 50 % when the fan started (both runs) and 50 → 0 % at the stop (07:37:58), with no write from Home Assistant to [1614](MODBUS_REGISTERS.md#reg-1614). Again on 2026-10-23: 0 at the end of a request (11:29:56), 50 at the next fan start (11:43:12) | [run file](../../tests/devices/runs/hrds_30+_dehumidify_run_2026-10-23.json), [band run file](../../tests/devices/runs/hrds_30+_fan_band_2026-10-23.json) |
 | T23 | 2026-10-23 | Fan speeds inside the band ([PF28](MODBUS_REGISTERS.md#pf28)..[PF10](MODBUS_REGISTERS.md#pf10) = 50–85 %: 60, 55 %) written to [PM20](MODBUS_REGISTERS.md#pm20) ([1614](MODBUS_REGISTERS.md#reg-1614)) during the DEU run from 11:43, before the band changes of T24–T26: the unit acknowledged the writes; none had any effect, the read-back stayed at 50 % (= [PF28](MODBUS_REGISTERS.md#pf28)) | owner; Home Assistant log |
 | T24 | 2026-10-23 | DEU run from 11:43:12 (compressor on 11:49:15), fan at 50 %. [PF28](MODBUS_REGISTERS.md#pf28) 50 → 45 at 11:58:37: `outAO_SupplyFan` ([639](MODBUS_REGISTERS.md#reg-639)) and [PM20](MODBUS_REGISTERS.md#pm20) stayed at 50 %. ([PF27](MODBUS_REGISTERS.md#pf27) 50 → 45 → 50 at 11:58:22 / 11:58:53 does not apply to DEU) | [band run file](../../tests/devices/runs/hrds_30+_fan_band_2026-10-23.json) |
@@ -1084,7 +1114,7 @@ probes). "Dump" means
 | T26 | 2026-10-23 | Same run, later, [PF28](MODBUS_REGISTERS.md#pf28) 55 → 50: [639](MODBUS_REGISTERS.md#reg-639) and [PM20](MODBUS_REGISTERS.md#pm20) stayed at 55 % | owner; [band run file](../../tests/devices/runs/hrds_30+_fan_band_2026-10-23.json) |
 | T27 | 2026-10-23 | [PM20](MODBUS_REGISTERS.md#pm20) writes below the band minimum ([PF28](MODBUS_REGISTERS.md#pf28) = 50 %) during DEU runs were refused with Modbus exception 04 (FC 06 → 0x86): 40 % eleven times 11:28:38–11:29:05 (run from 10:44), 45 % at 11:52:15 (run from 11:43) | Home Assistant log |
 | T28 | 2026-10-23 | During the run from 11:43, `diagnose_hrds.py --watch` reading [1614](MODBUS_REGISTERS.md#reg-1614), [1114](MODBUS_REGISTERS.md#reg-1114) and [639](MODBUS_REGISTERS.md#reg-639) every 0.5 s while 60, 55, 50 and 45 % were written to [PM20](MODBUS_REGISTERS.md#pm20): no change of [1614](MODBUS_REGISTERS.md#reg-1614), [1114](MODBUS_REGISTERS.md#reg-1114) or [639](MODBUS_REGISTERS.md#reg-639) was seen (50 needed no write, 45 was refused, T27) | owner, watch output |
-| T29 | 2026-10-23 | Hour counters count whole hours: [PM01](MODBUS_REGISTERS.md#pm01) ([1604](MODBUS_REGISTERS.md#reg-1604)) 0 → 1 and [PM04](MODBUS_REGISTERS.md#pm04) ([1610](MODBUS_REGISTERS.md#reg-1610)) 0 → 1 at 11:59 after about 1.6 h of fan and 1.1 h of compressor run time since the factory dump (Home Assistant history of [1119](MODBUS_REGISTERS.md#reg-1119) / [1122](MODBUS_REGISTERS.md#reg-1122)). At ×0.1 h they would read about 16 and 11. Again at 20:21: [PM01](MODBUS_REGISTERS.md#pm01) = 7 and [PM04](MODBUS_REGISTERS.md#pm04) = 6 after about 7.1 h of fan and 6.1 h of compressor (nothing ran after 17:27). The odd neighbours [1603](MODBUS_REGISTERS.md#reg-1603), [1605](MODBUS_REGISTERS.md#reg-1605), [1609](MODBUS_REGISTERS.md#reg-1609), [1611](MODBUS_REGISTERS.md#reg-1611) read 0 in both dumps, as high words do below 65536 h, so this does not show whether the unit uses them. [PM00](MODBUS_REGISTERS.md#pm00)/[PM03](MODBUS_REGISTERS.md#pm03) read 20000, the handbook's "2000.0, Hours x10", so the display shows raw ÷ 10 in units of 10 h | dumps (factory, 2026-10-23 11:59 and 20:21); HA history |
+| T29 | 2026-10-23 | Hour counters count whole hours: [PM01](MODBUS_REGISTERS.md#pm01) ([1604](MODBUS_REGISTERS.md#reg-1604)) 0 → 1 and [PM04](MODBUS_REGISTERS.md#pm04) ([1610](MODBUS_REGISTERS.md#reg-1610)) 0 → 1 at 11:59 after about 1.6 h of fan and 1.1 h of compressor run time since the factory dump (Home Assistant history of [1119](MODBUS_REGISTERS.md#reg-1119) / [1122](MODBUS_REGISTERS.md#reg-1122)). At ×0.1 h they would read about 16 and 11. Again at 20:21: [PM01](MODBUS_REGISTERS.md#pm01) = 7 and [PM04](MODBUS_REGISTERS.md#pm04) = 6 after about 7.1 h of fan and 6.1 h of compressor (nothing ran after 17:27). The odd neighbours [1603](MODBUS_REGISTERS.md#reg-1603), [1605](MODBUS_REGISTERS.md#reg-1605), [1609](MODBUS_REGISTERS_UNUSED.md#reg-1609), [1611](MODBUS_REGISTERS.md#reg-1611) read 0 in both dumps, as high words do below 65536 h, so this does not show whether the unit uses them. [PM00](MODBUS_REGISTERS.md#pm00)/[PM03](MODBUS_REGISTERS_UNUSED.md#pm03) read 20000, the handbook's "2000.0, Hours x10", so the display shows raw ÷ 10 in units of 10 h | dumps (factory, 2026-10-23 11:59 and 20:21); HA history |
 | T30 | 2026-10 | Power cycle: the unit came back in the on/off state written to `Status_OnOff_byBMS` ([1105](MODBUS_REGISTERS.md#reg-1105)). No DEU or INT request was on at the time | owner |
 | T31 | 2026-10-30 | [HB04](MODBUS_REGISTERS.md#hb04) ([1825](MODBUS_REGISTERS.md#reg-1825)) written 4 → 3: the read-back still showed summer right after the write and showed winter at the next read cycle (20:48:59), a lag as for the other registers (T8, T11). No contact on DI4. 3 → 4 not written | owner; HA history |
 | T32 | 2026-10-22/23 | Compressor hold in three runs, polls (t1, t2]: request written → compressor on 417–479, 414–475, 450–511 s; damper read → on 389–451, 384–445, 422–483 s; fan on → on 297–419, 295–416, 302–422 s. The third start came 18.3–19.3 min after the previous compressor stop and 58–59 min after the previous start. `CmpStatus` read OFF until ON at each | [history review](../../tests/devices/runs/hrds_30+_history_review_2026-10-30.json) |
@@ -1098,7 +1128,7 @@ probes). "Dump" means
 | T40 | 2026-10-20/30 | [PH01](MODBUS_REGISTERS.md#ph01) ([1777](MODBUS_REGISTERS.md#reg-1777)) and [HA00](MODBUS_REGISTERS.md#ha00) ([1803](MODBUS_REGISTERS.md#reg-1803)) read 0 in the dumps of 2026-10-20 23:53 and 2026-10-23 11:59 and 20:21 and in the read-back up to 2026-10-30, with no change recorded | dumps; [history review](../../tests/devices/runs/hrds_30+_history_review_2026-10-30.json) |
 | T41 | 2026-10-23 | Dumps against the factory dump. During DEU at 11:59: [384](MODBUS_REGISTERS.md#reg-384), [639](MODBUS_REGISTERS.md#reg-639), [641](MODBUS_REGISTERS.md#reg-641), [1114](MODBUS_REGISTERS.md#reg-1114), [1119](MODBUS_REGISTERS.md#reg-1119), [1121](MODBUS_REGISTERS.md#reg-1121), [1122](MODBUS_REGISTERS.md#reg-1122), [1126](MODBUS_REGISTERS.md#reg-1126), [1134](MODBUS_REGISTERS.md#reg-1134), [1140](MODBUS_REGISTERS.md#reg-1140), [1614](MODBUS_REGISTERS.md#reg-1614) at their running values, all back at 20:21; [1112](MODBUS_REGISTERS.md#reg-1112) = 0, [1124](MODBUS_REGISTERS.md#reg-1124) = 1, [1117](MODBUS_REGISTERS.md#reg-1117) = 0, no alarm bit. Setup: [1777](MODBUS_REGISTERS.md#reg-1777), [1778](MODBUS_REGISTERS.md#reg-1778), [1799](MODBUS_REGISTERS.md#reg-1799), [1803](MODBUS_REGISTERS.md#reg-1803). On: [1104](MODBUS_REGISTERS.md#reg-1104), [1105](MODBUS_REGISTERS.md#reg-1105). Counters [1604](MODBUS_REGISTERS.md#reg-1604), [1610](MODBUS_REGISTERS.md#reg-1610). The clock [1101](MODBUS_REGISTERS.md#reg-1101)/[1102](MODBUS_REGISTERS.md#reg-1102) rose by 60.04 h from the dump of 2026-10-20 23:53 to 2026-10-23 11:59 and by 8.42 h to 20:21, so it counts seconds; from 2000-01-01, as the manual's range says, it read 2009-01-01 in the factory dump: it is not set | dumps; [history review](../../tests/devices/runs/hrds_30+_history_review_2026-10-30.json) |
 | T42 | 2026-12-27 | Firmware 9.2: `hrds_parameters.py backup` read every parameter of hej.luft's files except the commands and passwords (353 of 372 keys), with no Modbus exception and no value outside the ranges of `MODBUS_REGISTERS.md`. Among them the time slots [1499](MODBUS_REGISTERS.md#reg-1499) to [1582](MODBUS_REGISTERS.md#reg-1582). A dry-run `restore` of that backup found all 347 writable registers equal. Against hej.luft's `HRDS+30_noDisplay_FW9.2.map` 36 differ; of the 33 of them in the factory dump, 31 still hold the value the unit shipped with. Nothing was written | owner; dump |
-| T43 | 2026-12-28 | Firmware 9.2: `hrds_load.py --apply` wrote hej.luft's values of 2026-02-25 for the HRDS+ 30, all but [PE04](MODBUS_REGISTERS.md#pe04) and [PS01](MODBUS_REGISTERS.md#ps01): [PF01](MODBUS_REGISTERS.md#pf01) 10 s, [PF03](MODBUS_REGISTERS.md#pf03) 0 s, [PE07](MODBUS_REGISTERS.md#pe07) and [PE22](MODBUS_REGISTERS.md#pe22) 55 %, [Pb01](MODBUS_REGISTERS.md#pb01) 30 s, [Pb02](MODBUS_REGISTERS.md#pb02) 60 s, [Pb08](MODBUS_REGISTERS.md#pb08) 99 min, [PA11](MODBUS_REGISTERS.md#pa11) 3, [PA16](MODBUS_REGISTERS.md#pa16) 600 s, [PH19](MODBUS_REGISTERS.md#ph19) 16, [PU12](MODBUS_REGISTERS.md#pu12) 1.0 °C, [PE32](MODBUS_REGISTERS.md#pe32) 255 min. Runs before this date used the shipped values (§15). A dry run with the same file afterwards found nothing to write: the unit holds all of them | owner |
+| T43 | 2026-12-28 | Firmware 9.2: `hrds_load.py --apply` wrote hej.luft's values of 2026-02-25 for the HRDS+ 30, all but [PE04](MODBUS_REGISTERS.md#pe04) and [PS01](MODBUS_REGISTERS.md#ps01): [PF01](MODBUS_REGISTERS.md#pf01) 10 s, [PF03](MODBUS_REGISTERS.md#pf03) 0 s, [PE07](MODBUS_REGISTERS.md#pe07) and [PE22](MODBUS_REGISTERS.md#pe22) 55 %, [Pb01](MODBUS_REGISTERS.md#pb01) 30 s, [Pb02](MODBUS_REGISTERS.md#pb02) 60 s, [Pb08](MODBUS_REGISTERS.md#pb08) 99 min, [PA11](MODBUS_REGISTERS_UNUSED.md#pa11) 3, [PA16](MODBUS_REGISTERS.md#pa16) 600 s, [PH19](MODBUS_REGISTERS.md#ph19) 16, [PU12](MODBUS_REGISTERS.md#pu12) 1.0 °C, [PE32](MODBUS_REGISTERS.md#pe32) 255 min. Runs before this date used the shipped values (§15). A dry run with the same file afterwards found nothing to write: the unit holds all of them | owner |
 
 Not yet observed on hardware (everything else in this file): the stop sequence
 of a DEU cycle at better than 1-minute resolution, an INT cycle, the passive cold-water path, winter operation,
@@ -1112,11 +1142,11 @@ Forum posts (energiesparhaus.at):
 | # | Who | What |
 |---|-----|------|
 | [V#1] | vendor side, 2025-08-24 | HRDS+ 30 and 50 use the same compressor, limited differently by parameters |
-| [V#44] | vendor side, 2025-12-04 | "Immer wenn der Kompressor läuft, ist auch der Umluftbetrieb aktiv"; the inverter's heat sink sits in the recirculation section and is cooled by that air, without recirculation it sits permanently in the airflow |
+| [V#44] | vendor side, 2025-12-04 | "Immer wenn der Kompressor läuft, ist auch der Umluftbetrieb aktiv"; the inverter's heat sink sits in the recirculation section and is cooled by that air, without recirculation it sits permanently in the airflow; the MVHR air cools the other electronics slightly |
 | [V#68] | vendor side, 2026-05-03 | Firmware current from March 2026; user-menu screenshot with the outputs and their relays |
 | [V#74] | vendor side, 2026-05-07 | Measured power draw of an HRDS+ 30 |
 | [V#76] | vendor side, 2026-05-08 | Dehumidification strictly coupled to recirculation; start order water valve, damper and VMC output, fan after a delay, then compressor |
-| [V#78] | vendor side, 2026-05-08 | Fan 0 "bringt ja nichts, weil die Klappe dann trotzdem aufgeht"; unsure whether [HD01](MODBUS_REGISTERS.md#hd01) = 0 works without a restart |
+| [V#78] | vendor side, 2026-05-08 | Fan 0 "bringt ja nichts, weil die Klappe dann trotzdem aufgeht"; unsure whether the outputs (fan and damper, [HD01](MODBUS_REGISTERS.md#hd01)) can be changed while running or need an off/on cycle |
 | [V#91] | vendor side, 2026-05-25 | "Über 69,5% bzw. 80Hz bitte auf keinen Fall gehen."; table of compressor speeds and limits (§10); HRDS+ 30 limited to 55 % because of its smaller coils |
 | [V#106] | vendor side, 2026-05-31 | Evaporator setpoint not above 12 °C; compressor data sheet: −15 to +12 °C |
 | [V#116] | vendor side, 2026-06-20 | Measured supply-air temperatures in three cases; [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) can be lowered to limit the output, "aber erstmal nicht unter 45,2%", the speed of every compressor start (oil lubrication) |
@@ -1136,6 +1166,9 @@ Forum posts (energiesparhaus.at):
 | [V#193] | vendor side, 2026-12-08 | Throttling is needed mainly with very cool water or brine; a higher flow can make the outlet air too cool |
 | [V#198] | vendor side, 2026-12-25 | [PE27](MODBUS_REGISTERS.md#pe27) and [PE28](MODBUS_REGISTERS.md#pe28): "Bitte keine Änderungen zulassen."; [PE06](MODBUS_REGISTERS.md#pe06) / [PE21](MODBUS_REGISTERS.md#pe21): "min.20% max. 40%"; [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22): "min. 46% max. 69,5%"; upper limit of the compressor 80 Hz |
 | [V#200] | vendor side, 2026-12-25 | Asked whether [PE29](MODBUS_REGISTERS.md#pe29) is a fixed value like [PE28](MODBUS_REGISTERS.md#pe28): "ja, bzw. hat der Level2 eigentlich keine Verwendung bei den HRDS Geräten." Differs from HB 6.3; the owner follows the vendor (2026-12-25) |
+| [V#202] | vendor side, 2026-12-29 | Answers to a list of questions: maximum of [SEtC](MODBUS_REGISTERS.md#setc) is 70 °C, the Modbus manual mixes °C and °F, and the handbook's parameter table is better checked; [SEtC](MODBUS_REGISTERS.md#setc) is limited by [PH07](MODBUS_REGISTERS.md#ph07)/[PH08](MODBUS_REGISTERS.md#ph08), [SEtH](MODBUS_REGISTERS.md#seth) by [PH09](MODBUS_REGISTERS.md#ph09)/[PH10](MODBUS_REGISTERS.md#ph10); ramps [PE24](MODBUS_REGISTERS.md#pe24)/[PE26](MODBUS_REGISTERS.md#pe26) 0.2 and 0.8 per second, unsure about [PE25](MODBUS_REGISTERS.md#pe25) ("könnte sogar 12 […] sein"); K4 and [1124](MODBUS_REGISTERS.md#reg-1124) (the register not checked by him); DO1 and DO3 are the same command; AO2/AO3 take no value over Modbus; the 7 minutes come from [PE01](MODBUS_REGISTERS.md#pe01)–[PE04](MODBUS_REGISTERS.md#pe04); [PU02](MODBUS_REGISTERS.md#pu02) and automatic season with excerpts of the controller manual; [PH11](MODBUS_REGISTERS.md#ph11)–[PH14](MODBUS_REGISTERS.md#ph14) are writable over Modbus, which **corrects** MB p.5; [506](MODBUS_REGISTERS_UNUSED.md#reg-506) is ppm, only for units with an extract fan; running without recirculation is not really intended |
+| [V#203] | vendor side, 2026-12-29 | The parameters greyed out in the handbook's list (HB 5.3) are not used on the HRDS+ and should not be freely accessible to every user; the controller also supports other hardware |
+| [V#205] | vendor side, 2026-12-29 | Considers giving the sensible, technically allowed minimum and maximum of each parameter in the technical handbook, and only in the Modbus manual "die absoluten min/max Werte die der Controller zulässt"; so the Modbus manual's ranges are the controller's, not the HRDS+'s. A proposal, not yet done. For running without recirculation he links a user's workaround (post 79 of the thread) and says nothing about the inverter's cooling |
 | [V#341] | vendor side, 2025-10-18, thread [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219) | Minimum airflow of the HRDS+: frost protection of the evaporator, not overheating of the condenser |
 | [V#356] | vendor side, 2026-06-28, thread [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219) | Series connection and a heat pump with ΔT pump control |
 | [V#358] | vendor side, 2026-06-28, thread [Sommer/Entfeuchtung per KWL](https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219) | What too little and very much water flow do |
@@ -1161,7 +1194,7 @@ write recipes are in
 | Reset filter alarm AL22 | Alarm menu or counters menu (fan hours → 0) [HB 7.4] | — | Write 0 to [PM01](MODBUS_REGISTERS.md#pm01) [MB p.9] | The registers count whole hours; the display shows them ÷ 10 as "Hours x10" [T29; HB 5.3] |
 | Time programs | Time program menu; disabled as delivered [HB 5.2.4] | — | [PH03](MODBUS_REGISTERS.md#ph03) | Can hold the unit OFF and block the compressor (§3.1, §10) |
 | Clock | `CLOCK` line [HB 5.2.4] | — | — | Lost after a long power cut → AL26 [HB 5.2.4] |
-| Modbus address / baud / parity / stop bits | Installer menu → MODBUS (installer password) [MB p.11] | — | Listed R/W, but only configurable at the display or service software [MB p.5] | Power-cycle after a change [MB p.11] |
+| Modbus address / baud / parity / stop bits | Installer menu → MODBUS (installer password) [MB p.11] | — | [PH11](MODBUS_REGISTERS.md#ph11)–[PH14](MODBUS_REGISTERS.md#ph14); writable [V#202], against the manual's "only at the display or service software" [MB p.5]. Not tested | The connection is lost until the gateway uses the new settings [V#202]; power-cycle after a change [MB p.11] |
 | Other parameters | Service, maintenance, installer, manufacturer menus (password levels; manufacturer only while OFF) [HB 5.2.4] | — | Most are holding registers ([`MODBUS_REGISTERS.md` §6 to §8](MODBUS_REGISTERS.md#3-menus-and-parameter-groups)) | Changes can void the warranty [HB 5.2.4] |
 
 ### 14.1 Settings that decide the flow
@@ -1200,9 +1233,8 @@ hej.luft's intended values for each parameter, per firmware and size, are in
 [`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md); the vendor confirms that units can come with other
 values [VC]. In every row below that has a handbook default, they equal it,
 except [Pb01](MODBUS_REGISTERS.md#pb01) (30 s on firmware 9.2, 250 s on 9.3 / 9.4), and [PH01](MODBUS_REGISTERS.md#ph01) and [HA00](MODBUS_REGISTERS.md#ha00) on units without a display [FW].
-The reference unit shipped with the set of an older size for [PE07](MODBUS_REGISTERS.md#pe07), [PE22](MODBUS_REGISTERS.md#pe22) and the size
-code [PH19](MODBUS_REGISTERS.md#ph19) (50 %, 50 %, 15), not that of the HRDS+ 30 (55 %, 55 %, 16) [T2, VC].
-hej.luft has asked Innova why [VC].
+The reference unit shipped with other values for [PE07](MODBUS_REGISTERS.md#pe07), [PE22](MODBUS_REGISTERS.md#pe22) and the size
+code [PH19](MODBUS_REGISTERS.md#ph19) (50 %, 50 %, 15), not those intended for the HRDS+ 30 (55 %, 55 %, 16) [T2, VC].
 
 | Setting | Defined in | Handbook default | Shipped | Effect of the difference |
 |---------|------------|------------------|---------|--------------------------|
@@ -1240,7 +1272,7 @@ hej.luft has asked Innova why [VC].
 | [Pb01](MODBUS_REGISTERS.md#pb01) | HB 5.3, 6.4 | 255 s | 30 s | Shorter valve run-on |
 | [Pb02](MODBUS_REGISTERS.md#pb02) / [Pb03](MODBUS_REGISTERS.md#pb03) | HB 5.3, 6.4 | 60 s / 3 min | 360 s / 3 min | Longer valve opening in each sniffing step |
 | [Pb07](MODBUS_REGISTERS.md#pb07) / [Pb08](MODBUS_REGISTERS.md#pb08) | HB 5.3, 6.4 | 60 s / 99 min | 60 s / 60 min | Pulse every 61 min instead of every 100 min ([Pb08](MODBUS_REGISTERS.md#pb08) is minutes in the handbook's parameter table) |
-| [PH19](MODBUS_REGISTERS.md#ph19) | HB 5.3 | 16 (HRDS+ 30), 18 (HRDS+ 50) | 15 | Size code of an older size; no effect on operation (no air-quality probe) |
+| [PH19](MODBUS_REGISTERS.md#ph19) | HB 5.3 | 16 (HRDS+ 30), 18 (HRDS+ 50) | 15 | Not the intended size code; no effect on operation (no air-quality probe) |
 | [HD05](MODBUS_REGISTERS.md#hd05) | HB 5.3 | not checked | water valve | Water valve allocated to its output |
 
 [V#341]: https://www.energiesparhaus.at/forum-sommer-entfeuchtung-per-kwl-sammlung-diy-ideen-fertige-produkte/79219_17#901680
@@ -1269,3 +1301,6 @@ hej.luft has asked Innova why [VC].
 [V#193]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#946159
 [V#198]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#947511
 [V#200]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#947520
+[V#202]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_11#947813
+[V#203]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_11#947815
+[V#205]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_11#947833

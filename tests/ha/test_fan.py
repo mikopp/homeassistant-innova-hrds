@@ -167,7 +167,7 @@ async def test_fan_speed_unknown_without_a_tachometer_input(setup, clock):
 
 
 async def test_fan_speed_shown_with_a_tachometer_input(hass, sim, clock):
-    sim.device.holding[R.TACHOMETER_ALLOCATIONS[-1]] = 45  # HB07: DI3 expansion
+    sim.device.holding[R.TACHOMETER_ALLOCATIONS[-1]] = 45  # HB02: DI2
     s = await add_entry(hass, sim)
     await allow_operation(s)
     await set_hvac_mode(s, clock, "dry")

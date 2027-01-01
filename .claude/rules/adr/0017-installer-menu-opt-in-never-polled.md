@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-12-25
+date: 2026-12-29
 decision-makers: mikopp
 topics: [entities, config, modbus-reads]
 paths:
@@ -21,12 +21,13 @@ paths:
   poll (`_poll_keys`), and no poll block may span one. They are read at
   setup, on `button.refresh_installer`, and one register after its write;
   `sensor.installer_last_read` shows when. With the option off only
-  `INSTALLER_LOGIC_KEYS` (PC07, PC08, PU08, PF12, PH09, PH10, PU11, PU12, and
+  `INSTALLER_LOGIC_KEYS` (PC07, PC08, PU08, PF12, PU11, PU12, and
   the input allocations `TACHOMETER_ALLOCATION_KEYS` of ADR-0033) are read,
   once at setup.
 - MUST NOT expose passwords (PSd*), PH15 (restore factory defaults) or PH18
   (clear alarm history). Link settings, I/O allocation, PE05 and test mode
-  MUST be read-only. MUST NOT add registers above 1900.
+  MUST be read-only. MUST NOT add registers above 1900, nor
+  parameters the HRDS+ does not use (ADR-0042).
 - Rows live in `installer_params.py` (code, kind n/s/r, enabled by default),
   their registers in `registers.py`, their names in `translations/*.json`,
   and `MODBUS_REGISTERS.md` §6 to §8 list them (kept in sync by ADR-0040).
@@ -58,5 +59,5 @@ python3 -c "import runpy,sys; d='custom_components/innova_hrds/'; r=runpy.run_pa
 
 ## More information
 
-PR #15 (installer device), PR #28 (opt-in, never polled), PR #37 (PF12,
-PH09, PH10 as logic keys).
+PR #15 (installer device), PR #28 (opt-in, never polled), PR #37 (PF12
+as a logic key).

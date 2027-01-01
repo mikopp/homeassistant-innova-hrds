@@ -89,8 +89,8 @@ def test_rows():
     [
         (1873, 680, True),
         (1873, 681, False),
-        (1590, -360, True),
-        (1590, -361, False),
+        (1590, -200, True),
+        (1590, -201, False),
         (1500, 86399, True),
         (1500, 86400, False),
         (1825, 4, True),  # "Only 3 or 4 are valid"

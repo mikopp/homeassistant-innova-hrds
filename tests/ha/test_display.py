@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import pytest
 from homeassistant.components.climate import ClimateEntityFeature
+from homeassistant.const import EntityCategory
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 
 from tests.sim import registers as R
 
@@ -70,6 +72,16 @@ async def test_setpoints_offered_and_written_per_season(setup, clock):
     assert climate["supported_features"] & ClimateEntityFeature.TARGET_TEMPERATURE
     assert climate["supported_features"] & ClimateEntityFeature.TARGET_HUMIDITY
     assert climate["temperature"] == 28.0  # summer setpoint
+    # The unit clamps SEtC to PH07..PH08 (28 degC both on the reference unit).
+    with pytest.raises(ServiceValidationError, match="28.0 to 28.0"):
+        await s.service("climate", "set_temperature", CLIMATE, temperature=26.5)
+
+    # Opened to the handbook's 14 degC; the setpoint itself starts at 15 degC.
+    await s.service("number", "set_value", "summer_setpoint_min", value=14)
+    await clock.settle()
+    assert s.device.holding[R.PH07_SUMMER_SETPOINT_MIN] == 140
+    climate = s.state("climate", CLIMATE).attributes
+    assert (climate["min_temp"], climate["max_temp"]) == (15.0, 28.0)
 
     await s.service("climate", "set_temperature", CLIMATE, temperature=26.5)
     await clock.settle()
@@ -87,6 +99,40 @@ async def test_setpoints_offered_and_written_per_season(setup, clock):
     await clock.settle()
     assert s.device.holding[R.WINTER_SETPOINT] == 140
     assert s.device.holding[R.SUMMER_SETPOINT] == 265
+
+
+SETPOINT_LIMITS = {
+    "summer_setpoint_min": "inst_ph07",
+    "summer_setpoint_max": "inst_ph08",
+    "winter_setpoint_min": "inst_ph09",
+    "winter_setpoint_max": "inst_ph10",
+}
+
+
+async def test_setpoint_limits_are_settings_of_the_main_device(hass, setup):
+    s = setup
+    registry = er.async_get(hass)
+    main = registry.async_get(s.entity_id("climate", CLIMATE)).device_id
+    for key in SETPOINT_LIMITS:
+        entity = registry.async_get(s.entity_id("number", key))
+        assert entity.device_id == main, key
+        assert entity.entity_category is EntityCategory.CONFIG, key
+
+
+async def test_setpoint_limits_move_from_the_installer_device(hass, setup):
+    """Up to 0.10.1 they were installer parameters."""
+    s = setup
+    registry = er.async_get(hass)
+    ids = {key: s.entity_id("number", key) for key in SETPOINT_LIMITS}
+    assert await hass.config_entries.async_unload(s.entry.entry_id)
+    for key, old in SETPOINT_LIMITS.items():
+        registry.async_update_entity(
+            ids[key], new_unique_id=f"{s.entry.entry_id}-{old}"
+        )
+    await hass.config_entries.async_setup(s.entry.entry_id)
+    await hass.async_block_till_done()
+    assert {key: s.entity_id("number", key) for key in SETPOINT_LIMITS} == ids
+    assert not any(s.entity_id("number", old) for old in SETPOINT_LIMITS.values())
 
 
 async def test_humidity_target_follows_unit_clamps(setup, clock):
@@ -243,10 +289,10 @@ async def test_lowered_winter_setpoint_ends_the_own_heating_issue(setup, clock):
 
 
 async def test_target_temperature_range_follows_the_season(setup, clock):
-    """SEtH is clamped to PH09..PH10 (factory 14 degC both)."""
+    """PH07..PH08 in summer and PH09..PH10 in winter, as the unit shipped them."""
     s = setup
     climate = s.state("climate", CLIMATE).attributes
-    assert (climate["min_temp"], climate["max_temp"]) == (15.0, 35.0)
+    assert (climate["min_temp"], climate["max_temp"]) == (28.0, 28.0)
     await s.service("select", "select_option", "season", option="winter")
     await clock.settle()
     climate = s.state("climate", CLIMATE).attributes

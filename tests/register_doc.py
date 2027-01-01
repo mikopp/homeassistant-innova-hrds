@@ -1,4 +1,5 @@
-"""Read ``doc/references/MODBUS_REGISTERS.md``, the home of every register fact.
+"""Read ``doc/references/MODBUS_REGISTERS.md``, the home of every register fact,
+and its sub page of the registers the HRDS+ does not use (ADR-0042).
 
 Only for the wiring check (ADR-0040), which compares the code, the simulator and
 the documents with the page. No program takes its registers from here: Python code
@@ -13,6 +14,7 @@ from dataclasses import dataclass, field
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REGISTER_DOC = ROOT / "doc/references/MODBUS_REGISTERS.md"
+UNUSED_DOC = ROOT / "doc/references/MODBUS_REGISTERS_UNUSED.md"
 
 # A parameter code as documents write it: PH02, Pb01, HCF1, PSd2, PSdM.
 CODE = r"(?:P[A-Z]\d\d|P[br]\d\d|H[A-D]\d\d|HCF\d|PSd[\dM])"
@@ -21,8 +23,11 @@ _HEADING = re.compile(r"^(#{2,3}) (\d+(?:\.\d+)?)\.? (.+?)\s*$")
 _ANCHOR = re.compile(r'<a id="([^"]+)"></a>')
 _NUMBER = r"(-?\d+(?:\.\d+)?)(?![\d.])"
 _RANGE = re.compile(rf"^{_NUMBER}\s*[…–-]\s*{_NUMBER}(?:\s+([^\s(]+))?")
-_REF_RANGE = re.compile(r"^\[\w+\]\(#(\w+)\)…\[\w+\]\(#(\w+)\)")
+_REF_RANGE = re.compile(r"^\[\w+\]\([^)#]*#(\w+)\)…\[\w+\]\([^)#]*#(\w+)\)")
 _TIME_RANGE = "0:00:00–23:59:59"
+# Footnotes of the range column: hej.luft's HRDS+ range, or only the controller's.
+_FOOTNOTE = re.compile(r"\s*\[([¹²])\]\(#range-(?:hrds|controller)\)")
+_CONTROLLER = "; controller "  # "20…40 % ¹; controller 0…100 %"
 CODED = re.compile(r"(\d+)=([^`,]+)")  # `0=Off`, `0=Off,1=On`
 QUOTED = re.compile(r"(?:`(\d+)`/)?`(\d+)`\s*=\s*([^,;.`)*]+)(?=[,;.)])")  # `0`=unused
 LISTED = re.compile(r"\((\d+ [^()=]+)\)")  # (0 none, 1 light)
@@ -42,9 +47,14 @@ class Register:
     scale: str
     range: str
     meaning: str
+    page: str  # file name of the page that has the row
     values: dict[int, str] = field(default_factory=dict)
     closed: bool = False  # ``values`` lists every allowed value
-    limits: tuple[float, float, str | None] | None = None  # (min, max, unit)
+    limits: tuple[float, float, str | None] | None = (
+        None  # (min, max, unit), controller
+    )
+    vendor_limits: tuple[float, float] | None = None  # hej.luft's for the HRDS+
+    footnote: str | None = None  # "¹": HRDS+ range, "²": controller range
 
     @property
     def code(self) -> str | None:
@@ -117,8 +127,44 @@ def _limits(text: str) -> tuple[float, float, str | None] | None:
     return (float(match[1]), float(match[2]), match[3]) if match else None
 
 
-def parse_registers(text: str) -> list[Register]:
-    """Every register row, in page order."""
+def _range_cell(text: str) -> dict:
+    """Range column: the footnote, the controller's range and hej.luft's."""
+    note = _FOOTNOTE.search(text)
+    first, _, controller = _FOOTNOTE.sub("", text).partition(_CONTROLLER)
+    vendor = _limits(first) if controller else None
+    return {
+        "footnote": note and note[1],
+        "limits": _limits(controller or first),
+        "vendor_limits": vendor and vendor[:2],
+    }
+
+
+def parse_registers(text: str, unused: str = "") -> list[Register]:
+    """Every register row, in page order.
+
+    ``unused`` is the text of the sub page. Its rows follow the main page's in the
+    section of the same number.
+    """
+    rows = _parse_page(text, REGISTER_DOC.name) + _parse_page(unused, UNUSED_DOC.name)
+    sections = list(dict.fromkeys(section for section, _ in _headings(text)))
+    rows.sort(key=lambda row: sections.index(row.section))
+    # A range between two other settings: their own outer limits.
+    by_code = {row.code: row for row in rows if row.code}
+    for row in rows:
+        if ref := _REF_RANGE.match(row.range):
+            low, high = by_code[ref[1]].limits, by_code[ref[2]].limits
+            if low and high:
+                row.limits = (low[0], high[1], low[2])
+    return rows
+
+
+def _headings(text: str) -> list[tuple[str, str]]:
+    """Number and title of the sections."""
+    found = map(_HEADING.match, text.splitlines())
+    return [(match.group(2), match.group(3)) for match in found if match]
+
+
+def _parse_page(text: str, page: str) -> list[Register]:
     elsewhere = _enums_elsewhere(text)
     rows: list[Register] = []
     section = title = ""
@@ -153,23 +199,20 @@ def parse_registers(text: str) -> list[Register]:
                 scale=cells[4],
                 range=cells[5],
                 meaning=cells[6],
+                page=page,
                 values=values,
                 closed=run or bool(values and "Only " in cells[6]),
-                limits=_limits(cells[5]),
+                **_range_cell(cells[5]),
             )
         )
-    # A range between two other settings: their own outer limits.
-    by_code = {row.code: row for row in rows if row.code}
-    for row in rows:
-        if ref := _REF_RANGE.match(row.range):
-            low, high = by_code[ref[1]].limits, by_code[ref[2]].limits
-            if low and high:
-                row.limits = (low[0], high[1], low[2])
     return rows
 
 
 def load_registers() -> list[Register]:
-    return parse_registers(REGISTER_DOC.read_text(encoding="utf-8"))
+    return parse_registers(
+        REGISTER_DOC.read_text(encoding="utf-8"),
+        UNUSED_DOC.read_text(encoding="utf-8"),
+    )
 
 
 # --------------------------------------------------------------------------
@@ -196,6 +239,8 @@ def table_problems(rows: list[Register]) -> list[str]:
             if key in seen:
                 problems.append(f"{where}: {key} is also at {seen[key]}")
             seen[key] = row.address
+        if row.page == REGISTER_DOC.name and row.footnote != _wanted_footnote(row):
+            problems.append(f"{where}: range footnote is {row.footnote}")
         named = re.match(CODE, row.name)
         high_word = row.name.endswith("(High)")  # the low word carries the anchor
         if named and not high_word and named.group().lower() != row.code:
@@ -207,6 +252,16 @@ def table_problems(rows: list[Register]) -> list[str]:
             if not row.code.startswith(group.lower()):
                 problems.append(f"{where}: does not belong in §{row.section}")
     return problems
+
+
+def _wanted_footnote(row: Register) -> str | None:
+    """A writable number says whose range it shows; a time or date does not."""
+    if _CONTROLLER in row.range:
+        return "¹"
+    own_range = row.limits and row.range != _TIME_RANGE
+    if row.access == "R/W" and own_range and not _REF_RANGE.match(row.range):
+        return "²"
+    return None
 
 
 def address_map(rows: list[Register]) -> list[tuple[str, str, str, str]]:
@@ -253,12 +308,17 @@ _PAIR = re.compile(
 _ROW_PAIR = re.compile(r"^\| (\d{3,4}) \| (" + CODE + r")\b", re.M)
 
 
-def citation_problems(text: str, rows: list[Register], is_page: bool) -> list[str]:
-    """Links and code/address pairs in ``text`` that disagree with the table."""
+def citation_problems(text: str, rows: list[Register], own_page: str = "") -> list[str]:
+    """Links and code/address pairs in ``text`` that disagree with the tables.
+
+    ``own_page`` is the file name if ``text`` is one of the register pages.
+    """
+    pages = {anchor: row.page for row in rows for anchor in row.anchors}
     anchors = {anchor: row.address for row in rows for anchor in row.anchors}
     problems = []
     for shown, page, anchor in _LINK.findall(text):
-        if not (page.endswith("MODBUS_REGISTERS.md") or (is_page and not page)):
+        target = page.rsplit("/", 1)[-1] or own_page
+        if target not in (REGISTER_DOC.name, UNUSED_DOC.name):
             continue
         cited = re.fullmatch(r"\d{3,4}", shown) or re.fullmatch(CODE, shown)
         wanted = f"reg-{shown}" if shown.isdigit() else shown.lower()
@@ -268,6 +328,8 @@ def citation_problems(text: str, rows: list[Register], is_page: bool) -> list[st
             problems.append(f"[{shown}] links to #{anchor}")
         elif cited and anchor not in anchors:
             problems.append(f"[{shown}] is not a register")
+        elif pages.get(anchor, target) != target:
+            problems.append(f"[{shown}] is on {pages[anchor]}, not on {target}")
     # Only the link text counts now, so linked and plain pairs read the same.
     text = _LINK.sub(r"\1", text)
     pairs = _PAIR.findall(text) + [(c, a) for a, c in _ROW_PAIR.findall(text)]

@@ -95,7 +95,7 @@ Each topic has one home; link to it instead of repeating it (ADR-0027).
 |-------|------|
 | Why the integration is built as it is (guards, write policy, entity mapping, tests, CI) | [`doc/adr/`](doc/adr/README.md) |
 | How the unit behaves, and what was tested on real hardware (evidence log `T1…`) | [`doc/references/UNIT_BEHAVIOUR.md`](doc/references/UNIT_BEHAVIOUR.md) |
-| Which registers exist: addresses, encodings, values, menus and parameter groups (§3), installer parameters (§6 to §8) | [`doc/references/MODBUS_REGISTERS.md`](doc/references/MODBUS_REGISTERS.md) |
+| Which registers exist: addresses, encodings, values, menus and parameter groups (§3), installer parameters (§6 to §8) | [`doc/references/MODBUS_REGISTERS.md`](doc/references/MODBUS_REGISTERS.md); those the HRDS+ does not use: [`MODBUS_REGISTERS_UNUSED.md`](doc/references/MODBUS_REGISTERS_UNUSED.md), never an entity (ADR-0042) |
 | Source PDFs and how to search them, technical data, airflow estimate | [`doc/references/README.md`](doc/references/README.md) |
 | hej.luft's intended parameter values and files (`doc/references/parameter-files/`) per firmware and size; loading them after a firmware update | [`doc/references/VENDOR_PARAMETERS.md`](doc/references/VENDOR_PARAMETERS.md) |
 | Every entity, by device, and why each device exists | [`doc/entity-reference.md`](doc/entity-reference.md) (ADR-0036) |
@@ -122,9 +122,9 @@ Docs and ADRs name registers by parameter code (`PH02`), short name
 `MODBUS_REGISTERS.md` whole; every register row carries an anchor, so grep:
 
 ```
-grep -n 'id="ph02"' doc/references/MODBUS_REGISTERS.md      # by code, lower case
-grep -n 'id="reg-1105"' doc/references/MODBUS_REGISTERS.md  # by decimal address
-grep -n 'Status_OnOff_byBMS' doc/references/MODBUS_REGISTERS.md  # by short name
+grep -n 'id="ph02"' doc/references/MODBUS_REGISTERS*.md     # by code, lower case (_UNUSED: not for the HRDS+)
+grep -n 'id="reg-1105"' doc/references/MODBUS_REGISTERS*.md  # by decimal address
+grep -n 'Status_OnOff_byBMS' doc/references/MODBUS_REGISTERS*.md  # by short name
 ```
 
 The row gives address, encoding and values. What the unit does with the

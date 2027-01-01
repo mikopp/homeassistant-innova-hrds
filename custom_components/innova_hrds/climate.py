@@ -52,11 +52,15 @@ from .const import (
     C_HUMIDITY_PROBE_OK,
     C_INTEGRATION_AVAILABLE,
     C_INTEGRATION_REQUEST,
+    C_SUMMER_SETPOINT_MAX,
+    C_SUMMER_SETPOINT_MIN,
     C_SUPPLY_FAN_RUNNING,
     C_TEMP_PROBE_OK,
     C_UNIT_ON_OFF,
     C_UNIT_STATUS,
     C_WINTER_SETPOINT,
+    C_WINTER_SETPOINT_MAX,
+    C_WINTER_SETPOINT_MIN,
     CLIMATE_CURRENT_HUMIDITY,
     CLIMATE_CURRENT_TEMP,
     CLIMATE_MAX_HUMIDITY,
@@ -68,12 +72,11 @@ from .const import (
     MyClimateEntityDescription,
 )
 from .entity_common import HubBackedEntity, setup_platform_from_types
-from .installer_params import installer_key
 
 _LOGGER = logging.getLogger(__name__)
 
 # Target temperature range: the setpoint registers' own limits (SEtC in summer,
-# SEtH in winter, where the unit's PH09/PH10 clamp narrows it).
+# SEtH in winter), narrowed by the unit's clamps (PH07/PH08, PH09/PH10).
 _SUMMER_MIN_TEMP = ENTITIES_DICT[CLIMATE_TARGET_TEMP]["MIN"]
 _WINTER_MIN_TEMP = ENTITIES_DICT[C_WINTER_SETPOINT]["MIN"]
 _MAX_TEMP = ENTITIES_DICT[CLIMATE_TARGET_TEMP]["MAX"]
@@ -179,18 +182,20 @@ class HrdsClimate(HubBackedEntity, ClimateEntity):
             self._attr_target_humidity = int(target_hum)
 
         # SEtC drives summer integration, SEtH winter integration. The unit
-        # clamps SEtH to PH09..PH10 (factory 14 degC both); offer that range
-        # in winter, within the winter setpoint's own 5..35 degC.
+        # clamps SEtC to PH07..PH08 and SEtH to PH09..PH10 (factory 14 degC
+        # both); offer that range, within the setpoint's own limits.
         if self._hub.active_season == "winter":
-            low = data.get(installer_key("PH09"))
-            high = data.get(installer_key("PH10"))
-            self._attr_min_temp = max(_WINTER_MIN_TEMP, low or _WINTER_MIN_TEMP)
-            self._attr_max_temp = max(
-                self._attr_min_temp, min(_MAX_TEMP, high or _MAX_TEMP)
-            )
+            lowest = _WINTER_MIN_TEMP
+            low = data.get(C_WINTER_SETPOINT_MIN)
+            high = data.get(C_WINTER_SETPOINT_MAX)
         else:
-            self._attr_min_temp = _SUMMER_MIN_TEMP
-            self._attr_max_temp = _MAX_TEMP
+            lowest = _SUMMER_MIN_TEMP
+            low = data.get(C_SUMMER_SETPOINT_MIN)
+            high = data.get(C_SUMMER_SETPOINT_MAX)
+        self._attr_min_temp = max(lowest, low or lowest)
+        self._attr_max_temp = max(
+            self._attr_min_temp, min(_MAX_TEMP, high or _MAX_TEMP)
+        )
         target_temp = data.get(
             C_WINTER_SETPOINT
             if self._hub.active_season == "winter"

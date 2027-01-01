@@ -1,6 +1,6 @@
 ^custom_components/
 ^tests/
-^doc/references/MODBUS_REGISTERS\.md$
+^doc/references/MODBUS_REGISTERS(_UNUSED)?\.md$
 ^scripts/
 ^doc/references/parameter-files/
 ^requirements_test\.txt$

@@ -80,6 +80,8 @@ from .const import (
     C_SEASON,
     C_SETUP_CHECK,
     C_SUMMER_SETPOINT,
+    C_SUMMER_SETPOINT_MAX,
+    C_SUMMER_SETPOINT_MIN,
     C_SUPPLY_FAN_AIRFLOW,
     C_SUPPLY_FAN_MAX_AIRFLOW,
     C_SUPPLY_FAN_OUTPUT,
@@ -96,6 +98,8 @@ from .const import (
     C_WATER_VALVE_PUMP,
     C_WINTER_DEHUM,
     C_WINTER_SETPOINT,
+    C_WINTER_SETPOINT_MAX,
+    C_WINTER_SETPOINT_MIN,
     CONF_AIRFLOW_MAX,
     CONF_ALLOW_WINTER_HEATING,
     CONF_BRINE_MIN_TEMPERATURE,
@@ -157,7 +161,7 @@ from .const import (
 )
 from .entity_common import device_registry_kwargs
 from .identity import CannotConnect, DeviceIdentity, WrongDevice, verify_device
-from .installer_params import installer_key
+from .installer_params import INSTALLER_PREFIX, installer_key
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -311,7 +315,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         registry.async_remove_device(installer_device.id)
 
     _migrate_setup_entities(hass, entry)
-    _migrate_renamed_keys(hass, entry)
+    _migrate_renamed_keys(hass, entry, hub.hidden_keys)
 
     # Same unique id on another platform: HA02/HA03 were numbers up to 0.9.1
     # and are selects now, PM20 was a number up to 0.9.4 and is a sensor now,
@@ -329,6 +333,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             Platform.NUMBER, DOMAIN, f"{entry.entry_id}-{key}"
         ):
             ent_registry.async_remove(old_id)
+    # Entities of registers the HRDS+ does not use (ADR-0042): the air quality
+    # sensor and the installer parameters that lost their row.
+    if old_id := ent_registry.async_get_entity_id(
+        Platform.SENSOR, DOMAIN, f"{entry.entry_id}-air_quality"
+    ):
+        ent_registry.async_remove(old_id)
+    for old in er.async_entries_for_config_entry(ent_registry, entry.entry_id):
+        key = old.unique_id.removeprefix(f"{entry.entry_id}-")
+        if key.startswith(INSTALLER_PREFIX) and key not in INSTALLER_KEYS:
+            ent_registry.async_remove(old.entity_id)
     # The fan entity up to 0.9.4: Modbus can neither switch the fan nor set its
     # speed, so it is shown by sensors now (ADR-0034).
     if old_id := ent_registry.async_get_entity_id(
@@ -365,19 +379,29 @@ def _migrate_setup_entities(hass: HomeAssistant, entry: ConfigEntry) -> None:
 RENAMED_KEYS = (
     (Platform.SWITCH, "active_cooling", C_INTEGRATION_REQUEST),
     (Platform.BINARY_SENSOR, "active_cooling_available", C_INTEGRATION_AVAILABLE),
+    # Installer parameters up to 0.10.1
+    (Platform.NUMBER, "inst_ph07", C_SUMMER_SETPOINT_MIN),
+    (Platform.NUMBER, "inst_ph08", C_SUMMER_SETPOINT_MAX),
+    (Platform.NUMBER, "inst_ph09", C_WINTER_SETPOINT_MIN),
+    (Platform.NUMBER, "inst_ph10", C_WINTER_SETPOINT_MAX),
 )
 
 
-def _migrate_renamed_keys(hass: HomeAssistant, entry: ConfigEntry) -> None:
+def _migrate_renamed_keys(
+    hass: HomeAssistant, entry: ConfigEntry, hidden: frozenset[str]
+) -> None:
     """Move entities of a renamed key to the new unique id, history included.
 
     An entity id that still carries the old key (e.g.
     `switch.hrds_active_cooling_modbus`) follows the new one, unless that id is
-    taken; any other entity id stays as it is.
+    taken; any other entity id stays as it is. A key not shown on this unit is
+    left alone, so no entity without a value stays behind.
     """
     registry = er.async_get(hass)
     prefix = entry.entry_id + "-"
     for platform, old, new in RENAMED_KEYS:
+        if new in hidden:
+            continue
         entity_id = registry.async_get_entity_id(platform, DOMAIN, prefix + old)
         if entity_id is None or registry.async_get_entity_id(
             platform, DOMAIN, prefix + new
