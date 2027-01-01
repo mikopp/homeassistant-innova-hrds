@@ -75,12 +75,11 @@ need changes between dehumidifying and cooling, not in every cycle.
 
 ## Confirmation
 
-The general write rules this builds on; the tests of the PU11 rules are added
-here together with the code:
-
-- `tests/ha/test_headless.py::test_same_value_again_writes_nothing`
-- `tests/ha/test_headless.py::test_gate_refuses_requests_and_starts_nothing`
-- `tests/ha/test_restart.py::test_restart_leaves_a_running_unit_alone`
+- Which value, and few writes: `tests/ha/test_evaporator_setpoint.py::test_pu11_is_written_before_the_request_and_only_on_a_change`, `tests/ha/test_evaporator_setpoint.py::test_cool_dry_cool_writes_once_each`, `tests/ha/test_evaporator_setpoint.py::test_heating_alone_needs_no_pu11_but_dehumidifying_does`, `tests/ha/test_evaporator_setpoint.py::test_without_forced_dehumidifying_int_alone_leaves_pu11`, `tests/ha/test_evaporator_setpoint.py::test_the_live_register_decides_not_the_last_read`, `tests/ha/test_evaporator_setpoint.py::test_nothing_but_a_request_writes_pu11`, `tests/ha/test_evaporator_setpoint.py::test_switch_off_never_writes_and_refuses_nothing`
+- Failures and guards: `tests/ha/test_evaporator_setpoint.py::test_a_pu11_failure_does_not_stop_the_request`, `tests/ha/test_evaporator_setpoint.py::test_a_refused_request_writes_no_pu11`, `tests/ha/test_evaporator_setpoint.py::test_gate_closing_during_the_pu11_write_stops_the_request`, `tests/ha/test_evaporator_setpoint.py::test_a_stored_setting_outside_the_range_is_not_written`
+- Own stored state only: `tests/ha/test_restart.py::test_evaporator_settings_are_restored_only_from_their_own_state`
+- Water check after a write: `tests/ha/test_failures.py::test_evaporator_judged_at_the_setpoint_a_request_wrote`
+- The write rules it builds on: `tests/ha/test_headless.py::test_same_value_again_writes_nothing`, `tests/ha/test_headless.py::test_gate_refuses_requests_and_starts_nothing`, `tests/ha/test_restart.py::test_restart_leaves_a_running_unit_alone`
 
 ## More information
 
