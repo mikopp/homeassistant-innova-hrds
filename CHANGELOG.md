@@ -9,7 +9,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 `### ✨ Highlights`, `### 🛠️ Fixes and other changes`, `### 📚 Documentation`,
 `### 🧪 Tests and CI`. Sections before 0.9.4 use the older free-form style.
 
-## Unreleased
+## 0.10.2 (2027-01-01): Parameter backup, and only what the HRDS+ uses
 
 ### ⚠️ Breaking changes
 
