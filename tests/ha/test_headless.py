@@ -170,6 +170,30 @@ async def test_dehumidify_enable_off_refuses_dry_and_observes(setup, clock):
     assert s.state("climate", CLIMATE).state == "off"
 
 
+@pytest.mark.parametrize("forced", [True, False])
+async def test_cool_without_the_dehumidify_enable_needs_pu05(setup, clock, forced):
+    """Only with PU05 on does INT alone start the compressor (#150)."""
+    s = setup
+    await allow_operation(s)
+    await set_hvac_mode(s, clock, "dry")
+    await s.service("switch", "turn_off", "enable_dehumidify_bms")
+    s.device.set_holding(R.PU05_DEHUM_IN_COOLING, int(forced))
+    await clock.settle()
+    s.device.clear_write_log()
+    if forced:
+        await set_hvac_mode(s, clock, "cool")
+        assert s.device.holding[R.INT_REQUEST] == 1
+        assert s.device.writes_to(R.DEU_REQUEST) == []
+        return
+    with pytest.raises(ServiceValidationError, match="PH28.*PU05"):
+        await set_hvac_mode(s, clock, "cool")
+    assert s.device.write_log == []
+    # Cooling without the compressor on purpose: the request itself still works.
+    await s.service("switch", "turn_on", "integration_request")
+    assert s.device.holding[R.INT_REQUEST] == 1
+    await clock.settle()
+
+
 async def test_request_latched_while_disabled_does_not_count(setup, clock):
     s = setup
     await allow_operation(s)

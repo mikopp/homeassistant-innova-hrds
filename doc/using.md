@@ -79,6 +79,9 @@ delivers water warm enough for the compressor, and water that is too warm
 blocks the request (alarm AL03). [*Force dehumidify when cooling*](entity-reference.md#force-dehumidify-when-cooling) ([PU05](references/MODBUS_REGISTERS.md#pu05),
 factory on) is what makes an INT request start the compressor; with it off the
 unit presumably cools with the water only, which is not tested on a real unit.
+**Cool** also sends DEU, so it starts the compressor either way. If Home
+Assistant may not send DEU (PH28 off) and PU05 is off too, **Cool** is refused.
+To cool with the water only, turn on the integration request switch instead.
 The rest, with sources:
 [UNIT_BEHAVIOUR §3](references/UNIT_BEHAVIOUR.md#3-operating-modes).
 
