@@ -164,6 +164,18 @@ async def test_pu05_off_dehumidify_first_then_int(s, clock):
     await clock.settle()
 
 
+async def test_cool_refused_without_the_compressor_writes_no_pu11(s, clock):
+    """PH28 and PU05 off: Cool is refused (#150), PU11 included."""
+    await off(s, "enable_dehumidify_bms")
+    on_unit(s, R.PU05_DEHUM_IN_COOLING, 0)
+    on_unit(s, PU11, 77)
+    await clock.settle()
+    log(s)
+    with pytest.raises(ServiceValidationError, match="PH28"):
+        await set_hvac_mode(s, clock, "cool")
+    assert log(s) == []
+
+
 async def test_pu05_off_cool_mode_writes_pu11_once(s, clock):
     """Whatever Cool raises: one PU11 write at most, before the compressor."""
     on_unit(s, R.PU05_DEHUM_IN_COOLING, 0)

@@ -49,6 +49,7 @@ from .const import (
     C_COMPRESSOR_STATUS,
     C_DEHUM_REQUEST,
     C_DEHUMIDIFY,
+    C_FORCE_DEHUM_IN_COOLING,
     C_HUMIDITY_PROBE_OK,
     C_INTEGRATION_AVAILABLE,
     C_INTEGRATION_REQUEST,
@@ -292,6 +293,16 @@ class HrdsClimate(HubBackedEntity, ClimateEntity):
             writes = [(C_INTEGRATION_REQUEST, 0), (C_DEHUMIDIFY, 0)]
         # The order of the two requests decides the evaporator setpoint (ADR-0045).
         elif hvac_mode == HVACMode.COOL:
+            if (
+                not hub.modbus_enabled(C_DEHUMIDIFY)
+                and hub.data.get(C_FORCE_DEHUM_IN_COOLING) == "off"
+            ):
+                raise ServiceValidationError(
+                    "Cool would not start the compressor: turn on 'Enable "
+                    "dehumidify (DEU) via Modbus (PH28)' or 'Force dehumidify when "
+                    "cooling' (PU05) on the setup device. To cool with the water "
+                    "only, turn on the integration request instead."
+                )
             writes = [(C_INTEGRATION_REQUEST, 1), (C_DEHUMIDIFY, 1)]
         elif hvac_mode == HVACMode.HEAT:
             writes = [(C_DEHUMIDIFY, 0), (C_INTEGRATION_REQUEST, 1)]
@@ -314,8 +325,9 @@ class HrdsClimate(HubBackedEntity, ClimateEntity):
         The unit ignores a request whose enable (PH02/PH27/PH28) is off, so
         clearing it changes nothing, nor does switching a unit on or off that
         already is. Cool's dehumidify request only adds to the integration
-        request, which dehumidifies in summer by itself. What remains for a
-        disabled enable is refused by ``check_write_allowed``.
+        request, which dehumidifies in summer by itself (PU05 on; Cool is
+        refused before this otherwise). What remains for a disabled enable is
+        refused by ``check_write_allowed``.
         """
         hub = self._hub
         usable = []
