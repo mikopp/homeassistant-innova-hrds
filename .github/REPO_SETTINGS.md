@@ -6,14 +6,14 @@ this page; it can go stale.
 
 ## About panel (discoverability)
 
-* Description: `Home Assistant (HACS) integration for the hej.luft HRDS+
-  dehumidifier (by INNOVA): local control and monitoring over Modbus TCP, no
-  cloud`
+* Description: `Home Assistant integration for the hej.luft HRDS+ dehumidifier
+  and cooling module (by INNOVA) for home ventilation: local control over
+  Modbus TCP, no cloud`
 * Topics (20 is the GitHub maximum): `dehumidifier`, `dehumidifiers`,
   `hacs-integration`, `hacs`, `hejluft`, `home-assistant`, `homeassistant`,
   `homeassistant-custom-component`, `custom-component`, `hrds`, `hvac`, `innova`,
   `modbus`, `modbus-tcp`, `taupunktentfeuchtung`, `entfeuchter`,
-  `radiant-cooling`, `vmc`.
+  `radiant-cooling`, `vmc`, `kwl`, `vortice`.
 * Optional: a social preview image (Settings -> General).
 
 ## Issue types

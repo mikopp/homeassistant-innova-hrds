@@ -89,8 +89,10 @@ Oder öffnen Sie in den **Einstellungen** den **Marketplace**, suchen Sie nach
 
 ### 2. Integration hinzufügen
 
-Das Formular öffnet sich nach der Installation. Sie finden es auch unter
-**Einstellungen → Geräte & Dienste → Integration hinzufügen**.
+Das Formular öffnet sich nach der Installation. Sie können es auch mit dieser
+Schaltfläche öffnen oder unter **Einstellungen → Geräte & Dienste → Integration hinzufügen**:
+
+[![Home Assistant öffnen und die Einrichtung des HRDS+ starten.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=innova_hrds)
 
 Tragen Sie die Adresse Ihres Gateways ein und wählen Sie die Gerätegröße (30 oder
 50). Prüfen Sie dann noch zwei Felder:

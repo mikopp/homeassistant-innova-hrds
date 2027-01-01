@@ -84,8 +84,10 @@ and select **Install**.
 
 ### 2. Add the integration
 
-The setup form opens after the installation. You also find it under **Settings →
-Devices & services → Add integration**.
+The setup form opens after the installation. You can also open it with this button,
+or under **Settings → Devices & services → Add integration**:
+
+[![Open your Home Assistant instance and start setting up the HRDS+.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=innova_hrds)
 
 Enter the **host** (the IP address of your gateway) and choose your **model** (30
 or 50). Then check two more fields:
