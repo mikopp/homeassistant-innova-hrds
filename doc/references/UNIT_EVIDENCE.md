@@ -98,6 +98,7 @@ reason is not known, it goes into an *Observed, not yet explained* box with both
 | <a id="t41"></a>T41 | 2026-10-23 | U1 | Dumps against the factory dump. During DEU at 11:59: [384](MODBUS_REGISTERS.md#reg-384), [639](MODBUS_REGISTERS.md#reg-639), [641](MODBUS_REGISTERS.md#reg-641), [1114](MODBUS_REGISTERS.md#reg-1114), [1119](MODBUS_REGISTERS.md#reg-1119), [1121](MODBUS_REGISTERS.md#reg-1121), [1122](MODBUS_REGISTERS.md#reg-1122), [1126](MODBUS_REGISTERS.md#reg-1126), [1134](MODBUS_REGISTERS.md#reg-1134), [1140](MODBUS_REGISTERS.md#reg-1140), [1614](MODBUS_REGISTERS.md#reg-1614) at their running values, all back at 20:21; [1112](MODBUS_REGISTERS.md#reg-1112) = 0, [1124](MODBUS_REGISTERS.md#reg-1124) = 1, [1117](MODBUS_REGISTERS.md#reg-1117) = 0, no alarm bit. Setup: [1777](MODBUS_REGISTERS.md#reg-1777), [1778](MODBUS_REGISTERS.md#reg-1778), [1799](MODBUS_REGISTERS_UNUSED.md#reg-1799), [1803](MODBUS_REGISTERS.md#reg-1803). On: [1104](MODBUS_REGISTERS.md#reg-1104), [1105](MODBUS_REGISTERS.md#reg-1105). Counters [1604](MODBUS_REGISTERS.md#reg-1604), [1610](MODBUS_REGISTERS.md#reg-1610). The clock [1101](MODBUS_REGISTERS.md#reg-1101)/[1102](MODBUS_REGISTERS.md#reg-1102) rose by 60.04 h from the dump of 2026-10-20 23:53 to 2026-10-23 11:59 and by 8.42 h to 20:21, so it counts seconds; from 2000-01-01, as the manual's range says, it read 2009-01-01 in the factory dump: it is not set | dumps; [history review](../../tests/devices/runs/hrds_30+_history_review_2026-10-30.json) |
 | <a id="t42"></a>T42 | 2026-12-27 | U1 | Firmware 9.2: `hrds_parameters.py backup` read every parameter of hej.luft's files except the commands and passwords (353 of 372 keys), with no Modbus exception and no value outside the ranges of `MODBUS_REGISTERS.md`. Among them the time slots [1499](MODBUS_REGISTERS.md#reg-1499) to [1582](MODBUS_REGISTERS.md#reg-1582). A dry-run `restore` of that backup found all 347 writable registers equal. Against hej.luft's `HRDS+30_noDisplay_FW9.2.map` 36 differ; of the 33 of them in the factory dump, 31 still hold the value the unit shipped with. Nothing was written | owner; dump |
 | <a id="t43"></a>T43 | 2026-12-28 | U1 | Firmware 9.2: `hrds_load.py --apply` wrote hej.luft's values of 2026-02-25 for the HRDS+ 30, all but [PE04](MODBUS_REGISTERS.md#pe04) and [PS01](MODBUS_REGISTERS.md#ps01): [PF01](MODBUS_REGISTERS.md#pf01) 10 s, [PF03](MODBUS_REGISTERS.md#pf03) 0 s, [PE07](MODBUS_REGISTERS.md#pe07) and [PE22](MODBUS_REGISTERS.md#pe22) 55 %, [Pb01](MODBUS_REGISTERS.md#pb01) 30 s, [Pb02](MODBUS_REGISTERS.md#pb02) 60 s, [Pb08](MODBUS_REGISTERS.md#pb08) 99 min, [PA11](MODBUS_REGISTERS_UNUSED.md#pa11) 3, [PA16](MODBUS_REGISTERS.md#pa16) 600 s, [PH19](MODBUS_REGISTERS.md#ph19) 16, [PU12](MODBUS_REGISTERS.md#pu12) 1.0 °C, [PE32](MODBUS_REGISTERS.md#pe32) 255 min. Runs before this date used the shipped values ([§6](#6-factory-values-of-unit-u1)). A dry run with the same file afterwards found nothing to write: the unit holds all of them | owner |
+| <a id="t44"></a>T44 | 2027-01-01 | U1 | [PU11](MODBUS_REGISTERS.md#pu11) set to 7.0 °C with the installer number, no request on: the single read right after the write already returned 7.0 °C, and it stayed. One press of [*Refresh installer parameters*](../entity-reference.md#refresh-installer-parameters) (30 reads) took about 30 s, including any wait for a running poll | owner, seen in Home Assistant |
 
 ## 3. Details behind the log
 
@@ -127,13 +128,14 @@ Readings of several tests together, for whoever repeats or continues them. All o
   parameters were not observed directly [INFERRED].
 * Neither a DEU nor an INT request was on at the power cycle of T30.
 
-**How late commands show** [T8, T11, T31, T39]
+**How late commands show** [T8, T11, T31, T39, T44]
 
 * OFF over Modbus: the register read ON for several polls, then it and `sm_UnitStatus` changed together
   [T8]; `sm_UnitStatus` within 26 s [T39].
 * `Status_Dehum_byBMS` on: in `DehumRequest` after more than 12 s and within 30 s, three times out of
   three; off: more than 6 s and within 12 s once, within 29 s once [T11, T39].
 * [HB04](MODBUS_REGISTERS.md#hb04): the new season at the next read cycle [T31].
+* [PU11](MODBUS_REGISTERS.md#pu11): the new value at the first read after the write, once [T44].
 
 **Start** [T11, T18, T32, T35]
 
