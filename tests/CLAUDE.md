@@ -110,6 +110,11 @@ from the image's modbus manifest and installs that. A bare `pytest` skips
   the room humidity (PU01/PU07, a display with H or an AI3 probe) and INT from
   the room temperature (summer above SEtC + PF12, winter below SEtH − PF12 with
   SEtH clamped to PH09..PH10; a display or an AI2 probe, PG02).
+* The compressor runs for a dehumidify request only (an INT raises one in summer
+  with PU05), at the start speed PE28 of PE27; not in a room below PU13 and, in
+  summer, not on water below PU08 (HB 6.3). `cold_water_step_due = True` is the
+  second step of PU09 after PU10. AL03 ends the summer INT and, unless PU03 = 1,
+  the dehumidify request too (HB 7.4, T38).
 * The fan runs at the unit's own manual request (PM20), clamped into the
   active band as seen on hardware (T22–T28): a raised minimum raises it, a
   lowered one leaves it, 0 when the request ends. A PM20 write is acknowledged

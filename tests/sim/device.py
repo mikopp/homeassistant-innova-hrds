@@ -14,8 +14,12 @@ On top of it the model implements the behaviour documented in
 * the humidity setpoint is clamped to PH29/PH30;
 * the unit's own room logic: DEU from the room humidity, INT from the room
   temperature (summer above SEtC + PF12, winter below SEtH - PF12);
-* a request starts water valve, damper (R units), fan and compressor; winter
-  integration heats (compressor off, pump on);
+* a request starts water valve, damper (R units) and fan; the compressor runs
+  only for a DEU request (an INT raises one in summer with PU05), not below
+  PU13 and, in summer, not on water below PU08 (HB 6.3). Winter integration
+  heats (compressor off, pump on);
+* AL03 ends the summer INT and, unless PU03 = 1, the DEU request too (HB 7.4,
+  T38); AL04 ends the winter INT;
 * the fan runs at the unit's own manual request (PM20, mirrored in 1114),
   clamped into the active band: up to the minimum at start and when the
   minimum is raised, kept when it is lowered, 0 when the request ends; a
@@ -41,7 +45,7 @@ from . import registers as R
 from .seeds import DEFAULT_SEED, Seed, load_seed
 
 COMPRESSOR_ALARMS = ("AL11", "AL12")  # stop the compressor
-SHUTDOWN_ALARMS = ("AL25",)  # stop everything
+SHUTDOWN_ALARMS = ("AL18", "AL25")  # stop everything
 
 
 class IllegalAddress(Exception):
@@ -111,6 +115,9 @@ class HrdsDevice:
             self.alarms: set[str] = set()
             self.unplugged: set[int] = set()
             self.pump_fault = False
+            # PU09 = 1: the request has stood for PU10 on cold water, so the
+            # compressor joins as the second step (HB 6.3).
+            self.cold_water_step_due = False
             # The fan's own alarm (overheating or speed sensing, HB 6.2):
             # status Alarm, output 0 [INFERRED].
             self.fan_fault = False
@@ -438,8 +445,13 @@ class HrdsDevice:
         integ = (
             modbus_int or di_int or self._auto_integration(on, summer, alarms)
         ) and h.get(R.PG02_INTEGRATION) == 1
-        # AL03 disables summer integration, AL04 winter integration (heating).
-        if ("AL03" if summer else "AL04") in alarms:
+        # AL03 blocks summer INT, and DEU unless PU03 = 1 (HB 7.4; T38: 1121 and
+        # the compressor went off with the Modbus request still on). AL04 blocks
+        # winter INT (heating).
+        if summer and "AL03" in alarms:
+            integ = False
+            deu = deu and h.get(R.PU03_DEHUM_IN_AL03) == 1
+        elif not summer and "AL04" in alarms:
             integ = False
         # PU13: no dehumidifying while the room is colder than this.
         room = i.get(R.ROOM_TEMP, R.PROBE_SENTINEL)
@@ -507,15 +519,32 @@ class HrdsDevice:
         )
         i[R.FAN_RPM] = round(out * 0.28) if tachometer else 0  # ~2800 rpm at 100 %
 
-        # Compressor: dehumidify / summer integration; winter integration heats
-        # with warm water only.
+        # Compressor (HB 6.3): for a DEU request, which a summer INT raises only
+        # with PU05; winter INT heats with warm water only. Not in a room below
+        # PU13, and in summer not on water below PU08 (the cold water dries).
+        water = i.get(R.WATER_TEMP, R.PROBE_SENTINEL)
+        cold_water = (
+            summer
+            and not _sentinel(water)
+            and _int16(water) < h.get(R.PU08_COLD_WATER, 0)
+            and not (h.get(R.PU09_SECOND_STEP) == 1 and self.cold_water_step_due)
+        )
+        compress = (
+            request
+            and (deu or coupled)
+            and not heating
+            and not too_cold
+            and not cold_water
+        )
         if alarms & set(COMPRESSOR_ALARMS):
             i[R.COMPRESSOR_STATUS] = 1
-        elif request and not heating:
+        elif compress:
             i[R.COMPRESSOR_STATUS] = 4 if started else 3
         else:
             i[R.COMPRESSOR_STATUS] = 6
-        i[R.COMPRESSOR_OUTPUT] = 10000 if i[R.COMPRESSOR_STATUS] == 4 else 0
+        # At the start speed PE28 of PE27, 45.2 % (HB 6.3); never near 100 %.
+        speed = round(10000 * h.get(R.PE28_START, 52) / h.get(R.PE27_FULL, 115))
+        i[R.COMPRESSOR_OUTPUT] = speed if i[R.COMPRESSOR_STATUS] == 4 else 0
 
         words = {R.ALARMS_1: 0, R.ALARMS_2: 0, R.ALARMS_3: 0}
         for code in alarms:

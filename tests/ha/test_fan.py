@@ -72,6 +72,11 @@ async def test_airflow_zero_when_fan_off(setup, clock):
     assert s.state("sensor", "supply_fan_status").state == "off"
     assert s.state("binary_sensor", FAN_RUNNING).state == "off"
     assert float(s.state("sensor", "supply_fan_airflow").state) == 0.0
+    # The status is the only word on it (ADR-0028), not a leftover output.
+    s.device.force_input(R.FAN_OUTPUT, 5000)
+    await clock.poll()
+    assert float(s.state("sensor", "supply_fan_output").state) == 50
+    assert float(s.state("sensor", "supply_fan_airflow").state) == 0
 
 
 async def test_running_follows_the_status_through_start_and_run_on(setup, clock):

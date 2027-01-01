@@ -33,7 +33,7 @@ paths:
 - Once options exist they override data for these keys as a whole, so
   clearing the sensor sticks.
 - `binary_sensor.brine_temperature_guard` (problem class, always available)
-  is hidden when no sensor is set.
+  is hidden when no sensor is set; clearing the sensor removes the entity.
 
 ## Why
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import threading
 import time
 from datetime import datetime, timedelta
@@ -361,6 +362,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         key = old.unique_id.removeprefix(f"{entry.entry_id}-")
         if key.startswith(INSTALLER_PREFIX) and key not in INSTALLER_KEYS:
             ent_registry.async_remove(old.entity_id)
+    # The sensor was cleared in the options: the guard goes with it (ADR-0014).
+    if not brine_entity and (
+        old_id := ent_registry.async_get_entity_id(
+            Platform.BINARY_SENSOR, DOMAIN, f"{entry.entry_id}-{C_BRINE_GUARD}"
+        )
+    ):
+        ent_registry.async_remove(old_id)
     # The fan entity up to 0.9.4: Modbus can neither switch the fan nor set its
     # speed, so it is shown by sensors now (ADR-0034).
     if old_id := ent_registry.async_get_entity_id(
@@ -961,6 +969,9 @@ class HrdsModbusHub:
         try:
             value = float(state.state)
         except ValueError:
+            return "not_a_number", None, reported
+        if not math.isfinite(value):
+            # "nan" parses as a float, and no comparison below would block it.
             return "not_a_number", None, reported
         unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
         if unit and unit != UnitOfTemperature.CELSIUS:
@@ -1732,7 +1743,9 @@ class HrdsModbusHub:
         if d.get(C_COMPRESSOR_STATUS) == "on" and pump == "off":
             issues.append("pump_off_while_compressor_runs")
         water = d.get(C_WATER_TEMPERATURE)
-        if pump == "on" and water is not None:
+        # PC07 and PU08 are summer limits (handbook 6.3, 7.4): heating water is
+        # warmer than PC07 by design.
+        if pump == "on" and water is not None and self.active_season == "summer":
             max_water = d.get(installer_key("PC07"))
             if max_water is not None and water > max_water:
                 issues.append("water_too_warm")

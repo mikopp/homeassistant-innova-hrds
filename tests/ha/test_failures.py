@@ -193,9 +193,16 @@ async def test_water_circuit_problems(setup, clock):
     assert issues == ["pump_off_while_compressor_runs"]
     s.device.set_pump_fault(False)
 
-    s.device.set_water_temperature(35.0)  # above PC07 = 30 degC
-    await clock.poll()
-    assert "water_too_warm" in s.state("sensor", "water_check").attributes["issues"]
+    for celsius, expected in (
+        (30.0, []),  # PC07 itself
+        (30.1, ["water_too_warm"]),
+        (10.0, []),  # PU08 itself
+        (9.9, ["water_below_compressor_limit"]),
+    ):
+        s.device.set_water_temperature(celsius)
+        await clock.poll()
+        state = s.state("sensor", "water_check")
+        assert state.attributes.get("issues", []) == expected, celsius
     s.device.set_water_temperature(18.0)
 
     for alarm, issue in (
@@ -209,6 +216,20 @@ async def test_water_circuit_problems(setup, clock):
         s.device.clear_alarm(alarm)
     await clock.poll()
     assert s.state("sensor", "water_check").state == "ok"
+
+
+@pytest.mark.parametrize("entry_options", [{"allow_winter_heating": True}])
+@pytest.mark.parametrize("celsius", [35.0, 9.0])
+async def test_summer_water_limits_are_not_judged_in_winter(setup, clock, celsius):
+    """PC07 and PU08 are summer limits; heating water is 25-35 °C (HB 10)."""
+    s = setup
+    await allow_operation(s)
+    await s.service("select", "select_option", "season", option="winter")
+    await clock.settle()
+    s.device.set_water_temperature(celsius)
+    await set_hvac_mode(s, clock, "heat")
+    assert s.state("sensor", "water_valve_pump").state == "on"
+    assert s.state("sensor", "water_check").attributes.get("issues", []) == []
 
 
 # ---- evaporator_above_target (water check) --------------------------------
@@ -510,9 +531,15 @@ async def test_gateway_that_drops_large_reads(hass, sim, clock, caplog):
 async def test_dead_link_is_not_mistaken_for_a_size_limit(setup, clock):
     """No answer at all: fail the poll fast instead of shrinking the blocks."""
     s = setup
-    hub = s.entry.runtime_data
-    block = hub._max_block
+    s.sim.read_log.clear()
+    await clock.poll()
+    healthy = list(s.sim.read_log)
     s.sim.delay = 3.5
     await clock.poll()
     assert s.state("sensor", "unit_status").state == STATE_UNAVAILABLE
-    assert hub._max_block == block
+    s.sim.delay = 0
+    await clock.poll()
+    assert s.state("sensor", "unit_status").state != STATE_UNAVAILABLE
+    s.sim.read_log.clear()
+    await clock.poll()
+    assert s.sim.read_log == healthy  # as many registers per read as before

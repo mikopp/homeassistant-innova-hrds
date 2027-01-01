@@ -151,24 +151,25 @@ async def test_boot_before_the_unit_is_reachable(hass, setup, clock):
 
 # ---- 1. what the user configured is still in force ---------------------------
 async def test_gate_defaults_off_and_is_restored(hass, sim):
+    sim.device.holding[R.PH28_DEU_BMS] = 1
     s = await add_entry(hass, sim)
     entity_id = s.entity_id("switch", "operation_allowed")
-    assert s.state("switch", "operation_allowed").state == "off"
-    assert s.entry.runtime_data.operation_allowed is False
+    await assert_gate_closed(s)
     assert await hass.config_entries.async_unload(s.entry.entry_id)
 
     restore_gate(hass, entity_id, "on", gate_id(s))
     await hass.config_entries.async_setup(s.entry.entry_id)
     await hass.async_block_till_done()
     assert s.state("switch", "operation_allowed").state == "on"
-    assert s.entry.runtime_data.operation_allowed is True
+    await s.service("switch", "turn_on", "dehumidify")
+    assert sim.device.holding[R.DEU_REQUEST] == 1
+    await s.service("switch", "turn_off", "dehumidify")
 
     assert await hass.config_entries.async_unload(s.entry.entry_id)
     restore_gate(hass, entity_id, "off", gate_id(s))
     await hass.config_entries.async_setup(s.entry.entry_id)
     await hass.async_block_till_done()
-    assert s.state("switch", "operation_allowed").state == "off"
-    assert s.entry.runtime_data.operation_allowed is False
+    await assert_gate_closed(s)
     await hass.config_entries.async_unload(s.entry.entry_id)
 
 
@@ -178,6 +179,7 @@ async def test_gate_of_another_entry_is_not_restored(hass, sim):
     Home Assistant would hand it the old entry's "on"; a new entry must start
     closed, or it could start a unit nobody has reviewed yet.
     """
+    sim.device.holding[R.PH28_DEU_BMS] = 1
     s = await add_entry(hass, sim)
     entity_id = s.entity_id("switch", "operation_allowed")
     old_owner = gate_id(s)
@@ -192,25 +194,29 @@ async def test_gate_of_another_entry_is_not_restored(hass, sim):
     s = await add_entry(hass, sim)
     assert s.entity_id("switch", "operation_allowed") == entity_id
     assert gate_id(s) != old_owner
-    assert assert_gate_closed(s)
+    await assert_gate_closed(s)
     await hass.config_entries.async_unload(s.entry.entry_id)
 
 
-def assert_gate_closed(s: Setup) -> bool:
+async def assert_gate_closed(s: Setup) -> None:
+    """The gate shows off, and a request is refused although its enable is on."""
+    assert s.device.holding[R.PH28_DEU_BMS] == 1
     assert s.state("switch", "operation_allowed").state == "off"
-    assert s.entry.runtime_data.operation_allowed is False
-    return True
+    with pytest.raises(ServiceValidationError, match="operational requests"):
+        await s.service("switch", "turn_on", "dehumidify")
+    assert s.device.holding[R.DEU_REQUEST] == 0
 
 
 async def test_gate_stored_before_it_had_an_owner_is_closed(hass, sim):
     """Updating from a version that stored no owner closes the gate once."""
+    sim.device.holding[R.PH28_DEU_BMS] = 1
     s = await add_entry(hass, sim)
     entity_id = s.entity_id("switch", "operation_allowed")
     assert await hass.config_entries.async_unload(s.entry.entry_id)
     mock_restore_cache_with_extra_data(hass, [(State(entity_id, "on"), {})])
     await hass.config_entries.async_setup(s.entry.entry_id)
     await hass.async_block_till_done()
-    assert assert_gate_closed(s)
+    await assert_gate_closed(s)
     await hass.config_entries.async_unload(s.entry.entry_id)
 
 
@@ -312,45 +318,62 @@ async def test_evaporator_settings_write_nothing_and_keep_their_range(
     assert setup.device.write_log == []
 
 
+BRINE = "sensor.brine"
+
+
 @pytest.mark.parametrize(
-    ("data", "options", "brine_entity", "winter_heating"),
+    ("data", "options", "guard", "heat"),
     [
         # Options replace the answers given in the config flow as a whole ...
         (
             {"water_circuit": "heating_cooling"},
-            {"water_circuit": "brine", "brine_temperature_entity": "sensor.brine"},
-            "sensor.brine",
+            {"water_circuit": "brine", "brine_temperature_entity": BRINE},
+            True,
             False,
         ),
         # ... so a brine sensor cleared in the options form stays cleared.
         (
-            {"water_circuit": "brine", "brine_temperature_entity": "sensor.brine"},
+            {"water_circuit": "brine", "brine_temperature_entity": BRINE},
             {"water_circuit": "brine"},
-            None,
+            False,
             False,
         ),
         (
             {"water_circuit": "heating_cooling"},
             {"water_circuit": "heating_cooling", "allow_winter_heating": True},
-            None,
+            False,
             True,
         ),
     ],
     ids=["brine-set-in-options", "brine-cleared-in-options", "winter-heating"],
 )
 async def test_options_are_authoritative_after_restart(
-    hass, sim, data, options, brine_entity, winter_heating
+    hass, sim, clock, data, options, guard, heat
 ):
+    hass.states.async_set(BRINE, "5.0", {"unit_of_measurement": "°C"})
     s = await add_entry(hass, sim, **data)
     hass.config_entries.async_update_entry(s.entry, options=options)
     await hass.async_block_till_done()  # the update listener reloads the entry
 
     await restart(hass, s)
+    await allow_operation(s)
 
-    hub = s.entry.runtime_data
-    assert hub.brine_entity == brine_entity
-    assert hub.allow_winter_heating is winter_heating
-    assert hub.water_circuit == options["water_circuit"]
+    # Without a sensor there is no guard entity, not even a leftover one.
+    entity_id = s.entity_id("binary_sensor", "brine_temperature_guard")
+    assert (entity_id is not None) is guard
+    if guard:  # brine at 5 degC: no start
+        with pytest.raises(ServiceValidationError, match="Brine temperature guard"):
+            await s.service("switch", "turn_on", "dehumidify")
+        assert s.device.holding[R.DEU_REQUEST] == 0
+    else:
+        await s.service("switch", "turn_on", "dehumidify")
+        assert s.device.holding[R.DEU_REQUEST] == 1
+        await s.service("switch", "turn_off", "dehumidify")
+    await clock.settle()
+    await s.service("select", "select_option", "season", option="winter")
+    await clock.settle()
+    modes = s.state("climate", CLIMATE).attributes["hvac_modes"]
+    assert ("heat" in modes) is heat
     await hass.config_entries.async_unload(s.entry.entry_id)
 
 
