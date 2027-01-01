@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-12-26
+date: 2027-01-01
 decision-makers: mikopp
 topics: [docs]
 paths:
@@ -28,9 +28,10 @@ paths:
   split into a master and sub-plans. It MUST NOT exceed 40,000 (`MAX_CHARS`).
 - A sub-plan MUST carry the line `Master: plans/<master>.md`, and its master
   MUST name each sub-plan's file.
-- The last step MUST be `Close:`: distil the results into their homes, update
-  the pointers to the plan (grep for its filename), check the sizes, then
-  DELETE the plan file. Git history is the archive.
+- The last step MUST be `Close:`: check the plan's whole change against the
+  ADRs of its topics (`/adr check`) and settle what it finds, distil the
+  results into their homes, update the pointers to the plan (grep for its
+  filename), check the sizes, then DELETE the plan file. Git history is the archive.
 - `plans/todo.md` is the standing backlog of open hardware questions, not a
   plan: it needs no Status or Close and MUST NOT be closed; only the size
   limits apply. An answered item is removed, as its introduction says. Where a
@@ -42,39 +43,9 @@ paths:
   opened for an item, first make sure the issue has its content, then remove
   the item.
 
-## Context
+## Why
 
-Plans kept finished work, results and reasoning next to the open steps. They
-grow past what is worth loading to do one step, and a fact left in a plan has
-a second home that goes stale.
+Finished work makes a plan grow past what is worth loading to do one step, and
+a fact left in a plan has a second home that goes stale.
 
-## Considered options
-
-- Keep finished plans as records: a second home for facts; git has them.
-- Rules in the skill only: not loaded when a plan is just read or edited.
-
-## Consequences
-
-- Good: a plan shows what is left; its size stays bounded.
-- Bad: closing takes a distilling step, and every pointer to the plan (other
-  docs, ADRs, code comments) must be updated with it.
-
-## Confirmation
-
-`tests/plans_check.py` (lint workflow) checks Status, Close, master lines,
-sizes and that every named plan exists:
-
-- `tests/test_plans_check.py::test_plan_needs_status_and_close`
-- `tests/test_plans_check.py::test_size_warns_then_fails`
-- `tests/test_plans_check.py::test_sub_plan_needs_a_master_that_names_it`
-- `tests/test_plans_check.py::test_todo_is_exempt_from_status_and_close`
-- `tests/test_plans_check.py::test_a_named_plan_must_exist`
-
-```sh
-grep -q "python3 tests/plans_check.py" .github/workflows/lint.yaml
-```
-
-## More information
-
-Workflow: the `/new-plan` skill (`.claude/skills/new-plan/SKILL.md`). Homes:
-ADR-0027.
+Background, before changing or contradicting this: `doc/adr/accepted/0038-plans-hold-open-work-only-and-are-deleted-when-done.md`

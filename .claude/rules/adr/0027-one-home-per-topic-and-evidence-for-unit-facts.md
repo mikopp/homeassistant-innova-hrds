@@ -48,7 +48,7 @@ paths:
   remove the item from `plans/todo.md` (ADR-0038).
 - A factory default MUST say whose: the handbook's or a tested unit's
   (`UNIT_EVIDENCE.md` §6).
-- Decisions MUST be ADRs (ADR-0001, index `doc/adr/README.md`), not README
+- Decisions MUST be ADRs (ADR-0046, index `doc/adr/README.md`), not README
   or CLAUDE.md prose.
 - The entity reference, `UNIT_BEHAVIOUR.md`, `UNIT_EVIDENCE.md`, `MODBUS_REGISTERS.md`, the
   user guide pages in `doc/` and the READMEs MUST describe the current state
@@ -56,34 +56,11 @@ paths:
   number"), no explanation of why something that once existed is gone. That history belongs only in the
   CHANGELOG and the release notes (and in a retired ADR).
 
-## Context
+## Why
 
-Unit behaviour was described in four places that had started to disagree
-(PC08's default, the PH10 cap, passive airflow). Code, simulator and tests
-take their rules from these files (the simulator reads the register table),
-so a wrong statement becomes a wrong model.
+Unit behaviour was described in four places that had started to disagree. Code,
+simulator and tests take their rules from the unit docs, so a wrong statement
+becomes a wrong model. Vendor posts age, but vendor documents have errors too,
+so a newer date alone settles no conflict.
 
-Vendor posts age, but vendor documents have errors too (the Modbus manual
-does), so a newer date alone does not settle a conflict. Example: Murphy08
-gave 7–25 °C water in June 2026, the handbook of December 2026 says 10–25 °C;
-the owner chose the handbook's range as the safer one (#109).
-
-## Consequences
-
-- Good: one edit per fact; every claim can be traced or is marked a guess.
-- Bad: answering a question can take a hop through a link; a conflict waits
-  for the owner's decision.
-
-## Confirmation
-
-- `tests/wiring_check.py` "register addresses match the reference doc", "vendor
-  posts are linked"
-
-```sh
-grep -q "Only the unit" doc/references/UNIT_BEHAVIOUR.md
-! grep -inE "\b(up to|until|since) 0\.[0-9]|\bno longer\b|\bused to\b|\bformerly\b|\bwas a number\b" doc/entity-reference.md doc/references/UNIT_BEHAVIOUR.md doc/references/MODBUS_REGISTERS.md doc/setup.md doc/using.md doc/water-and-brine.md doc/fan-and-airflow.md doc/troubleshooting.md doc/parameter-backup.md README.md README.de.md
-```
-
-## More information
-
-PR #40 (UNIT_BEHAVIOUR.md, `doc/references/`).
+Background, before changing or contradicting this: `doc/adr/accepted/0027-one-home-per-topic-and-evidence-for-unit-facts.md`

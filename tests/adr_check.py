@@ -1,12 +1,13 @@
 """Consistency check for the architecture decision records (ADRs).
 
-Where an ADR lives follows its status (ADR-0001, ADR-0029):
+Where an ADR lives follows its status (ADR-0046, ADR-0029):
 
-* accepted: real files in ``.claude/rules/adr/``; Claude Code loads one when it
-  reads a file matching its ``paths``. ``doc/adr/accepted`` is a symlink to
-  that folder for browsing.
-* proposed: ``doc/adr/proposed/``
-* superseded, rejected, deprecated: ``doc/adr/superseded/``
+* accepted: two files of the same name. The rules (frontmatter, ``## Decision``,
+  ``## Why``) in ``.claude/rules/adr/``, which Claude Code loads when it reads a
+  file matching their ``paths``; the background (every other section) in
+  ``doc/adr/accepted/``, which nothing loads.
+* proposed: one file in ``doc/adr/proposed/``
+* superseded, rejected, deprecated: one file in ``doc/adr/superseded/``
 
 Neither of the last two is under ``.claude/``, so nothing loads them, and
 ``.claude/settings.json`` asks before the Read tool opens them. Agents get a
@@ -18,13 +19,17 @@ Checked like code:
   for accepted and proposed ADRs (the small YAML subset Claude Code parses)
 * every ``paths`` glob matches a file (a stale scope means the ADR silently
   stops loading) and every topic is one of ``TOPICS``
-* an accepted or proposed ADR has a ``## Decision`` with RFC 2119 rules and a
-  ``## Confirmation`` whose test ids exist; accepted ones' ``sh`` blocks exit 0
+* ``paths`` cover the file that defines each code symbol the decision names, and
+  each integration or script file that cites the ADR
+* an accepted or proposed ADR has a ``## Decision`` with RFC 2119 rules, a short
+  ``## Why`` and a ``## Confirmation`` whose test ids exist; accepted ones'
+  ``sh`` blocks exit 0
 * a retired ADR says ``## Why it was <superseded|rejected|deprecated>``; a
   superseded one names a successor that lists it in ``supersedes``
 * ``revives: [ADR-NNNN]`` names a retired ADR and comes with a
   ``## What changed since ADR-NNNN`` section (the revival challenge, ADR-0029)
-* an ADR sits in the folder its status calls for (``--fix`` moves it)
+* an ADR sits in the files its status calls for (``--fix`` divides an accepted
+  one and joins a retired one)
 * the index, the two history READMEs and the topic map
   ``.claude/rules/adr-topics.md`` are current
 * instruction files (CLAUDE.md, .claude/) cite only accepted ADRs
@@ -32,9 +37,9 @@ Checked like code:
 Only failures are printed, to keep the output short for agents.
 
 Run with:  python3 tests/adr_check.py          (check, as CI does)
-           python3 tests/adr_check.py --fix    (rewrite generated files, move ADRs)
+           python3 tests/adr_check.py --fix    (rewrite generated files, move, divide, join)
            python3 tests/adr_check.py --no-run (skip the sh blocks)
-           python3 tests/adr_check.py --for FILE...    (accepted ADRs governing these)
+           python3 tests/adr_check.py --for FILE...    (accepted ADRs loading for these)
            python3 tests/adr_check.py --topic TOPIC... (accepted ADRs with these)
            python3 tests/adr_check.py --history [--topic TOPIC...]
                                        (digest of proposed and retired ADRs)
@@ -44,6 +49,7 @@ Run with:  python3 tests/adr_check.py          (check, as CI does)
 from __future__ import annotations
 
 import argparse
+import ast
 import os
 import pathlib
 import re
@@ -53,15 +59,17 @@ from dataclasses import dataclass, field
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ACCEPTED_DIR = ROOT / ".claude/rules/adr"  # loaded by Claude Code, by `paths`
-ACCEPTED_LINK = ROOT / "doc/adr/accepted"  # symlink to ACCEPTED_DIR, for browsing
+BACKGROUND_DIR = ROOT / "doc/adr/accepted"  # the rest of an accepted ADR: on demand
 PROPOSED_DIR = ROOT / "doc/adr/proposed"  # history: read only when recording
 RETIRED_DIR = ROOT / "doc/adr/superseded"  # history: superseded, rejected, deprecated
 INDEX = ROOT / "doc/adr/README.md"
 INDEX_START = "<!-- adr-index:start -->"
 INDEX_END = "<!-- adr-index:end -->"
 COMPONENT = "custom_components/innova_hrds/"
+CODE_DIRS = (COMPONENT, "scripts/")  # where a decision's symbols are looked up
+RULE_SECTIONS = ("decision", "why")  # what loads; every other section is background
 TOPIC_MAP = ROOT / ".claude/rules/adr-topics.md"
-TOPIC_MAP_PATHS = ("custom_components/**", "tests/**", ".github/**")
+TOPIC_MAP_PATHS = ("custom_components/**", "scripts/**", "tests/**", ".github/**")
 
 # What a decision is about, independent of the file it is in. Keep the set
 # small: each topic is a line in the topic map that loads with all code.
@@ -88,8 +96,19 @@ TEST_REF = re.compile(r"\b(tests/[\w/]+\.py)::(\w+)")
 RFC2119 = re.compile(r"\b(MUST|MUST NOT|SHOULD|SHOULD NOT|MAY)\b")
 STATUSES = ("proposed", "accepted", "rejected", "deprecated")
 SUPERSEDED = re.compile(r"^superseded by ADR-(\d{4})$")
-MAX_LINES = 90  # an accepted ADR loads into an agent's context: keep it short
-TEMPLATE_LEFTOVERS = ("YYYY-MM-DD", "# ADR-NNNN", "one rule per bullet")
+MAX_RULE_LINES = 70  # the rules load into an agent's context: keep them short
+MAX_BACKGROUND_LINES = 90
+MAX_WHY_CHARS = 300
+TEMPLATE_LEFTOVERS = (
+    "YYYY-MM-DD",
+    "# ADR-NNNN",
+    "one rule per bullet",
+    "At most 300 characters: what",
+)
+# (ADR, symbol) -> why the file that defines the symbol needs no scope.
+SCOPE_EXCEPTIONS: dict[tuple[str, str], str] = {
+    ("0005", "ENTITIES_DICT"): "says which entities; the rule is in entity_common.py",
+}
 
 FAILURES: list[str] = []
 
@@ -105,8 +124,11 @@ class Adr:
     path: pathlib.Path
     meta: dict = field(default_factory=dict)
     title: str = ""
-    sections: dict = field(default_factory=dict)
-    lines: int = 0
+    sections: dict = field(default_factory=dict)  # lower-case heading -> lines
+    front: str = ""  # the frontmatter block as written
+    chunks: list = field(default_factory=list)  # (heading as written, text)
+    background: pathlib.Path | None = None
+    repeated: list = field(default_factory=list)  # headings in both files
 
     @property
     def status(self) -> str:
@@ -115,6 +137,30 @@ class Adr:
     @property
     def retired(self) -> bool:
         return self.status not in ("accepted", "proposed")
+
+    @property
+    def text(self) -> str:
+        """The whole ADR as one file, as it is while proposed or retired."""
+        return self.front + f"\n# {self.title}\n\n" + _join(self.chunks)
+
+    @property
+    def rules_text(self) -> str:
+        where = (BACKGROUND_DIR / self.path.name).relative_to(ROOT).as_posix()
+        chunks = [c for c in self.chunks if c[0].lower() in RULE_SECTIONS]
+        return (
+            self.front + f"\n# {self.title}\n\n" + _join(chunks) + "\n"
+            f"Background, before changing or contradicting this: `{where}`\n"
+        )
+
+    @property
+    def background_text(self) -> str:
+        rules = ACCEPTED_DIR / self.path.name
+        link = pathlib.Path(os.path.relpath(rules, BACKGROUND_DIR)).as_posix()
+        chunks = [c for c in self.chunks if c[0].lower() not in RULE_SECTIONS]
+        return (
+            f"# Background of ADR-{self.number}: {self.short_title}\n\n"
+            f"The decision is in its [rules]({link}) (ADR-0046).\n\n" + _join(chunks)
+        )
 
     def _list(self, key: str) -> list[str]:
         value = self.meta.get(key, [])
@@ -177,6 +223,24 @@ def parse_frontmatter(text: str, name: str) -> tuple[dict, str]:
     return meta, text[end + 5 :]
 
 
+def _join(chunks: list[tuple[str, str]]) -> str:
+    return "\n".join(f"## {heading}\n{text}\n" for heading, text in chunks)
+
+
+def split_sections(body: str) -> tuple[str, list[tuple[str, str]]]:
+    """The title and the ``##`` sections; a heading in a code fence is text."""
+    title, chunks, fenced = "", [], False
+    for line in body.splitlines():
+        fenced ^= line.startswith("```")
+        if line.startswith("# ") and not title and not fenced:
+            title = line[2:].strip()
+        elif line.startswith("## ") and not fenced:
+            chunks.append((line[3:].strip(), []))
+        elif chunks:
+            chunks[-1][1].append(line)
+    return title, [(h, "\n".join(lines).rstrip()) for h, lines in chunks]
+
+
 def load_adrs() -> dict[str, Adr]:
     adrs: dict[str, Adr] = {}
     paths = [
@@ -190,17 +254,23 @@ def load_adrs() -> dict[str, Adr]:
         if not match:
             continue
         text = path.read_text(encoding="utf-8")
-        adr = Adr(match.group(1), path, lines=len(text.splitlines()))
+        adr = Adr(match.group(1), path)
         adr.meta, body = parse_frontmatter(text, path.name)
-        current = None
-        for line in body.splitlines():
-            if line.startswith("# ") and not adr.title:
-                adr.title = line[2:].strip()
-            elif line.startswith("## "):
-                current = line[3:].strip().lower()
-                adr.sections[current] = []
-            elif current is not None:
-                adr.sections[current].append(line)
+        adr.front = text[: len(text) - len(body)]
+        adr.title, adr.chunks = split_sections(body)
+        # The pointer that ends a rules file is generated, not part of the ADR.
+        adr.chunks = [
+            (h, re.sub(r"\n+Background, before changing .*\Z", "", t))
+            for h, t in adr.chunks
+        ]
+        background = BACKGROUND_DIR / path.name
+        if path.parent == ACCEPTED_DIR and background.is_file():
+            adr.background = background
+            _, more = split_sections(background.read_text(encoding="utf-8"))
+            have = {h.lower() for h, _ in adr.chunks}
+            adr.repeated = [h for h, _ in more if h.lower() in have]
+            adr.chunks += [c for c in more if c[0] not in adr.repeated]
+        adr.sections = {h.lower(): t.splitlines() for h, t in adr.chunks}
         if adr.number in adrs:
             fail(f"{path.name}: number {adr.number} used twice")
         adrs[adr.number] = adr
@@ -248,7 +318,7 @@ def check_adr(adr: Adr, adrs: dict[str, Adr], files: list[str], run: bool) -> No
         fail(f"{name}: date must be YYYY-MM-DD")
     if not adr.title.startswith(f"ADR-{adr.number}: "):
         fail(f"{name}: title must start with 'ADR-{adr.number}: '")
-    text = adr.path.read_text(encoding="utf-8")
+    text = adr.text
     for leftover in TEMPLATE_LEFTOVERS:
         if leftover in text:
             fail(f"{name}: template text left in: {leftover!r}")
@@ -300,11 +370,18 @@ def check_adr(adr: Adr, adrs: dict[str, Adr], files: list[str], run: bool) -> No
     decision = "\n".join(adr.sections.get("decision", []))
     if not RFC2119.search(decision):
         fail(f"{name}: Decision has no MUST/SHOULD/MAY rule")
-    for section in ("context", "consequences", "confirmation"):
+    for section in ("why", "context", "consequences", "confirmation"):
         if section not in adr.sections:
             fail(f"{name}: no '## {section.capitalize()}' section")
-    if adr.lines > MAX_LINES:
-        fail(f"{name}: {adr.lines} lines; keep an ADR under {MAX_LINES}")
+    why = " ".join(" ".join(adr.sections.get("why", [])).split())
+    if "why" in adr.sections and not 0 < len(why) <= MAX_WHY_CHARS:
+        fail(f"{name}: Why has {len(why)} characters; 1 to {MAX_WHY_CHARS}")
+    for part, part_text, limit in (
+        ("rules", adr.rules_text, MAX_RULE_LINES),
+        ("background", adr.background_text, MAX_BACKGROUND_LINES),
+    ):
+        if (count := len(part_text.splitlines())) > limit:
+            fail(f"{name}: {part} of {count} lines; keep them under {limit}")
     if not adr.paths:
         fail(f"{name}: no paths, so it never loads for an agent")
     for pattern in adr.paths:
@@ -333,6 +410,64 @@ def check_adr(adr: Adr, adrs: dict[str, Adr], files: list[str], run: bool) -> No
                 )
 
 
+def defined_symbols(files: list[str]) -> dict[str, set[str]]:
+    """Functions, classes and module-level names of the code, and their files."""
+    defined: dict[str, set[str]] = {}
+    for name in files:
+        if not (name.endswith(".py") and name.startswith(CODE_DIRS)):
+            continue
+        if not (ROOT / name).is_file():
+            continue  # deleted, not yet staged
+        tree = ast.parse((ROOT / name).read_text(encoding="utf-8"))
+        names = [
+            node.name
+            for node in ast.walk(tree)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+        ]
+        for node in tree.body:
+            targets = getattr(node, "targets", [getattr(node, "target", None)])
+            names += [t.id for t in targets if isinstance(t, ast.Name)]
+        for symbol in names:
+            defined.setdefault(symbol, set()).add(name)
+    return defined
+
+
+def check_scopes(adrs: dict[str, Adr], files: list[str]) -> None:
+    """A file with code a decision names, or that cites it, loads its rules.
+
+    Only names with an underscore count: a plain word in backticks (``check``)
+    is rarely the function of that name. A name defined in several files
+    (``async_setup_entry``) needs one of them in scope.
+    """
+    accepted = {n: a for n, a in adrs.items() if a.status == "accepted"}
+    scopes = {n: [glob_regex(p) for p in a.paths] for n, a in accepted.items()}
+    defined = defined_symbols(files)
+    for number, adr in accepted.items():
+        decision = " ".join(adr.sections.get("decision", []))
+        quoted = " ".join(re.findall(r"`([^`]+)`", decision))
+        for symbol in sorted(set(re.findall(r"\w*_\w*", quoted)) & defined.keys()):
+            where = sorted(defined[symbol])
+            if (number, symbol) in SCOPE_EXCEPTIONS:
+                continue
+            if not any(r.match(f) for r in scopes[number] for f in where):
+                fail(
+                    f"{adr.path.name}: names {symbol}, but its paths do not cover "
+                    f"{' or '.join(where)}"
+                )
+    for name in files:
+        if not (name.endswith(".py") and name.startswith(CODE_DIRS)):
+            continue
+        if not (ROOT / name).is_file():
+            continue
+        for number in sorted(
+            set(ADR_REF.findall((ROOT / name).read_text(encoding="utf-8")))
+        ):
+            if number not in accepted:
+                fail(f"{name}: cites ADR-{number}, which is not accepted")
+            elif not any(r.match(name) for r in scopes[number]):
+                fail(f"{name}: cites ADR-{number}, whose paths do not cover it")
+
+
 def check_folders(adrs: dict[str, Adr], fix: bool) -> None:
     """Each ADR in the folder its status calls for (only accepted ones load)."""
     for adr in adrs.values():
@@ -355,41 +490,46 @@ def check_folders(adrs: dict[str, Adr], fix: bool) -> None:
             )
 
 
-def check_accepted_link(fix: bool) -> None:
-    """``doc/adr/accepted`` -> the folder of accepted ADRs (browsing only).
-
-    Git on Windows checks a symlink out as a text file holding the target;
-    that is accepted too. Nothing reads through the link: the index links the
-    real files.
-    """
-    link, target = ACCEPTED_LINK, os.path.relpath(ACCEPTED_DIR, ACCEPTED_LINK.parent)
-    rel = link.relative_to(ROOT)
-    if link.is_symlink():
-        if os.readlink(link) == target:
-            return
-        if not fix:
-            return fail(f"{rel}: points to {os.readlink(link)}, not {target} (--fix)")
-        link.unlink()
-    elif link.is_file():
-        if link.read_text(encoding="utf-8").strip() != target:
-            fail(f"{rel}: a file that does not hold {target}")
-        return
-    elif link.exists():
-        return fail(f"{rel}: exists and is not a link to {target}")
-    elif not fix:
-        return fail(f"{rel}: missing; a link to {target} (--fix)")
-    link.symlink_to(target)
+def check_parts(adrs: dict[str, Adr], fix: bool) -> None:
+    """An accepted ADR as rules and background, any other as one file."""
+    used = set()
+    for adr in adrs.values():
+        if adr.repeated:
+            fail(
+                f"{adr.path.name}: {', '.join(adr.repeated)} in both the rules and "
+                "the background; keep one"
+            )
+            used.add(adr.path.name)
+            continue
+        if adr.status == "accepted":
+            used.add(adr.path.name)
+            sync_file(adr.path, adr.rules_text, fix)
+            sync_file(BACKGROUND_DIR / adr.path.name, adr.background_text, fix)
+        elif adr.background:  # retired: check_folders moved the rules already
+            if fix:
+                adr.path.write_text(adr.text, encoding="utf-8")
+                adr.background.unlink()
+    if BACKGROUND_DIR.is_dir():
+        for path in sorted(BACKGROUND_DIR.glob("*.md")):
+            if path.name not in used and path.name != "README.md":
+                fail(f"{path.relative_to(ROOT)}: background without rules")
 
 
 def index_text(adrs: dict[str, Adr]) -> str:
-    """Accepted ADRs, with real links; the rest only as links to their lists."""
-    rows = ["| ADR | Decision | Loads for |", "|---|---|---|"]
+    """Accepted ADRs, with links to both files; the rest as links to their lists."""
+    rows = [
+        "| ADR | Decision | Background | Rules load for |",
+        "|---|---|---|---|",
+    ]
     for adr in adrs.values():
         if adr.status != "accepted":
             continue
         scope = ", ".join(f"`{p.removeprefix(COMPONENT)}`" for p in adr.paths)
         link = pathlib.Path(os.path.relpath(adr.path, INDEX.parent)).as_posix()
-        rows.append(f"| [{adr.number}]({link}) | {adr.short_title} | {scope} |")
+        background = f"[why]({BACKGROUND_DIR.name}/{adr.path.name})"
+        rows.append(
+            f"| [{adr.number}]({link}) | {adr.short_title} | {background} | {scope} |"
+        )
     history = [
         f"[{label} ({count})]({folder.name}/README.md)"
         for label, folder in (("proposed", PROPOSED_DIR), ("superseded", RETIRED_DIR))
@@ -438,6 +578,7 @@ def sync_file(path: pathlib.Path, wanted: str | None, fix: bool) -> None:
     if wanted is None:
         path.unlink()
     else:
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(wanted, encoding="utf-8")
 
 
@@ -459,10 +600,10 @@ def topic_map(adrs: dict[str, Adr]) -> str:
         "# Accepted ADRs by topic",
         "",
         "Generated by `python3 tests/adr_check.py --fix` from the ADRs' `topics`.",
-        "A decision binds the logic it is about, in any file. The ADRs whose",
-        "`paths` match a file you read load by themselves. For code no path",
-        "covers (a new module, logic moved elsewhere), read the ADRs of its",
-        "topics before the first edit: ADR-NNNN is `.claude/rules/adr/NNNN-*.md`; run",
+        "A decision is about a topic and binds its logic in any file. File paths",
+        "only make the likely ADRs load by themselves. When you add or move logic",
+        "on a topic below, also in a file whose ADRs have loaded, first read the",
+        "topic's ADRs that have not: ADR-NNNN is `.claude/rules/adr/NNNN-*.md`; run",
         "`python3 tests/adr_check.py --topic <topic>` for their titles.",
         "",
     ]
@@ -485,7 +626,7 @@ def check_topic_map(adrs: dict[str, Adr], fix: bool) -> None:
 
 def check_references(adrs: dict[str, Adr]) -> None:
     """Instruction files cite accepted ADRs only; every ADR cites real ones."""
-    adr_files = {a.path for a in adrs.values()}
+    adr_files = {p for a in adrs.values() for p in (a.path, a.background) if p}
     instruction_files = []
     for path in ROOT.rglob("*.md"):
         # Relative: the checkout itself may lie under a .claude/ directory.
@@ -501,7 +642,7 @@ def check_references(adrs: dict[str, Adr]) -> None:
                 status = adr.status if adr else "missing"
                 fail(f"{path.relative_to(ROOT)}: cites ADR-{number} ({status})")
     for adr in adrs.values():
-        for number in ADR_REF.findall(adr.path.read_text(encoding="utf-8")):
+        for number in ADR_REF.findall(adr.text):
             if number not in adrs:
                 fail(f"{adr.path.name}: cites ADR-{number}, which does not exist")
 
@@ -553,7 +694,11 @@ def main() -> int:
     )
     parser.add_argument("--no-run", action="store_true", help="skip sh blocks")
     parser.add_argument(
-        "--for", dest="files", nargs="*", metavar="FILE", help="list governing ADRs"
+        "--for",
+        dest="files",
+        nargs="*",
+        metavar="FILE",
+        help="list the ADRs that load for these",
     )
     parser.add_argument(
         "--topic", dest="topics", nargs="+", metavar="TOPIC", help="list ADRs by topic"
@@ -593,13 +738,15 @@ def main() -> int:
                 print(f"{adr.path.relative_to(ROOT)} {adr.title}")
         for f in args.files:
             if f not in covered:
-                print(f"no ADR paths cover {f}: look up its topics (--topic)")
+                print(f"no ADR loads for {f}")
+        print("These load by path. Others may bind: check the topics too (--topic).")
         return 0
     files = repo_files()
     for adr in adrs.values():
         check_adr(adr, adrs, files, run=not args.no_run)
     check_folders(adrs, args.fix)
-    check_accepted_link(args.fix)
+    check_parts(adrs, args.fix)
+    check_scopes(adrs, files)
     check_index(adrs, args.fix)
     check_topic_map(adrs, args.fix)
     check_references(adrs)

@@ -113,7 +113,7 @@ MODEL_SPECS: Dict[str, Dict[str, float]] = {
     "30": {"max": 300.0},
     "50": {"max": 500.0},
 }
-# Max airflow is a *model* property with no register (ADR-0008), so it stays a
+# Max airflow is a *model* property with no register (ADR-0034), so it stays a
 # config option. The fan *minimum*, by contrast, is
 # per-mode and register-backed (PF27/PF28/PF07) - the device owns it, and it is
 # exposed as writable numbers rather than shadowed by a config option.

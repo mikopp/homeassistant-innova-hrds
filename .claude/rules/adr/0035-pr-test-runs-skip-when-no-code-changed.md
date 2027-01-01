@@ -26,38 +26,9 @@ paths:
 - A file that a test reads MUST be covered by a pattern; add it to
   `.github/test-paths` when a test starts depending on a new path.
 
-## Context
+## Why
 
-A docs-only PR (PR #52) spent about 4 minutes on pytest and e2e that test
-nothing it changed. Lint (ruff, `wiring_check.py`, `adr_check.py`, the
-changelog check) still runs on every PR and covers the docs a test layer
-would read (register docs, entity reference).
+A docs-only PR spent about four minutes on tests of nothing it changed. Lint
+still runs on every PR.
 
-## Considered options
-
-- Workflow `paths:` filter: a required check that never starts stays
-  "expected" and blocks the merge.
-- Job-level `if:`: a skipped matrix job reports `e2e (${{ matrix.channel }})`,
-  not `e2e (pinned)`, so the required check stays pending.
-- A paths-filter action: one more third-party action to pin (ADR-0020) for
-  what one `git diff` does.
-
-## Consequences
-
-- Good: a docs-only PR is green in seconds; `main` and releases are always
-  fully tested.
-- Bad: a test that reads a file outside the patterns is skipped when only
-  that file changes; it is caught on `main` after the merge.
-
-## Confirmation
-
-```sh
-for f in .github/workflows/tests.yaml .github/workflows/e2e.yaml; do grep -q "grep -qEf .github/test-paths" "$f"; done
-! grep -nE '^\s+paths(-ignore)?:' .github/workflows/tests.yaml .github/workflows/e2e.yaml
-printf 'custom_components/innova_hrds/fan.py\n' | grep -qEf .github/test-paths
-! printf 'doc/entity-reference.md\nREADME.md\nCHANGELOG.md\n' | grep -qEf .github/test-paths
-```
-
-## More information
-
-Triggers and required checks: ADR-0020. Test layers: ADR-0019.
+Background, before changing or contradicting this: `doc/adr/accepted/0035-pr-test-runs-skip-when-no-code-changed.md`

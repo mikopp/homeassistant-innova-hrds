@@ -1,14 +1,8 @@
 ---
-status: accepted
+status: superseded by ADR-0046
 date: 2026-10-21
 decision-makers: mikopp
 topics: [docs]
-paths:
-  - "doc/adr/*.md"
-  - ".claude/skills/adr/**"
-  - ".claude/rules/adr-topics.md"
-  - "tests/adr_check.py"
-  - "**/CLAUDE.md"
 ---
 
 # ADR-0001: Record decisions as path-scoped ADRs that agents load on demand
@@ -45,6 +39,15 @@ paths:
   change the decision MAY edit an accepted ADR in place (bump `date`).
 - Before a change that contradicts an accepted ADR, an agent MUST stop and
   either follow the ADR or propose a superseding one (`/adr` skill).
+
+## Why it was superseded
+
+Each ADR loaded whole, most of it background. Replaying the last 50 commits of
+main gave 38 KB of ADRs per commit, and less than half of what code commits
+loaded was relevant; the decisions alone are about half. Nothing checked
+that `paths` reach the code a rule names: ten ADRs did not load for their
+constants in `const.py`. ADR-0046 keeps the rest of this decision and loads
+only the rules. The symlink `doc/adr/accepted` became a real folder.
 
 ## Context
 

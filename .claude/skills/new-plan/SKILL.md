@@ -64,11 +64,16 @@ Only if the plan is still over the warning after reducing it.
 
 ## Close
 
-1. Reduce every part (above), so no fact lives only in the plan.
-2. Move what is still open elsewhere: a hardware question to `plans/todo.md`
+1. Run `/adr check` over everything the plan changed, also parts merged in
+   earlier PRs (give it the commit before the first one as base). Check by topic,
+   not only the ADRs that loaded or that the plan names. Fix each violation or
+   supersede the ADR (ask the owner); record a decision made on the way as an
+   ADR. Do not close with one open.
+2. Reduce every part (above), so no fact lives only in the plan.
+3. Move what is still open elsewhere: a hardware question to `plans/todo.md`
    unless an open issue tracks it, a bug to an issue
    (ADR-0037, `/issue` skill). Ask the owner before dropping any of it.
-3. `git grep <plan file name>`: point each hit (docs, ADRs, code and test
+4. `git grep <plan file name>`: point each hit (docs, ADRs, code and test
    comments, the master) at the new home or remove it.
-4. Check the sizes of what grew, `git rm` the plan file (the other checks list
+5. Check the sizes of what grew, `git rm` the plan file (the other checks list
    files from the git index), run the validator.

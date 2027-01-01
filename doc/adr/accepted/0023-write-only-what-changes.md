@@ -1,0 +1,29 @@
+# Background of ADR-0023: Write only what changes (EEPROM)
+
+The decision is in its [rules](../../../.claude/rules/adr/0023-write-only-what-changes.md) (ADR-0046).
+
+## Context
+
+The unit keeps its parameters in EEPROM, which wears with every write; the
+write-cycle limit is undocumented (`UNIT_BEHAVIOUR.md` §4.5). Before PR #39,
+every service call wrote its registers even when unchanged, so an automation
+repeating a mode wore the EEPROM, and every setup rewrote all required
+settings.
+
+## Consequences
+
+- Good: steady state and restarts cost no writes.
+- Bad: one extra read per write.
+
+## Confirmation
+
+- `tests/ha/test_headless.py::test_same_value_again_writes_nothing`
+- `tests/ha/test_headless.py::test_polling_writes_nothing_while_the_unit_keeps_its_settings`
+- `tests/ha/test_restart.py::test_restart_leaves_a_running_unit_alone`
+- `tests/ha/test_restart.py::test_restart_together_with_a_unit_power_cycle`
+- `tests/e2e/test_restart.py::test_running_unit_is_untouched_and_polling_resumes`
+
+## More information
+
+PR #39, merged with PR #41. Where writes may happen at all: ADR-0006.
+Deliberate exception to the last rule, for PU11 with a request: ADR-0045.
