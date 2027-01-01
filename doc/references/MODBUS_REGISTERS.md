@@ -784,11 +784,11 @@ The HRDS+ has no heat exchanger: [Pr01](MODBUS_REGISTERS_UNUSED.md#pr01) to [Pr1
 | `0x06E0` | 1760 | <a id="pa44"></a><a id="reg-1760"></a>`PA44_Diff_AntifFreeze` | R/W | ×0.1 | 0.1…10 °C [²](#range-controller) | Antifreeze differential |
 | `0x06E1` | 1761 | <a id="reg-1761"></a><a id="pa45"></a>`PA45_AntiFreezeAlarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | Antifreeze alarm relay |
 | `0x06E4` | 1764 | <a id="reg-1764"></a><a id="pa48"></a>`PA48_Delay_GenericWarning` | R/W | ×1 | 0…999 s [²](#range-controller) | Generic warning delay |
-| `0x06E5` | 1765 | <a id="reg-1765"></a><a id="pa49"></a>`PA49_ResetType_GenericWarning` | R/W | ×1 | 0…2 [²](#range-controller) | Generic warning reset type |
+| `0x06E5` | 1765 | <a id="reg-1765"></a><a id="pa49"></a>`PA49_ResetType_GenericWarning` | R/W | ×1 | 0…1 [²](#range-controller) | Generic warning reset type |
 | `0x06E6` | 1766 | <a id="reg-1766"></a><a id="pa50"></a>`PA50_Delay_GenericAlarm` | R/W | ×1 | 0…999 s [²](#range-controller) | Generic alarm delay |
-| `0x06E7` | 1767 | <a id="reg-1767"></a><a id="pa51"></a>`PA51_ResetType_GenericAlarm` | R/W | ×1 | 0…2 [²](#range-controller) | Generic alarm reset type |
+| `0x06E7` | 1767 | <a id="reg-1767"></a><a id="pa51"></a>`PA51_ResetType_GenericAlarm` | R/W | ×1 | 0…1 [²](#range-controller) | Generic alarm reset type |
 | `0x06E8` | 1768 | <a id="reg-1768"></a><a id="pa52"></a>`PA52_Enable_RTCalarm` | R/W | ×1 | 0…1 [²](#range-controller) | Clock (RTC) alarm |
-| `0x06E9` | 1769 | <a id="reg-1769"></a><a id="pa53"></a>`PA53_ResetType_RTCalarm` | R/W | ×1 | 0…2 [²](#range-controller) | Clock alarm reset type |
+| `0x06E9` | 1769 | <a id="reg-1769"></a><a id="pa53"></a>`PA53_ResetType_RTCalarm` | R/W | ×1 | 0…1 [²](#range-controller) | Clock alarm reset type |
 | `0x06EA` | 1770 | <a id="reg-1770"></a><a id="pa54"></a>`PA54_RTCalarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | RTC alarm signal type (0 none, 1 light, 2 serious) |
 | `0x06EB` | 1771 | <a id="reg-1771"></a><a id="pa55"></a>`PA55_PhasesSequence_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | Phase sequence alarm relay |
 | `0x06EC` | 1772 | <a id="reg-1772"></a><a id="pa56"></a>`PA56_ExpansionAlarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | Expansion alarm relay |

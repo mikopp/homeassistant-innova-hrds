@@ -202,6 +202,18 @@ async def test_fixed_compressor_speeds_are_read_only(
     assert s.entity_id("sensor", key) is not None
 
 
+async def test_reset_types_offer_only_automatic_and_manual(hass, sim):
+    """0 = automatic, 1 = manual; up to 0.10.1 they also accepted 2 (#134)."""
+    s = await add_entry(hass, sim, installer_device=True)
+    for code, address in (("pa49", 1765), ("pa51", 1767), ("pa53", 1769)):
+        key = f"inst_{code}"
+        assert s.state("number", key).attributes["max"] == 1, code
+        before = s.device.holding[address]
+        with pytest.raises(ServiceValidationError):
+            await s.service("number", "set_value", key, value=2)
+        assert s.device.holding[address] == before
+
+
 async def test_pe32_counts_minutes(hass, sim):
     """The handbook gives PE32 in minutes, its neighbours PE30/PE31 in seconds."""
     s = await add_entry(hass, sim, installer_device=True)
