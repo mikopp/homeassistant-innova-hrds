@@ -682,13 +682,14 @@ def step_settings(
     )
     if pg01 is not None:
         say(
-            INFO,
+            INFO if pg01 == 0 else WARN,
             f"PG01={pg01}: "
             + (
                 "supply fan only (this is also what an R unit reads - its "
                 "single fan is the recirculation fan)"
                 if pg01 == 0
-                else "supply and exhaust fan"
+                else "supply and exhaust fan - wrong for an HRDS+, which has no "
+                "exhaust fan; the setting should be 0"
             ),
         )
     damper = g(const.C_RECIRCULATION_DAMPER)

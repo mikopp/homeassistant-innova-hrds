@@ -180,10 +180,6 @@ COMPRESSOR_STATUS = {
     6: "off",
 }
 OPERATING_MODE = {0: "summer", 1: "winter", 2: "auto"}
-# PG01 - fan arrangement, NOT whether a recirculation fan exists. Handbook:
-# "0: dehumidifier with supply fan only, 1: with supply and exhaust fan". An `R`
-# unit reads 0 (its single fan is the recirculation fan).
-MACHINE_TYPE = {0: "supply_fan_only", 1: "supply_and_exhaust_fan"}
 # HB03 - remote ON/OFF digital input (the OFF/OFF terminals): 2 = normally open
 # (factory), 1 = normally closed, 0 = not used.
 REMOTE_ONOFF_INPUT = {0: "unused", 1: "normally_closed", 2: "normally_open"}
@@ -259,7 +255,6 @@ C_RECIRCULATION_ACTIVE = "recirculation_active"
 # Computed binary sensor: the fan turns, from its status (1119).
 C_SUPPLY_FAN_RUNNING = "supply_fan_running"
 # Read-only sensors derived from holding registers (RW=0)
-C_MACHINE_TYPE = "machine_type"
 C_INTEGRATION_AVAILABLE = "integration_available"
 # Read-only enum sensor from digital output register
 C_RECIRCULATION_DAMPER = "recirculation_damper"
@@ -553,16 +548,11 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "SWITCH": {"off": 0, "on": 1},
     },
     # --- Hardware-variant read-only sensors (holding registers, RW=0) ---
-    # PG01_MachineType (1797): fan arrangement (supply only / supply + exhaust).
-    # It does NOT say whether a recirculation fan is fitted: use the damper
-    # output (1134, `disabled` = no damper wired) for that.
+    # No entity for PG01_MachineType (1797): it is always 0 on an HRDS+ and does
+    # NOT say whether a recirculation fan is fitted. The damper output does
+    # (1134, `disabled` = no damper wired).
     # PG02_EnableIntegration (1798): 0=cooling disabled, 1=cooling enabled on this unit.
     # RW=0 forces read-only classification even though RT is HOLDING.
-    C_MACHINE_TYPE: {
-        **_register("PG01"),
-        "VALUES": MACHINE_TYPE,
-        "RW": 0,
-    },
     C_INTEGRATION_AVAILABLE: {
         **_register("PG02"),
         "SWITCH": {"off": 0, "on": 1},
@@ -1062,7 +1052,6 @@ SETUP_KEYS = frozenset(
         C_ONOFF_BY_DI_REQUEST,
         C_SEASON_OWNER,
         C_TEMPERATURE_UNIT,
-        C_MACHINE_TYPE,
         C_INTEGRATION_AVAILABLE,
         C_FAN_OUTPUT_ALLOCATION,
         C_DAMPER_RELAY_ALLOCATION,

@@ -848,7 +848,7 @@ of the reference unit is in
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0705` | 1797 | <a id="reg-1797"></a><a id="pg01"></a>`PG01_MachineType` | R/W | — | — | Fan arrangement: `0=supply fan only`, `1=supply fan + exhaust fan` (handbook PG01: „Entfeuchter nur mit Zuluftventilator“ / „mit Zuluft- und Abluftventilator“). **Not** a flag for the recirculation fan: use `outDO_RecircDamper` ([1134](#reg-1134)) for that ([UNIT_BEHAVIOUR §1.2](UNIT_BEHAVIOUR.md#12-variants)). |
+| `0x0705` | 1797 | <a id="reg-1797"></a><a id="pg01"></a>`PG01_MachineType` | R/W | — | — | Fan arrangement: `0=supply fan only`, `1=supply fan + exhaust fan` (handbook PG01: „Entfeuchter nur mit Zuluftventilator“ / „mit Zuluft- und Abluftventilator“). Always `0` on the HRDS+: the handbook greys out the value `1` [HB 5.3], and hej.luft's files hold `0` ([list](VENDOR_PARAMETERS.md)). No entity. **Not** a flag for the recirculation fan: use `outDO_RecircDamper` ([1134](#reg-1134)) for that ([UNIT_BEHAVIOUR §1.2](UNIT_BEHAVIOUR.md#12-variants)). |
 | `0x0706` | 1798 | <a id="reg-1798"></a><a id="pg02"></a>`PG02_EnableIntegration` | R/W | — | — | Enable the active-cooling integration function |
 | `0x070A` | 1802 | <a id="reg-1802"></a><a id="psd4"></a>`PSd4_CostructorPassword` | R/W | — | −999…9999 [²](#range-controller) | Manufacturer password |
 

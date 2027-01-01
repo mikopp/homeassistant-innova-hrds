@@ -127,7 +127,7 @@ Entity names start with the name you gave the unit when adding the integration
    integration sets it) and both *T/H probe temperature / humidity input*
    selects are *Unused*. Select a probe type only where a probe is really
    wired, otherwise the unit raises alarm AL28 / AL34.
-3. **The unit facts are right:** *Machine type*, *Recirculation damper relay
+3. **The unit facts are right:** *Recirculation damper relay
    allocation* (not `disabled` on an `R` model), *Remote on/off input* and
    *contact closed*, *Temperature unit* (°C).
 4. **Season and water circuit fit your installation:** [*Season*](entity-reference.md#season), and the options

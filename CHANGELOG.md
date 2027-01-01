@@ -9,6 +9,15 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 `### ✨ Highlights`, `### 🛠️ Fixes and other changes`, `### 📚 Documentation`,
 `### 🧪 Tests and CI`. Sections before 0.9.4 use the older free-form style.
 
+## Unreleased
+
+### ⚠️ Breaking changes
+
+- **The *Machine type* sensor is gone from the setup device.** It reads *supply fan only* on every HRDS+, with or without recirculation, so it told you nothing about your unit. Whether yours has recirculation shows in [*Recirculation damper*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#recirculation-damper).
+  - If an automation or dashboard uses it, remove it there.
+
+---
+
 ## 0.10.2 (2027-01-01): Parameter backup, and only what the HRDS+ uses
 
 ### ⚠️ Breaking changes

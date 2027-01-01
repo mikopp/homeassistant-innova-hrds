@@ -339,6 +339,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         (Platform.SENSOR, "exhaust_temperature"),
         (Platform.SENSOR, "outdoor_temperature"),
         (Platform.SWITCH, "enable_free_cooling"),
+        # PG01: in use, but with one possible value on the HRDS+.
+        (Platform.SENSOR, "machine_type"),
     ):
         if old_id := ent_registry.async_get_entity_id(
             platform, DOMAIN, f"{entry.entry_id}-{key}"

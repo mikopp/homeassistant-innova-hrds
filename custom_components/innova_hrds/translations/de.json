@@ -119,13 +119,6 @@
       "supply_fan_airflow": {
         "name": "Zuluftventilator Volumenstrom"
       },
-      "machine_type": {
-        "name": "Maschinentyp (PG01)",
-        "state": {
-          "supply_fan_only": "Nur Zuluftventilator",
-          "supply_and_exhaust_fan": "Zuluft- und Abluftventilator"
-        }
-      },
       "recirculation_damper": {
         "name": "Umluft-Klappe",
         "state": {

@@ -212,7 +212,6 @@ The **Setup check** sensor lists what is left to fix; the
 
 - **Setup check**: `ok` or `attention`; the attribute `issues` lists the open items and `to_fix` says what to do about each. <a id="setup-check"></a>
 - **Unit status**: Why the unit is off (by display, digital input, Modbus, time program or clock), or On ([1104](references/MODBUS_REGISTERS.md#reg-1104)). <a id="unit-status"></a>
-- **Machine type (PG01)**: The fan arrangement ([PG01](references/MODBUS_REGISTERS.md#pg01), [1797](references/MODBUS_REGISTERS.md#reg-1797)): *supply fan only* or *supply and exhaust fan*. **Not** a recirculation flag: an `R` unit reads *supply fan only*. <a id="machine-type-pg01"></a>
 - **Remote on/off input (HB03)**: How the remote on/off contact is used ([HB03](references/MODBUS_REGISTERS.md#hb03), [1824](references/MODBUS_REGISTERS.md#reg-1824)): unused, normally closed or normally open. <a id="remote-on-off-input-hb03"></a>
 - **Season change owner (PC11)**: Who owns the season change when a display is connected ([PC11](references/MODBUS_REGISTERS.md#pc11), [1878](references/MODBUS_REGISTERS.md#reg-1878)). <a id="season-change-owner-pc11"></a>
 - **Temperature unit (PH05)**: Celsius or Fahrenheit ([PH05](references/MODBUS_REGISTERS.md#ph05), [1781](references/MODBUS_REGISTERS.md#reg-1781)). <a id="temperature-unit-ph05"></a>

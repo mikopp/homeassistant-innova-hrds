@@ -119,13 +119,6 @@
       "supply_fan_airflow": {
         "name": "Supply fan airflow"
       },
-      "machine_type": {
-        "name": "Machine type (PG01)",
-        "state": {
-          "supply_fan_only": "Supply fan only",
-          "supply_and_exhaust_fan": "Supply and exhaust fan"
-        }
-      },
       "recirculation_damper": {
         "name": "Recirculation damper",
         "state": {

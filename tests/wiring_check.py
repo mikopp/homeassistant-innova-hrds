@@ -976,7 +976,7 @@ def main() -> int:
         "has_recirculation" not in const.ENTITIES_DICT,
         "no entity claims PG01 means 'has recirculation'",
     )
-    check("machine_type" in const.SENSOR_TYPES, "PG01 is a read-only enum sensor")
+    check("machine_type" not in const.ENTITIES_DICT, "PG01 has no entity")
     for key, (decoded, raw) in const.HEADLESS_SETTINGS.items():
         props = const.ENTITIES_DICT[key]
         if const.is_entity_select(props):
