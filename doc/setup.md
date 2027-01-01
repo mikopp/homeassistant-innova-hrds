@@ -40,6 +40,13 @@ settings of the HRDS+ ([details](references/MODBUS_REGISTERS.md#1-transport-and-
 Give the gateway a fixed IP address. That address is the **Host** in Home Assistant,
 not an address of the HRDS+; the **Modbus slave ID** is the unit's Modbus address.
 
+**Slow reading?** Every read takes about 30 requests. Some gateways have an extra
+function that can slow each of them down. On a Waveshare *RS232/485 TO WIFI ETH* it is called
+**Modbus Polling**: if only Home Assistant uses the gateway, turn it off, press
+*Apply* and restart the gateway. On one unit that cut the reading of the installer
+parameters from about 30 to under 10 seconds. Leave the working mode on Modbus TCP
+to Modbus RTU; that is a different setting.
+
 **Wiring.** Have it done by a qualified person. The polarity matters: connect `+` to
 `+` and `−` to `−`. The vendor's
 [Modbus manual](references/HRDS+_Modbus_RTU_RS485_DE.pdf) (German) describes the
