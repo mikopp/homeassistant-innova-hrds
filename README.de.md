@@ -184,7 +184,7 @@ Diese Seiten sind auf Englisch.
 | sehen, was sich geändert hat | [Changelog](CHANGELOG.md) |
 | wissen, warum es so gebaut ist | [Design decisions](doc/adr/README.md) |
 
-## Release 0.10.2
+## Release 0.10.3
 
 Entwickelt und getestet an einem **HRDS+ 30 mit Umluft**, ohne Display und ohne
 Fühler, im Solekreis einer Erdwärmepumpe.
