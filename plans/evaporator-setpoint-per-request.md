@@ -8,9 +8,8 @@ request needs another value. It never refuses a request because of PU11.
 
 ## Status
 
-2027-01-01: revised against the repository and the open issues; not started, no
-code, no ADR. Tracked in [#101](https://github.com/mikopp/homeassistant-innova-hrds/issues/101), whose proposal still has the older
-ranges and behaviour: update it when this plan is approved.
+2027-01-01: **approved by the owner**; not started, no code, no ADR. Next: step 1.
+Tracked in [#101](https://github.com/mikopp/homeassistant-innova-hrds/issues/101).
 
 Decided by the owner (2027-01-01):
 
@@ -20,13 +19,8 @@ Decided by the owner (2027-01-01):
 * PU11 is read first and written only if it has to change.
 * PU11 is not set back when a request ends.
 * As low a PU11 as possible, as long as the supply ducts do not sweat.
-
-Waiting for the owner: approval of this plan, including
-
-* the dehumidify range **5 to 7 °C** (see *Ranges*: no source gives a range for
-  the setpoint in DEU alone),
-* **11 °C** as the default for cooling (recommended) or 12 °C; the user can set
-  another value in the range (see *Supply air and ducts when cooling*).
+* Dehumidify 6.0 °C by default, range 5 to 10 °C, to leave room for special
+  situations. Cool 11.0 °C by default, range 8 to 12 °C.
 
 ## Behaviour
 
@@ -50,7 +44,7 @@ part of it the sources name:
 
 | Setting | Default | Range | Source |
 |---------|---------|-------|--------|
-| Dehumidify | 6.0 °C | 5.0–7.0 °C | Default and lower end: [VC], [V#7] (much below 6.0 °C the coils can ice up). Upper end: in DEU the evaporator should settle at 5.0–7.0 °C [HB 8.2]; that is the evaporator's temperature, using it for the setpoint is our choice. At 10–12 °C there is little or no dehumidification [V#7] |
+| Dehumidify | 6.0 °C | 5.0–10.0 °C | Default and lower end: [VC], [V#7] (much below 6.0 °C the coils can ice up). Upper end: the owner's choice, inside the vendor's 5–12 °C. In DEU the evaporator normally settles at 5.0–7.0 °C [HB 8.2], and from 10 °C there is little or no dehumidification [V#7]: say so at the number |
 | Cool | 11.0 °C | 8.0–12.0 °C | 11 °C [VC], 10–12 °C [V#7], never above 12 °C [V#106]. Lower end: our choice, inside the vendor's 5–12 °C, for insulated ducts or dry rooms |
 
 11 rather than 12 °C: the unit holds PU11 ± [PU12](../doc/references/MODBUS_REGISTERS.md#pu12) (1.0 °C), so at 11 °C the
@@ -62,7 +56,9 @@ stored value outside it is not written, the default is used and a warning logged
 ### Supply air and ducts when cooling
 
 An uninsulated duct sweats on the outside when its surface is colder than the
-dew point of the air around it. So the room decides, not PU11 alone.
+dew point of the air **around** it. So the room decides, not PU11 alone. That the
+supply air itself is dried does not help there: it only keeps the inside of the
+duct dry.
 
 **Estimate, not measured.** The only measurement is the vendor's: evaporator
 5.8 °C, air before the coil 23.3 °C, supply air 10.7 °C, fan at 70 % [V#116].
@@ -91,7 +87,9 @@ Step 6 replaces the estimate by a measurement.
 
 ### Which value a request needs
 
-PU11 only steers the compressor, so it matters only when the compressor runs.
+PU11 only steers the compressor, so it matters only when the compressor runs. For
+INT in summer that is the case when it also raises DEU (PU05 on, as delivered) or
+a DEU stands beside it; the air is then cooled and dried together.
 Judged when Home Assistant raises DEU or INT, for the requests as they are
 after this one:
 
@@ -147,9 +145,9 @@ Goes into the entity reference and `doc/using.md`:
 ## Water circuit check
 
 `evaporator_above_target` judges only while PU11 is exactly 6.0 °C, so another
-dehumidify setting would silently switch it off. Judge it at any PU11 from 5.0 to
-7.0 °C instead. The limit stays the higher of 7.0 °C and PU11 + PU12. At a cool
-setting it stays silent: the handbook's check is for dehumidifying.
+dehumidify setting would silently switch it off. Judge it at any PU11 in the
+dehumidify range, 5.0 to 10.0 °C, instead. The limit stays the higher of 7.0 °C
+and PU11 + PU12. Above 10.0 °C it stays silent, and as today while an INT may run.
 
 The check uses the PU11 in `hub.data`, so PU11 must be read back after each
 write, or it would judge a cooling setpoint as 6.0 °C.
@@ -178,7 +176,7 @@ write, not what PU11 holds).
 
 ## Steps
 
-1. [TODO] (needs the approval in Status) Update #101 to this plan, then the ADR.
+1. [TODO] The ADR, as above.
 2. [TODO] (after 1) `const.py`: the switch, the two numbers with their ranges,
    `SETUP_KEYS`, en/de translations. Integration-held numbers are new: add the
    entity class in `number.py` and check that `wiring_check.py` covers it.
@@ -204,7 +202,7 @@ write, not what PU11 holds).
    * Request refused by a guard: no PU11 write.
    * Ranges: refused by the entity; a stored value outside is not written.
    * A state of another entry is not restored.
-   * `evaporator_above_target`: judged at 5.0 and 7.0 °C, silent at 11 °C, also
+   * `evaporator_above_target`: judged at 5.0 and 10.0 °C, silent at 11 °C, also
      right after the integration changed PU11.
 5. [TODO] (with 3) `doc/entity-reference.md` (three entities), `doc/using.md`
    (short section, *What the user has to know*), `doc/water-and-brine.md` (when
