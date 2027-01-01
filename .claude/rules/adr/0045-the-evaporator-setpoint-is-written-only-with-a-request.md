@@ -33,7 +33,9 @@ paths:
   their own unique id, as ADR-0012 demands of the gate.
 - PU11 MUST be written before the request, through `write_entity_value`
   (ADR-0006), and only after the request passed `check_write_allowed`. A
-  refused request MUST NOT change PU11.
+  refused request MUST NOT change PU11. The guards MUST be judged again after
+  the PU11 step, which can take seconds; a request refused only then leaves
+  the PU11 already written.
 - The live register MUST be read first and written only if it differs. A
   failed read MUST count as a failed write: nothing is written to PU11,
   unlike other writes in `_write_registers`.

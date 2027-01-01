@@ -79,8 +79,8 @@ BRINE_GUARD_MAX_AGE_HOURS = 24
 
 # Water check "evaporator_above_target", from the handbook's commissioning check
 # (8.2): after 10 minutes of compressor operation while dehumidifying the
-# evaporator should settle at 5 to 7 degC. Only judged at the default PU11.
-EVAPORATOR_CHECK_SETPOINT = 6.0  # degC, PU11 default
+# evaporator should settle at 5 to 7 degC. Only judged while PU11 is in
+# EVAPORATOR_DEHUMIDIFY_RANGE.
 EVAPORATOR_CHECK_MAX = 7.0  # degC; PU11 + PU12 when that is higher
 EVAPORATOR_CHECK_RUN_SECONDS = 600
 # Our choice, not the handbook's: how long it must read too warm without a

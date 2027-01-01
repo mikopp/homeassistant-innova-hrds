@@ -8,8 +8,8 @@ request needs another value. It never refuses a request because of PU11.
 
 ## Status
 
-2027-01-01: **approved by the owner**. Steps 1 (the ADR) and 2 (the
-entities; nothing writes PU11 yet) are done. Next: step 3.
+2027-01-01: **approved by the owner**. Steps 1 (the ADR), 2 (the
+entities) and 3 (the PU11 write, the water check) are done. Next: steps 4 and 5.
 Tracked in [#101](https://github.com/mikopp/homeassistant-innova-hrds/issues/101).
 
 Decided by the owner (2027-01-01):
@@ -164,14 +164,7 @@ deliberate exception to ADR-0023, in line with ADR-0006, 0010, 0012 to 0014, 001
 
 1. [DONE] Recorded as [ADR-0045](../.claude/rules/adr/0045-the-evaporator-setpoint-is-written-only-with-a-request.md).
 2. [DONE] The three setup entities, held on the hub; ranges in `const.py`.
-3. [TODO] (after 2) `__init__.py`:
-   * one function that returns the PU11 a request needs, or none (table above);
-   * in `write_entity_value`, for DEU or INT on, after `check_write_allowed` and
-     before the request: write PU11 through `write_entity_value`, with a
-     read that must succeed; catch the failure and log it. In `climate.py`
-     only *Heat* changes: it clears DEU before it raises INT, or a DEU still on
-     would ask for the dehumidify setting. *Dry* and *Cool* already fit;
-   * the `evaporator_above_target` condition.
+3. [DONE] The PU11 write with a request, *Heat*'s order and the water check condition.
 4. [TODO] (after 3) Tests (`tests/ha`, simulator), counting PU11 writes:
    * DEU: PU11 becomes the dehumidify setting before DEU. Again: no write.
      PU11 already right: no write at all.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import threading
 import time
@@ -54,6 +55,8 @@ from .const import (
     C_DEHUMIDIFY,
     C_DT_INT16,
     C_ENABLE_INT_BMS,
+    C_EVAPORATOR_COOLING,
+    C_EVAPORATOR_DEHUMIDIFY,
     C_EVAPORATOR_TEMPERATURE,
     C_FAN_ENTITY,
     C_FAN_MANUAL,
@@ -122,10 +125,10 @@ from .const import (
     ENTITIES_DICT,
     EVAPORATOR_CHECK_MAX,
     EVAPORATOR_CHECK_RUN_SECONDS,
-    EVAPORATOR_CHECK_SETPOINT,
     EVAPORATOR_CHECK_WARM_SECONDS,
     EVAPORATOR_COOLING_RANGE,
     EVAPORATOR_DEHUMIDIFY_RANGE,
+    EVAPORATOR_SETPOINT_RANGES,
     FAN_KEYS,
     FAN_RUNNING_STATUSES,
     HEADLESS_SETTINGS,
@@ -529,6 +532,8 @@ class HrdsModbusHub:
         # when it was written, what the unit last read). See PENDING_KEYS.
         self._pending: Dict[str, Tuple[str, float, Any]] = {}
         self._pending_lock = threading.Lock()
+        # One DEU or INT write at a time: each judges PU11 on the other's state.
+        self._request_lock = asyncio.Lock()
         self._verify_handles: List[Any] = []
         # Required setting -> writes in a row the unit has not kept yet.
         self._required_writes: Dict[str, int] = {}
@@ -553,10 +558,13 @@ class HrdsModbusHub:
         self._packed_di1: Optional[int] = None
         # Evaporator check: when the last poll succeeded (None after a failed
         # one), and since which poll the compressor has been dehumidifying and
-        # the evaporator has been too warm without a break.
+        # the evaporator has been too warm without a break. And the setpoint
+        # (PU11) as last seen, and since when.
         self._poll_time: Optional[float] = None
         self._evaporator_run_since: Optional[float] = None
         self._evaporator_warm_since: Optional[float] = None
+        self._evaporator_setpoint: Optional[float] = None
+        self._evaporator_setpoint_since: float = 0.0
         # Setpoint entities not created because nothing makes them act.
         self.hidden_keys: frozenset[str] = frozenset()
         # R variant (recirculation fan); decided in update_hidden_keys.
@@ -1664,21 +1672,26 @@ class HrdsModbusHub:
         The handbook's commissioning check (8.2): after 10 minutes of compressor
         operation while dehumidifying it should settle at 5 to 7 °C. The time
         runs from the first poll that sees the compressor on, dehumidifying
-        only, at the default setpoint; any poll that does not, or cannot tell,
-        starts it over. The setpoint's own dead band (PU12) can widen the limit.
+        only, at a setpoint meant for dehumidifying; any poll that does not, or
+        cannot tell, starts it over. A new setpoint gets the ten minutes too.
+        The setpoint and its dead band (PU12) can raise the limit.
         """
         d = self.data
         now = self._poll_time
         evaporator = d.get(C_EVAPORATOR_TEMPERATURE)
         setpoint = d.get(installer_key("PU11"))
         band = d.get(installer_key("PU12"))
+        if setpoint != self._evaporator_setpoint:
+            self._evaporator_setpoint = setpoint
+            self._evaporator_setpoint_since = time.monotonic()
+        allowed = EVAPORATOR_DEHUMIDIFY_RANGE
         if (
             now is None
             or evaporator is None
             or setpoint is None
             or band is None
             # One decimal, like the registers: no float noise at the limit.
-            or round(setpoint, 1) != EVAPORATOR_CHECK_SETPOINT
+            or not allowed.low <= round(setpoint, 1) <= allowed.high
             or d.get(C_COMPRESSOR_STATUS) != "on"
             or d.get(C_DEHUM_REQUEST) != "on"
             or self._integration_may_run()
@@ -1694,8 +1707,9 @@ class HrdsModbusHub:
             return False
         if self._evaporator_warm_since is None:
             self._evaporator_warm_since = now
+        since = max(self._evaporator_run_since, self._evaporator_setpoint_since)
         return (
-            now - self._evaporator_run_since >= EVAPORATOR_CHECK_RUN_SECONDS
+            now - since >= EVAPORATOR_CHECK_RUN_SECONDS
             and now - self._evaporator_warm_since >= EVAPORATOR_CHECK_WARM_SECONDS
         )
 
@@ -1820,8 +1834,82 @@ class HrdsModbusHub:
                 "entities, then turn on 'Allow operational requests'."
             )
 
-    async def write_entity_value(self, entity_key: str, value: Any) -> None:
-        """Encode and write a single entity's value, then refresh."""
+    def _evaporator_setpoint_for(self, entity_key: str, raw: int) -> Optional[float]:
+        """The PU11 (°C) this request needs, or None to leave PU11 alone (ADR-0045).
+
+        Judged on the requests as they are once this one is on. PU11 only
+        matters while the compressor runs: not for INT alone in winter, nor in
+        summer when INT does not raise DEU (PU05 off).
+        """
+        if (
+            not self.evaporator_setpoint_per_request
+            or not raw
+            or entity_key not in (C_DEHUMIDIFY, C_INTEGRATION_REQUEST)
+        ):
+            return None
+        dehumidify = entity_key == C_DEHUMIDIFY or self.request_active(C_DEHUMIDIFY)
+        integration = entity_key == C_INTEGRATION_REQUEST or (
+            self.request_active(C_INTEGRATION_REQUEST)
+            and self.data.get(C_INTEGRATION_AVAILABLE) != "off"
+        )
+        cooling = integration and self.active_season == "summer"
+        if not dehumidify and not (
+            cooling and self.data.get(C_FORCE_DEHUM_IN_COOLING) != "off"
+        ):
+            return None
+        setting = C_EVAPORATOR_COOLING if cooling else C_EVAPORATOR_DEHUMIDIFY
+        value = getattr(self, setting)
+        allowed = EVAPORATOR_SETPOINT_RANGES[setting]
+        if allowed.low <= value <= allowed.high:  # False for NaN too
+            return value
+        _LOGGER.warning(
+            "%s is %s, outside %s to %s °C; using the default %s °C",
+            setting,
+            value,
+            allowed.low,
+            allowed.high,
+            allowed.default,
+        )
+        return allowed.default
+
+    async def _prepare_evaporator(self, entity_key: str, raw: int) -> None:
+        """Set PU11 to what this request needs; a failure never stops the request."""
+        setpoint = self._evaporator_setpoint_for(entity_key, raw)
+        if setpoint is None:
+            return
+        pu11 = installer_key("PU11")
+        try:
+            await self.write_entity_value(pu11, setpoint, must_read=True)
+        except Exception as err:  # noqa: BLE001 - the request matters more
+            # What PU11 holds now is not certain: unknown rather than stale.
+            self.data.pop(pu11, None)
+            _LOGGER.warning(
+                "Could not set the evaporator setpoint (PU11) to %s °C; "
+                "sending %s anyway: %s",
+                setpoint,
+                entity_key,
+                err,
+            )
+        # That took a moment (many seconds on a bad link): judge the guards again.
+        self.check_write_allowed(entity_key, raw)
+
+    async def write_entity_value(
+        self, entity_key: str, value: Any, must_read: bool = False
+    ) -> None:
+        """Encode and write a single entity's value, then refresh.
+
+        With ``must_read``, a register that cannot be read is not written, and
+        a failed read before or after the write raises.
+        """
+        if entity_key in (C_DEHUMIDIFY, C_INTEGRATION_REQUEST):
+            async with self._request_lock:
+                await self._write_entity_value(entity_key, value, must_read)
+        else:
+            await self._write_entity_value(entity_key, value, must_read)
+
+    async def _write_entity_value(
+        self, entity_key: str, value: Any, must_read: bool
+    ) -> None:
         props = get_entity_props(entity_key)
         if is_entity_readonly(props):
             raise ServiceValidationError(f"Register {entity_key} is read-only")
@@ -1836,6 +1924,7 @@ class HrdsModbusHub:
             raw = round(float(value) / faktor) if faktor else round(float(value))
 
         self.check_write_allowed(entity_key, raw)
+        await self._prepare_evaporator(entity_key, raw)
 
         words = ModbusTcpClient.convert_to_registers(value=int(raw), data_type=dt)
         # A pending request's register may still lag behind the last command,
@@ -1843,21 +1932,25 @@ class HrdsModbusHub:
         with self._pending_lock:
             compare = entity_key not in self._pending
         ok = await self._hass.async_add_executor_job(
-            self._write_registers, reg, words, compare
+            self._write_registers, reg, words, compare, must_read
         )
         if not ok:
-            raise HomeAssistantError(
-                f"Modbus write to {entity_key} (register {reg}) failed. If this "
-                "persists, check that the PH02/PH27/PH28 enables are set."
-            )
+            message = f"Modbus write to {entity_key} (register {reg}) failed."
+            if entity_key not in INSTALLER_KEYS:
+                message += (
+                    " If this persists, check that the PH02/PH27/PH28 enables are set."
+                )
+            raise HomeAssistantError(message)
         if entity_key in INSTALLER_KEYS:
             # Not in the regular poll: read back just this one register.
-            await self._hass.async_add_executor_job(
+            read_back = await self._hass.async_add_executor_job(
                 self._do_read_keys, frozenset({entity_key})
             )
             self._compute_derived()
             for cb in self._sensors:
                 cb()
+            if must_read and not read_back:
+                raise HomeAssistantError(f"Reading back {entity_key} failed")
             return
         if entity_key in PENDING_KEYS:
             # Show the command now; the unit may take a while to mirror it.
@@ -1894,13 +1987,16 @@ class HrdsModbusHub:
             return int(inv[value])
         return int(value)
 
-    def _write_registers(self, base_reg: int, words, compare: bool = True) -> bool:
+    def _write_registers(
+        self, base_reg: int, words, compare: bool = True, must_read: bool = False
+    ) -> bool:
         """Write one or more registers. Returns True only if every write took.
 
         With ``compare``, the registers are read first and nothing is written
         if they already hold ``words``: the unit's parameters live in EEPROM,
         and a service called again with the same value (an automation, a
-        repeated mode change) must not wear it.
+        repeated mode change) must not wear it. If that read fails they are
+        written all the same, unless ``must_read``.
         """
         words = [int(word) & 0xFFFF for word in words]
         with self._lock:
@@ -1918,6 +2014,9 @@ class HrdsModbusHub:
                                 words,
                             )
                             return True
+                    elif must_read:
+                        _LOGGER.debug("Register %s not readable; not written", base_reg)
+                        return False
                     elif resp is None and not self._client.connect():
                         _LOGGER.warning("Modbus connect failed during write")
                         return False

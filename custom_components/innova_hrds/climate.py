@@ -285,11 +285,11 @@ class HrdsClimate(HubBackedEntity, ClimateEntity):
                     "while it is on and nothing is requested: that is Auto."
                 )
             writes = [(C_INTEGRATION_REQUEST, 0), (C_DEHUMIDIFY, 0)]
-        elif hvac_mode in (HVACMode.COOL, HVACMode.HEAT):
-            writes = [
-                (C_INTEGRATION_REQUEST, 1),
-                (C_DEHUMIDIFY, 1 if hvac_mode == HVACMode.COOL else 0),
-            ]
+        # The order of the two requests decides the evaporator setpoint (ADR-0045).
+        elif hvac_mode == HVACMode.COOL:
+            writes = [(C_INTEGRATION_REQUEST, 1), (C_DEHUMIDIFY, 1)]
+        elif hvac_mode == HVACMode.HEAT:
+            writes = [(C_DEHUMIDIFY, 0), (C_INTEGRATION_REQUEST, 1)]
         elif hvac_mode == HVACMode.DRY:
             writes = [(C_INTEGRATION_REQUEST, 0), (C_DEHUMIDIFY, 1)]
         else:

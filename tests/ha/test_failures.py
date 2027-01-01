@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -360,6 +361,24 @@ async def test_evaporator_not_judged_with_another_setpoint(setup, clock, poll_mi
     await poll_minutes(9)
     assert not evaporator_issue(s)
     await poll_minutes(1)
+    assert evaporator_issue(s)
+
+
+@pytest.mark.parametrize("entry_options", [{"installer_device": True}])
+async def test_evaporator_gets_ten_minutes_after_a_new_setpoint(
+    setup, clock, poll_minutes
+):
+    """A change inside the judged range, seen long after the last poll."""
+    s = setup
+    await start_dehumidifying(s, clock)
+    await poll_minutes(10)
+    assert evaporator_issue(s)
+    clock.offset += timedelta(seconds=50)
+    await s.service("number", "set_value", "inst_pu11", value=8)
+    assert not evaporator_issue(s)
+    await poll_minutes(9)
+    assert not evaporator_issue(s)
+    await poll_minutes(2)
     assert evaporator_issue(s)
 
 
