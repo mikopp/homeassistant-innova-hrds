@@ -141,8 +141,7 @@ Entity names start with the name you gave the unit when adding the integration
    ([T15](references/UNIT_EVIDENCE.md#t15));
    a higher value is untested.
 6. Each setup switch carries a `hint` attribute that says when to leave it on or
-   off. Two matter most: leave [*Enable free cooling/heating*](entity-reference.md#enable-free-cooling-heating) ([PG03](references/MODBUS_REGISTERS.md#pg03)) **off**
-   unless an outdoor probe is wired, and leave *Enable on/off via display*
+   off. One matters most: leave *Enable on/off via display*
    ([PH01](references/MODBUS_REGISTERS.md#ph01)) **off** without a CNU2 display. The Modbus enables are your choice
    ([What Home Assistant may control](#what-home-assistant-may-control)).
 
@@ -222,14 +221,13 @@ probes must be **installed by the installer**; they do not come built in.
 |--------------|----------|-------|
 | Room temperature | NTC 10 kΩ B3435 (wall or duct mount) **or** CNU2 display | For automatic cooling/heating and dehumidify gating |
 | Room humidity | 0–10 V or 4–20 mA humidity transmitter **or** CNU2 display | For automatic dehumidify |
-| Outdoor temperature | NTC 10 kΩ B3435, IP65-rated | Only for free cooling/heating ([PG03](references/MODBUS_REGISTERS.md#pg03)); otherwise optional |
 
 **With no display and no external probes** (the default, with *A wired CNU2
 display is connected* left off) the integration sets [HA00](references/MODBUS_REGISTERS.md#ha00) = 0 and [PH01](references/MODBUS_REGISTERS.md#ph01) = 0
 for you. The unit then responds only to explicit Modbus commands: dehumidify and
 cooling work the same way (cooling has not been tried on a unit yet); only the automatic setpoint-based triggers are inactive.
-Probe readings that are not wired (room temperature and humidity, outdoor,
-the probe-OK flags) show **unknown**, and the
+Probe readings that are not wired (room temperature and humidity, the
+probe-OK flags) show **unknown**, and the
 climate entity shows no current temperature or humidity. That is expected, not
 an error. The factory-wired water and evaporator temperatures keep working.
 

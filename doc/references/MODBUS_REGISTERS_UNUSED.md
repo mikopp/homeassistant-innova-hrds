@@ -28,7 +28,7 @@ reason in the table below. "Not wired" describes the unit as delivered.
 | Exhaust air probe | [502](#reg-502), [PM83](#pm83) | Not fitted, and the handbook describes no way to add it [HB 6.7] |
 | Compressor discharge probe | [503](#reg-503), [PM84](#pm84), [PA37](#pa37), [PA38](#pa38), [PA39](#pa39), [PA40](#pa40), [PA41](#pa41) | Not fitted, and the handbook describes no way to add it: room temperature and humidity are the probes that can be added [HB 6.7] |
 | External air damper | [PS02](#ps02), [PS03](#ps03), [PS04](#ps04), [PS05](#ps05), [PS08](#ps08), [PS09](#ps09), [PA61](#pa61), [PA62](#pa62), [642](#reg-642), [1127](#reg-1127), [1128](#reg-1128) | Not fitted |
-| Free-cooling bypass | [PM91](#pm91), [PS06](#ps06), [PS07](#ps07), [510](#reg-510) | Not fitted |
+| Free cooling with outdoor air | [PG03](#pg03), [PM81](#pm81), [PM91](#pm91), [PS06](#ps06), [PS07](#ps07), [500](#reg-500), [510](#reg-510), [1132](#reg-1132) | The function opens an air bypass by the outdoor temperature. The HRDS+ has neither the bypass nor the probe: the handbook greys both out and marks the outdoor temperature "N/A" [HB 5.2.4, 5.3]. No output is allocated to a bypass, so [PG03](#pg03) should have no effect even where a unit was shipped with it on [INFERRED]. Cooling with cold water and no compressor is something else: [UNIT_BEHAVIOUR §3.5](UNIT_BEHAVIOUR.md#35-summer-with-cold-water-no-compressor) |
 | Preheating | [Pb04](#pb04), [Pb05](#pb05), [Pb06](#pb06), [1133](#reg-1133) | Off as shipped (maximum time 0); not described in the handbook |
 | Air flow, water flow and filter switches | [PU04](#pu04), [PA06](#pa06), [PA07](#pa07), [PA08](#pa08), [PA09](#pa09), [PA10](#pa10), [PA11](#pa11), [PA12](#pa12), [PA13](#pa13), [PA14](#pa14), [PA15](#pa15) | Not wired; the handbook lists no alarm of theirs |
 | Fan tachometer and thermal switches | [PA23](#pa23), [PA24](#pa24), [PA25](#pa25), [PA26](#pa26), [PA27](#pa27), [PA28](#pa28), [PA29](#pa29) | Not wired |
@@ -79,12 +79,14 @@ Columns, encodings and section numbers are those of
 | `0x0469` | 1129 | <a id="reg-1129"></a>`Status_HeatExchanger` | R/O | — | — | Heat exchanger: `0=Disable`, `1=OFF`, `2=OFF defrost`, `3=OFF free-cooling/free-heating`, `4=ON` |
 | `0x046A` | 1130 | <a id="reg-1130"></a>`tempRecover` | R/O | INT16 ×0.1 °C | — | Heat exchanger temperature |
 | `0x046B` | 1131 | <a id="reg-1131"></a>`Efficiency_HeatExchanger` | R/O | INT16 ×0.01 | — | Heat exchanger efficiency |
+| `0x046C` | 1132 | <a id="reg-1132"></a>`Request_FreeCoolingHeating` | R/O | — | — | `0/1` free-cooling / free-heating request |
 | `0x046D` | 1133 | <a id="reg-1133"></a>`Preheating` | R/O | — | — | `0/1` pre-heating function active |
 
 ### 5.4 Sensors and probes
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
+| `0x01F4` | 500 | <a id="reg-500"></a>`AI_Toutdoor` | R/O | INT16 ×0.1 °C | — | Outdoor air temperature |
 | `0x01F6` | 502 | <a id="reg-502"></a>`AI_Texhaust` | R/O | INT16 ×0.1 °C | — | Exhaust air temperature |
 | `0x01F7` | 503 | <a id="reg-503"></a>`AI_Tdischarge` | R/O | INT16 ×0.1 °C | — | Compressor discharge (hot gas) temperature [HB 5.3, input function 49] |
 | `0x01F8` | 504 | <a id="reg-504"></a>`AI_TcmpDefrost` | R/O | INT16 ×0.1 °C | — | Compressor defrost temperature probe |
@@ -102,6 +104,7 @@ Columns, encodings and section numbers are those of
 | `0x0647` | 1607 | <a id="reg-1607"></a>`PM02_ReturnFan_Hours (High)` | R/W | — | — | High word of [PM02](#pm02) |
 | `0x0648` | 1608 | <a id="pm03"></a><a id="reg-1608"></a>`PM03_Limit_CmpHours (Low)` | R/W | ×1 | 0…99990 h | Compressor hours alarm limit |
 | `0x0649` | 1609 | <a id="reg-1609"></a>`PM03_Limit_CmpHours (High)` | R/W | — | — | High word of [PM03](#pm03) |
+| `0x0651` | 1617 | <a id="reg-1617"></a><a id="pm81"></a>`PM81_Calibration_OutdoorProbe` | R/W | ×0.1 | -10…10 °C | Outdoor temperature probe offset |
 | `0x0653` | 1619 | <a id="reg-1619"></a><a id="pm83"></a>`PM83_Calibration_ExhaustProbe` | R/W | ×0.1 | -10…10 °C | Exhaust temperature probe offset |
 | `0x0654` | 1620 | <a id="reg-1620"></a><a id="pm84"></a>`PM84_Calibration_DischargeProbe` | R/W | ×0.1 | -10…10 °C | Compressor discharge temperature probe offset |
 | `0x0655` | 1621 | <a id="reg-1621"></a><a id="pm85"></a>`PM85_Calibration_CmpDefrostProbe` | R/W | ×0.1 | -10…10 °C | Defrost probe offset |
@@ -250,6 +253,7 @@ Columns, encodings and section numbers are those of
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
+| `0x0707` | 1799 | <a id="reg-1799"></a><a id="pg03"></a>`PG03_EnableFreeCoolingHeating` | R/W | — | `0=No`, `1=Yes` | Enables free cooling/heating with outdoor air |
 | `0x0708` | 1800 | <a id="reg-1800"></a><a id="pg04"></a>`PG04_HeatExchangerType` | R/W | ×1 | 0…2 | Heat exchanger type |
 | `0x0709` | 1801 | <a id="reg-1801"></a><a id="pg05"></a>`PG05_EnableExpansion` | R/W | ×1 | 0…1 | Expansion module |
 

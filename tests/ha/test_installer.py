@@ -253,7 +253,7 @@ async def test_failed_refresh_raises(setup, clock):
 
 def test_greyed_out_rows_that_stay_are_disabled_by_default():
     """The vendor greys them out; a used function still depends on them (ADR-0042)."""
-    for code in ("pc06", "pc09", "pc10", "pf08", "pf13", "pf23", "pa04", "pm81"):
+    for code in ("pc06", "pc09", "pc10", "pf08", "pf13", "pf23", "pa04"):
         assert ENTITIES_DICT[f"inst_{code}"]["ENABLED"] is False, code
 
 
@@ -273,6 +273,9 @@ async def test_entities_of_unused_parameters_are_removed(hass, sim):
             ("number", "inst_pm84"),
             ("sensor", "exhaust_temperature"),
             ("number", "inst_pm83"),
+            ("sensor", "outdoor_temperature"),
+            ("number", "inst_pm81"),
+            ("switch", "enable_free_cooling"),
             # Moved to the main device, but not shown without a probe.
             ("number", "inst_ph07"),
         )
@@ -280,7 +283,7 @@ async def test_entities_of_unused_parameters_are_removed(hass, sim):
     kept = s.entity_id("number", "inst_pa03")
     await hass.config_entries.async_reload(s.entry.entry_id)
     await hass.async_block_till_done()
-    assert [registry.async_get(entity_id) for entity_id in old] == [None] * 8
+    assert [registry.async_get(entity_id) for entity_id in old] == [None] * 11
     assert s.entity_id("number", "summer_setpoint_min") is None
     assert registry.async_get(kept) is not None
 

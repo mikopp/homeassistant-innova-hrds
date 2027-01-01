@@ -178,7 +178,7 @@ Developed and tested on one **HRDS+ 30 with recirculation**, without a display o
 probes, on the brine circuit of a ground-source heat pump.
 
 Not yet tested on real hardware: the HRDS+ 50, units without recirculation, units
-with a display or probes, cooling on request, heating and free cooling. If you
+with a display or probes, cooling on request and heating. If you
 have one of these, [your report](https://github.com/mikopp/homeassistant-innova-hrds/issues/new?template=hardware_report.yml) helps a lot.
 
 Version 1.0 follows when a full automation together with the home ventilation has

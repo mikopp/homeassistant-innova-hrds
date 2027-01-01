@@ -139,7 +139,6 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     (1134, "outDO_RecircDamper", "r", 1, False, None, None, None),
     (1124, "outDO_WaterCond", "r", 1, False, None, None, None),
     (1126, "outDO_WaterFlow", "r", 1, False, None, None, None),
-    (1132, "Request_FreeCoolingHeating", "r", 1, False, None, None, None),
     # not used on the HRDS+ (MODBUS_REGISTERS_UNUSED.md)
     (1113, "Supply_AirQualityRequest", "r", 0.01, False, 0, 100, "%"),
     (1118, "actRPMreturnFan", "r", 1, False, 0, 65535, "rpm"),
@@ -157,15 +156,16 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     (1129, "Status_HeatExchanger", "r", 1, False, None, None, None),
     (1130, "tempRecover", "r", 0.1, True, None, None, "°C"),
     (1131, "Efficiency_HeatExchanger", "r", 0.01, True, None, None, None),
+    (1132, "Request_FreeCoolingHeating", "r", 1, False, None, None, None),
     (1133, "Preheating", "r", 1, False, None, None, None),
     # --- §5.4 Sensors and probes ---
     (499, "AI_TreturnRoom", "r", 0.1, True, None, None, "°C"),
-    (500, "AI_Toutdoor", "r", 0.1, True, None, None, "°C"),
     (501, "AI_Twater", "r", 0.1, True, None, None, "°C"),
     (505, "AI_HretRoom", "r", 1, True, None, None, "%"),
     (507, "AI_RemoteSupply", "r", 0.01, True, None, None, None),
     (511, "AI_Tevaporation", "r", 0.1, True, None, None, "°C"),
     # not used on the HRDS+ (MODBUS_REGISTERS_UNUSED.md)
+    (500, "AI_Toutdoor", "r", 0.1, True, None, None, "°C"),
     (502, "AI_Texhaust", "r", 0.1, True, None, None, "°C"),
     (503, "AI_Tdischarge", "r", 0.1, True, None, None, "°C"),
     (504, "AI_TcmpDefrost", "r", 0.1, True, None, None, "°C"),
@@ -313,7 +313,6 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     (1614, "PM20_SupplyFan_Manual", "rw", 0.01, False, 0, 100, "%"),
     (1615, "PM21_Enable_CmpManual", "rw", 1, False, 0, 1, None),
     (1616, "PM80_Calibration_ReturnRoomProbe", "rw", 0.1, True, -10, 10, "°C"),
-    (1617, "PM81_Calibration_OutdoorProbe", "rw", 0.1, True, -10, 10, "°C"),
     (1618, "PM82_Calibration_WaterProbe", "rw", 0.1, True, -10, 10, "°C"),
     (1622, "PM86_Calibration_HreturnRoomProbe", "rw", 1, True, -10, 10, "%"),
     (1624, "PM88_Calibration_RemoteFansProbe", "rw", 1, True, -10, 10, "%"),
@@ -324,6 +323,7 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     (1607, "PM02_ReturnFan_Hours (High)", "rw", 1, False, None, None, None),
     (1608, "PM03_Limit_CmpHours (Low)", "rw", 1, False, 0, 99990, "h"),
     (1609, "PM03_Limit_CmpHours (High)", "rw", 1, False, None, None, None),
+    (1617, "PM81_Calibration_OutdoorProbe", "rw", 0.1, True, -10, 10, "°C"),
     (1619, "PM83_Calibration_ExhaustProbe", "rw", 0.1, True, -10, 10, "°C"),
     (1620, "PM84_Calibration_DischargeProbe", "rw", 0.1, True, -10, 10, "°C"),
     (1621, "PM85_Calibration_CmpDefrostProbe", "rw", 0.1, True, -10, 10, "°C"),
@@ -577,9 +577,9 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     # --- §8.1 Configuration (PG) ---
     (1797, "PG01_MachineType", "rw", 1, False, None, None, None),
     (1798, "PG02_EnableIntegration", "rw", 1, False, None, None, None),
-    (1799, "PG03_EnableFreeCoolingHeating", "rw", 1, False, None, None, None),
     (1802, "PSd4_CostructorPassword", "rw", 1, True, -999, 9999, None),
     # not used on the HRDS+ (MODBUS_REGISTERS_UNUSED.md)
+    (1799, "PG03_EnableFreeCoolingHeating", "rw", 1, False, None, None, None),
     (1800, "PG04_HeatExchangerType", "rw", 1, False, 0, 2, None),
     (1801, "PG05_EnableExpansion", "rw", 1, False, 0, 1, None),
     # --- §8.2 Analog inputs (HA) ---

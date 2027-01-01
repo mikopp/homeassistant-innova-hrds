@@ -190,7 +190,7 @@ Entwickelt und getestet an einem **HRDS+ 30 mit Umluft**, ohne Display und ohne
 Fühler, im Solekreis einer Erdwärmepumpe.
 
 Auf echter Hardware noch nicht getestet: das HRDS+ 50, Geräte ohne Umluft, Geräte
-mit Display oder Fühlern, Kühlen auf Anforderung, Heizen und Freikühlung. Wenn Sie
+mit Display oder Fühlern, Kühlen auf Anforderung und Heizen. Wenn Sie
 so ein Gerät haben, hilft [Ihr Bericht](https://github.com/mikopp/homeassistant-innova-hrds/issues/new?template=hardware_report.yml) (EN)
 sehr.
 

@@ -53,7 +53,6 @@ from .const import (
     C_DEHUM_REQUEST,
     C_DEHUMIDIFY,
     C_DT_INT16,
-    C_ENABLE_FREE_COOLING,
     C_ENABLE_INT_BMS,
     C_EVAPORATOR_TEMPERATURE,
     C_FAN_ENTITY,
@@ -69,7 +68,6 @@ from .const import (
     C_MAX_TOTAL_AIRFLOW,
     C_MODE_STATUS,
     C_OPERATING_MODE,
-    C_OUTDOOR_TEMPERATURE,
     C_RECIRCULATION_ACTIVE,
     C_RECIRCULATION_DAMPER,
     C_REG_TYPE_HOLDING_REGISTERS,
@@ -333,11 +331,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             Platform.NUMBER, DOMAIN, f"{entry.entry_id}-{key}"
         ):
             ent_registry.async_remove(old_id)
-    # Entities of registers the HRDS+ does not use (ADR-0042): sensors and
-    # the installer parameters that lost their row.
-    for key in ("air_quality", "supply_temperature", "exhaust_temperature"):
+    # Entities of registers the HRDS+ does not use (ADR-0042): sensors, a
+    # switch and the installer parameters that lost their row.
+    for platform, key in (
+        (Platform.SENSOR, "air_quality"),
+        (Platform.SENSOR, "supply_temperature"),
+        (Platform.SENSOR, "exhaust_temperature"),
+        (Platform.SENSOR, "outdoor_temperature"),
+        (Platform.SWITCH, "enable_free_cooling"),
+    ):
         if old_id := ent_registry.async_get_entity_id(
-            Platform.SENSOR, DOMAIN, f"{entry.entry_id}-{key}"
+            platform, DOMAIN, f"{entry.entry_id}-{key}"
         ):
             ent_registry.async_remove(old_id)
     for old in er.async_entries_for_config_entry(ent_registry, entry.entry_id):
@@ -1589,10 +1593,6 @@ class HrdsModbusHub:
 
         if d.get(C_TIME_PROGRAMS) in ("on", 1, 1.0):
             issues.append("time_programs_enabled")
-        if d.get(C_ENABLE_FREE_COOLING) == "on" and (
-            d.get(C_OUTDOOR_TEMPERATURE) is None
-        ):
-            issues.append("free_cooling_without_outdoor_probe")
         if d.get(C_TEMPERATURE_UNIT) == "fahrenheit":
             issues.append("temperature_unit_fahrenheit")
         # Relay K5 drives the external valve and, with it, the pump output. If

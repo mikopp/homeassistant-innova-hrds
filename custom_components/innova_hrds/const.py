@@ -236,7 +236,6 @@ ROOM_HUMIDITY_PROBE_INPUT = {
 # ------------------------------------------------------------------
 # Read-only sensors
 C_ROOM_TEMPERATURE = "room_temperature"
-C_OUTDOOR_TEMPERATURE = "outdoor_temperature"
 C_WATER_TEMPERATURE = "water_temperature"
 C_ROOM_HUMIDITY = "room_humidity"
 C_ACTUAL_SETPOINT = "actual_setpoint"
@@ -319,7 +318,6 @@ C_ENABLE_ONOFF_BMS = "enable_onoff_bms"
 C_ENABLE_DEHUM_BMS = "enable_dehumidify_bms"
 C_ENABLE_INT_BMS = "enable_integration_bms"
 C_FORCE_DEHUM_IN_COOLING = "force_dehumidify_in_cooling"
-C_ENABLE_FREE_COOLING = "enable_free_cooling"
 # Read-write selects
 C_PROBE_SOURCE = "probe_source"
 C_WINTER_DEHUM = "winter_dehumidify"
@@ -384,10 +382,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
     # --- Read-only sensors (input registers, FC 04) ---
     C_ROOM_TEMPERATURE: {
         **_register("AI_TreturnRoom"),
-        "UNIT": "°C",
-    },
-    C_OUTDOOR_TEMPERATURE: {
-        **_register("AI_Toutdoor"),
         "UNIT": "°C",
     },
     C_WATER_TEMPERATURE: {
@@ -825,11 +819,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         **_register("PU05"),
         "SWITCH": {"off": 0, "on": 1},
     },
-    # When off, outdoor temperature (reg 500) is decoration, not a control input.
-    C_ENABLE_FREE_COOLING: {
-        **_register("PG03"),
-        "SWITCH": {"off": 0, "on": 1},
-    },
     # --- Additional selects ---
     C_WINTER_DEHUM: {
         **_register("PU02"),
@@ -895,19 +884,6 @@ for _code, _kind, _on in INSTALLER_PARAMS:
 # or turn it off. Home Assistant has no tooltip for entities; the attribute is
 # what the more-info dialog shows. {key: (English, German)}
 SWITCH_HINTS: Dict[str, tuple[str, str]] = {
-    C_ENABLE_FREE_COOLING: (
-        "Turn this OFF unless an outdoor temperature probe is wired. It lets the "
-        "unit act on the outdoor temperature (bypass relay); with no probe there is "
-        "no valid reading, so the unit may behave unpredictably. Also leave it off "
-        "if a central ventilation system already handles free cooling. The Setup "
-        "check lists it under 'to_fix' while it is on without a probe.",
-        "AUS schalten, solange kein Außentemperaturfühler angeschlossen ist. Die "
-        "Funktion lässt das Gerät auf die Außentemperatur reagieren (Bypass-Relais); "
-        "ohne Fühler gibt es keinen gültigen Messwert, das Gerät kann sich dann "
-        "unvorhersehbar verhalten. Ebenfalls aus lassen, wenn eine zentrale "
-        "Lüftungsanlage das Free-Cooling übernimmt. Die Einrichtungsprüfung listet "
-        "sie unter 'to_fix', solange sie ohne Fühler an ist.",
-    ),
     C_ENABLE_ONOFF_DISPLAY: (
         "Leave OFF without a CNU2 display: the unit would otherwise stay off "
         "waiting for it. The integration keeps it off unless the display option is "
@@ -992,10 +968,6 @@ SETUP_ISSUE_TEXTS: Dict[str, tuple[str, str]] = {
     "time_programs_enabled": (
         "Time programs may switch the unit off: turn off 'Time programs enabled' (PH03) for Modbus-only control",
         "Zeitprogramme können das Gerät ausschalten: für reine Modbus-Steuerung 'Zeitprogramme' (PH03) ausschalten",
-    ),
-    "free_cooling_without_outdoor_probe": (
-        "Free cooling is on but no outdoor probe is wired: turn off 'Enable free cooling/heating' (PG03)",
-        "Free-Cooling ist an, aber kein Außenfühler angeschlossen: 'Free-Cooling/Heating freigeben' (PG03) ausschalten",
     ),
     "temperature_unit_fahrenheit": (
         "The unit is set to Fahrenheit: set 'Temperature unit' (PH05) to Celsius",
@@ -1085,7 +1057,6 @@ SETUP_KEYS = frozenset(
         C_AI2_ALLOCATION,
         C_AI3_ALLOCATION,
         C_TIME_PROGRAMS,
-        C_ENABLE_FREE_COOLING,
         C_REMOTE_ONOFF_INPUT,
         C_REMOTE_CONTACT_CLOSED,
         C_ONOFF_BY_DI_REQUEST,

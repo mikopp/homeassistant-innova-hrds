@@ -174,13 +174,11 @@ here although the handbook greys them out:
 | Parameters | Why |
 |---|---|
 | [PM20](#pm20), [PM21](#pm21) | Show the manual fan request and a compressor forced on at the display |
-| [PM81](#pm81) | Offset of the outdoor probe, which can be added |
 | [PC06](#pc06), [PC09](#pc09), [PC10](#pc10) | Belong to the automatic season change ([PC05](#pc05)), which is not intended for the HRDS+ [V#202] |
 | [PF07](#pf07), [PF08](#pf08) | Limit the run-on speed [PF26](#pf26) |
 | [PF13](#pf13) | Step time of the fan control chosen with [PF31](#pf31) |
 | [PF23](#pf23) | Fan speed forced by an added contact |
 | [PA04](#pa04), [PA05](#pa05) | Alarms of the probes that are fitted |
-| [PG03](#pg03) | Shipped switched on |
 | [PH19](#ph19) | hej.luft's size code |
 | [SCC](#scc) to [ONH](#onh), [FSC](#fsc) to [FSN](#fsn) | Setpoints of the time programs, which are off as shipped ([PH03](#ph03)) |
 
@@ -346,12 +344,6 @@ request, what is known about running without it) is in
 | `0x0464` | 1124 | <a id="reg-1124"></a>`outDO_WaterCond` | R/O | — | — | Internal water condenser valve (relay K4): `0=OFF`, `1=ON`, `2=Disable`. A real unit reads `1` in standby, against the handbook's description; the vendor assumes that OFF means cooling and ON dehumidifying, not checked [V#202]; see [UNIT_BEHAVIOUR §6.4](UNIT_BEHAVIOUR.md#64-internal-valve). |
 | `0x0466` | 1126 | <a id="reg-1126"></a>`outDO_WaterFlow` | R/O | — | — | External water valve V3V (relay K5) — the PM pump output is switched together with it: `0=OFF`, `1=ON`, `2=Disable` (output not configured). |
 
-**Free-cooling**
-
-| Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
-|----------|----------|-------------|--------|-------|----------------|---------|
-| `0x046C` | 1132 | <a id="reg-1132"></a>`Request_FreeCoolingHeating` | R/O | — | — | `0/1` free-cooling / free-heating request |
-
 ### 5.4 Sensors and probes
 
 Read-only values, FC 04.
@@ -359,7 +351,6 @@ Read-only values, FC 04.
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x01F3` | 499 | <a id="reg-499"></a>`AI_TreturnRoom` | R/O | INT16 ×0.1 °C | — | Return/room air temperature (needs display or external probe) |
-| `0x01F4` | 500 | <a id="reg-500"></a>`AI_Toutdoor` | R/O | INT16 ×0.1 °C | — | Outdoor air temperature |
 | `0x01F5` | 501 | <a id="reg-501"></a>`AI_Twater` | R/O | INT16 ×0.1 °C | — | Water-circuit temperature |
 | `0x01F9` | 505 | <a id="reg-505"></a>`AI_HretRoom` | R/O | INT16 %RH | — | Return/room relative humidity (needs display or external probe) |
 | `0x01FB` | 507 | <a id="reg-507"></a>`AI_RemoteSupply` | R/O | INT16 ×0.01 | — | Remote supply-fan potentiometer |
@@ -370,7 +361,6 @@ Read-only values, FC 04.
 | Register | Addr DEC | Input | Probe | Notes |
 |----------|----------|-------|-------|-------|
 | `AI_TreturnRoom` | [499](#reg-499) | AI2 (M2) when [HA02](#ha02) = 45, or the display | NTC 10 kΩ @ 25 °C, B 3435 | Probe fault: AL28 |
-| `AI_Toutdoor` | [500](#reg-500) | configurable input | NTC 10 kΩ B 3435, outdoor rated | Probe fault: AL29 |
 | `AI_Twater` | [501](#reg-501) | AI5 (M5), factory wired | — | Probe fault: AL30 |
 | `AI_HretRoom` | [505](#reg-505) | AI3 (M3) when [HA03](#ha03) = 53/54, or the display | 4–20 mA (`53`) or 0–10 V (`54`), 0–100 %RH | Probe fault: AL34 |
 | `AI_Tevaporation` | [511](#reg-511) | AI4 (M4), factory wired | — | Inverter version only; probe fault: AL39 |
@@ -393,7 +383,7 @@ The source of the room temperature and humidity is [HA00](#ha00) ([§8.2](#82-an
 **Unwired analog inputs read a sentinel, not a temperature**
 
 Observed on an HRDS+ 30 with no display and no external probes ([HA00](#ha00) = 2,
-[PH01](#ph01) = 1): `AI_TreturnRoom` ([499](#reg-499)), `AI_Toutdoor` ([500](#reg-500)), `AI_Texhaust` ([502](MODBUS_REGISTERS_UNUSED.md#reg-502)),
+[PH01](#ph01) = 1): `AI_TreturnRoom` ([499](#reg-499)), `AI_Toutdoor` ([500](MODBUS_REGISTERS_UNUSED.md#reg-500)), `AI_Texhaust` ([502](MODBUS_REGISTERS_UNUSED.md#reg-502)),
 `AI_Tdischarge` ([503](MODBUS_REGISTERS_UNUSED.md#reg-503)), `AI_HretRoom` ([505](#reg-505)) and `AI_AirQuality` ([506](MODBUS_REGISTERS_UNUSED.md#reg-506)) all read raw
 `32772` (`0x8004`); register [507](#reg-507) read `32762` (`0x7FFA`). Decoded as INT16 ×0.1
 that is **-3276.4 °C** (and -32764 %RH), which is never a real reading. The
@@ -621,7 +611,6 @@ the low word, so up to 65535 h
 | `0x064E` | 1614 | <a id="reg-1614"></a><a id="pm20"></a>`PM20_SupplyFan_Manual` | R/W | ×0.01 | 0–100 % [²](#range-controller) | Supply-fan manual setpoint of the **display**. Listed R/W in the raw parameter table [MB p.18], defined "via Display (read only)" in the handbook (PM20, §5.3); the unit sets it itself, a written value does not hold, one outside the band answers exception 04 ([UNIT_BEHAVIOUR §6.1](UNIT_BEHAVIOUR.md#61-fan); evidence [T22, T23, T27, T28](UNIT_EVIDENCE.md#2-test-log)). Not a fan-speed command |
 | `0x064F` | 1615 | <a id="pm21"></a><a id="reg-1615"></a>`PM21_Enable_CmpManual` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor forced |
 | `0x0650` | 1616 | <a id="reg-1616"></a><a id="pm80"></a>`PM80_Calibration_ReturnRoomProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Room temperature probe offset |
-| `0x0651` | 1617 | <a id="reg-1617"></a><a id="pm81"></a>`PM81_Calibration_OutdoorProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Outdoor temperature probe offset |
 | `0x0652` | 1618 | <a id="reg-1618"></a><a id="pm82"></a>`PM82_Calibration_WaterProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Water temperature probe offset |
 | `0x0656` | 1622 | <a id="reg-1622"></a><a id="pm86"></a>`PM86_Calibration_HreturnRoomProbe` | R/W | ×1 | -10…10 % [²](#range-controller) | Room humidity probe offset |
 | `0x0658` | 1624 | <a id="reg-1624"></a><a id="pm88"></a>`PM88_Calibration_RemoteFansProbe` | R/W | ×1 | -10…10 % [²](#range-controller) | Fan potentiometer offset (calibration). **Scale open, probably ×0.01** ([#130](https://github.com/mikopp/homeassistant-innova-hrds/issues/130)) |
@@ -861,7 +850,6 @@ of the reference unit is in
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0705` | 1797 | <a id="reg-1797"></a><a id="pg01"></a>`PG01_MachineType` | R/W | — | — | Fan arrangement: `0=supply fan only`, `1=supply fan + exhaust fan` (handbook PG01: „Entfeuchter nur mit Zuluftventilator“ / „mit Zuluft- und Abluftventilator“). **Not** a flag for the recirculation fan: use `outDO_RecircDamper` ([1134](#reg-1134)) for that ([UNIT_BEHAVIOUR §1.2](UNIT_BEHAVIOUR.md#12-variants)). |
 | `0x0706` | 1798 | <a id="reg-1798"></a><a id="pg02"></a>`PG02_EnableIntegration` | R/W | — | — | Enable the active-cooling integration function |
-| `0x0707` | 1799 | <a id="reg-1799"></a><a id="pg03"></a>`PG03_EnableFreeCoolingHeating` | R/W | — | `0=No`, `1=Yes` | Enables free cooling/heating; only then does `AI_Toutdoor` ([500](#reg-500)) drive anything. |
 | `0x070A` | 1802 | <a id="reg-1802"></a><a id="psd4"></a>`PSd4_CostructorPassword` | R/W | — | −999…9999 [²](#range-controller) | Manufacturer password |
 
 ### 8.2 Analog inputs (HA)
@@ -1024,7 +1012,7 @@ section.
 **Set the temperature target** — summer [1584](#reg-1584), winter [1585](#reg-1585) (°C ×0.1).
 
 **Read sensors** — room temp [499](#reg-499) (×0.1 °C), room humidity [505](#reg-505) (%RH),
-outdoor temp [500](#reg-500), water temp [501](#reg-501).
+water temp [501](#reg-501).
 
 **Is the unit on?** — read [1104](#reg-1104); `5` = ON, anything `0–4` = a specific OFF cause.
 A written request reads back late (several polls on a real unit), see

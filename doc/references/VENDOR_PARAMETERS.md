@@ -217,7 +217,7 @@ are not parameters and not part of the files, so they are not listed.
 | [1602](MODBUS_REGISTERS.md#reg-1602) | [PM00](MODBUS_REGISTERS.md#pm00) Supply fan working hours limit | 20000 h | 20000 h |
 | [1608](MODBUS_REGISTERS_UNUSED.md#reg-1608) | [PM03](MODBUS_REGISTERS_UNUSED.md#pm03) Compressor working hours limit | 20000 h | 20000 h |
 | [1616](MODBUS_REGISTERS.md#reg-1616) | [PM80](MODBUS_REGISTERS.md#pm80) Return/Room T. probe calibration | 0.0 °C | 0.0 °C |
-| [1617](MODBUS_REGISTERS.md#reg-1617) | [PM81](MODBUS_REGISTERS.md#pm81) Outdoor T. probe calibration | 0.0 °C | 0.0 °C |
+| [1617](MODBUS_REGISTERS_UNUSED.md#reg-1617) | [PM81](MODBUS_REGISTERS_UNUSED.md#pm81) Outdoor T. probe calibration | 0.0 °C | 0.0 °C |
 | [1618](MODBUS_REGISTERS.md#reg-1618) | [PM82](MODBUS_REGISTERS.md#pm82) Water T. probe calibration | 0.0 °C | 0.0 °C |
 | [1619](MODBUS_REGISTERS_UNUSED.md#reg-1619) | [PM83](MODBUS_REGISTERS_UNUSED.md#pm83) Exhaust T. probe calibration | 0.0 °C | 0.0 °C |
 | [1620](MODBUS_REGISTERS_UNUSED.md#reg-1620) | [PM84](MODBUS_REGISTERS_UNUSED.md#pm84) Discharge T. probe calibration | 0.0 °C | 0.0 °C |
@@ -393,7 +393,7 @@ are not parameters and not part of the files, so they are not listed.
 | [1796](MODBUS_REGISTERS.md#reg-1796) | `PSd3` Installer password | 2 | 2 |
 | [1797](MODBUS_REGISTERS.md#reg-1797) | [PG01](MODBUS_REGISTERS.md#pg01) Machine type | Only dehumidifier | Only dehumidifier |
 | [1798](MODBUS_REGISTERS.md#reg-1798) | [PG02](MODBUS_REGISTERS.md#pg02) Enable integration | Enabled | Enabled |
-| [1799](MODBUS_REGISTERS.md#reg-1799) | [PG03](MODBUS_REGISTERS.md#pg03) Enable Free-Cooling/Heating ² | Disabled | Disabled |
+| [1799](MODBUS_REGISTERS_UNUSED.md#reg-1799) | [PG03](MODBUS_REGISTERS_UNUSED.md#pg03) Enable Free-Cooling/Heating ² | Disabled | Disabled |
 | [1800](MODBUS_REGISTERS_UNUSED.md#reg-1800) | [PG04](MODBUS_REGISTERS_UNUSED.md#pg04) Heat exchanger type | Disable | Disable |
 | [1801](MODBUS_REGISTERS_UNUSED.md#reg-1801) | [PG05](MODBUS_REGISTERS_UNUSED.md#pg05) Enable expansion | Disabled | Disabled |
 | [1802](MODBUS_REGISTERS.md#reg-1802) | `PSd4` Manufacturer password | 10 | 10 |

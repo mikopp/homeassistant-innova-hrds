@@ -21,6 +21,8 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
   - If an automation or dashboard uses it, remove it there. To measure the supply air, use a sensor of your own in the duct.
 - **The *Exhaust air temperature* sensor is gone too.** The HRDS+ has no such probe either, so it could only show unknown ([#138](https://github.com/mikopp/homeassistant-innova-hrds/issues/138)).
   - If an automation or dashboard uses it, remove it there.
+- **The *Outdoor temperature* sensor and the switch *Enable free cooling/heating* are gone.** They belong to a function that opens an air bypass by the outdoor temperature, and the HRDS+ has no such bypass. The setup check no longer asks you to switch it off either ([#138](https://github.com/mikopp/homeassistant-innova-hrds/issues/138)).
+  - If an automation or dashboard uses one of them, remove it there. On the unit there is nothing to change. Cooling with cold water and no compressor is not affected.
 
 ### ✨ Highlights
 

@@ -483,9 +483,9 @@ temperature or humidity [MB p.6]. They are limited to [PH07](MODBUS_REGISTERS.md
 * The default of [SEtH](MODBUS_REGISTERS.md#seth) is 14.0 °C [HB 5.3, 6.1.2; FW; [T2]]. The Modbus manual's 20.0 °C
   [MB p.6] does not fit the HRDS+
   ([#114](https://github.com/mikopp/homeassistant-innova-hrds/issues/114)).
-* An outdoor probe (`AI_Toutdoor`) only serves free cooling and heating, and only with [PG03](MODBUS_REGISTERS.md#pg03) = 1. That
-  acts through a bypass output [HB 5.3], which a standard HRDS+ does not have wired
-  [INFERRED].
+* **The unit does not use the outdoor temperature**: the handbook marks it "N/A" on the
+  HRDS+ [HB 5.2.4]. Cooling with cold water and no compressor
+  ([§3.5](#35-summer-with-cold-water-no-compressor)) goes by the water temperature.
 * **The unit does not know its supply air temperature** [[T18]]: none of its input functions
   is a supply air probe [HB 5.3]. Register [503](MODBUS_REGISTERS_UNUSED.md#reg-503) is for a probe on the
   compressor's outlet, which the HRDS+ does not have; it has no exhaust air probe
@@ -902,7 +902,6 @@ A unit can come with values that differ from the handbook and from those hej.luf
 | [HA00](MODBUS_REGISTERS.md#ha00), [HA02](MODBUS_REGISTERS.md#ha02), [HA03](MODBUS_REGISTERS.md#ha03) | Source of the room values, so automatic requests | [§4.4](#44-room-sensors-and-setpoints) |
 | [PC05](MODBUS_REGISTERS.md#pc05), [PC06](MODBUS_REGISTERS.md#pc06), [PC09](MODBUS_REGISTERS.md#pc09), [PC10](MODBUS_REGISTERS.md#pc10), [PC11](MODBUS_REGISTERS.md#pc11), [HB04](MODBUS_REGISTERS.md#hb04) | Season | [§4.2](#42-season) |
 | [PG02](MODBUS_REGISTERS.md#pg02) | INT (cooling and heating) at all | [§1.2](#12-variants), [§3.4](#34-cool-in-summer-int) |
-| [PG03](MODBUS_REGISTERS.md#pg03) | Free cooling and heating with an outdoor probe | [§4.4](#44-room-sensors-and-setpoints) |
 | [PU01](MODBUS_REGISTERS.md#pu01), [PU07](MODBUS_REGISTERS.md#pu07), [PU13](MODBUS_REGISTERS.md#pu13), [PU14](MODBUS_REGISTERS.md#pu14), [SEtC](MODBUS_REGISTERS.md#setc), [SEtH](MODBUS_REGISTERS.md#seth), [PF12](MODBUS_REGISTERS.md#pf12) | When automatic requests start and stop | [§4.3](#43-requests-deu-and-int) |
 | [PH07](MODBUS_REGISTERS.md#ph07)–[PH10](MODBUS_REGISTERS.md#ph10), [PH29](MODBUS_REGISTERS.md#ph29), [PH30](MODBUS_REGISTERS.md#ph30) | Limits of the setpoints | [§4.4](#44-room-sensors-and-setpoints) |
 | [PU02](MODBUS_REGISTERS.md#pu02), [PU03](MODBUS_REGISTERS.md#pu03), [PU05](MODBUS_REGISTERS.md#pu05) | DEU in winter, DEU during AL03, INT raises DEU | [§3.7](#37-dehumidify-in-winter), [§6.7](#67-water-temperature), [§3.4](#34-cool-in-summer-int) |

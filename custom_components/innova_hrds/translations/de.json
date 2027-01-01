@@ -77,9 +77,6 @@
       "room_temperature": {
         "name": "Raumtemperatur"
       },
-      "outdoor_temperature": {
-        "name": "Außentemperatur"
-      },
       "water_temperature": {
         "name": "Wassertemperatur"
       },
@@ -429,9 +426,6 @@
       "force_dehumidify_in_cooling": {
         "name": "Entfeuchtung bei Kühlung erzwingen"
       },
-      "enable_free_cooling": {
-        "name": "Free-Cooling/Heating freigeben"
-      },
       "enable_time_programs": {
         "name": "Zeitprogramme aktiv (PH03)"
       },
@@ -567,9 +561,6 @@
       },
       "inst_pm80": {
         "name": "PM80 Kalibrierung Raumtemperaturfühler"
-      },
-      "inst_pm81": {
-        "name": "PM81 Kalibrierung Außentemperaturfühler"
       },
       "inst_pm82": {
         "name": "PM82 Kalibrierung Wassertemperaturfühler"

@@ -59,7 +59,7 @@ body:
     id: probes
     attributes:
       label: External probes
-      description: Room temperature / humidity, outdoor, supply, exhaust. Write "none" if there are none.
+      description: Room temperature / humidity. Write "none" if there are none.
     validations:
       required: true
   - type: input

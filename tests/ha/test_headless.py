@@ -44,12 +44,14 @@ async def test_first_connect_writes_required_settings(setup):
 
 async def test_setup_check_lists_real_issues_until_fixed(setup, clock):
     s = setup
-    # The factory unit has free cooling enabled but no outdoor probe.
+    assert s.state("sensor", "setup_check").state == "ok"
+    s.device.holding[1779] = 1  # PH03: a time program may switch the unit off
+    await clock.poll()
     assert s.state("sensor", "setup_check").state == "attention"
-    assert _issues(s) == ["free_cooling_without_outdoor_probe"]
-    await s.service("switch", "turn_off", "enable_free_cooling")
+    assert _issues(s) == ["time_programs_enabled"]
+    await s.service("switch", "turn_off", "enable_time_programs")
     await clock.settle()
-    assert s.device.holding[1799] == 0
+    assert s.device.holding[1779] == 0
     assert s.state("sensor", "setup_check").state == "ok"
     assert _issues(s) == []
 
@@ -72,8 +74,8 @@ async def test_headless_unit_stuck_off_by_display_says_how_to_start_it(setup, cl
 
 
 async def test_setup_switches_say_when_to_turn_them_off(setup):
-    free_cooling = setup.state("switch", "enable_free_cooling").attributes["hint"]
-    assert free_cooling.startswith("Turn this OFF unless an outdoor temperature probe")
+    display = setup.state("switch", "enable_onoff_display").attributes["hint"]
+    assert display.startswith("Leave OFF without a CNU2 display")
     assert "hint" in setup.state("switch", "enable_integration_bms").attributes
     # Switches without guidance carry no empty attribute.
     assert "hint" not in setup.state("switch", "enable_time_programs").attributes
@@ -110,7 +112,7 @@ async def test_power_cycle_loses_nothing_and_writes_nothing(setup, clock):
     await clock.poll()
     assert s.device.write_log == []
     assert s.state("switch", "enable_onoff_bms").state == "on"
-    assert _issues(s) == ["free_cooling_without_outdoor_probe"]
+    assert _issues(s) == []
 
 
 async def test_modbus_enable_switched_off_stays_off(setup, clock):

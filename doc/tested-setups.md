@@ -28,7 +28,7 @@ in [`references/UNIT_EVIDENCE.md` §2](references/UNIT_EVIDENCE.md#2-test-log)
 | Units without recirculation (non-`R`) | — | Not tested | No fan, damper or fan entities are created when the damper output ([1134](references/MODBUS_REGISTERS.md#reg-1134)) reads *disabled* |
 | Units without the integration function (no `DC`, [PG02](references/MODBUS_REGISTERS.md#pg02) = 0) | — | Not tested | *Cool* and *Heat* are not offered |
 | Unit with a CNU2 display | — | Not tested | The display and [HA00](references/MODBUS_REGISTERS.md#ha00) = 5/6 path, the headless sync skipped |
-| Unit with external room or outdoor probes | — | Not tested | Target humidity and temperature, climate *Auto* mode (CI only) |
+| Unit with external room probes | — | Not tested | Target humidity and temperature, climate *Auto* mode (CI only) |
 
 The firmware column is the revision the unit reports, shown as
 [*Firmware*](entity-reference.md#firmware) on the device page; please include it in a report. Which
@@ -103,7 +103,6 @@ handbook's variants 1 to 6 and the separate ground loop).
 | Season switch without a display ([*Season*](entity-reference.md#season), [HB04](references/MODBUS_REGISTERS.md#hb04)) | **Partly** | Summer to winter works. The select shows the old season right after the write and the new one at the next read cycle [T31]. Back to summer is not tested |
 | Fan speed | **Works** (read-only) | The unit sets the speed; a written speed has no effect, raising the band minimum raises it [T22 to T28] |
 | Winter integration (heating) | Not tested | Impossible on brine. Needs a warm heating circuit |
-| Free cooling | Not tested | |
 | Automatic setpoint control (display or room probe), climate *Auto* | Not tested | Simulated display unit in CI only |
 
 ## Add your setup

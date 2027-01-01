@@ -133,8 +133,6 @@ configuration and diagnostic entities that belong to operating the unit.
   - **Available for**: units with a display or a room temperature probe.
 - **Room humidity**: Room humidity in %RH; the unit's automatic dehumidifying uses it ([505](references/MODBUS_REGISTERS.md#reg-505)). <a id="room-humidity"></a>
   - **Available for**: units with a display or a humidity probe.
-- **Outdoor temperature**: Outdoor temperature in °C ([500](references/MODBUS_REGISTERS.md#reg-500)). The unit only uses it for free cooling and heating ([PG03](references/MODBUS_REGISTERS.md#pg03)). <a id="outdoor-temperature"></a>
-  - **Available for**: units with an outdoor probe (NTC, IP65).
 - **Water temperature**: Water temperature at the unit in °C; the unit's over- and under-temperature protection uses it ([501](references/MODBUS_REGISTERS.md#reg-501)). <a id="water-temperature"></a>
 - **Evaporator temperature**: Evaporator temperature in °C; the unit modulates the compressor on it ([511](references/MODBUS_REGISTERS.md#reg-511)). <a id="evaporator-temperature"></a>
 - **Active setpoint**: The room temperature setpoint the unit uses right now, in °C ([1111](references/MODBUS_REGISTERS.md#reg-1111)). <a id="active-setpoint"></a>
@@ -231,7 +229,6 @@ The **Setup check** sensor lists what is left to fix; the
 - **Enable on/off via display (PH01)**: On/off by a wired display ([PH01](references/MODBUS_REGISTERS.md#ph01), [1777](references/MODBUS_REGISTERS.md#reg-1777)). Kept **off** while the option *A wired CNU2 display is connected* is off (the default); turning it on by hand is undone on the next poll. With a display fitted, *off* only stops the display from switching the unit off; it still raises its automatic requests. <a id="enable-on-off-via-display-ph01"></a>
 - **Time programs enabled (PH03)**: Time programs can switch the unit off ([PH03](references/MODBUS_REGISTERS.md#ph03), [1779](references/MODBUS_REGISTERS.md#reg-1779)); switch it off for control from Home Assistant only. <a id="time-programs-enabled-ph03"></a>
 - **Unit on by DI request (PC12)**: A request on a digital input starts the unit even with the OFF contact open ([PC12](references/MODBUS_REGISTERS.md#pc12), [1894](references/MODBUS_REGISTERS.md#reg-1894)). <a id="unit-on-by-di-request-pc12"></a>
-- **Enable free cooling/heating**: Free cooling and heating on the outdoor temperature ([PG03](references/MODBUS_REGISTERS.md#pg03), [1799](references/MODBUS_REGISTERS.md#reg-1799)); while off, the outdoor temperature drives nothing. Leave off without an outdoor probe. <a id="enable-free-cooling-heating"></a>
 
 ## HRDS+ installer
 
