@@ -124,11 +124,35 @@ No INT request has been run yet. One summer INT run answers most of these.
       feedback.
 - [ ] **`hvac_action` while cooling.** *Drying* shows during DEU; confirm
       *Cooling* during an INT run and *Idle*/*Off* after it.
-- [ ] **Evaporator setpoint with the request** (ADR-0045). Turn on
-      [*Set evaporator temperature with requests (PU11)*](../doc/entity-reference.md#set-evaporator-temperature-with-requests-pu11),
-      run *Cool*, then *Dry*: [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) should read 11.0 °C before the
-      compressor starts and 6.0 °C after *Dry*, and the evaporator should settle
-      on each.
+- [ ] **Evaporator setpoint with the request** (ADR-0045, tested only against
+      the simulator). Turn on
+      [*Set evaporator temperature with requests (PU11)*](../doc/entity-reference.md#set-evaporator-temperature-with-requests-pu11)
+      and the installer device, and log at debug level
+      (`custom_components.innova_hrds`). Run *Cool*, then *Dry*, then *Dry* again:
+      * [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) reads 11.0 °C before the compressor starts and 6.0 °C after
+        *Dry*; the evaporator settles on each.
+      * One [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) write per change, none for the second *Dry* (the log
+        says "already holds").
+      * The unit keeps the value: read [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) again after an hour and after a
+        power cycle.
+      * No false `evaporator_above_target` in the
+        [*Water circuit check*](../doc/entity-reference.md#water-circuit-check).
+- [ ] **How late does [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) read back after a write?** Requests and the
+      season do so by up to about 30 s (T8, T31, T39); for [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) it is not
+      known. The integration waits up to 25 s (`PENDING_RECHECK_SECONDS`).
+      1. In the run above note N from "HRDS+ confirmed inst_pu11=… after N s".
+         "did not confirm inst_pu11" means later than 25 s, or not kept.
+      2. Choose *Cool* and *Dry* within a few seconds: [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) must end at
+         6.0 °C, with one write each.
+      3. Does the compressor follow the new value at once, or only when it reads
+         back?
+
+      If it takes longer than 25 s, raise the wait for [PU11](../doc/references/MODBUS_REGISTERS.md#pu11): until then a
+      second write and a false evaporator warning are possible. The delay
+      alone can be measured in any season, with no request: set the installer
+      number, then press
+      [*Refresh installer parameters*](../doc/entity-reference.md#refresh-installer-parameters) every few seconds.
+      Put the old value back afterwards.
 - [ ] **Supply air and ducts when cooling.** In the same run log the supply air
       after the unit, and temperature and humidity around the duct, at 11 °C and,
       if the duct stays dry, at a lower setting. This checks the estimate in
