@@ -35,7 +35,7 @@ release note.
      Tests and CI, or into the PR, not into Highlights.
 4. A fix of a bug in a released version ends with its issue as a link,
    `([#N](https://github.com/mikopp/homeassistant-innova-hrds/issues/N))`;
-   open the issue first if there is none (ADR-0037). Any `#N` in Unreleased
+   open the issue first if there is none (ADR-0037, `/issue` skill). Any `#N` in Unreleased
    must be such a link (`/issues/N` or `/pull/N`): the check refuses a bare
    one, since GitHub does not link it in this file.
 5. A change already listed in Unreleased: edit that bullet instead of adding

@@ -70,6 +70,7 @@ describes the format and how agents use it. In short:
 | [0041](../../.claude/rules/adr/0041-a-load-program-writes-only-allowed-configuration-parameters.md) | A load program writes only allowed configuration parameters | `scripts/{hrds_load,hrds_parameters,hrds_registers}.py` |
 | [0042](../../.claude/rules/adr/0042-registers-the-hrds-does-not-use-are-documented-apart-and-are-no-entities.md) | Registers the HRDS+ does not use are documented apart and are no entities | `const.py`, `installer_params.py`, `doc/references/MODBUS_REGISTERS*.md` |
 | [0043](../../.claude/rules/adr/0043-the-behaviour-page-explains-the-unit-and-marks-what-is-not-understood.md) | The behaviour page explains the HRDS+, and what is seen but not understood stays marked | `doc/references/UNIT_*.md`, `doc/images/unit/*.svg` |
+| [0044](../../.claude/rules/adr/0044-every-issue-has-exactly-one-type.md) | Every issue has exactly one type: Bug, Feature or Task | `.github/ISSUE_TEMPLATE/*.yml`, `.claude/skills/issue/**`, `.github/REPO_SETTINGS.md` |
 
 Not in force and not loaded; read only when recording an ADR (ADR-0029): [superseded (5)](superseded/README.md).
 <!-- adr-index:end -->

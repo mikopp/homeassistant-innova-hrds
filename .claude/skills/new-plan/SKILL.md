@@ -23,6 +23,8 @@ Write the plan only; implement nothing until the owner approves it.
 - [ ] 4. An item todo.md and the plan both cover: leave only a pointer in
         todo.md, or nothing if an open issue tracks it
 - [ ] 5. Summarize the plan and wait for approval
+- [ ] 6. Once approved: an issue that tracks the feature has the type Feature
+        (/issue retype)
 ```
 
 Content of a plan:
@@ -64,7 +66,8 @@ Only if the plan is still over the warning after reducing it.
 
 1. Reduce every part (above), so no fact lives only in the plan.
 2. Move what is still open elsewhere: a hardware question to `plans/todo.md`
-   unless an open issue tracks it, a bug to an issue (ADR-0037). Ask the owner before dropping any of it.
+   unless an open issue tracks it, a bug to an issue
+   (ADR-0037, `/issue` skill). Ask the owner before dropping any of it.
 3. `git grep <plan file name>`: point each hit (docs, ADRs, code and test
    comments, the master) at the new home or remove it.
 4. Check the sizes of what grew, `git rm` the plan file (the other checks list

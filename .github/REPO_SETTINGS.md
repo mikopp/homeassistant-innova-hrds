@@ -16,9 +16,16 @@ this page; it can go stale.
   `radiant-cooling`, `vmc`.
 * Optional: a social preview image (Settings -> General).
 
+## Issue types
+
+* `Bug`, `Feature` and `Task`, GitHub's defaults; what each is for: ADR-0044.
+  Check with `gh api repos/mikopp/homeassistant-innova-hrds/issue-types`.
+* The issue forms set the type by name, so a renamed type must be changed
+  there too.
+
 ## Labels (Issues -> Labels)
 
-* The issue templates set `bug` and `hardware-report`; GitHub drops a label
+* The issue forms set `bug`, `enhancement` and `hardware-report`; GitHub drops a label
   that does not exist, without a message.
 
 ## Pull requests (Settings -> General -> Pull Requests)

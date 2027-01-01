@@ -13,7 +13,7 @@ paths:
 
 ## Decision
 
-- A bug found in a released version MUST get a GitHub issue (label `bug`)
+- A bug found in a released version MUST get a GitHub issue (type Bug, ADR-0044)
   before or together with the PR that fixes it, unless an issue for it is
   already open. That covers anything the release ships or tells the user:
   `custom_components/innova_hrds` and the user documentation (README,

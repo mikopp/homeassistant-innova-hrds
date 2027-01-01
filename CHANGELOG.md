@@ -9,6 +9,14 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 `### ✨ Highlights`, `### 🛠️ Fixes and other changes`, `### 📚 Documentation`,
 `### 🧪 Tests and CI`. Sections before 0.9.4 use the older free-form style.
 
+## Unreleased
+
+### 📚 Documentation
+
+- **You can now [request a feature](https://github.com/mikopp/homeassistant-innova-hrds/issues/new/choose) with its own form.** Every issue now also has a type: Bug, Feature or Task.
+
+---
+
 ## 0.10.3 (2027-01-01): Parameter backup, and only what the HRDS+ uses
 
 ### ⚠️ Breaking changes
