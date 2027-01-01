@@ -9,6 +9,9 @@
         "@mikopp"
     ],
     "config_flow": true,
+    "connectivity": [
+        "modbus"
+    ],
     "dependencies": [],
     "documentation": "https://github.com/mikopp/homeassistant-innova-hrds#readme",
     "integration_type": "device",

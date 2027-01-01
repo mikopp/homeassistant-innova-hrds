@@ -18,9 +18,11 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 ### 🛠️ Fixes and other changes
 
 - **The water circuit check now also warns at other evaporator settings.** It judges a too warm evaporator at any setpoint from 5 to 10 °C, not only at 6 °C ([#101](https://github.com/mikopp/homeassistant-innova-hrds/issues/101)).
+- **The integration is easier to find in the Marketplace.** It now shows up when you filter by the connection type *Modbus*.
 
 ### 📚 Documentation
 
+- **A button in the README opens the setup form.** It takes you straight to it in your own Home Assistant once the integration is installed.
 - **You can now [request a feature](https://github.com/mikopp/homeassistant-innova-hrds/issues/new/choose) with its own form.** Every issue now also has a type: Bug, Feature or Task.
 - **The release notes are now one click away.** The top of the README, which the Marketplace also shows, links to what is new in the latest version and to the notes of all versions.
 
