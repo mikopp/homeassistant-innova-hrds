@@ -202,12 +202,6 @@
           "fahrenheit": "Fahrenheit"
         }
       },
-      "fan_output_allocation": {
-        "name": "Supply fan output allocation (HC04)"
-      },
-      "damper_relay_allocation": {
-        "name": "Recirculation damper relay allocation (HD01)"
-      },
       "damper_prestart_time": {
         "name": "Damper pre-start time (PS01)"
       },
@@ -305,28 +299,272 @@
         "name": "HB02 DI2 allocation (low pressure)"
       },
       "inst_hc01": {
-        "name": "HC01 AO1 allocation (compressor)"
+        "name": "HC01 AO1 allocation (compressor)",
+        "state": {
+          "disabled": "Not used",
+          "0_10_v_supply_fan": "Supply fan, 0–10 V",
+          "pwm_supply_fan": "Supply fan, PWM",
+          "0_10_v_return_fan": "Return fan, 0–10 V",
+          "pwm_return_fan": "Return fan, PWM",
+          "0_10_v_compressor": "Compressor, 0–10 V",
+          "pwm_compressor": "Compressor, PWM",
+          "0_10_v_external_air_damper": "External air damper, 0–10 V"
+        }
       },
       "inst_hc02": {
-        "name": "HC02 AO2 allocation"
+        "name": "HC02 AO2 allocation",
+        "state": {
+          "disabled": "Not used",
+          "0_10_v_supply_fan": "Supply fan, 0–10 V",
+          "pwm_supply_fan": "Supply fan, PWM",
+          "0_10_v_return_fan": "Return fan, 0–10 V",
+          "pwm_return_fan": "Return fan, PWM",
+          "0_10_v_compressor": "Compressor, 0–10 V",
+          "pwm_compressor": "Compressor, PWM",
+          "0_10_v_external_air_damper": "External air damper, 0–10 V"
+        }
       },
       "inst_hc03": {
-        "name": "HC03 AO3 allocation"
+        "name": "HC03 AO3 allocation",
+        "state": {
+          "disabled": "Not used",
+          "0_10_v_supply_fan": "Supply fan, 0–10 V",
+          "pwm_supply_fan": "Supply fan, PWM",
+          "0_10_v_return_fan": "Return fan, 0–10 V",
+          "pwm_return_fan": "Return fan, PWM",
+          "0_10_v_compressor": "Compressor, 0–10 V",
+          "pwm_compressor": "Compressor, PWM",
+          "0_10_v_external_air_damper": "External air damper, 0–10 V"
+        }
+      },
+      "inst_hc04": {
+        "name": "HC04 AO4 allocation (supply fan)",
+        "state": {
+          "disabled": "Not used",
+          "0_10_v_supply_fan": "Supply fan, 0–10 V",
+          "pwm_supply_fan": "Supply fan, PWM",
+          "0_10_v_return_fan": "Return fan, 0–10 V",
+          "pwm_return_fan": "Return fan, PWM",
+          "0_10_v_compressor": "Compressor, 0–10 V",
+          "pwm_compressor": "Compressor, PWM",
+          "0_10_v_external_air_damper": "External air damper, 0–10 V"
+        }
+      },
+      "inst_hd01": {
+        "name": "HD01 DO1 allocation (recirculation damper)",
+        "state": {
+          "disabled": "Not used",
+          "supply_fan_nc": "Supply fan, normally closed",
+          "supply_fan_no": "Supply fan, normally open",
+          "return_fan_nc": "Return fan, normally closed",
+          "return_fan_no": "Return fan, normally open",
+          "compressor_nc": "Compressor, normally closed",
+          "compressor_no": "Compressor, normally open",
+          "external_air_damper_nc": "External air damper, normally closed",
+          "external_air_damper_no": "External air damper, normally open",
+          "recirculation_damper_nc": "Recirculation damper, normally closed",
+          "recirculation_damper_no": "Recirculation damper, normally open",
+          "water_valve_nc": "Water valve, normally closed",
+          "water_valve_no": "Water valve, normally open",
+          "water_condensation_valve_nc": "Water condensation valve, normally closed",
+          "water_condensation_valve_no": "Water condensation valve, normally open",
+          "air_condensation_valve_nc": "Air condensation valve, normally closed",
+          "air_condensation_valve_no": "Air condensation valve, normally open",
+          "heat_recovery_exchanger_nc": "Heat recovery exchanger, normally closed",
+          "heat_recovery_exchanger_no": "Heat recovery exchanger, normally open",
+          "bypass_free_cooling_free_heating_nc": "Free cooling/heating bypass, normally closed",
+          "bypass_free_cooling_free_heating_no": "Free cooling/heating bypass, normally open",
+          "on_off_nc": "On/off, normally closed",
+          "on_off_no": "On/off, normally open",
+          "summer_winter_nc": "Summer/Winter, normally closed",
+          "summer_winter_no": "Summer/Winter, normally open",
+          "serious_alarm_nc": "Serious alarm, normally closed",
+          "serious_alarm_no": "Serious alarm, normally open",
+          "minor_alarm_nc": "Minor alarm, normally closed",
+          "minor_alarm_no": "Minor alarm, normally open",
+          "high_humidity_nc": "High humidity, normally closed",
+          "high_humidity_no": "High humidity, normally open"
+        }
       },
       "inst_hd02": {
-        "name": "HD02 DO2 allocation (serious alarm)"
+        "name": "HD02 DO2 allocation (serious alarm)",
+        "state": {
+          "disabled": "Not used",
+          "supply_fan_nc": "Supply fan, normally closed",
+          "supply_fan_no": "Supply fan, normally open",
+          "return_fan_nc": "Return fan, normally closed",
+          "return_fan_no": "Return fan, normally open",
+          "compressor_nc": "Compressor, normally closed",
+          "compressor_no": "Compressor, normally open",
+          "external_air_damper_nc": "External air damper, normally closed",
+          "external_air_damper_no": "External air damper, normally open",
+          "recirculation_damper_nc": "Recirculation damper, normally closed",
+          "recirculation_damper_no": "Recirculation damper, normally open",
+          "water_valve_nc": "Water valve, normally closed",
+          "water_valve_no": "Water valve, normally open",
+          "water_condensation_valve_nc": "Water condensation valve, normally closed",
+          "water_condensation_valve_no": "Water condensation valve, normally open",
+          "air_condensation_valve_nc": "Air condensation valve, normally closed",
+          "air_condensation_valve_no": "Air condensation valve, normally open",
+          "heat_recovery_exchanger_nc": "Heat recovery exchanger, normally closed",
+          "heat_recovery_exchanger_no": "Heat recovery exchanger, normally open",
+          "bypass_free_cooling_free_heating_nc": "Free cooling/heating bypass, normally closed",
+          "bypass_free_cooling_free_heating_no": "Free cooling/heating bypass, normally open",
+          "on_off_nc": "On/off, normally closed",
+          "on_off_no": "On/off, normally open",
+          "summer_winter_nc": "Summer/Winter, normally closed",
+          "summer_winter_no": "Summer/Winter, normally open",
+          "serious_alarm_nc": "Serious alarm, normally closed",
+          "serious_alarm_no": "Serious alarm, normally open",
+          "minor_alarm_nc": "Minor alarm, normally closed",
+          "minor_alarm_no": "Minor alarm, normally open",
+          "high_humidity_nc": "High humidity, normally closed",
+          "high_humidity_no": "High humidity, normally open"
+        }
       },
       "inst_hd03": {
-        "name": "HD03 DO3 allocation (VMC contact, switches with the recirculation damper)"
+        "name": "HD03 DO3 allocation (VMC contact, switches with the recirculation damper)",
+        "state": {
+          "disabled": "Not used",
+          "supply_fan_nc": "Supply fan, normally closed",
+          "supply_fan_no": "Supply fan, normally open",
+          "return_fan_nc": "Return fan, normally closed",
+          "return_fan_no": "Return fan, normally open",
+          "compressor_nc": "Compressor, normally closed",
+          "compressor_no": "Compressor, normally open",
+          "external_air_damper_nc": "External air damper, normally closed",
+          "external_air_damper_no": "External air damper, normally open",
+          "recirculation_damper_nc": "Recirculation damper, normally closed",
+          "recirculation_damper_no": "Recirculation damper, normally open",
+          "water_valve_nc": "Water valve, normally closed",
+          "water_valve_no": "Water valve, normally open",
+          "water_condensation_valve_nc": "Water condensation valve, normally closed",
+          "water_condensation_valve_no": "Water condensation valve, normally open",
+          "air_condensation_valve_nc": "Air condensation valve, normally closed",
+          "air_condensation_valve_no": "Air condensation valve, normally open",
+          "heat_recovery_exchanger_nc": "Heat recovery exchanger, normally closed",
+          "heat_recovery_exchanger_no": "Heat recovery exchanger, normally open",
+          "bypass_free_cooling_free_heating_nc": "Free cooling/heating bypass, normally closed",
+          "bypass_free_cooling_free_heating_no": "Free cooling/heating bypass, normally open",
+          "on_off_nc": "On/off, normally closed",
+          "on_off_no": "On/off, normally open",
+          "summer_winter_nc": "Summer/Winter, normally closed",
+          "summer_winter_no": "Summer/Winter, normally open",
+          "serious_alarm_nc": "Serious alarm, normally closed",
+          "serious_alarm_no": "Serious alarm, normally open",
+          "minor_alarm_nc": "Minor alarm, normally closed",
+          "minor_alarm_no": "Minor alarm, normally open",
+          "high_humidity_nc": "High humidity, normally closed",
+          "high_humidity_no": "High humidity, normally open"
+        }
       },
       "inst_hd04": {
-        "name": "HD04 DO4 allocation (water condensation valve)"
+        "name": "HD04 DO4 allocation (water condensation valve)",
+        "state": {
+          "disabled": "Not used",
+          "supply_fan_nc": "Supply fan, normally closed",
+          "supply_fan_no": "Supply fan, normally open",
+          "return_fan_nc": "Return fan, normally closed",
+          "return_fan_no": "Return fan, normally open",
+          "compressor_nc": "Compressor, normally closed",
+          "compressor_no": "Compressor, normally open",
+          "external_air_damper_nc": "External air damper, normally closed",
+          "external_air_damper_no": "External air damper, normally open",
+          "recirculation_damper_nc": "Recirculation damper, normally closed",
+          "recirculation_damper_no": "Recirculation damper, normally open",
+          "water_valve_nc": "Water valve, normally closed",
+          "water_valve_no": "Water valve, normally open",
+          "water_condensation_valve_nc": "Water condensation valve, normally closed",
+          "water_condensation_valve_no": "Water condensation valve, normally open",
+          "air_condensation_valve_nc": "Air condensation valve, normally closed",
+          "air_condensation_valve_no": "Air condensation valve, normally open",
+          "heat_recovery_exchanger_nc": "Heat recovery exchanger, normally closed",
+          "heat_recovery_exchanger_no": "Heat recovery exchanger, normally open",
+          "bypass_free_cooling_free_heating_nc": "Free cooling/heating bypass, normally closed",
+          "bypass_free_cooling_free_heating_no": "Free cooling/heating bypass, normally open",
+          "on_off_nc": "On/off, normally closed",
+          "on_off_no": "On/off, normally open",
+          "summer_winter_nc": "Summer/Winter, normally closed",
+          "summer_winter_no": "Summer/Winter, normally open",
+          "serious_alarm_nc": "Serious alarm, normally closed",
+          "serious_alarm_no": "Serious alarm, normally open",
+          "minor_alarm_nc": "Minor alarm, normally closed",
+          "minor_alarm_no": "Minor alarm, normally open",
+          "high_humidity_nc": "High humidity, normally closed",
+          "high_humidity_no": "High humidity, normally open"
+        }
       },
       "inst_hd05": {
-        "name": "HD05 DO5 allocation (external water valve / pump)"
+        "name": "HD05 DO5 allocation (external water valve / pump)",
+        "state": {
+          "disabled": "Not used",
+          "supply_fan_nc": "Supply fan, normally closed",
+          "supply_fan_no": "Supply fan, normally open",
+          "return_fan_nc": "Return fan, normally closed",
+          "return_fan_no": "Return fan, normally open",
+          "compressor_nc": "Compressor, normally closed",
+          "compressor_no": "Compressor, normally open",
+          "external_air_damper_nc": "External air damper, normally closed",
+          "external_air_damper_no": "External air damper, normally open",
+          "recirculation_damper_nc": "Recirculation damper, normally closed",
+          "recirculation_damper_no": "Recirculation damper, normally open",
+          "water_valve_nc": "Water valve, normally closed",
+          "water_valve_no": "Water valve, normally open",
+          "water_condensation_valve_nc": "Water condensation valve, normally closed",
+          "water_condensation_valve_no": "Water condensation valve, normally open",
+          "air_condensation_valve_nc": "Air condensation valve, normally closed",
+          "air_condensation_valve_no": "Air condensation valve, normally open",
+          "heat_recovery_exchanger_nc": "Heat recovery exchanger, normally closed",
+          "heat_recovery_exchanger_no": "Heat recovery exchanger, normally open",
+          "bypass_free_cooling_free_heating_nc": "Free cooling/heating bypass, normally closed",
+          "bypass_free_cooling_free_heating_no": "Free cooling/heating bypass, normally open",
+          "on_off_nc": "On/off, normally closed",
+          "on_off_no": "On/off, normally open",
+          "summer_winter_nc": "Summer/Winter, normally closed",
+          "summer_winter_no": "Summer/Winter, normally open",
+          "serious_alarm_nc": "Serious alarm, normally closed",
+          "serious_alarm_no": "Serious alarm, normally open",
+          "minor_alarm_nc": "Minor alarm, normally closed",
+          "minor_alarm_no": "Minor alarm, normally open",
+          "high_humidity_nc": "High humidity, normally closed",
+          "high_humidity_no": "High humidity, normally open"
+        }
       },
       "inst_hd06": {
-        "name": "HD06 DO6 allocation (compressor)"
+        "name": "HD06 DO6 allocation (compressor)",
+        "state": {
+          "disabled": "Not used",
+          "supply_fan_nc": "Supply fan, normally closed",
+          "supply_fan_no": "Supply fan, normally open",
+          "return_fan_nc": "Return fan, normally closed",
+          "return_fan_no": "Return fan, normally open",
+          "compressor_nc": "Compressor, normally closed",
+          "compressor_no": "Compressor, normally open",
+          "external_air_damper_nc": "External air damper, normally closed",
+          "external_air_damper_no": "External air damper, normally open",
+          "recirculation_damper_nc": "Recirculation damper, normally closed",
+          "recirculation_damper_no": "Recirculation damper, normally open",
+          "water_valve_nc": "Water valve, normally closed",
+          "water_valve_no": "Water valve, normally open",
+          "water_condensation_valve_nc": "Water condensation valve, normally closed",
+          "water_condensation_valve_no": "Water condensation valve, normally open",
+          "air_condensation_valve_nc": "Air condensation valve, normally closed",
+          "air_condensation_valve_no": "Air condensation valve, normally open",
+          "heat_recovery_exchanger_nc": "Heat recovery exchanger, normally closed",
+          "heat_recovery_exchanger_no": "Heat recovery exchanger, normally open",
+          "bypass_free_cooling_free_heating_nc": "Free cooling/heating bypass, normally closed",
+          "bypass_free_cooling_free_heating_no": "Free cooling/heating bypass, normally open",
+          "on_off_nc": "On/off, normally closed",
+          "on_off_no": "On/off, normally open",
+          "summer_winter_nc": "Summer/Winter, normally closed",
+          "summer_winter_no": "Summer/Winter, normally open",
+          "serious_alarm_nc": "Serious alarm, normally closed",
+          "serious_alarm_no": "Serious alarm, normally open",
+          "minor_alarm_nc": "Minor alarm, normally closed",
+          "minor_alarm_no": "Minor alarm, normally open",
+          "high_humidity_nc": "High humidity, normally closed",
+          "high_humidity_no": "High humidity, normally open"
+        }
       },
       "inst_pt01": {
         "name": "PT01 Test mode enabled"

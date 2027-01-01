@@ -214,6 +214,21 @@ async def test_reset_types_offer_only_automatic_and_manual(hass, sim):
         assert s.device.holding[address] == before
 
 
+async def test_output_allocations_are_shown_as_text(hass, sim):
+    """HC and HD hold the code of a function (HB 5.3), which says nothing to a user."""
+    s = await add_entry(hass, sim, installer_device=True)
+    for key, address, raw, shown in (
+        ("inst_hc03", 1831, 0, "disabled"),
+        ("inst_hc04", 1832, 1, "0_10_v_supply_fan"),
+        ("inst_hd01", 1838, 10, "recirculation_damper_no"),
+        ("inst_hd04", 1841, 13, "water_condensation_valve_nc"),
+    ):
+        s.device.set_holding(address, raw)
+        await s.service("button", "press", "refresh_installer")
+        assert s.state("sensor", key).state == shown, key
+        assert s.entity_id("number", key) is None, key
+
+
 async def test_pe32_counts_minutes(hass, sim):
     """The handbook gives PE32 in minutes, its neighbours PE30/PE31 in seconds."""
     s = await add_entry(hass, sim, installer_device=True)
@@ -277,6 +292,8 @@ async def test_entities_of_unused_parameters_are_removed(hass, sim):
             ("number", "inst_pm81"),
             ("switch", "enable_free_cooling"),
             ("sensor", "machine_type"),
+            ("sensor", "fan_output_allocation"),
+            ("sensor", "damper_relay_allocation"),
             # Moved to the main device, but not shown without a probe.
             ("number", "inst_ph07"),
         )
@@ -284,7 +301,7 @@ async def test_entities_of_unused_parameters_are_removed(hass, sim):
     kept = s.entity_id("number", "inst_pa03")
     await hass.config_entries.async_reload(s.entry.entry_id)
     await hass.async_block_till_done()
-    assert [registry.async_get(entity_id) for entity_id in old] == [None] * 12
+    assert [registry.async_get(entity_id) for entity_id in old] == [None] * 14
     assert s.entity_id("number", "summer_setpoint_min") is None
     assert registry.async_get(kept) is not None
 

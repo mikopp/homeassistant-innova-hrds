@@ -9,6 +9,7 @@ platform files. See ``doc/references/MODBUS_REGISTERS.md`` for the source data.
 from __future__ import annotations
 
 import logging
+import re
 import sys
 from dataclasses import dataclass
 from typing import Any, Dict, Optional
@@ -300,8 +301,6 @@ C_BRINE_GUARD = "brine_temperature_guard"
 C_AUTO_HEATING = "automatic_heating"
 C_SEASON_OWNER = "season_owner"
 C_TEMPERATURE_UNIT = "temperature_unit"
-C_FAN_OUTPUT_ALLOCATION = "fan_output_allocation"
-C_DAMPER_RELAY_ALLOCATION = "damper_relay_allocation"
 C_DAMPER_PRESTART = "damper_prestart_time"
 C_REMOTE_CONTACT_CLOSED = "remote_contact_closed"
 # Computed: summary of what still needs the user's attention.
@@ -604,16 +603,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "VALUES": TEMPERATURE_UNIT,
         "RW": 0,
     },
-    # Raw allocation codes: HC04 1 = 0-10 V supply fan; HD01 10 = recirculation
-    # damper NO, 9 = NC. Shown raw so unfamiliar codes are not hidden.
-    C_FAN_OUTPUT_ALLOCATION: {
-        **_register("HC04"),
-        "RW": 0,
-    },
-    C_DAMPER_RELAY_ALLOCATION: {
-        **_register("HD01"),
-        "RW": 0,
-    },
     C_DAMPER_PRESTART: {
         **_register("PS01"),
         "UNIT": "s",
@@ -852,6 +841,11 @@ for _code, _kind, _on in INSTALLER_PARAMS:
     _props: Dict[str, Any] = {**_register(_code), "ENABLED": _on}
     if _kind == "s":
         _props["SWITCH"] = {"off": 0, "on": 1}
+    elif _code.startswith(("HC", "HD")):  # output allocation: the function as text
+        _props["VALUES"] = {
+            raw: re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")
+            for raw, label in _row.values.items()
+        }
     else:
         _low, _high = VENDOR_LIMITS.get(_code, (_row.low, _row.high))
         if _row.words == 2:  # the integration reads and writes only the low word
@@ -1053,8 +1047,6 @@ SETUP_KEYS = frozenset(
         C_SEASON_OWNER,
         C_TEMPERATURE_UNIT,
         C_INTEGRATION_AVAILABLE,
-        C_FAN_OUTPUT_ALLOCATION,
-        C_DAMPER_RELAY_ALLOCATION,
         C_DAMPER_PRESTART,
         C_TEMP_PROBE_OK,
         C_HUMIDITY_PROBE_OK,

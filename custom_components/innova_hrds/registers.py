@@ -616,7 +616,7 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     (1829, "HC01", "rw", 1, False, 0, 7, None),
     (1830, "HC02", "rw", 1, False, 0, 7, None),
     (1831, "HC03", "rw", 1, False, 0, 7, None),
-    (1832, "HC04", "rw", 1, False, None, None, None),
+    (1832, "HC04", "rw", 1, False, 0, 7, None),
     # not used on the HRDS+ (MODBUS_REGISTERS_UNUSED.md)
     (1833, "HC05", "rw", 1, False, 0, 7, None),
     (1834, "HC06", "rw", 1, False, 0, 7, None),
@@ -624,7 +624,7 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     (1836, "HCF2", "rw", 1, False, 10, 2000, "Hz"),
     (1837, "HCF3", "rw", 1, False, 10, 2000, "Hz"),
     # --- §8.5 Digital outputs (HD) ---
-    (1838, "HD01", "rw", 1, False, None, None, None),
+    (1838, "HD01", "rw", 1, False, 0, 30, None),
     (1839, "HD02", "rw", 1, False, 0, 30, None),
     (1840, "HD03", "rw", 1, False, 0, 30, None),
     (1841, "HD04", "rw", 1, False, 0, 30, None),
@@ -687,10 +687,54 @@ VALUES: dict[str, dict[int, str]] = {
     "HA03": {0: "unused", 53: "room humidity probe", 54: "room humidity probe"},
     "HB03": {0: "unused", 1: "normally closed", 2: "normally open"},
     "HB04": {4: "Summer (DI4 N/O)", 3: "Winter (DI4 N/C)"},
-    "HC04": {1: "0-10 V supply fan"},
-    "HD01": {10: "recirculation damper NO", 9: "NC"},
 }
 # fmt: on
+# What an output can be allocated to (HB 5.3): HC01 to HC04 and HD01 to HD06.
+ANALOG_OUTPUT_FUNCTIONS: dict[int, str] = {
+    0: "Disabled",
+    1: "0-10 V supply fan",
+    2: "PWM supply fan",
+    3: "0-10 V return fan",
+    4: "PWM return fan",
+    5: "0-10 V compressor",
+    6: "PWM compressor",
+    7: "0-10 V external air damper",
+}
+RELAY_FUNCTIONS: dict[int, str] = {
+    0: "Disabled",
+    1: "Supply fan NC",
+    2: "Supply fan NO",
+    3: "Return fan NC",
+    4: "Return fan NO",
+    5: "Compressor NC",
+    6: "Compressor NO",
+    7: "External air damper NC",
+    8: "External air damper NO",
+    9: "Recirculation damper NC",
+    10: "Recirculation damper NO",
+    11: "Water valve NC",
+    12: "Water valve NO",
+    13: "Water condensation valve NC",
+    14: "Water condensation valve NO",
+    15: "Air condensation valve NC",
+    16: "Air condensation valve NO",
+    17: "Heat recovery exchanger NC",
+    18: "Heat recovery exchanger NO",
+    19: "Bypass Free-Cooling/Free-Heating NC",
+    20: "Bypass Free-Cooling/Free-Heating NO",
+    21: "ON/OFF NC",
+    22: "ON/OFF NO",
+    23: "Summer/Winter NC",
+    24: "Summer/Winter NO",
+    25: "Serious alarm NC",
+    26: "Serious alarm NO",
+    27: "Minor alarm NC",
+    28: "Minor alarm NO",
+    29: "High humidity NC",
+    30: "High humidity NO",
+}
+VALUES |= {f"HC{n:02}": ANALOG_OUTPUT_FUNCTIONS for n in range(1, 5)}
+VALUES |= {f"HD{n:02}": RELAY_FUNCTIONS for n in range(1, 7)}
 # Mode of a period of the time programs: F1_Monday_p1 and so on.
 BAND_VALUES: dict[int, str] = {
     0: "Disable",
@@ -700,7 +744,7 @@ BAND_VALUES: dict[int, str] = {
     4: "Night",
 }
 # The manual names only some of the values of these.
-INCOMPLETE_VALUES = frozenset(["PH31", "HA02", "HA03", "HC04", "HD01"])
+INCOMPLETE_VALUES = frozenset(["PH31", "HA02", "HA03"])
 
 _BY_NAME = {row.name: row for row in REGISTERS}
 _BY_NAME |= {row.code: row for row in REGISTERS if row.code}

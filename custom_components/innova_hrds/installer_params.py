@@ -18,7 +18,8 @@ PH15 "restore factory defaults" and PH18 "clear alarm history".
 
 Each row: (code, kind, enabled by default).
 
-kind: "n" writable number, "s" writable 0/1 switch, "r" read-only sensor.
+kind: "n" writable number, "s" writable 0/1 switch, "r" read-only sensor (an
+output allocation shows its function as text).
 Read-only rows are things that must not be changed from Home Assistant: the
 serial/CAN link settings (changing them cuts the connection), the refrigerant, the compressor safety-time bypass and test mode,
 and PE27/PE28, fixed values matched to the compressor (the vendor asks to allow
@@ -159,7 +160,9 @@ INSTALLER_PARAMS: list[tuple[str, str, bool]] = [
     ("HC01", "r", True),
     ("HC02", "r", True),
     ("HC03", "r", True),
+    ("HC04", "r", True),
     # --- §8.5 Digital outputs (HD) ---
+    ("HD01", "r", True),
     ("HD02", "r", True),
     ("HD03", "r", True),
     ("HD04", "r", True),

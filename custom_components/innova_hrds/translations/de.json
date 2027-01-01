@@ -202,12 +202,6 @@
           "fahrenheit": "Fahrenheit"
         }
       },
-      "fan_output_allocation": {
-        "name": "Zuordnung Zuluftventilator-Ausgang (HC04)"
-      },
-      "damper_relay_allocation": {
-        "name": "Zuordnung Relais Umluftklappe (HD01)"
-      },
       "damper_prestart_time": {
         "name": "Vorlaufzeit Klappe (PS01)"
       },
@@ -305,28 +299,272 @@
         "name": "HB02 Zuordnung DI2 (Niederdruck)"
       },
       "inst_hc01": {
-        "name": "HC01 Zuordnung AO1 (Kompressor)"
+        "name": "HC01 Zuordnung AO1 (Kompressor)",
+        "state": {
+          "disabled": "Nicht belegt",
+          "0_10_v_supply_fan": "Zuluftventilator, 0–10 V",
+          "pwm_supply_fan": "Zuluftventilator, PWM",
+          "0_10_v_return_fan": "Abluftventilator, 0–10 V",
+          "pwm_return_fan": "Abluftventilator, PWM",
+          "0_10_v_compressor": "Kompressor, 0–10 V",
+          "pwm_compressor": "Kompressor, PWM",
+          "0_10_v_external_air_damper": "Außenluftklappe, 0–10 V"
+        }
       },
       "inst_hc02": {
-        "name": "HC02 Zuordnung AO2"
+        "name": "HC02 Zuordnung AO2",
+        "state": {
+          "disabled": "Nicht belegt",
+          "0_10_v_supply_fan": "Zuluftventilator, 0–10 V",
+          "pwm_supply_fan": "Zuluftventilator, PWM",
+          "0_10_v_return_fan": "Abluftventilator, 0–10 V",
+          "pwm_return_fan": "Abluftventilator, PWM",
+          "0_10_v_compressor": "Kompressor, 0–10 V",
+          "pwm_compressor": "Kompressor, PWM",
+          "0_10_v_external_air_damper": "Außenluftklappe, 0–10 V"
+        }
       },
       "inst_hc03": {
-        "name": "HC03 Zuordnung AO3"
+        "name": "HC03 Zuordnung AO3",
+        "state": {
+          "disabled": "Nicht belegt",
+          "0_10_v_supply_fan": "Zuluftventilator, 0–10 V",
+          "pwm_supply_fan": "Zuluftventilator, PWM",
+          "0_10_v_return_fan": "Abluftventilator, 0–10 V",
+          "pwm_return_fan": "Abluftventilator, PWM",
+          "0_10_v_compressor": "Kompressor, 0–10 V",
+          "pwm_compressor": "Kompressor, PWM",
+          "0_10_v_external_air_damper": "Außenluftklappe, 0–10 V"
+        }
+      },
+      "inst_hc04": {
+        "name": "HC04 Zuordnung AO4 (Zuluftventilator)",
+        "state": {
+          "disabled": "Nicht belegt",
+          "0_10_v_supply_fan": "Zuluftventilator, 0–10 V",
+          "pwm_supply_fan": "Zuluftventilator, PWM",
+          "0_10_v_return_fan": "Abluftventilator, 0–10 V",
+          "pwm_return_fan": "Abluftventilator, PWM",
+          "0_10_v_compressor": "Kompressor, 0–10 V",
+          "pwm_compressor": "Kompressor, PWM",
+          "0_10_v_external_air_damper": "Außenluftklappe, 0–10 V"
+        }
+      },
+      "inst_hd01": {
+        "name": "HD01 Zuordnung DO1 (Umluftklappe)",
+        "state": {
+          "disabled": "Nicht belegt",
+          "supply_fan_nc": "Zuluftventilator, Öffner",
+          "supply_fan_no": "Zuluftventilator, Schließer",
+          "return_fan_nc": "Abluftventilator, Öffner",
+          "return_fan_no": "Abluftventilator, Schließer",
+          "compressor_nc": "Kompressor, Öffner",
+          "compressor_no": "Kompressor, Schließer",
+          "external_air_damper_nc": "Außenluftklappe, Öffner",
+          "external_air_damper_no": "Außenluftklappe, Schließer",
+          "recirculation_damper_nc": "Umluftklappe, Öffner",
+          "recirculation_damper_no": "Umluftklappe, Schließer",
+          "water_valve_nc": "Wasserventil, Öffner",
+          "water_valve_no": "Wasserventil, Schließer",
+          "water_condensation_valve_nc": "Wasserkondensationsventil, Öffner",
+          "water_condensation_valve_no": "Wasserkondensationsventil, Schließer",
+          "air_condensation_valve_nc": "Luftkondensationsventil, Öffner",
+          "air_condensation_valve_no": "Luftkondensationsventil, Schließer",
+          "heat_recovery_exchanger_nc": "Wärmerückgewinner, Öffner",
+          "heat_recovery_exchanger_no": "Wärmerückgewinner, Schließer",
+          "bypass_free_cooling_free_heating_nc": "Free-Cooling-/Free-Heating-Bypass, Öffner",
+          "bypass_free_cooling_free_heating_no": "Free-Cooling-/Free-Heating-Bypass, Schließer",
+          "on_off_nc": "Ein/Aus, Öffner",
+          "on_off_no": "Ein/Aus, Schließer",
+          "summer_winter_nc": "Sommer/Winter, Öffner",
+          "summer_winter_no": "Sommer/Winter, Schließer",
+          "serious_alarm_nc": "Schwerer Alarm, Öffner",
+          "serious_alarm_no": "Schwerer Alarm, Schließer",
+          "minor_alarm_nc": "Leichter Alarm, Öffner",
+          "minor_alarm_no": "Leichter Alarm, Schließer",
+          "high_humidity_nc": "Hohe Feuchte, Öffner",
+          "high_humidity_no": "Hohe Feuchte, Schließer"
+        }
       },
       "inst_hd02": {
-        "name": "HD02 Zuordnung DO2 (schwerer Alarm)"
+        "name": "HD02 Zuordnung DO2 (schwerer Alarm)",
+        "state": {
+          "disabled": "Nicht belegt",
+          "supply_fan_nc": "Zuluftventilator, Öffner",
+          "supply_fan_no": "Zuluftventilator, Schließer",
+          "return_fan_nc": "Abluftventilator, Öffner",
+          "return_fan_no": "Abluftventilator, Schließer",
+          "compressor_nc": "Kompressor, Öffner",
+          "compressor_no": "Kompressor, Schließer",
+          "external_air_damper_nc": "Außenluftklappe, Öffner",
+          "external_air_damper_no": "Außenluftklappe, Schließer",
+          "recirculation_damper_nc": "Umluftklappe, Öffner",
+          "recirculation_damper_no": "Umluftklappe, Schließer",
+          "water_valve_nc": "Wasserventil, Öffner",
+          "water_valve_no": "Wasserventil, Schließer",
+          "water_condensation_valve_nc": "Wasserkondensationsventil, Öffner",
+          "water_condensation_valve_no": "Wasserkondensationsventil, Schließer",
+          "air_condensation_valve_nc": "Luftkondensationsventil, Öffner",
+          "air_condensation_valve_no": "Luftkondensationsventil, Schließer",
+          "heat_recovery_exchanger_nc": "Wärmerückgewinner, Öffner",
+          "heat_recovery_exchanger_no": "Wärmerückgewinner, Schließer",
+          "bypass_free_cooling_free_heating_nc": "Free-Cooling-/Free-Heating-Bypass, Öffner",
+          "bypass_free_cooling_free_heating_no": "Free-Cooling-/Free-Heating-Bypass, Schließer",
+          "on_off_nc": "Ein/Aus, Öffner",
+          "on_off_no": "Ein/Aus, Schließer",
+          "summer_winter_nc": "Sommer/Winter, Öffner",
+          "summer_winter_no": "Sommer/Winter, Schließer",
+          "serious_alarm_nc": "Schwerer Alarm, Öffner",
+          "serious_alarm_no": "Schwerer Alarm, Schließer",
+          "minor_alarm_nc": "Leichter Alarm, Öffner",
+          "minor_alarm_no": "Leichter Alarm, Schließer",
+          "high_humidity_nc": "Hohe Feuchte, Öffner",
+          "high_humidity_no": "Hohe Feuchte, Schließer"
+        }
       },
       "inst_hd03": {
-        "name": "HD03 Zuordnung DO3 (VMC-Kontakt, schaltet mit der Umluftklappe)"
+        "name": "HD03 Zuordnung DO3 (VMC-Kontakt, schaltet mit der Umluftklappe)",
+        "state": {
+          "disabled": "Nicht belegt",
+          "supply_fan_nc": "Zuluftventilator, Öffner",
+          "supply_fan_no": "Zuluftventilator, Schließer",
+          "return_fan_nc": "Abluftventilator, Öffner",
+          "return_fan_no": "Abluftventilator, Schließer",
+          "compressor_nc": "Kompressor, Öffner",
+          "compressor_no": "Kompressor, Schließer",
+          "external_air_damper_nc": "Außenluftklappe, Öffner",
+          "external_air_damper_no": "Außenluftklappe, Schließer",
+          "recirculation_damper_nc": "Umluftklappe, Öffner",
+          "recirculation_damper_no": "Umluftklappe, Schließer",
+          "water_valve_nc": "Wasserventil, Öffner",
+          "water_valve_no": "Wasserventil, Schließer",
+          "water_condensation_valve_nc": "Wasserkondensationsventil, Öffner",
+          "water_condensation_valve_no": "Wasserkondensationsventil, Schließer",
+          "air_condensation_valve_nc": "Luftkondensationsventil, Öffner",
+          "air_condensation_valve_no": "Luftkondensationsventil, Schließer",
+          "heat_recovery_exchanger_nc": "Wärmerückgewinner, Öffner",
+          "heat_recovery_exchanger_no": "Wärmerückgewinner, Schließer",
+          "bypass_free_cooling_free_heating_nc": "Free-Cooling-/Free-Heating-Bypass, Öffner",
+          "bypass_free_cooling_free_heating_no": "Free-Cooling-/Free-Heating-Bypass, Schließer",
+          "on_off_nc": "Ein/Aus, Öffner",
+          "on_off_no": "Ein/Aus, Schließer",
+          "summer_winter_nc": "Sommer/Winter, Öffner",
+          "summer_winter_no": "Sommer/Winter, Schließer",
+          "serious_alarm_nc": "Schwerer Alarm, Öffner",
+          "serious_alarm_no": "Schwerer Alarm, Schließer",
+          "minor_alarm_nc": "Leichter Alarm, Öffner",
+          "minor_alarm_no": "Leichter Alarm, Schließer",
+          "high_humidity_nc": "Hohe Feuchte, Öffner",
+          "high_humidity_no": "Hohe Feuchte, Schließer"
+        }
       },
       "inst_hd04": {
-        "name": "HD04 Zuordnung DO4 (Wasserkondensationsventil)"
+        "name": "HD04 Zuordnung DO4 (Wasserkondensationsventil)",
+        "state": {
+          "disabled": "Nicht belegt",
+          "supply_fan_nc": "Zuluftventilator, Öffner",
+          "supply_fan_no": "Zuluftventilator, Schließer",
+          "return_fan_nc": "Abluftventilator, Öffner",
+          "return_fan_no": "Abluftventilator, Schließer",
+          "compressor_nc": "Kompressor, Öffner",
+          "compressor_no": "Kompressor, Schließer",
+          "external_air_damper_nc": "Außenluftklappe, Öffner",
+          "external_air_damper_no": "Außenluftklappe, Schließer",
+          "recirculation_damper_nc": "Umluftklappe, Öffner",
+          "recirculation_damper_no": "Umluftklappe, Schließer",
+          "water_valve_nc": "Wasserventil, Öffner",
+          "water_valve_no": "Wasserventil, Schließer",
+          "water_condensation_valve_nc": "Wasserkondensationsventil, Öffner",
+          "water_condensation_valve_no": "Wasserkondensationsventil, Schließer",
+          "air_condensation_valve_nc": "Luftkondensationsventil, Öffner",
+          "air_condensation_valve_no": "Luftkondensationsventil, Schließer",
+          "heat_recovery_exchanger_nc": "Wärmerückgewinner, Öffner",
+          "heat_recovery_exchanger_no": "Wärmerückgewinner, Schließer",
+          "bypass_free_cooling_free_heating_nc": "Free-Cooling-/Free-Heating-Bypass, Öffner",
+          "bypass_free_cooling_free_heating_no": "Free-Cooling-/Free-Heating-Bypass, Schließer",
+          "on_off_nc": "Ein/Aus, Öffner",
+          "on_off_no": "Ein/Aus, Schließer",
+          "summer_winter_nc": "Sommer/Winter, Öffner",
+          "summer_winter_no": "Sommer/Winter, Schließer",
+          "serious_alarm_nc": "Schwerer Alarm, Öffner",
+          "serious_alarm_no": "Schwerer Alarm, Schließer",
+          "minor_alarm_nc": "Leichter Alarm, Öffner",
+          "minor_alarm_no": "Leichter Alarm, Schließer",
+          "high_humidity_nc": "Hohe Feuchte, Öffner",
+          "high_humidity_no": "Hohe Feuchte, Schließer"
+        }
       },
       "inst_hd05": {
-        "name": "HD05 Zuordnung DO5 (externes Wasserventil / Pumpe)"
+        "name": "HD05 Zuordnung DO5 (externes Wasserventil / Pumpe)",
+        "state": {
+          "disabled": "Nicht belegt",
+          "supply_fan_nc": "Zuluftventilator, Öffner",
+          "supply_fan_no": "Zuluftventilator, Schließer",
+          "return_fan_nc": "Abluftventilator, Öffner",
+          "return_fan_no": "Abluftventilator, Schließer",
+          "compressor_nc": "Kompressor, Öffner",
+          "compressor_no": "Kompressor, Schließer",
+          "external_air_damper_nc": "Außenluftklappe, Öffner",
+          "external_air_damper_no": "Außenluftklappe, Schließer",
+          "recirculation_damper_nc": "Umluftklappe, Öffner",
+          "recirculation_damper_no": "Umluftklappe, Schließer",
+          "water_valve_nc": "Wasserventil, Öffner",
+          "water_valve_no": "Wasserventil, Schließer",
+          "water_condensation_valve_nc": "Wasserkondensationsventil, Öffner",
+          "water_condensation_valve_no": "Wasserkondensationsventil, Schließer",
+          "air_condensation_valve_nc": "Luftkondensationsventil, Öffner",
+          "air_condensation_valve_no": "Luftkondensationsventil, Schließer",
+          "heat_recovery_exchanger_nc": "Wärmerückgewinner, Öffner",
+          "heat_recovery_exchanger_no": "Wärmerückgewinner, Schließer",
+          "bypass_free_cooling_free_heating_nc": "Free-Cooling-/Free-Heating-Bypass, Öffner",
+          "bypass_free_cooling_free_heating_no": "Free-Cooling-/Free-Heating-Bypass, Schließer",
+          "on_off_nc": "Ein/Aus, Öffner",
+          "on_off_no": "Ein/Aus, Schließer",
+          "summer_winter_nc": "Sommer/Winter, Öffner",
+          "summer_winter_no": "Sommer/Winter, Schließer",
+          "serious_alarm_nc": "Schwerer Alarm, Öffner",
+          "serious_alarm_no": "Schwerer Alarm, Schließer",
+          "minor_alarm_nc": "Leichter Alarm, Öffner",
+          "minor_alarm_no": "Leichter Alarm, Schließer",
+          "high_humidity_nc": "Hohe Feuchte, Öffner",
+          "high_humidity_no": "Hohe Feuchte, Schließer"
+        }
       },
       "inst_hd06": {
-        "name": "HD06 Zuordnung DO6 (Kompressor)"
+        "name": "HD06 Zuordnung DO6 (Kompressor)",
+        "state": {
+          "disabled": "Nicht belegt",
+          "supply_fan_nc": "Zuluftventilator, Öffner",
+          "supply_fan_no": "Zuluftventilator, Schließer",
+          "return_fan_nc": "Abluftventilator, Öffner",
+          "return_fan_no": "Abluftventilator, Schließer",
+          "compressor_nc": "Kompressor, Öffner",
+          "compressor_no": "Kompressor, Schließer",
+          "external_air_damper_nc": "Außenluftklappe, Öffner",
+          "external_air_damper_no": "Außenluftklappe, Schließer",
+          "recirculation_damper_nc": "Umluftklappe, Öffner",
+          "recirculation_damper_no": "Umluftklappe, Schließer",
+          "water_valve_nc": "Wasserventil, Öffner",
+          "water_valve_no": "Wasserventil, Schließer",
+          "water_condensation_valve_nc": "Wasserkondensationsventil, Öffner",
+          "water_condensation_valve_no": "Wasserkondensationsventil, Schließer",
+          "air_condensation_valve_nc": "Luftkondensationsventil, Öffner",
+          "air_condensation_valve_no": "Luftkondensationsventil, Schließer",
+          "heat_recovery_exchanger_nc": "Wärmerückgewinner, Öffner",
+          "heat_recovery_exchanger_no": "Wärmerückgewinner, Schließer",
+          "bypass_free_cooling_free_heating_nc": "Free-Cooling-/Free-Heating-Bypass, Öffner",
+          "bypass_free_cooling_free_heating_no": "Free-Cooling-/Free-Heating-Bypass, Schließer",
+          "on_off_nc": "Ein/Aus, Öffner",
+          "on_off_no": "Ein/Aus, Schließer",
+          "summer_winter_nc": "Sommer/Winter, Öffner",
+          "summer_winter_no": "Sommer/Winter, Schließer",
+          "serious_alarm_nc": "Schwerer Alarm, Öffner",
+          "serious_alarm_no": "Schwerer Alarm, Schließer",
+          "minor_alarm_nc": "Leichter Alarm, Öffner",
+          "minor_alarm_no": "Leichter Alarm, Schließer",
+          "high_humidity_nc": "Hohe Feuchte, Öffner",
+          "high_humidity_no": "Hohe Feuchte, Schließer"
+        }
       },
       "inst_pt01": {
         "name": "PT01 Testmodus aktiv"

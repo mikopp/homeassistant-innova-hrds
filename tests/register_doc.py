@@ -110,11 +110,18 @@ def _enums_elsewhere(text: str) -> dict[str, dict[int, str]]:
     for anchor, rest in re.findall(r"^\|.*\(#(reg-\d+)\)\) — (.*)\|$", text, re.M):
         found[anchor] = _enum(rest)
     # §8.2: a table headed | [HA00](#ha00) value | Meaning | …
-    for anchor, table in re.findall(
-        r"^\| \[\w+\]\(#(\w+)\) value \|.*\n\|[-|]+\n((?:\|.*\n)+)", text, re.M
+    # §8.4, §8.5: one for several, | [HC01](#hc01) to [HC04](#hc04) value | …
+    for first, last, table in re.findall(
+        r"^\| \[\w+\]\(#(\w+)\)(?: to \[\w+\]\(#(\w+)\))? value \|.*\n"
+        r"\|[-|]+\n((?:\|.*\n)+)",
+        text,
+        re.M,
     ):
         rows = re.findall(r"^\| `(\d+)` \| ([^|*]+)", table, re.M)
-        found[anchor] = {int(n): name.strip() for n, name in rows}
+        values = {int(n): name.strip() for n, name in rows}
+        start, end = int(first[2:]), int((last or first)[2:])
+        for number in range(start, end + 1):
+            found[f"{first[:2]}{number:02}"] = values
     if modes := re.search(r"A mode register holds\s(.*?);", text, re.S):
         found["f_p"] = _enum(modes[1])
     return found
