@@ -53,7 +53,6 @@ from .const import (
     C_DEHUM_REQUEST,
     C_DEHUMIDIFY,
     C_DT_INT16,
-    C_ENABLE_FREE_COOLING,
     C_ENABLE_INT_BMS,
     C_EVAPORATOR_TEMPERATURE,
     C_FAN_ENTITY,
@@ -69,7 +68,6 @@ from .const import (
     C_MAX_TOTAL_AIRFLOW,
     C_MODE_STATUS,
     C_OPERATING_MODE,
-    C_OUTDOOR_TEMPERATURE,
     C_RECIRCULATION_ACTIVE,
     C_RECIRCULATION_DAMPER,
     C_REG_TYPE_HOLDING_REGISTERS,
@@ -333,12 +331,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             Platform.NUMBER, DOMAIN, f"{entry.entry_id}-{key}"
         ):
             ent_registry.async_remove(old_id)
-    # Entities of registers the HRDS+ does not use (ADR-0042): the air quality
-    # sensor and the installer parameters that lost their row.
-    if old_id := ent_registry.async_get_entity_id(
-        Platform.SENSOR, DOMAIN, f"{entry.entry_id}-air_quality"
+    # Entities of registers the HRDS+ does not use (ADR-0042): sensors, a
+    # switch and the installer parameters that lost their row.
+    for platform, key in (
+        (Platform.SENSOR, "air_quality"),
+        (Platform.SENSOR, "supply_temperature"),
+        (Platform.SENSOR, "exhaust_temperature"),
+        (Platform.SENSOR, "outdoor_temperature"),
+        (Platform.SWITCH, "enable_free_cooling"),
     ):
-        ent_registry.async_remove(old_id)
+        if old_id := ent_registry.async_get_entity_id(
+            platform, DOMAIN, f"{entry.entry_id}-{key}"
+        ):
+            ent_registry.async_remove(old_id)
     for old in er.async_entries_for_config_entry(ent_registry, entry.entry_id):
         key = old.unique_id.removeprefix(f"{entry.entry_id}-")
         if key.startswith(INSTALLER_PREFIX) and key not in INSTALLER_KEYS:
@@ -902,7 +907,7 @@ class HrdsModbusHub:
         """Unknown, not a value, for readings nothing on this unit feeds.
 
         Without a tachometer input the speed register reads 0 with the fan
-        running (UNIT_BEHAVIOUR.md §9.1); without a display or allocated room
+        running (UNIT_BEHAVIOUR.md §6.1); without a display or allocated room
         probe AL28/AL34 cannot fire, so "probe OK" would claim a probe that is
         not there.
         """
@@ -1436,7 +1441,7 @@ class HrdsModbusHub:
 
         Driven by the polled read-back rather than a one-shot flag, so a setting
         changed elsewhere (at a display, by a factory reset) is repaired. The
-        unit keeps both across a power cycle (UNIT_BEHAVIOUR.md 3.6), so in
+        unit keeps both across a power cycle (UNIT_BEHAVIOUR.md 4.5), so in
         steady state nothing is written: only when the read-back differs (the
         parameters are in EEPROM, ADR-0023). A register that was not read is
         left alone, and a setting the unit does not keep is given up after
@@ -1588,10 +1593,6 @@ class HrdsModbusHub:
 
         if d.get(C_TIME_PROGRAMS) in ("on", 1, 1.0):
             issues.append("time_programs_enabled")
-        if d.get(C_ENABLE_FREE_COOLING) == "on" and (
-            d.get(C_OUTDOOR_TEMPERATURE) is None
-        ):
-            issues.append("free_cooling_without_outdoor_probe")
         if d.get(C_TEMPERATURE_UNIT) == "fahrenheit":
             issues.append("temperature_unit_fahrenheit")
         # Relay K5 drives the external valve and, with it, the pump output. If

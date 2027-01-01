@@ -359,7 +359,6 @@ def step_identity(dev: Dev) -> dict[str, Any]:
     fp_regs = [
         ("PG01_MachineType", "PG01"),
         ("PG02_EnableIntegration", "PG02"),
-        ("PG03_EnableFreeCooling", "PG03"),
         ("Serial address", "PH11"),
         ("Serial baud", "PH12"),
         ("Serial parity", "PH13"),
@@ -548,9 +547,6 @@ def step_sensors(rows: dict, extras: dict) -> None:
         (const.C_ROOM_HUMIDITY, "Room humidity (505)", 34, 1, 100),
         (const.C_WATER_TEMPERATURE, "Water temp (501) [factory]", 30, -20, 90),
         (const.C_EVAPORATOR_TEMPERATURE, "Evaporator (511) [factory]", 39, -30, 90),
-        (const.C_OUTDOOR_TEMPERATURE, "Outdoor temp (500)", 29, -40, 60),
-        (const.C_EXHAUST_TEMPERATURE, "Exhaust temp (502)", None, -40, 80),
-        (const.C_SUPPLY_TEMPERATURE, "Discharge temp (503)", None, -40, 80),
     ]
     print(f"  {'probe':30}{'value':>10}  verdict")
     for key, label, alarm, lo, hi in probes:
@@ -585,14 +581,6 @@ def step_sensors(rows: dict, extras: dict) -> None:
         else:
             verdict = "plausible - no fault alarm exists, cannot confirm wiring"
         print(f"  {label:30}{v:>10}  {verdict}")
-    if (v := val(const.C_ROOM_TEMPERATURE)[0]) is not None and 28 not in al:
-        t_out = val(const.C_OUTDOOR_TEMPERATURE)[0]
-        if t_out is not None and v == t_out:
-            say(
-                WARN,
-                "room and outdoor temperature are identical - one may be "
-                "a default/placeholder reading",
-            )
 
 
 def step_alarms(extras: dict) -> None:
@@ -688,10 +676,9 @@ def step_settings(
             "display keeps its on/off control and supplies room T/H.",
         )
     # PG01 is the fan arrangement, NOT "has a recirculation fan".
-    pg01, pg02, pg03 = (
+    pg01, pg02 = (
         ident.get("PG01_MachineType"),
         ident.get("PG02_EnableIntegration"),
-        ident.get("PG03_EnableFreeCooling"),
     )
     if pg01 is not None:
         say(
@@ -724,12 +711,6 @@ def step_settings(
             INFO,
             "PG02=0: active cooling is not enabled/available (non-DC); "
             "keep the integration request off.",
-        )
-    if pg03 == 1:
-        say(
-            WARN,
-            "PG03=1: free cooling/heating enabled; the unit may act on "
-            "outdoor temperature. Leave 0 if the Comfo owns free cooling.",
         )
     pu13 = g(const.C_MIN_ROOM_TEMP_DEHUM)
     if pu13 is not None and room_t is not None and room_t < pu13:

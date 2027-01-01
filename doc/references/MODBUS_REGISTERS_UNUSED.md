@@ -25,9 +25,10 @@ reason in the table below. "Not wired" describes the unit as delivered.
 | Heat exchanger | [Pr01](#pr01), [Pr02](#pr02), [Pr03](#pr03), [Pr04](#pr04), [Pr05](#pr05), [Pr06](#pr06), [Pr07](#pr07), [Pr08](#pr08), [Pr09](#pr09), [Pr10](#pr10), [PF20](#pf20), [PF21](#pf21), [PF22](#pf22), [PG04](#pg04), [1129](#reg-1129), [1130](#reg-1130), [1131](#reg-1131) | Not fitted |
 | Compressor defrost | [PM85](#pm85), [PF04](#pf04), [PE10](#pe10), [PE11](#pe11), [PE12](#pe12), [PE13](#pe13), [PE14](#pe14), [PE15](#pe15), [504](#reg-504), [1123](#reg-1123) | No active defrost [HB 6.3] |
 | Pressure probes | [PM89](#pm89), [PE17](#pe17), [PE18](#pe18), [PE19](#pe19), [PE20](#pe20), [PA33](#pa33), [PA34](#pa34), [PH21](#ph21), [PH22](#ph22), [PH24](#ph24), [PH25](#ph25), [508](#reg-508), [512](#reg-512) | The unit has pressure switches, no probes [HB 6.3] |
-| Compressor discharge probe | [PA37](#pa37), [PA38](#pa38), [PA39](#pa39), [PA40](#pa40), [PA41](#pa41) | Not fitted |
+| Exhaust air probe | [502](#reg-502), [PM83](#pm83) | Not fitted, and the handbook describes no way to add it [HB 6.7] |
+| Compressor discharge probe | [503](#reg-503), [PM84](#pm84), [PA37](#pa37), [PA38](#pa38), [PA39](#pa39), [PA40](#pa40), [PA41](#pa41) | Not fitted, and the handbook describes no way to add it: room temperature and humidity are the probes that can be added [HB 6.7] |
 | External air damper | [PS02](#ps02), [PS03](#ps03), [PS04](#ps04), [PS05](#ps05), [PS08](#ps08), [PS09](#ps09), [PA61](#pa61), [PA62](#pa62), [642](#reg-642), [1127](#reg-1127), [1128](#reg-1128) | Not fitted |
-| Free-cooling bypass | [PM91](#pm91), [PS06](#ps06), [PS07](#ps07), [510](#reg-510) | Not fitted |
+| Free cooling with outdoor air | [PG03](#pg03), [PM81](#pm81), [PM91](#pm91), [PS06](#ps06), [PS07](#ps07), [500](#reg-500), [510](#reg-510), [1132](#reg-1132) | The function opens an air bypass by the outdoor temperature. The HRDS+ has neither the bypass nor the probe: the handbook greys both out and marks the outdoor temperature "N/A" [HB 5.2.4, 5.3]. No output is allocated to a bypass, so [PG03](#pg03) should have no effect even where a unit was shipped with it on [INFERRED]. Cooling with cold water and no compressor is something else: [UNIT_BEHAVIOUR §3.5](UNIT_BEHAVIOUR.md#35-summer-with-cold-water-no-compressor) |
 | Preheating | [Pb04](#pb04), [Pb05](#pb05), [Pb06](#pb06), [1133](#reg-1133) | Off as shipped (maximum time 0); not described in the handbook |
 | Air flow, water flow and filter switches | [PU04](#pu04), [PA06](#pa06), [PA07](#pa07), [PA08](#pa08), [PA09](#pa09), [PA10](#pa10), [PA11](#pa11), [PA12](#pa12), [PA13](#pa13), [PA14](#pa14), [PA15](#pa15) | Not wired; the handbook lists no alarm of theirs |
 | Fan tachometer and thermal switches | [PA23](#pa23), [PA24](#pa24), [PA25](#pa25), [PA26](#pa26), [PA27](#pa27), [PA28](#pa28), [PA29](#pa29) | Not wired |
@@ -78,12 +79,16 @@ Columns, encodings and section numbers are those of
 | `0x0469` | 1129 | <a id="reg-1129"></a>`Status_HeatExchanger` | R/O | — | — | Heat exchanger: `0=Disable`, `1=OFF`, `2=OFF defrost`, `3=OFF free-cooling/free-heating`, `4=ON` |
 | `0x046A` | 1130 | <a id="reg-1130"></a>`tempRecover` | R/O | INT16 ×0.1 °C | — | Heat exchanger temperature |
 | `0x046B` | 1131 | <a id="reg-1131"></a>`Efficiency_HeatExchanger` | R/O | INT16 ×0.01 | — | Heat exchanger efficiency |
+| `0x046C` | 1132 | <a id="reg-1132"></a>`Request_FreeCoolingHeating` | R/O | — | — | `0/1` free-cooling / free-heating request |
 | `0x046D` | 1133 | <a id="reg-1133"></a>`Preheating` | R/O | — | — | `0/1` pre-heating function active |
 
 ### 5.4 Sensors and probes
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
+| `0x01F4` | 500 | <a id="reg-500"></a>`AI_Toutdoor` | R/O | INT16 ×0.1 °C | — | Outdoor air temperature |
+| `0x01F6` | 502 | <a id="reg-502"></a>`AI_Texhaust` | R/O | INT16 ×0.1 °C | — | Exhaust air temperature |
+| `0x01F7` | 503 | <a id="reg-503"></a>`AI_Tdischarge` | R/O | INT16 ×0.1 °C | — | Compressor discharge (hot gas) temperature [HB 5.3, input function 49] |
 | `0x01F8` | 504 | <a id="reg-504"></a>`AI_TcmpDefrost` | R/O | INT16 ×0.1 °C | — | Compressor defrost temperature probe |
 | `0x01FA` | 506 | <a id="reg-506"></a>`AI_AirQuality` | R/O | INT16 ppm/raw | — | Air quality probe, in ppm |
 | `0x01FC` | 508 | <a id="reg-508"></a>`AI_HighPressure` | R/O | INT16 ×0.1 | — | High-pressure condenser probe |
@@ -99,6 +104,9 @@ Columns, encodings and section numbers are those of
 | `0x0647` | 1607 | <a id="reg-1607"></a>`PM02_ReturnFan_Hours (High)` | R/W | — | — | High word of [PM02](#pm02) |
 | `0x0648` | 1608 | <a id="pm03"></a><a id="reg-1608"></a>`PM03_Limit_CmpHours (Low)` | R/W | ×1 | 0…99990 h | Compressor hours alarm limit |
 | `0x0649` | 1609 | <a id="reg-1609"></a>`PM03_Limit_CmpHours (High)` | R/W | — | — | High word of [PM03](#pm03) |
+| `0x0651` | 1617 | <a id="reg-1617"></a><a id="pm81"></a>`PM81_Calibration_OutdoorProbe` | R/W | ×0.1 | -10…10 °C | Outdoor temperature probe offset |
+| `0x0653` | 1619 | <a id="reg-1619"></a><a id="pm83"></a>`PM83_Calibration_ExhaustProbe` | R/W | ×0.1 | -10…10 °C | Exhaust temperature probe offset |
+| `0x0654` | 1620 | <a id="reg-1620"></a><a id="pm84"></a>`PM84_Calibration_DischargeProbe` | R/W | ×0.1 | -10…10 °C | Compressor discharge temperature probe offset |
 | `0x0655` | 1621 | <a id="reg-1621"></a><a id="pm85"></a>`PM85_Calibration_CmpDefrostProbe` | R/W | ×0.1 | -10…10 °C | Defrost probe offset |
 | `0x0657` | 1623 | <a id="reg-1623"></a><a id="pm87"></a>`PM87_Calibration_AirQualityProbe` | R/W | ×1 | -100…100 ppm | Air quality probe offset |
 | `0x0659` | 1625 | <a id="reg-1625"></a><a id="pm89"></a>`PM89_Calibration_HighPressureProbe` | R/W | ×0.1 | -20…20 bar | Pressure probe offset |
@@ -140,17 +148,17 @@ Columns, encodings and section numbers are those of
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0688` | 1672 | <a id="reg-1672"></a><a id="pe10"></a>`PE10_DefrostTimeout` | R/W | ×1 | 1…99 h | Defrost interval |
-| `0x0689` | 1673 | <a id="reg-1673"></a><a id="pe11"></a>`PE11_Setpoint_EndDefrost` | R/W | ×0.1 | -15…70 °C | End of defrost setpoint |
+| `0x0689` | 1673 | <a id="reg-1673"></a><a id="pe11"></a>`PE11_Setpoint_EndDefrost` | R/W | ×0.1 | 0…20 °C | End of defrost setpoint |
 | `0x068A` | 1674 | <a id="reg-1674"></a><a id="pe12"></a>`PE12_DefrostMaxTime` | R/W | ×1 | 1…99 min | Maximum defrost time |
 | `0x068B` | 1675 | <a id="reg-1675"></a><a id="pe13"></a>`PE13_DrippingTime` | R/W | ×1 | 0…15 min | Dripping time |
 | `0x068C` | 1676 | <a id="reg-1676"></a><a id="pe14"></a>`PE14_DefrostCountingType` | R/W | ×1 | 0…2 | Defrost interval counting |
-| `0x068D` | 1677 | <a id="reg-1677"></a><a id="pe15"></a>`PE15_SetpointDefrostCount` | R/W | ×0.1 | -15…70 °C | Defrost counting setpoint |
+| `0x068D` | 1677 | <a id="reg-1677"></a><a id="pe15"></a>`PE15_SetpointDefrostCount` | R/W | ×0.1 | 0…20 °C | Defrost counting setpoint |
 | `0x068E` | 1678 | <a id="reg-1678"></a><a id="pe16"></a>`PE16_SwitchTimeCondValve` | R/W | ×0.1 | 0…99.9 s | Condenser valve switch time; not used on the HRDS+ (the handbook's "msec" is wrong, [V#198]) |
-| `0x068F` | 1679 | <a id="reg-1679"></a><a id="pe17"></a>`PE17_Setpoint_HPprealarm` | R/W | ×0.1 | 16…42 bar | High-pressure pre-alarm setpoint |
+| `0x068F` | 1679 | <a id="reg-1679"></a><a id="pe17"></a>`PE17_Setpoint_HPprealarm` | R/W | ×0.1 | 16…45 bar | High-pressure pre-alarm setpoint |
 | `0x0690` | 1680 | <a id="reg-1680"></a><a id="pe18"></a>`PE18_Diff_HPprealarm` | R/W | ×0.1 | 0.1…10 bar | High-pressure pre-alarm differential |
 | `0x0691` | 1681 | <a id="reg-1681"></a><a id="pe19"></a>`PE19_IncDecPerc_HPprealarm` | R/W | ×0.01 | 0…100 % | Compressor step at high-pressure pre-alarm |
 | `0x0692` | 1682 | <a id="reg-1682"></a><a id="pe20"></a>`PE20_TimeIncDec_HPprealarm` | R/W | ×1 | 1…999 s | Step interval at high-pressure pre-alarm |
-| `0x0750` | 1872 | <a id="reg-1872"></a><a id="pe23"></a>`PE23_CmpMod_DiffIntegration` | R/W | ×0.1 | 0.1…36.0 | Modulating compressor integration differential |
+| `0x0750` | 1872 | <a id="reg-1872"></a><a id="pe23"></a>`PE23_CmpMod_DiffIntegration` | R/W | ×0.1 | 0.1…36.0 | Modulating compressor integration differential. The 36 is probably °F (20 K) [INFERRED] |
 | `0x075E` | 1886 | <a id="pe31"></a><a id="reg-1886"></a>`PE31_Time_Level2` | R/W | ×1 | 0…255 s | Minimum time at step 2; not used on the HRDS+ (see [PE29](MODBUS_REGISTERS.md#pe29)) |
 
 ### 7.4 Water valves (Pb)
@@ -210,7 +218,7 @@ Columns, encodings and section numbers are those of
 | `0x06C1` | 1729 | <a id="reg-1729"></a><a id="pa13"></a>`PA13_Delay_AirFilterAlarm` | R/W | ×1 | 0…999 s | Filter alarm delay |
 | `0x06C2` | 1730 | <a id="reg-1730"></a><a id="pa14"></a>`PA14_ResetType_AirFilterAlarm` | R/W | ×1 | 0…1 | Filter alarm reset type |
 | `0x06C3` | 1731 | <a id="reg-1731"></a><a id="pa15"></a>`PA15_AirFilterAlarm_SignalType` | R/W | ×1 | 0…2 | Filter alarm relay |
-| `0x06CA` | 1738 | <a id="reg-1738"></a><a id="pa22"></a>`PA22_NumberEvents_HighHum` | R/W | ×1 | 0…99 | High humidity events |
+| `0x06CA` | 1738 | <a id="reg-1738"></a><a id="pa22"></a>`PA22_NumberEvents_HighHum` | R/W | ×1 | 0…5 | High humidity events |
 | `0x06CB` | 1739 | <a id="pa23"></a><a id="reg-1739"></a>`PA23_StartupDelay_TachoFan` | R/W | ×1 | 0…999 s | Fan speed sensor alarm delay after reset |
 | `0x06CC` | 1740 | <a id="reg-1740"></a><a id="pa24"></a>`PA24_Delay_TachoFan` | R/W | ×1 | 0…999 s | Fan speed sensor alarm delay |
 | `0x06CD` | 1741 | <a id="pa25"></a><a id="reg-1741"></a>`PA25_MaxRPM_TachoFan` | R/W | ×1 | 0…9999 rpm | Fan max speed for speed sensor alarm |
@@ -235,16 +243,17 @@ Columns, encodings and section numbers are those of
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0700` | 1792 | <a id="reg-1792"></a><a id="ph20"></a>`PH20_MaxPPM_AirQuality` | R/W | ×1 | 0…9999 | Air quality probe max |
-| `0x0701` | 1793 | <a id="reg-1793"></a><a id="ph21"></a>`PH21_MinValHighPressure` | R/W | ×0.1 | 0…87 bar | Pressure probe min |
-| `0x0702` | 1794 | <a id="reg-1794"></a><a id="ph22"></a>`PH22_MaxValHighPressure` | R/W | ×0.1 | 0…87 bar | Pressure probe max |
+| `0x0701` | 1793 | <a id="reg-1793"></a><a id="ph21"></a>`PH21_MinValHighPressure` | R/W | ×0.1 | 5…60 bar | Pressure probe min |
+| `0x0702` | 1794 | <a id="reg-1794"></a><a id="ph22"></a>`PH22_MaxValHighPressure` | R/W | ×0.1 | 5…60 bar | Pressure probe max |
 | `0x0703` | 1795 | <a id="reg-1795"></a><a id="ph23"></a>`PH23_Enable_EvcoLed` | R/W | ×1 | 0…1 | EVCO LED |
-| `0x074A` | 1866 | <a id="reg-1866"></a><a id="ph24"></a>`PH24_MinValEvapPressure` | R/W | ×0.1 | 0…87 bar | Evaporation pressure probe min |
-| `0x074B` | 1867 | <a id="reg-1867"></a><a id="ph25"></a>`PH25_MaxValEvapPressure` | R/W | ×0.1 | 0…87 bar | Evaporation pressure probe max |
+| `0x074A` | 1866 | <a id="reg-1866"></a><a id="ph24"></a>`PH24_MinValEvapPressure` | R/W | ×0.1 | 1…60 bar | Evaporation pressure probe min |
+| `0x074B` | 1867 | <a id="reg-1867"></a><a id="ph25"></a>`PH25_MaxValEvapPressure` | R/W | ×0.1 | 1…60 bar | Evaporation pressure probe max |
 
 ### 8.1 Configuration (PG)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
+| `0x0707` | 1799 | <a id="reg-1799"></a><a id="pg03"></a>`PG03_EnableFreeCoolingHeating` | R/W | — | `0=No`, `1=Yes` | Enables free cooling/heating with outdoor air |
 | `0x0708` | 1800 | <a id="reg-1800"></a><a id="pg04"></a>`PG04_HeatExchangerType` | R/W | ×1 | 0…2 | Heat exchanger type |
 | `0x0709` | 1801 | <a id="reg-1801"></a><a id="pg05"></a>`PG05_EnableExpansion` | R/W | ×1 | 0…1 | Expansion module |
 

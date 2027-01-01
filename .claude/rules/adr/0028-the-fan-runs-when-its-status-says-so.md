@@ -28,7 +28,7 @@ Two places judged the fan and disagreed: the fan entity took `wait_off` as
 stopped and `wait_on` as running, the airflow the other way round. The
 handbook's sequence (HB 6.2) has Wait ON as the `PS01` delay before the fan
 starts and Wait OFF as the run-on at `PF26`; on the reference unit the
-output read 40 % (= `PF26`) in Wait OFF (`UNIT_BEHAVIOUR.md` §9.2, T19).
+output read 40 % (= `PF26`) in Wait OFF (`UNIT_BEHAVIOUR.md` §6.1, T19).
 That the output is 0 in Wait ON is inferred, not logged. The owner's call:
 the status is the unit's own word and the only truth about on or off.
 

@@ -90,3 +90,18 @@ def test_a_register_that_differs_from_the_page_is_found(name, change, problem):
     )
     problems = wiring_check.register_table_problems(source, module, rows)
     assert any(problem in found for found in problems), problems
+
+
+def test_unit_page_problems_are_found():
+    """A cited test needs a row, and a row names a tested unit (ADR-0043)."""
+    evidence = (
+        "| **U1** | HRDS+ 30 |\n"
+        '| <a id="t1"></a>T1 | 2026-10 | U1 | seen | dump |\n'
+        '| <a id="t2"></a>T2 | 2026-10 | U9 | seen | dump |\n'
+    )
+    assert wiring_check.unit_page_problems("runs [T1]", evidence) == [
+        "T2 names no tested unit"
+    ]
+    assert "T3 has no row in UNIT_EVIDENCE.md §2" in wiring_check.unit_page_problems(
+        "stops [T3]", evidence
+    )

@@ -51,7 +51,7 @@ cable and the termination switch on the board.
 |-------|---------|-------|
 | Name  | `HRDS+` | Display name / device name |
 | Host  | —       | IP / hostname of the [Modbus gateway](#the-modbus-gateway) |
-| Port  | [502](references/MODBUS_REGISTERS.md#reg-502)   | Modbus TCP port |
+| Port  | 502   | Modbus TCP port |
 | Modbus slave ID | `1` | Factory default unit address |
 | Scan interval | `30 s` | Polling period (min 5 s) |
 | Model | `30`    | Device size: `30` = HRDS+ 30 (max 300 m³/h), `50` = HRDS+ 50 (max 500 m³/h). Sets the airflow defaults. |
@@ -138,11 +138,10 @@ Entity names start with the name you gave the unit when adding the integration
 5. **Minimum room temperature ([PU13](references/MODBUS_REGISTERS.md#pu13))** in the Configuration section: the unit
    refuses to dehumidify below it. With no room temperature probe, a Modbus
    dehumidify request started the compressor at the shipped 10 °C
-   ([T15](references/UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware));
+   ([T15](references/UNIT_EVIDENCE.md#t15));
    a higher value is untested.
 6. Each setup switch carries a `hint` attribute that says when to leave it on or
-   off. Two matter most: leave [*Enable free cooling/heating*](entity-reference.md#enable-free-cooling-heating) ([PG03](references/MODBUS_REGISTERS.md#pg03)) **off**
-   unless an outdoor probe is wired, and leave *Enable on/off via display*
+   off. One matters most: leave *Enable on/off via display*
    ([PH01](references/MODBUS_REGISTERS.md#ph01)) **off** without a CNU2 display. The Modbus enables are your choice
    ([What Home Assistant may control](#what-home-assistant-may-control)).
 
@@ -174,11 +173,11 @@ Good to know:
 * **Full control** of a unit without a display: turn on all three, then *Allow
   operational requests*.
 * A request that is still on when you turn its enable on starts at once
-  ([UNIT_BEHAVIOUR §3.3](references/UNIT_BEHAVIOUR.md#33-requests-deu-and-int)).
+  ([UNIT_BEHAVIOUR §4.3](references/UNIT_BEHAVIOUR.md#43-requests-deu-and-int)).
   The integration therefore checks that like a start (the gate, the brine guard,
   the season).
 * The unit keeps its settings across a power cycle, so the enables stay as you
-  left them ([UNIT_BEHAVIOUR §3.6](references/UNIT_BEHAVIOUR.md#36-persistence-across-a-power-cycle)).
+  left them ([UNIT_BEHAVIOUR §4.5](references/UNIT_BEHAVIOUR.md#45-after-a-power-cut)).
 * Fan speed bands and every other setting (setpoints, selects, setup entities)
   need no enable.
 
@@ -222,15 +221,13 @@ probes must be **installed by the installer**; they do not come built in.
 |--------------|----------|-------|
 | Room temperature | NTC 10 kΩ B3435 (wall or duct mount) **or** CNU2 display | For automatic cooling/heating and dehumidify gating |
 | Room humidity | 0–10 V or 4–20 mA humidity transmitter **or** CNU2 display | For automatic dehumidify |
-| Outdoor temperature | NTC 10 kΩ B3435, IP65-rated | Only for free cooling/heating ([PG03](references/MODBUS_REGISTERS.md#pg03)); otherwise optional |
-| Exhaust / supply air temperature | NTC 10 kΩ B3435 | Optional; display and monitoring only |
 
 **With no display and no external probes** (the default, with *A wired CNU2
 display is connected* left off) the integration sets [HA00](references/MODBUS_REGISTERS.md#ha00) = 0 and [PH01](references/MODBUS_REGISTERS.md#ph01) = 0
 for you. The unit then responds only to explicit Modbus commands: dehumidify and
-cooling work normally; only the automatic setpoint-based triggers are inactive.
-Probe readings that are not wired (room temperature and humidity, outdoor,
-exhaust, supply air, the probe-OK flags) show **unknown**, and the
+cooling work the same way (cooling has not been tried on a unit yet); only the automatic setpoint-based triggers are inactive.
+Probe readings that are not wired (room temperature and humidity, the
+probe-OK flags) show **unknown**, and the
 climate entity shows no current temperature or humidity. That is expected, not
 an error. The factory-wired water and evaporator temperatures keep working.
 
@@ -241,7 +238,7 @@ set *T/H probe source* ([HA00](references/MODBUS_REGISTERS.md#ha00)) to *None / 
 temperature and humidity are then missing in Home Assistant too.
 
 What each display and probe configuration does:
-[UNIT_BEHAVIOUR §8](references/UNIT_BEHAVIOUR.md#8-display-and-probe-configurations).
+[UNIT_BEHAVIOUR §4.4](references/UNIT_BEHAVIOUR.md#44-room-sensors-and-setpoints).
 The inputs, probe types and [HA00](references/MODBUS_REGISTERS.md#ha00) values:
 [MODBUS_REGISTERS §5.4](references/MODBUS_REGISTERS.md#54-sensors-and-probes).
 

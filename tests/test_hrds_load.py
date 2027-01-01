@@ -44,7 +44,7 @@ TABLE = {
     1874: 10,
     1887: 255,
 }
-# As the reference unit was shipped (UNIT_BEHAVIOUR.md §15); Pb01 fits already.
+# As the reference unit was shipped (UNIT_EVIDENCE.md §6); Pb01 fits already.
 SHIPPED = {
     1638: 60,
     1640: 30,

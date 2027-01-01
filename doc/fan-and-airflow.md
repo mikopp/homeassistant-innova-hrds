@@ -15,8 +15,7 @@ Back to the [README](../README.md).
   alone.
 
 Sources, vendor statements and an unofficial field workaround:
-[UNIT_BEHAVIOUR §9.3](references/UNIT_BEHAVIOUR.md#93-recirculation-is-coupled-to-every-request-r-variant)
-and [§9.4](references/UNIT_BEHAVIOUR.md#94-non-r-variant).
+[UNIT_BEHAVIOUR §6.2](references/UNIT_BEHAVIOUR.md#62-recirculation).
 
 ## The VMC contact for the MVHR
 
@@ -33,7 +32,7 @@ A blocking alarm opens it at once. These times follow from hej.luft's descriptio
 and are not measured. There is no entity for the contact; on an `R` unit
 [*Recirculation damper*](entity-reference.md#recirculation-damper) shows the same
 command. Details:
-[UNIT_BEHAVIOUR §2.3](references/UNIT_BEHAVIOUR.md#23-terminals-inputs-and-outputs).
+[UNIT_BEHAVIOUR §2.4](references/UNIT_BEHAVIOUR.md#24-terminals).
 
 ## Airflow sensors
 
@@ -68,11 +67,12 @@ What you can change over Modbus is the speed band: *Fan min speed* and *Fan max
 speed* for dehumidify and for cooling. The fan starts at the band minimum (50 %
 as shipped) and the unit keeps its speed within the band. On the reference unit,
 raising the minimum above the running speed raised the fan within a minute;
-lowering it did not slow the fan, and the next run starts at the minimum.
+lowering it did not slow the fan. Whether the next run then starts at the new
+minimum is not tested.
 Lowering the maximum and the cooling band are not tested. Each change is a write
 to the unit's memory, so do not drive the band from a control loop. Details:
-[UNIT_BEHAVIOUR §9.1](references/UNIT_BEHAVIOUR.md#91-bands-and-sources); the
+[UNIT_BEHAVIOUR §6.1](references/UNIT_BEHAVIOUR.md#61-fan); the
 open tests: [`plans/fan-speed-tests.md`](../plans/fan-speed-tests.md).
 
 For free control of the speed, the unit takes a 0–10 V signal on its `FAN+`
-terminals, placed across the band ([UNIT_BEHAVIOUR §2.3](references/UNIT_BEHAVIOUR.md#23-terminals-inputs-and-outputs)).
+terminals, placed across the band ([UNIT_BEHAVIOUR §2.4](references/UNIT_BEHAVIOUR.md#24-terminals)).

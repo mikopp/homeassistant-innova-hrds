@@ -29,11 +29,9 @@ async def test_display_settings_left_alone(setup):
     assert s.device.write_log == []
     assert s.device.holding[R.PH01_ONOFF_DISPLAY] == 1
     assert s.state("sensor", "setup_check").state == "attention"
-    # Free cooling without an outdoor probe, and the display's room
-    # temperature lets the unit heat by itself in winter - the display is on.
+    # The display's room temperature lets the unit heat by itself in winter - the display is on.
     assert s.state("sensor", "setup_check").attributes["issues"] == [
-        "free_cooling_without_outdoor_probe",
-        "unit_heats_on_its_own",
+        "unit_heats_on_its_own"
     ]
 
 

@@ -167,7 +167,7 @@ FAN_STATUS = {
     5: "alarm",
 }
 # The fan statuses in which the fan turns: ON and the run-on Wait OFF (at PF26,
-# T19). Wait ON is the PS01 delay before the start (UNIT_BEHAVIOUR.md 9.2).
+# T19). Wait ON is the PS01 delay before the start (UNIT_BEHAVIOUR.md 6.1).
 # The only definition of a running fan (ADR-0028).
 FAN_RUNNING_STATUSES = frozenset({"on", "wait_off"})
 COMPRESSOR_STATUS = {
@@ -236,15 +236,12 @@ ROOM_HUMIDITY_PROBE_INPUT = {
 # ------------------------------------------------------------------
 # Read-only sensors
 C_ROOM_TEMPERATURE = "room_temperature"
-C_OUTDOOR_TEMPERATURE = "outdoor_temperature"
 C_WATER_TEMPERATURE = "water_temperature"
-C_SUPPLY_TEMPERATURE = "supply_temperature"
 C_ROOM_HUMIDITY = "room_humidity"
 C_ACTUAL_SETPOINT = "actual_setpoint"
 C_SUPPLY_FAN_OUTPUT = "supply_fan_output"
 C_COMPRESSOR_OUTPUT = "compressor_output"
 C_SUPPLY_FAN_RPM = "supply_fan_rpm"
-C_EXHAUST_TEMPERATURE = "exhaust_temperature"
 C_EVAPORATOR_TEMPERATURE = "evaporator_temperature"
 C_FAN_MANUAL_REQUEST = "fan_manual_request"
 # Read-only enum sensors
@@ -321,7 +318,6 @@ C_ENABLE_ONOFF_BMS = "enable_onoff_bms"
 C_ENABLE_DEHUM_BMS = "enable_dehumidify_bms"
 C_ENABLE_INT_BMS = "enable_integration_bms"
 C_FORCE_DEHUM_IN_COOLING = "force_dehumidify_in_cooling"
-C_ENABLE_FREE_COOLING = "enable_free_cooling"
 # Read-write selects
 C_PROBE_SOURCE = "probe_source"
 C_WINTER_DEHUM = "winter_dehumidify"
@@ -388,16 +384,8 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         **_register("AI_TreturnRoom"),
         "UNIT": "°C",
     },
-    C_OUTDOOR_TEMPERATURE: {
-        **_register("AI_Toutdoor"),
-        "UNIT": "°C",
-    },
     C_WATER_TEMPERATURE: {
         **_register("AI_Twater"),
-        "UNIT": "°C",
-    },
-    C_SUPPLY_TEMPERATURE: {
-        **_register("AI_Tdischarge"),
         "UNIT": "°C",
     },
     C_ROOM_HUMIDITY: {
@@ -449,7 +437,7 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
     },
     # "Fans integration request" (MB): a 0-100 % fan request like 1113-1116,
     # not a flag and not recirculation; 0 through dehumidify runs
-    # (MODBUS_REGISTERS.md sections 5.3 and 7.2, UNIT_BEHAVIOUR.md T16, T18).
+    # (MODBUS_REGISTERS.md sections 5.3 and 7.2, UNIT_EVIDENCE.md T16, T18).
     C_FAN_INTEGRATION_REQUEST: {
         **_register("FanIntegration_Request"),
         "UNIT": "%",
@@ -525,7 +513,7 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
     },
     # PM20, the unit's own manual fan request ("via Display (read only)",
     # handbook 5.3). Shown read-only: a written value does not hold, and one
-    # outside the band is refused (UNIT_BEHAVIOUR.md 9.1, T23, T27, T28).
+    # outside the band is refused (UNIT_BEHAVIOUR.md 6.1, T23, T27, T28).
     C_FAN_MANUAL: {
         **_register("PM20"),
         "UNIT": "%",
@@ -727,16 +715,12 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "BITMASK": 5,
     },
     # --- Additional sensors (input registers, FC 04) ---
-    C_EXHAUST_TEMPERATURE: {
-        **_register("AI_Texhaust"),
-        "UNIT": "\u00b0C",
-    },
     C_EVAPORATOR_TEMPERATURE: {
         **_register("AI_Tevaporation"),
         "UNIT": "\u00b0C",
     },
     # The *display's* manual fan request. Diagnostic only; 1614 (PM20) reads
-    # the same and does not hold a Modbus write (UNIT_BEHAVIOUR.md T22, T23).
+    # the same and does not hold a Modbus write (UNIT_EVIDENCE.md T22, T23).
     C_FAN_MANUAL_REQUEST: {
         **_register("SupplyFan_ManualRequest"),
         "UNIT": "%",
@@ -835,11 +819,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         **_register("PU05"),
         "SWITCH": {"off": 0, "on": 1},
     },
-    # When off, outdoor temperature (reg 500) is decoration, not a control input.
-    C_ENABLE_FREE_COOLING: {
-        **_register("PG03"),
-        "SWITCH": {"off": 0, "on": 1},
-    },
     # --- Additional selects ---
     C_WINTER_DEHUM: {
         **_register("PU02"),
@@ -905,19 +884,6 @@ for _code, _kind, _on in INSTALLER_PARAMS:
 # or turn it off. Home Assistant has no tooltip for entities; the attribute is
 # what the more-info dialog shows. {key: (English, German)}
 SWITCH_HINTS: Dict[str, tuple[str, str]] = {
-    C_ENABLE_FREE_COOLING: (
-        "Turn this OFF unless an outdoor temperature probe is wired. It lets the "
-        "unit act on the outdoor temperature (bypass relay); with no probe there is "
-        "no valid reading, so the unit may behave unpredictably. Also leave it off "
-        "if a central ventilation system already handles free cooling. The Setup "
-        "check lists it under 'to_fix' while it is on without a probe.",
-        "AUS schalten, solange kein Außentemperaturfühler angeschlossen ist. Die "
-        "Funktion lässt das Gerät auf die Außentemperatur reagieren (Bypass-Relais); "
-        "ohne Fühler gibt es keinen gültigen Messwert, das Gerät kann sich dann "
-        "unvorhersehbar verhalten. Ebenfalls aus lassen, wenn eine zentrale "
-        "Lüftungsanlage das Free-Cooling übernimmt. Die Einrichtungsprüfung listet "
-        "sie unter 'to_fix', solange sie ohne Fühler an ist.",
-    ),
     C_ENABLE_ONOFF_DISPLAY: (
         "Leave OFF without a CNU2 display: the unit would otherwise stay off "
         "waiting for it. The integration keeps it off unless the display option is "
@@ -1002,10 +968,6 @@ SETUP_ISSUE_TEXTS: Dict[str, tuple[str, str]] = {
     "time_programs_enabled": (
         "Time programs may switch the unit off: turn off 'Time programs enabled' (PH03) for Modbus-only control",
         "Zeitprogramme können das Gerät ausschalten: für reine Modbus-Steuerung 'Zeitprogramme' (PH03) ausschalten",
-    ),
-    "free_cooling_without_outdoor_probe": (
-        "Free cooling is on but no outdoor probe is wired: turn off 'Enable free cooling/heating' (PG03)",
-        "Free-Cooling ist an, aber kein Außenfühler angeschlossen: 'Free-Cooling/Heating freigeben' (PG03) ausschalten",
     ),
     "temperature_unit_fahrenheit": (
         "The unit is set to Fahrenheit: set 'Temperature unit' (PH05) to Celsius",
@@ -1095,7 +1057,6 @@ SETUP_KEYS = frozenset(
         C_AI2_ALLOCATION,
         C_AI3_ALLOCATION,
         C_TIME_PROGRAMS,
-        C_ENABLE_FREE_COOLING,
         C_REMOTE_ONOFF_INPUT,
         C_REMOTE_CONTACT_CLOSED,
         C_ONOFF_BY_DI_REQUEST,
@@ -1245,7 +1206,7 @@ COMPUTED_BINARY_SENSORS: Dict[str, Dict[str, Any]] = {
     # source or no integration function.
     C_AUTO_HEATING: {},
     # On while the damper (1134) is open and the fan (1119) runs: the R
-    # variant's recirculation. No register reports it (UNIT_BEHAVIOUR.md §9.3).
+    # variant's recirculation. No register reports it (UNIT_BEHAVIOUR.md §6.2).
     C_RECIRCULATION_ACTIVE: {},
     # The unit switches the fan with its requests; Modbus cannot (ADR-0034).
     C_SUPPLY_FAN_RUNNING: {

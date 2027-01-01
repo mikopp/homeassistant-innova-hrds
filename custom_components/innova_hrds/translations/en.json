@@ -77,14 +77,8 @@
       "room_temperature": {
         "name": "Room temperature"
       },
-      "outdoor_temperature": {
-        "name": "Outdoor temperature"
-      },
       "water_temperature": {
         "name": "Water temperature"
-      },
-      "supply_temperature": {
-        "name": "Supply air temperature"
       },
       "room_humidity": {
         "name": "Room humidity"
@@ -100,9 +94,6 @@
       },
       "supply_fan_rpm": {
         "name": "Supply fan speed"
-      },
-      "exhaust_temperature": {
-        "name": "Exhaust air temperature"
       },
       "evaporator_temperature": {
         "name": "Evaporator temperature"
@@ -435,9 +426,6 @@
       "force_dehumidify_in_cooling": {
         "name": "Force dehumidify when cooling"
       },
-      "enable_free_cooling": {
-        "name": "Enable free cooling/heating"
-      },
       "enable_time_programs": {
         "name": "Time programs enabled (PH03)"
       },
@@ -574,17 +562,8 @@
       "inst_pm80": {
         "name": "PM80 Room temperature probe offset"
       },
-      "inst_pm81": {
-        "name": "PM81 Outdoor temperature probe offset"
-      },
       "inst_pm82": {
         "name": "PM82 Water temperature probe offset"
-      },
-      "inst_pm83": {
-        "name": "PM83 Exhaust temperature probe offset"
-      },
-      "inst_pm84": {
-        "name": "PM84 Discharge temperature probe offset"
       },
       "inst_pm86": {
         "name": "PM86 Room humidity probe offset"

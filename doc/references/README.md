@@ -11,7 +11,8 @@ it.
 
 | Topic | File |
 |-------|------|
-| **How the unit behaves**: variants, states, start/stop sequences, summer/winter, display/probe configurations, fan, compressor, water circuit, alarm effects, display and Modbus actions, what was tested on real hardware | [`UNIT_BEHAVIOUR.md`](UNIT_BEHAVIOUR.md) |
+| **How the unit behaves**: variants, states, start/stop sequences, summer/winter, display/probe configurations, fan, compressor, water circuit, alarm effects, limits and quirks, display and Modbus actions | [`UNIT_BEHAVIOUR.md`](UNIT_BEHAVIOUR.md) |
+| **How we know it**: source tags, tested units, test log, the vendor's forum posts, the tested unit's factory values | [`UNIT_EVIDENCE.md`](UNIT_EVIDENCE.md) |
 | **Which registers exist**: addresses, names, encodings, ranges, value meanings, write recipes | [`MODBUS_REGISTERS.md`](MODBUS_REGISTERS.md); the ones the HRDS+ does not use: [`MODBUS_REGISTERS_UNUSED.md`](MODBUS_REGISTERS_UNUSED.md) |
 | **hej.luft's intended parameter values**: every parameter per firmware and size (a unit can carry others), loading them after a firmware update | [`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md) |
 | Technical data (airflow, capacity, power) and the fan-speed → airflow estimate | this file, below |
@@ -42,7 +43,7 @@ Innova firmware of the unit and are not used.
 
 The vendor's statements from the energiesparhaus.at HRDS+ forum thread are
 quoted with their post numbers in
-[`UNIT_BEHAVIOUR.md` §13](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware).
+[`UNIT_EVIDENCE.md` §5](UNIT_EVIDENCE.md#5-forum-posts).
 
 ## Who makes and sells the unit
 
@@ -173,14 +174,14 @@ handbook]:
 m³/h  ≈  (RPM / RPM_max) × Q_max  ≈  (output% / 100) × Q_max
 ```
 
-* `Q_max` = the variant's recirculation maximum, 300 (HRDS+ 30) / [500](MODBUS_REGISTERS.md#reg-500) (HRDS+ 50).
+* `Q_max` = the variant's recirculation maximum, 300 (HRDS+ 30) / 500 (HRDS+ 50).
 * `RPM_max` = the speed at 100 % output; not published, calibrate once.
 * When the fan is off (`SupplyFan_Status` reads OFF), its share is 0 m³/h;
   only the MVHR's passive flow passes, which the unit cannot see.
 
 Accuracy: the affinity law only holds at constant duct resistance. A loaded
 filter or long, narrow ducts move less air at the same speed (see the
-available-pressure curves, p.81). For better accuracy, fit a line through two
+available-pressure curves, p.84). For better accuracy, fit a line through two
 known balanced flows from the MVHR commissioning report. Treat the result as
 indicative, not metered.
 

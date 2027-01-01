@@ -52,7 +52,7 @@ external valve and pump connect the unit to your water circuit: the heating and
 cooling circuit of a heat pump, the brine of a ground-source heat pump, or a
 separate ground loop. `R` units add a recirculation fan and damper that run with
 **every** request ([Fan and recirculation](fan-and-airflow.md#fan-and-recirculation)). Details:
-[UNIT_BEHAVIOUR §2](references/UNIT_BEHAVIOUR.md#2-hardware-air-path-water-path-terminals).
+[UNIT_BEHAVIOUR §2](references/UNIT_BEHAVIOUR.md#2-how-it-works).
 
 ### Two requests
 
@@ -80,7 +80,7 @@ blocks the request (alarm AL03). [*Force dehumidify when cooling*](entity-refere
 factory on) is what makes an INT request start the compressor; with it off the
 unit presumably cools with the water only, which is not tested on a real unit.
 The rest, with sources:
-[UNIT_BEHAVIOUR §6](references/UNIT_BEHAVIOUR.md#6-summer-operation).
+[UNIT_BEHAVIOUR §3](references/UNIT_BEHAVIOUR.md#3-operating-modes).
 
 ### Operating modes in winter
 
@@ -97,7 +97,7 @@ while the unit dehumidifies. Heating is not tested on a real unit. On a brine
 circuit the handbook forbids heating and active winter dehumidifying (the
 register can freeze) and recommends switching the unit off in winter, see
 [Water circuit and brine](water-and-brine.md#water-circuit-and-brine). The rest:
-[UNIT_BEHAVIOUR §7](references/UNIT_BEHAVIOUR.md#7-winter-operation).
+[UNIT_BEHAVIOUR §3.6](references/UNIT_BEHAVIOUR.md#36-heat-in-winter-int).
 
 ## Where a dehumidify request comes from
 
@@ -143,7 +143,7 @@ request when the room falls below **[SEtH](references/MODBUS_REGISTERS.md#seth) 
 [SEtH](references/MODBUS_REGISTERS.md#seth) + [PF12](references/MODBUS_REGISTERS.md#pf12). It does not ask Home Assistant, and *Allow winter heating*
 cannot stop it: the unit knows nothing of that option. The factory cap on
 [SEtH](references/MODBUS_REGISTERS.md#seth) ([PH10](references/MODBUS_REGISTERS.md#ph10), 14 °C) leaves the unit heating whenever the room is below
-13.5 °C ([UNIT_BEHAVIOUR §3.3](references/UNIT_BEHAVIOUR.md#33-requests-deu-and-int)).
+13.5 °C ([UNIT_BEHAVIOUR §4.3](references/UNIT_BEHAVIOUR.md#43-requests-deu-and-int)).
 Headless without a probe it never heats by itself.
 
 The integration tells you instead of pretending otherwise:
@@ -169,7 +169,7 @@ To react, either accept it (turn *Allow winter heating* on) or stop it:
 ## Setting target humidity and target temperature
 
 Without a display or a configured room probe the unit **ignores** its setpoints
-([UNIT_BEHAVIOUR §3.4](references/UNIT_BEHAVIOUR.md#34-setpoints)). The
+([UNIT_BEHAVIOUR §4.4](references/UNIT_BEHAVIOUR.md#44-room-sensors-and-setpoints)). The
 integration then does not create them and the climate entity offers no targets:
 use Home Assistant (a generic hygrostat or thermostat on your own sensors) to
 switch **Dry** / **Cool** on and off. The decision is made at start-up from

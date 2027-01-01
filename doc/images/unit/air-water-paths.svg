@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1040" viewBox="0 0 960 1040" role="img" aria-labelledby="title desc">
+  <title id="title">Air and water paths in the three operating modes</title>
+  <desc id="desc">The same schematic three times. Air path: supply air from the ventilation unit (MVHR) mixes with recirculated room air, which on the R variant comes through the damper, filter and fan; the mixed air passes the evaporator, then the water register, then goes to the rooms. Water path: external valve V3V and pump PM, plate condenser, internal 3-way valve, return. 1. Dehumidify (DEU, summer): fan and compressor run, V3V is open and the pump runs, the internal valve is open, so the water flows through the condenser and then the register. The air is dried in the evaporator and reheated in the register; result: dry and slightly below room temperature. 2. Cool (INT in summer): fan and compressor run, the internal valve is closed, so the water flows through the condenser only and returns. The register has no flow; result: dry and cold. 3. Heat (INT in winter): the fan runs, the compressor is off, the internal valve is open, so the water flows through the condenser and the register; result: warmed only if the water is warm.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1f2933; }
+    .h { font-size: 20px; font-weight: 600; }
+    .b { font-weight: 600; }
+    .s { font-size: 13px; fill: #46535f; }
+    .m { text-anchor: middle; }
+    .e { text-anchor: end; }
+    .card { fill: #f6f8fa; stroke: #c9d1d9; }
+    .on { fill: #d9ebfb; stroke: #1b5e9b; stroke-width: 2; }
+    .off { fill: #ffffff; stroke: #6b7782; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .box { fill: #ffffff; stroke: #46535f; stroke-width: 1.5; }
+    .gate { fill: #fdebd8; stroke: #a8480a; stroke-width: 2; }
+    .air { fill: none; stroke: #3d7a4e; stroke-width: 5; }
+    .water { fill: none; stroke: #1b5e9b; stroke-width: 4; }
+    .idle { fill: none; stroke: #6b7782; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .line { fill: none; stroke: #46535f; stroke-width: 1.5; }
+    .ev { fill: none; stroke: #8a949e; stroke-width: 1; stroke-dasharray: 3 4; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#46535f"/></marker>
+    <marker id="air" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z" fill="#3d7a4e"/></marker>
+    <marker id="wat" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z" fill="#1b5e9b"/></marker>
+    <pattern id="stop" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fdebd8"/><path d="M0 0V8" stroke="#a8480a" stroke-width="2.5"/></pattern>
+    <pattern id="wait" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#ffffff"/><path d="M0 0V8" stroke="#8a949e" stroke-width="2"/></pattern>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="1039" rx="12" fill="#ffffff" stroke="#c9d1d9"/>
+  <text x="28" y="38" class="h">Air and water paths in the three operating modes</text>
+  <!-- 1  Dehumidify: DEU request, summer -->
+  <rect x="24" y="60" width="912" height="286" rx="10" class="card"/>
+  <text x="44" y="90" class="b">1  Dehumidify: DEU request, summer</text>
+  <path d="M160 148H398" class="air" marker-end="url(#air)"/>
+  <path d="M514 148H538" class="air"/>
+  <path d="M654 148H690" class="air" marker-end="url(#air)"/>
+  <text x="44" y="144">Supply air</text>
+  <text x="44" y="162">from the MVHR</text>
+  <text x="44" y="224">Room air</text>
+  <text x="44" y="242">(R variant only)</text>
+  <path d="M150 228H385V162" class="air" marker-end="url(#air)"/>
+  <rect x="170" y="205" width="74" height="46" rx="6" class="on"/>
+  <text x="207.0" y="224.0" class="m b">Damper</text>
+  <text x="207.0" y="242.0" class="m">open</text>
+  <rect x="256" y="205" width="48" height="46" rx="6" class="on"/>
+  <text x="280.0" y="233.0" class="m">Filter</text>
+  <rect x="316" y="205" width="50" height="46" rx="6" class="on"/>
+  <text x="341.0" y="224.0" class="m b">Fan</text>
+  <text x="341.0" y="242.0" class="m">on</text>
+  <rect x="412" y="116" width="102" height="64" rx="6" class="on"/>
+  <text x="463.0" y="144.0" class="m b">Evaporator</text>
+  <text x="463.0" y="162.0" class="m">cold</text>
+  <rect x="538" y="116" width="116" height="64" rx="6" class="on"/>
+  <text x="596.0" y="144.0" class="m b">Water register</text>
+  <text x="596.0" y="162.0" class="m">reheats</text>
+  <path d="M463 180V210" class="line"/>
+  <path d="M463 246V275" class="line"/>
+  <rect x="405" y="210" width="116" height="36" rx="6" class="on"/>
+  <text x="463.0" y="233.0" class="m">Compressor on</text>
+  <path d="M120 300H398" class="water" marker-end="url(#wat)"/>
+  <text x="44" y="305">Water in</text>
+  <rect x="176" y="277" width="84" height="46" rx="6" class="on"/>
+  <text x="218.0" y="296.0" class="m b">V3V</text>
+  <text x="218.0" y="314.0" class="m">open</text>
+  <rect x="282" y="277" width="80" height="46" rx="6" class="on"/>
+  <text x="322.0" y="296.0" class="m b">Pump PM</text>
+  <text x="322.0" y="314.0" class="m">on</text>
+  <path d="M514 300H548" class="water"/>
+  <path d="M572 300V192" class="water" marker-end="url(#wat)"/>
+  <path d="M630 180V300H716" class="water" marker-end="url(#wat)"/>
+  <path d="M584 300H630" class="idle"/>
+  <rect x="412" y="275" width="102" height="50" rx="6" class="on"/>
+  <text x="463.0" y="296.0" class="m b">Condenser</text>
+  <text x="463.0" y="314.0" class="m">plate</text>
+  <path d="M548 288 572 300 548 312z M596 288 572 300 596 312z M560 278 572 300 584 278z" class="on"/>
+  <text x="526" y="334" class="b">Internal valve OPEN</text>
+  <text x="730" y="305">Return</text>
+  <text x="706" y="126" class="s">To the rooms</text>
+  <text x="706" y="147" class="b">Dry, slightly below</text>
+  <text x="706" y="165" class="b">room temperature</text>
+  <text x="706" y="189" class="s">The register gives the heat of the</text>
+  <text x="706" y="207" class="s">condenser back to the dried air.</text>
+  <!-- 2  Cool: INT request, summer -->
+  <rect x="24" y="360" width="912" height="286" rx="10" class="card"/>
+  <text x="44" y="390" class="b">2  Cool: INT request, summer</text>
+  <path d="M160 448H398" class="air" marker-end="url(#air)"/>
+  <path d="M514 448H538" class="air"/>
+  <path d="M654 448H690" class="air" marker-end="url(#air)"/>
+  <text x="44" y="444">Supply air</text>
+  <text x="44" y="462">from the MVHR</text>
+  <text x="44" y="524">Room air</text>
+  <text x="44" y="542">(R variant only)</text>
+  <path d="M150 528H385V462" class="air" marker-end="url(#air)"/>
+  <rect x="170" y="505" width="74" height="46" rx="6" class="on"/>
+  <text x="207.0" y="524.0" class="m b">Damper</text>
+  <text x="207.0" y="542.0" class="m">open</text>
+  <rect x="256" y="505" width="48" height="46" rx="6" class="on"/>
+  <text x="280.0" y="533.0" class="m">Filter</text>
+  <rect x="316" y="505" width="50" height="46" rx="6" class="on"/>
+  <text x="341.0" y="524.0" class="m b">Fan</text>
+  <text x="341.0" y="542.0" class="m">on</text>
+  <rect x="412" y="416" width="102" height="64" rx="6" class="on"/>
+  <text x="463.0" y="444.0" class="m b">Evaporator</text>
+  <text x="463.0" y="462.0" class="m">cold</text>
+  <rect x="538" y="416" width="116" height="64" rx="6" class="off"/>
+  <text x="596.0" y="444.0" class="m b">Water register</text>
+  <text x="596.0" y="462.0" class="m">no flow</text>
+  <path d="M463 480V510" class="line"/>
+  <path d="M463 546V575" class="line"/>
+  <rect x="405" y="510" width="116" height="36" rx="6" class="on"/>
+  <text x="463.0" y="533.0" class="m">Compressor on</text>
+  <path d="M120 600H398" class="water" marker-end="url(#wat)"/>
+  <text x="44" y="605">Water in</text>
+  <rect x="176" y="577" width="84" height="46" rx="6" class="on"/>
+  <text x="218.0" y="596.0" class="m b">V3V</text>
+  <text x="218.0" y="614.0" class="m">open</text>
+  <rect x="282" y="577" width="80" height="46" rx="6" class="on"/>
+  <text x="322.0" y="596.0" class="m b">Pump PM</text>
+  <text x="322.0" y="614.0" class="m">on</text>
+  <path d="M514 600H548" class="water"/>
+  <path d="M572 586V480" class="idle"/>
+  <path d="M630 480V600" class="idle"/>
+  <path d="M584 600H716" class="water" marker-end="url(#wat)"/>
+  <rect x="412" y="575" width="102" height="50" rx="6" class="on"/>
+  <text x="463.0" y="596.0" class="m b">Condenser</text>
+  <text x="463.0" y="614.0" class="m">plate</text>
+  <path d="M548 588 572 600 548 612z M596 588 572 600 596 612z M560 578 572 600 584 578z" class="on"/>
+  <text x="526" y="634" class="b">Internal valve CLOSED</text>
+  <text x="730" y="605">Return</text>
+  <text x="706" y="426" class="s">To the rooms</text>
+  <text x="706" y="447" class="b">Dry and cold</text>
+  <text x="706" y="471" class="s">All heat of the condenser leaves</text>
+  <text x="706" y="489" class="s">with the water.</text>
+  <!-- 3  Heat: INT request, winter -->
+  <rect x="24" y="660" width="912" height="286" rx="10" class="card"/>
+  <text x="44" y="690" class="b">3  Heat: INT request, winter</text>
+  <path d="M160 748H398" class="air" marker-end="url(#air)"/>
+  <path d="M514 748H538" class="air"/>
+  <path d="M654 748H690" class="air" marker-end="url(#air)"/>
+  <text x="44" y="744">Supply air</text>
+  <text x="44" y="762">from the MVHR</text>
+  <text x="44" y="824">Room air</text>
+  <text x="44" y="842">(R variant only)</text>
+  <path d="M150 828H385V762" class="air" marker-end="url(#air)"/>
+  <rect x="170" y="805" width="74" height="46" rx="6" class="on"/>
+  <text x="207.0" y="824.0" class="m b">Damper</text>
+  <text x="207.0" y="842.0" class="m">open</text>
+  <rect x="256" y="805" width="48" height="46" rx="6" class="on"/>
+  <text x="280.0" y="833.0" class="m">Filter</text>
+  <rect x="316" y="805" width="50" height="46" rx="6" class="on"/>
+  <text x="341.0" y="824.0" class="m b">Fan</text>
+  <text x="341.0" y="842.0" class="m">on</text>
+  <rect x="412" y="716" width="102" height="64" rx="6" class="off"/>
+  <text x="463.0" y="744.0" class="m b">Evaporator</text>
+  <text x="463.0" y="762.0" class="m">inactive</text>
+  <rect x="538" y="716" width="116" height="64" rx="6" class="on"/>
+  <text x="596.0" y="744.0" class="m b">Water register</text>
+  <text x="596.0" y="762.0" class="m">heats</text>
+  <path d="M463 780V810" class="idle"/>
+  <path d="M463 846V875" class="idle"/>
+  <rect x="405" y="810" width="116" height="36" rx="6" class="off"/>
+  <text x="463.0" y="833.0" class="m">Compressor off</text>
+  <path d="M120 900H398" class="water" marker-end="url(#wat)"/>
+  <text x="44" y="905">Water in</text>
+  <rect x="176" y="877" width="84" height="46" rx="6" class="on"/>
+  <text x="218.0" y="896.0" class="m b">V3V</text>
+  <text x="218.0" y="914.0" class="m">open</text>
+  <rect x="282" y="877" width="80" height="46" rx="6" class="on"/>
+  <text x="322.0" y="896.0" class="m b">Pump PM</text>
+  <text x="322.0" y="914.0" class="m">on</text>
+  <path d="M514 900H548" class="water"/>
+  <path d="M572 900V792" class="water" marker-end="url(#wat)"/>
+  <path d="M630 780V900H716" class="water" marker-end="url(#wat)"/>
+  <path d="M584 900H630" class="idle"/>
+  <rect x="412" y="875" width="102" height="50" rx="6" class="on"/>
+  <text x="463.0" y="896.0" class="m b">Condenser</text>
+  <text x="463.0" y="914.0" class="m">plate</text>
+  <path d="M548 888 572 900 548 912z M596 888 572 900 596 912z M560 878 572 900 584 878z" class="on"/>
+  <text x="526" y="934" class="b">Internal valve OPEN</text>
+  <text x="730" y="905">Return</text>
+  <text x="706" y="726" class="s">To the rooms</text>
+  <text x="706" y="747" class="b">Warmed, only if</text>
+  <text x="706" y="765" class="b">the water is warm</text>
+  <text x="706" y="789" class="s">The unit has no heat source of</text>
+  <text x="706" y="807" class="s">its own; the compressor is off.</text>
+  <!-- legend -->
+  <rect x="28" y="958" width="34" height="18" rx="4" class="on"/>
+  <text x="70" y="972" class="s">runs / open / flow</text>
+  <rect x="212" y="958" width="34" height="18" rx="4" class="off"/>
+  <text x="254" y="972" class="s">off / no flow</text>
+  <path d="M360 968H396" class="air" marker-end="url(#air)"/>
+  <text x="412" y="972" class="s">air</text>
+  <path d="M456 968H492" class="water" marker-end="url(#wat)"/>
+  <text x="508" y="972" class="s">water</text>
+  <path d="M570 968H606" class="line"/>
+  <text x="614" y="972" class="s">refrigerant</text>
+  <path d="M706 968H742" class="idle"/>
+  <text x="750" y="972" class="s">pipe without flow</text>
+  <text x="28" y="1000" class="s">V3V and the pump are outside the unit; where they sit in the pipework depends on the hydraulic variant.</text>
+  <text x="28" y="1020" class="s">Cooling is drawn with PU05 = 1. Both summer modes are drawn with the water not below PU08 (colder water: no compressor).</text>
+</svg>

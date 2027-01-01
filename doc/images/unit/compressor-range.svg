@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="title desc">
+  <title id="title">Compressor output range</title>
+  <desc id="desc">Horizontal scale of the compressor output from 0 to 100 percent, where 100 percent stands for 115 rps. Marks: 13 % or 15 rps, lower design limit; 20 % or 23 rps, minimum of both sizes (PE06, PE21); 45.2 % or 52 rps, start speed (PE28); 55 % or 63.3 rps, maximum of the HRDS+ 30 (PE07, PE22); 68 % or 78.2 rps, maximum of the HRDS+ 50 (PE07, PE22); 69.5 % or 80 rps, upper design limit, never exceed (PE29); 100 % or 115 rps, reference value only (PE27). The working range is 20 to 55 % for the HRDS+ 30 and 20 to 68 % for the HRDS+ 50. The range above 69.5 % is hatched as not allowed, the range below 20 % as not used.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1f2933; }
+    .h { font-size: 20px; font-weight: 600; }
+    .b { font-weight: 600; }
+    .s { font-size: 13px; fill: #46535f; }
+    .m { text-anchor: middle; }
+    .e { text-anchor: end; }
+    .card { fill: #f6f8fa; stroke: #c9d1d9; }
+    .on { fill: #d9ebfb; stroke: #1b5e9b; stroke-width: 2; }
+    .off { fill: #ffffff; stroke: #6b7782; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .box { fill: #ffffff; stroke: #46535f; stroke-width: 1.5; }
+    .gate { fill: #fdebd8; stroke: #a8480a; stroke-width: 2; }
+    .air { fill: none; stroke: #3d7a4e; stroke-width: 5; }
+    .water { fill: none; stroke: #1b5e9b; stroke-width: 4; }
+    .idle { fill: none; stroke: #6b7782; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .line { fill: none; stroke: #46535f; stroke-width: 1.5; }
+    .ev { fill: none; stroke: #8a949e; stroke-width: 1; stroke-dasharray: 3 4; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#46535f"/></marker>
+    <marker id="air" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z" fill="#3d7a4e"/></marker>
+    <marker id="wat" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z" fill="#1b5e9b"/></marker>
+    <pattern id="stop" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fdebd8"/><path d="M0 0V8" stroke="#a8480a" stroke-width="2.5"/></pattern>
+    <pattern id="wait" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#ffffff"/><path d="M0 0V8" stroke="#8a949e" stroke-width="2"/></pattern>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="429" rx="12" fill="#ffffff" stroke="#c9d1d9"/>
+  <text x="28" y="38" class="h">Compressor output range</text>
+  <rect x="685.1" y="186" width="234.89999999999998" height="144" rx="0" fill="url(#stop)" stroke="#a8480a"/>
+  <rect x="729.1" y="236" width="148" height="44" rx="4" fill="#ffffff"/>
+  <text x="802.55" y="263" class="b m">never run here</text>
+  <rect x="150.0" y="186" width="154.0" height="144" rx="0" fill="url(#wait)" stroke="#8a949e"/>
+  <rect x="162" y="240" width="76" height="36" rx="4" fill="#ffffff"/>
+  <text x="200" y="263" class="b m">not used</text>
+  <text x="28" y="230" class="b">HRDS+ 30</text>
+  <rect x="304.0" y="200" width="269.5" height="48" rx="4" class="on"/>
+  <text x="401.0" y="229" class="m">works at 20 to 55 %</text>
+  <text x="28" y="296" class="b">HRDS+ 50</text>
+  <rect x="304.0" y="266" width="369.6" height="48" rx="4" class="on"/>
+  <text x="401.0" y="295" class="m">works at 20 to 68 %</text>
+  <path d="M250.1 100V330" class="line"/>
+  <text x="250.1" y="70" class="b m">13 % · 15 rps</text>
+  <text x="250.1" y="88" class="s m">lower design limit</text>
+  <path d="M304.0 180V330" class="line"/>
+  <text x="304.0" y="132" class="b m">20 % · 23 rps</text>
+  <text x="304.0" y="150" class="s m">minimum</text>
+  <text x="304.0" y="168" class="s m">PE06, PE21</text>
+  <path d="M498.0 114V330" class="line"/>
+  <text x="498.0" y="70" class="b m">45.2 % · 52 rps</text>
+  <text x="498.0" y="88" class="s m">start speed</text>
+  <text x="498.0" y="106" class="s m">PE28</text>
+  <path d="M573.5 180V248" class="line"/>
+  <text x="573.5" y="132" class="b m">55 % · 63.3 rps</text>
+  <text x="573.5" y="150" class="s m">HRDS+ 30 max.</text>
+  <text x="573.5" y="168" class="s m">PE07, PE22</text>
+  <path d="M673.6 114V330" class="line"/>
+  <text x="673.6" y="70" class="b m">68 % · 78.2 rps</text>
+  <text x="673.6" y="88" class="s m">HRDS+ 50 max.</text>
+  <text x="673.6" y="106" class="s m">PE07, PE22</text>
+  <path d="M685.1 180V330" class="line"/>
+  <text x="686.1" y="132" class="b ">69.5 % · 80 rps</text>
+  <text x="686.1" y="150" class="s ">never exceed</text>
+  <text x="686.1" y="168" class="s ">PE29</text>
+  <path d="M920.0 114V330" class="line"/>
+  <text x="928.0" y="70" class="b e">100 % · 115 rps</text>
+  <text x="928.0" y="88" class="s e">reference only</text>
+  <text x="928.0" y="106" class="s e">PE27</text>
+  <path d="M150.0 330H920.0" class="line"/>
+  <path d="M150.0 330V337" class="line"/>
+  <text x="150.0" y="354" class="s m">0 %</text>
+  <path d="M227.0 330V337" class="line"/>
+  <text x="227.0" y="354" class="s m">10 %</text>
+  <path d="M304.0 330V337" class="line"/>
+  <text x="304.0" y="354" class="s m">20 %</text>
+  <path d="M381.0 330V337" class="line"/>
+  <text x="381.0" y="354" class="s m">30 %</text>
+  <path d="M458.0 330V337" class="line"/>
+  <text x="458.0" y="354" class="s m">40 %</text>
+  <path d="M535.0 330V337" class="line"/>
+  <text x="535.0" y="354" class="s m">50 %</text>
+  <path d="M612.0 330V337" class="line"/>
+  <text x="612.0" y="354" class="s m">60 %</text>
+  <path d="M689.0 330V337" class="line"/>
+  <text x="689.0" y="354" class="s m">70 %</text>
+  <path d="M766.0 330V337" class="line"/>
+  <text x="766.0" y="354" class="s m">80 %</text>
+  <path d="M843.0 330V337" class="line"/>
+  <text x="843.0" y="354" class="s m">90 %</text>
+  <path d="M920.0 330V337" class="line"/>
+  <text x="920.0" y="354" class="s m">100 %</text>
+  <text x="28" y="354" class="b">Output</text>
+  <text x="28" y="388" class="s">At every start the compressor first goes to the start speed, then it modulates within the range of its size.</text>
+  <text x="28" y="408" class="s">100 % is the value the percentages refer to (115 rps), not a speed the compressor may run at.</text>
+</svg>

@@ -3,10 +3,10 @@
 Most of the register map, scaling and unit behaviour was distilled from the
 manufacturer PDFs in [`doc/references/`](../doc/references/). What has been seen on the
 real unit so far is recorded in the evidence log of
-[`doc/references/UNIT_BEHAVIOUR.md` §13](../doc/references/UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware).
+[`doc/references/UNIT_EVIDENCE.md` §2](../doc/references/UNIT_EVIDENCE.md#2-test-log).
 This file holds only what is still open and has no ticket: a question with an
 [open issue](https://github.com/mikopp/homeassistant-innova-hrds/issues) is tracked there, not here. When an item is answered: add a `T`
-row to that evidence log, replace the `[INFERRED]` tags it settles, fix the
+row to that evidence log, update `UNIT_BEHAVIOUR.md` (ADR-0043), fix the
 code/docs, and remove the item from this file.
 
 The reference unit is an HRDS+ 30 `R` `DC`, headless, no probes, on a brine
@@ -24,7 +24,7 @@ read-only `diagnose_hrds.py --sweep` may read others, for diagnostics.
 - [ ] **Enables gate the requests.** Confirm that with an enable off the unit
       ignores the matching request, that it keeps a request written while the
       enable was off, and starts it once the enable is turned on
-      (`UNIT_BEHAVIOUR.md` §3.3, [INFERRED]). Entities (setup device):
+      (`UNIT_BEHAVIOUR.md` §4.3, [INFERRED]). Entities (setup device):
       *Enable on/off via Modbus ([PH02](../doc/references/MODBUS_REGISTERS.md#ph02))* gates [*Unit on/off request*](../doc/entity-reference.md#unit-on-off-request);
       *Enable dehumidify (DEU) via Modbus ([PH28](../doc/references/MODBUS_REGISTERS.md#ph28))* gates [*Dehumidify request*](../doc/entity-reference.md#dehumidify-request);
       *Enable integration (INT) via Modbus ([PH27](../doc/references/MODBUS_REGISTERS.md#ph27))* gates *Integration request*.
@@ -47,8 +47,8 @@ Data: `tests/devices/runs/` and T11–T22, T32–T38. Log at 5 s with
 
 - [ ] **Does [PE32](../doc/references/MODBUS_REGISTERS.md#pe32) end long runs?** At 90 min the compressor stopped 92 to 94
       minutes after each start (T34); hej.luft's value is 255 min. Log a
-      dehumidify run of over 2 hours at 255 min: if it runs past 94 minutes, the
-      [INFERRED] on PE32 in `UNIT_BEHAVIOUR.md` §10 is settled.
+      dehumidify run of over 2 hours at 255 min: if it runs past 94 minutes, that
+      confirms what HB 6.3 says about PE32 (`UNIT_BEHAVIOUR.md` §6.3).
 - [ ] **Run-on times after a stop.** Seen only at 1-minute resolution (T19, T36,
       T38). Log the compressor stop against [PE02](../doc/references/MODBUS_REGISTERS.md#pe02),
       V3V + PM closing against [Pb01](../doc/references/MODBUS_REGISTERS.md#pb01) and the fan run-on against
@@ -74,16 +74,16 @@ Data: `tests/devices/runs/` and T11–T22, T32–T38. Log at 5 s with
 ## 3. Fan
 
 The fan is read-only (ADR-0034); the band is the Modbus lever (`UNIT_BEHAVIOUR.md`
-§9.1). All fan-speed tests, the integration fan request (1112), 0–10 V on FAN+
+§6.1). All fan-speed tests, the integration fan request (1112), 0–10 V on FAN+
 and the decision on a speed control through the band are in
 [`fan-speed-tests.md`](fan-speed-tests.md).
 
 - [ ] **Fan = 0 during dehumidification, and keeping the damper closed.**
-      Background: `UNIT_BEHAVIOUR.md` §9.3. Untested and
+      Background: `UNIT_BEHAVIOUR.md` §6.2. Untested and
       expected not to work; listed so it is run once and recorded, not
       because any option is recommended.
       **Do not run it yet:** the recirculated air cools the inverter's heat sink
-      ([V#44], `UNIT_BEHAVIOUR.md` §9.3). The vendor calls running without
+      ([V#44], `UNIT_BEHAVIOUR.md` §6.2). The vendor calls running without
       recirculation "not really intended" and offers no supported way
       ([V#202]). Whether the compressor may run without that air is still open
       ([#96](https://github.com/mikopp/homeassistant-innova-hrds/issues/96)).
@@ -209,13 +209,9 @@ No INT request has been run yet. One summer INT run answers most of these.
       the HRDS+ one? Needs a diagnostic dump from an owner.
 - [ ] **Non-`R` unit read-back.** Does `outDO_RecircDamper` ([1134](../doc/references/MODBUS_REGISTERS.md#reg-1134)) read
       `2 = Disable` without recirculation, and what do the fan registers read?
-- [ ] **What does [503](../doc/references/MODBUS_REGISTERS.md#reg-503) measure?** The integration calls it the supply air
-      temperature. The handbook's input function 49 is "Compressor discharge gas
-      temperature", and [PM84](../doc/references/MODBUS_REGISTERS.md#pm84), its offset, is the compressor outlet probe.
-      Ask the vendor; if so, [*Supply air temperature*](../doc/entity-reference.md#supply-air-temperature) has the wrong name.
-- [ ] **Supply-air temperature.** The unit's supply probe ([503](../doc/references/MODBUS_REGISTERS.md#reg-503)) is not fitted,
+- [ ] **Supply-air temperature.** The unit has no input for a supply air probe,
       so none has been read on the reference unit. The vendor's measurements
-      ([V#116]) are in `UNIT_BEHAVIOUR.md` §6. Log an external sensor downstream
+      ([V#116]) are in `UNIT_BEHAVIOUR.md` §3.3. Log an external sensor downstream
       of the HRDS through a run to check them here; that also shows what K4 does
       to the air. With about 16.5 °C brine expect below room temperature
       (HB 3.8.5).

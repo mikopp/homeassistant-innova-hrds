@@ -20,7 +20,7 @@ history with `python3 tests/adr_check.py --history [--topic T...]`.
 Yes: a choice between options with a reason that future code must keep
 honouring (a guard, a write policy, a data source, a test or CI rule).
 No: a bug fix that restores an existing rule, a how-to (`.claude/rules/` or a
-skill), a fact about the unit (`doc/references/UNIT_BEHAVIOUR.md`).
+skill), a fact about the unit (`doc/references/UNIT_BEHAVIOUR.md`, rules in ADR-0043).
 
 ## new: record a decision
 

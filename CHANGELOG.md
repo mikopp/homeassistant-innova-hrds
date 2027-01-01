@@ -17,6 +17,12 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
   - If an automation, script or dashboard uses one of them, remove it there.
 - **The *Air quality* sensor is gone.** hej.luft: an air quality probe is only meant for units with an extract fan, and the HRDS+ has none, so the sensor could only show unknown.
   - If a dashboard shows it, remove it there.
+- **The *Supply air temperature* sensor is gone.** It was no supply air sensor: the register belongs to a probe on the compressor that the HRDS+ does not have, so it could only show unknown ([#138](https://github.com/mikopp/homeassistant-innova-hrds/issues/138)).
+  - If an automation or dashboard uses it, remove it there. To measure the supply air, use a sensor of your own in the duct.
+- **The *Exhaust air temperature* sensor is gone too.** The HRDS+ has no such probe either, so it could only show unknown ([#138](https://github.com/mikopp/homeassistant-innova-hrds/issues/138)).
+  - If an automation or dashboard uses it, remove it there.
+- **The *Outdoor temperature* sensor and the switch *Enable free cooling/heating* are gone.** They belong to a function that opens an air bypass by the outdoor temperature, and the HRDS+ has no such bypass. The setup check no longer asks you to switch it off either ([#138](https://github.com/mikopp/homeassistant-innova-hrds/issues/138)).
+  - If an automation or dashboard uses one of them, remove it there. On the unit there is nothing to change. Cooling with cold water and no compressor is not affected.
 
 ### ✨ Highlights
 
@@ -28,11 +34,14 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 - **The climate card offers only summer target temperatures the unit accepts.** The unit limits the target to its own minimum and maximum (PH07 and PH08), so a value outside them had no effect; winter already worked this way.
 - **You can now change these limits on the HRDS+ device itself,** without the installer device: minimum and maximum of the summer and winter setpoint are in its *Configuration* section, for units with a display or a room temperature probe ([setting targets](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/using.md#setting-target-humidity-and-target-temperature)).
 - **Three numbers on the installer device no longer offer a value that does not exist.** The reset types PA49, PA51 and PA53 now take only 0 (automatic) or 1 (manual) ([#134](https://github.com/mikopp/homeassistant-innova-hrds/issues/134)).
+- **The evaporator dead band PU12 on the installer device now goes up to 10 °C instead of 18.** The 18 in the manuals is a °F value ([#139](https://github.com/mikopp/homeassistant-innova-hrds/issues/139)).
+- **The test mode values PT02, PT03 and PT04 on the installer device are now read as whole percent,** as hej.luft's files show them; not confirmed on a unit yet ([#140](https://github.com/mikopp/homeassistant-innova-hrds/issues/140)).
 - **The diagnostic script for issue reports is now `scripts/diagnose_hrds.py`.** Run it from there when you [report a problem](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/troubleshooting.md#reporting-issues).
 - **You can now see where a dehumidify request comes from.** [*Dehumidify request active*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#dehumidify-request-active) has a new attribute `sources`: Modbus, the `DEU` contact, an integration request, or the unit's own display or room probe ([#99](https://github.com/mikopp/homeassistant-innova-hrds/issues/99), [using it](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/using.md#where-a-dehumidify-request-comes-from)).
 
 ### 📚 Documentation
 
+- **The unit behaviour reference is rebuilt and has diagrams.** [It explains](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/UNIT_BEHAVIOUR.md) each operating mode, start and stop, limits and quirks of the HRDS+; test results and sources are on [their own page](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/UNIT_EVIDENCE.md).
 - **The guide explains when the unit's VMC contact opens,** for those who switch their ventilation unit or heat pump with it ([VMC contact](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/fan-and-airflow.md#the-vmc-contact-for-the-mvhr), [#93](https://github.com/mikopp/homeassistant-innova-hrds/issues/93)).
 - **Registers the HRDS+ does not use are on their own page,** [with the reason for each](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS_UNUSED.md).
 - **The register reference shows hej.luft's range for the HRDS+ where there is one.** The other ranges have a footnote: they are the controller's, so a value Home Assistant accepts there can still be wrong for your unit ([ranges](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#range-controller)).
@@ -97,7 +106,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 - **The technical handbook and the hydraulic plans are the December 2026 editions.** New in them: the brine and heating circuit variants must keep the unit's own minimum water flow too, not only the heat pump's ([#107](https://github.com/mikopp/homeassistant-innova-hrds/issues/107)).
 - **The unit documentation no longer carries untested forum reports about the HRDS+ 50.** What it says about the HRDS+ 50 comes from the handbook, hej.luft's files and the vendor ([#88](https://github.com/mikopp/homeassistant-innova-hrds/issues/88)).
 - **The unit documentation has more of what the vendor confirms.** Water temperature and flow, what too little water or air does, measured power draw and supply-air temperatures, hydraulic advice, the `VMC` contact, what stops a display's requests, and what cools the inverter ([#108](https://github.com/mikopp/homeassistant-innova-hrds/issues/108)).
-- **The compressor's speed limits are documented.** The [unit behaviour reference](doc/references/UNIT_BEHAVIOUR.md#10-compressor) has the vendor's table of output, speed and the parameters behind them.
+- **The compressor's speed limits are documented.** The [unit behaviour reference](doc/references/UNIT_BEHAVIOUR.md#63-compressor) has the vendor's table of output, speed and the parameters behind them.
 
 ### 🧪 Tests and CI
 

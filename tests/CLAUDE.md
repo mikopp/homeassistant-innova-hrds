@@ -103,7 +103,7 @@ from the image's modbus manifest and installs that. A bare `pytest` skips
   and the climate *Auto* tests run on it; nothing about a real display unit is
   verified.
 * The unit keeps every register across `power_cycle()` (a real unit kept
-  PH01/HA00/PH02, `doc/references/UNIT_BEHAVIOUR.md` §3.6). Modbus requests
+  PH01/HA00/PH02, `doc/references/UNIT_BEHAVIOUR.md` §4.5). Modbus requests
   count only with their PH02/PH28/PH27 enable (§3.3).
 * The model ORs the unit's automatic requests with the Modbus ones: DEU from
   the room humidity (PU01/PU07, a display with H or an AI3 probe) and INT from

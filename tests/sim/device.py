@@ -206,7 +206,7 @@ class HrdsDevice:
             self.holding[address] = 0
             return True
         if address == R.FAN_MANUAL:
-            # PM20 is the unit's own (UNIT_BEHAVIOUR.md 9.1): refused outside
+            # PM20 is the unit's own (UNIT_BEHAVIOUR.md 6.1): refused outside
             # the band (T27), acknowledged and not kept inside it (T23, T28).
             # [INFERRED] the dehumidify band applies while no request runs.
             low, high = self._fan_band(self._integ)
@@ -322,7 +322,7 @@ class HrdsDevice:
     def _probe_alarms(self, status: int) -> set[str]:
         """AL28/AL34: a probe is allocated but reads the unwired sentinel.
 
-        Not raised while the unit is off_by_display (UNIT_BEHAVIOUR.md 8, T4).
+        Not raised while the unit is off_by_display (UNIT_BEHAVIOUR.md 4.4, T4).
         """
         if status == 0:
             return set()
@@ -501,7 +501,7 @@ class HrdsDevice:
         i[R.FAN_MANUAL_REQUEST] = h.get(R.FAN_MANUAL, 0)
         i[R.FAN_OUTPUT] = out
         # The speed needs a tachometer input; without one 1117 reads 0 with the
-        # fan running (UNIT_BEHAVIOUR.md 9.1, T16, T21).
+        # fan running (UNIT_BEHAVIOUR.md 6.1, T16, T21).
         tachometer = any(
             h.get(a) in R.TACHOMETER_CODES for a in R.TACHOMETER_ALLOCATIONS
         )

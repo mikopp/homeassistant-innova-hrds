@@ -114,7 +114,7 @@ ENABLE_FOR = {
 PROBE_SENTINEL = 0x8004
 
 # Input allocations that can carry the fan tachometer (input function 45 / 46
-# on a digital input; MODBUS_REGISTERS.md sections 7 and 8, UNIT_BEHAVIOUR.md 9.1):
+# on a digital input; MODBUS_REGISTERS.md sections 7 and 8, UNIT_BEHAVIOUR.md 6.1):
 # AI2/AI3 (HA02, HA03) are not among them: there 45/46 are the room probes.
 TACHOMETER_ALLOCATIONS = (
     1804,  # HA01
