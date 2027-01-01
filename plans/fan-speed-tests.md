@@ -5,7 +5,7 @@ headless. The integration shows the fan with read-only sensors and writes
 only the four band registers ([PF28](../doc/references/MODBUS_REGISTERS.md#pf28), [PF10](../doc/references/MODBUS_REGISTERS.md#pf10), [PF27](../doc/references/MODBUS_REGISTERS.md#pf27), [PF09](../doc/references/MODBUS_REGISTERS.md#pf09)) through the *Fan min/max speed*
 numbers (ADR-0034, [`doc/entity-reference.md`](../doc/entity-reference.md)). Each
 test below checks one open question from
-[`doc/references/UNIT_BEHAVIOUR.md` §9.1](../doc/references/UNIT_BEHAVIOUR.md#91-bands-and-sources).
+[`doc/references/UNIT_BEHAVIOUR.md` §6.1](../doc/references/UNIT_BEHAVIOUR.md#61-fan).
 Tags (`[HB 6.2]`, `[MB p.7]`, `T23`) are explained in §0 of that file.
 
 ## Status
@@ -21,12 +21,12 @@ test runs is not recorded.
   decides whether a speed control through the band is worth proposing (step 10).
 
 What is proven so far (band, [PM20](../doc/references/MODBUS_REGISTERS.md#pm20), terminal allocations) is in
-[`UNIT_BEHAVIOUR.md` §9.1](../doc/references/UNIT_BEHAVIOUR.md#91-bands-and-sources), rows T16 to T31 and T41.
+[`UNIT_BEHAVIOUR.md` §6.1](../doc/references/UNIT_BEHAVIOUR.md#61-fan), rows T16 to T31 and T41.
 
 ## How to scale the fan
 
 Hypotheses, each with the test that decides it. Nothing here is proven yet
-beyond what `UNIT_BEHAVIOUR.md` §9.1 says.
+beyond what `UNIT_BEHAVIOUR.md` §6.1 says.
 
 1. **Pin the band (no hardware).** Write [PF28](../doc/references/MODBUS_REGISTERS.md#pf28) = [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) = the target
    speed (during INT [PF27](../doc/references/MODBUS_REGISTERS.md#pf27) = [PF09](../doc/references/MODBUS_REGISTERS.md#pf09)). With one value in the band the clamp
@@ -52,7 +52,7 @@ beyond what `UNIT_BEHAVIOUR.md` §9.1 says.
 ## Why PM20 does not work and what else could
 
 [PM20](../doc/references/MODBUS_REGISTERS.md#pm20) is the display's request and the unit sets it itself; the evidence
-is in `UNIT_BEHAVIOUR.md` §9.1. All writes to it so far were FC 06 (T23, T27,
+is in `UNIT_BEHAVIOUR.md` §6.1. All writes to it so far were FC 06 (T23, T27,
 T28). [INFERRED], not tested: a write path that works must act on the display or
 0–10 V request, the band, or the forced-fan input, because no register
 carries a BMS fan request. That leaves a voltage on FAN+ (test D), the
@@ -93,7 +93,7 @@ Cheapest and least risky first. The letters are fixed labels, not an order.
     ([PF28](../doc/references/MODBUS_REGISTERS.md#pf28) = [PF10](../doc/references/MODBUS_REGISTERS.md#pf10) = target; raise the minimum first, lower the maximum
     first). It costs EEPROM writes per change (ADR-0023) and needs an ADR that
     supersedes ADR-0034 (`/adr supersede`).
-11. [TODO] Close: per the new-plan skill. Homes: `UNIT_BEHAVIOUR.md` §13 (`T`
+11. [TODO] Close: per the new-plan skill. Homes: `UNIT_EVIDENCE.md` §2 (`T`
     rows), §3.5, §9.1 (also why tests H, K and L were dropped) and §14; a run
     file in `tests/devices/runs/`; the ADR of step 10.
 
@@ -356,7 +356,7 @@ fan also needs a DEU or INT request, and whether it opens the damper.
 
 ## Recording the results
 
-* For each test, add a `T` row to `UNIT_BEHAVIOUR.md` §13, starting at T42.
+* For each test, add a `T` row to `UNIT_EVIDENCE.md` §2, starting at T42.
   Replace the `[INFERRED]` tags it settles in §3.5, §9.1 and §14.
 * Put a run file in `tests/devices/runs/`, named
   `hrds_30+_fan_speed_tests_<date>.json`. Use the same layout as the two run

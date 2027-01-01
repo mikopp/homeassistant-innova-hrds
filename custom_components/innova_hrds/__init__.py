@@ -902,7 +902,7 @@ class HrdsModbusHub:
         """Unknown, not a value, for readings nothing on this unit feeds.
 
         Without a tachometer input the speed register reads 0 with the fan
-        running (UNIT_BEHAVIOUR.md §9.1); without a display or allocated room
+        running (UNIT_BEHAVIOUR.md §6.1); without a display or allocated room
         probe AL28/AL34 cannot fire, so "probe OK" would claim a probe that is
         not there.
         """
@@ -1436,7 +1436,7 @@ class HrdsModbusHub:
 
         Driven by the polled read-back rather than a one-shot flag, so a setting
         changed elsewhere (at a display, by a factory reset) is repaired. The
-        unit keeps both across a power cycle (UNIT_BEHAVIOUR.md 3.6), so in
+        unit keeps both across a power cycle (UNIT_BEHAVIOUR.md 4.5), so in
         steady state nothing is written: only when the read-back differs (the
         parameters are in EEPROM, ADR-0023). A register that was not read is
         left alone, and a setting the unit does not keep is given up after

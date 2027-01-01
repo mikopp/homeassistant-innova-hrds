@@ -69,6 +69,7 @@ describes the format and how agents use it. In short:
 | [0040](../../.claude/rules/adr/0040-register-facts-have-one-home-and-copies-are-checked.md) | Register facts have one home, and every copy that remains is checked | `const.py`, `installer_params.py`, `registers.py`, `doc/references/MODBUS_REGISTERS*.md`, `tests/register_doc.py`, `tests/wiring_check.py`, `tests/sim/registers.py`, `scripts/{diagnose_hrds,hrds_load,hrds_parameters,hrds_registers}.py` |
 | [0041](../../.claude/rules/adr/0041-a-load-program-writes-only-allowed-configuration-parameters.md) | A load program writes only allowed configuration parameters | `scripts/{hrds_load,hrds_parameters,hrds_registers}.py` |
 | [0042](../../.claude/rules/adr/0042-registers-the-hrds-does-not-use-are-documented-apart-and-are-no-entities.md) | Registers the HRDS+ does not use are documented apart and are no entities | `const.py`, `installer_params.py`, `doc/references/MODBUS_REGISTERS*.md` |
+| [0043](../../.claude/rules/adr/0043-the-behaviour-page-explains-the-unit-and-marks-what-is-not-understood.md) | The behaviour page explains the HRDS+, and what is seen but not understood stays marked | `doc/references/UNIT_*.md`, `doc/images/unit/*.svg` |
 
 Not in force and not loaded; read only when recording an ADR (ADR-0029): [superseded (5)](superseded/README.md).
 <!-- adr-index:end -->

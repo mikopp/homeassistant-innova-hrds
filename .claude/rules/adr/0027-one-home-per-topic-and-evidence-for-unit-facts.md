@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-12-26
+date: 2027-01-01
 decision-makers: mikopp
 topics: [docs]
 paths:
@@ -22,13 +22,12 @@ paths:
   `[INFERRED]`, a link to the page of the vendor's website, or for a forum post its
   number: `[V#76]` (vendor), `[F#79]` (field report). A `V` tag MUST link to the
   post itself; its address is listed at the end of the file. One number MUST NOT
-  stand for posts of two threads.
+  stand for posts of two threads. What belongs on the page: ADR-0043.
 - A post counts as a vendor post only from a user ID listed here:
   `Murphy08` on energiesparhaus.at. For any other forum or ID, the repository
   owner MUST confirm the ID first, and it is added here. Until then the post
   is a field report.
-- Every cited forum post MUST have a row with its date in the post table of
-  `UNIT_BEHAVIOUR.md` §13.
+- Every cited forum post MUST have a dated row in `UNIT_EVIDENCE.md` §5.
 - When vendor sources disagree (handbook, manual, plans, website, posts),
   neither wins by its date or kind. The conflict MUST be raised in an issue
   and resolved with the repository owner. Until then the statement MUST give
@@ -44,14 +43,14 @@ paths:
 - `doc/references/MODBUS_REGISTERS.md` MUST define registers only (no
   behaviour) in rows of the form ``| `0xHHHH` | dec | name |``, and MUST
   have a row for every `REG` in `const.py`.
-- A hardware observation MUST add a `T` row to the evidence log
-  (`UNIT_BEHAVIOUR.md` §13), replace the `[INFERRED]` tags it settles and
+- A hardware observation MUST add a `T` row to the test log
+  (`UNIT_EVIDENCE.md` §2), update `UNIT_BEHAVIOUR.md` by ADR-0043 and
   remove the item from `plans/todo.md` (ADR-0038).
-- A factory default MUST say whose: the handbook's or the reference unit's
-  (`UNIT_BEHAVIOUR.md` §15).
+- A factory default MUST say whose: the handbook's or a tested unit's
+  (`UNIT_EVIDENCE.md` §6).
 - Decisions MUST be ADRs (ADR-0001, index `doc/adr/README.md`), not README
   or CLAUDE.md prose.
-- The entity reference, `UNIT_BEHAVIOUR.md`, `MODBUS_REGISTERS.md`, the
+- The entity reference, `UNIT_BEHAVIOUR.md`, `UNIT_EVIDENCE.md`, `MODBUS_REGISTERS.md`, the
   user guide pages in `doc/` and the READMEs MUST describe the current state
   only: no earlier versions ("up to 0.9.4", "no longer", "used to", "was a
   number"), no explanation of why something that once existed is gone. That history belongs only in the

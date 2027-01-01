@@ -38,7 +38,7 @@ paths:
 
 The reference unit read 1117 = 0 with its fan running through two
 dehumidify runs; its dump allocates no input to the tachometer
-(`UNIT_BEHAVIOUR.md` §9.1, T16, T18, T21). 1112 stayed 0 while the damper was
+(`UNIT_BEHAVIOUR.md` §6.1, T16, T18, T21). 1112 stayed 0 while the damper was
 open and the fan ran (T16, T18), so `recirculation_active` on 1112 never
 turned on. The probe-OK sensors read "OK" on a headless unit with no probe,
 where AL28/AL34 never fire (T4, T15). Each showed a value the user would

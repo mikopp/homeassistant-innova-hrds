@@ -34,7 +34,7 @@ paths:
 The unit acts on a Modbus request only while its enable is on (handbook
 6.1). Asserting the enables (ADR-0003) took the choice away from the user,
 switched running display units off, and rested on a power-cycle loss the
-reference unit does not show (`UNIT_BEHAVIOUR.md` §3.6, T7). With an enable
+reference unit does not show (`UNIT_BEHAVIOUR.md` §4.5, T7). With an enable
 off the integration only observes that function, so it also works as a pure
 monitor.
 

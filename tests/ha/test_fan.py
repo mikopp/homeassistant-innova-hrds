@@ -3,7 +3,7 @@ set its speed.
 
 The unit runs the fan with every request and stops it after a run-on. It runs
 it at its own manual request (PM20, 1614), clamped into the active band, and
-keeps it there (UNIT_BEHAVIOUR.md 9.1-9.3, T19, T22-T28). The band numbers are
+keeps it there (UNIT_BEHAVIOUR.md 6.1, 6.2, T19, T22-T28). The band numbers are
 the only lever. Whether the fan turns is its status (1119): On or the run-on
 Wait OFF (ADR-0028).
 """
@@ -150,7 +150,7 @@ async def test_recirculation_is_damper_open_and_fan_running(setup, clock):
     assert s.state("sensor", "supply_fan_status").state == "on"
     assert s.state("binary_sensor", "recirculation_active").state == "on"
     # 1112 is a fan request in %; it stays 0 while the unit recirculates for
-    # a dehumidify request (UNIT_BEHAVIOUR.md T16, T18).
+    # a dehumidify request (UNIT_EVIDENCE.md T16, T18).
     assert float(s.state("sensor", "fan_integration_request").state) == 0
 
     await set_hvac_mode(s, clock, "fan_only")

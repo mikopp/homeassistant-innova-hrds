@@ -61,4 +61,4 @@ PH09/PH10 = 14 °C make it heat below 13.5 °C), so the option cannot stop it.
 ## More information
 
 PR #15 (season, opt-in), PR #34 (PG02, active season), PR #37 (own heating).
-Unit behaviour: `UNIT_BEHAVIOUR.md` §6–7.
+Unit behaviour: `UNIT_BEHAVIOUR.md` §3.

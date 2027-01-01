@@ -33,6 +33,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ### 📚 Documentation
 
+- **The unit behaviour reference is rebuilt and has diagrams.** [It explains](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/UNIT_BEHAVIOUR.md) each operating mode, start and stop, limits and quirks of the HRDS+; test results and sources are on [their own page](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/UNIT_EVIDENCE.md).
 - **The guide explains when the unit's VMC contact opens,** for those who switch their ventilation unit or heat pump with it ([VMC contact](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/fan-and-airflow.md#the-vmc-contact-for-the-mvhr), [#93](https://github.com/mikopp/homeassistant-innova-hrds/issues/93)).
 - **Registers the HRDS+ does not use are on their own page,** [with the reason for each](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS_UNUSED.md).
 - **The register reference shows hej.luft's range for the HRDS+ where there is one.** The other ranges have a footnote: they are the controller's, so a value Home Assistant accepts there can still be wrong for your unit ([ranges](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#range-controller)).
@@ -97,7 +98,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 - **The technical handbook and the hydraulic plans are the December 2026 editions.** New in them: the brine and heating circuit variants must keep the unit's own minimum water flow too, not only the heat pump's ([#107](https://github.com/mikopp/homeassistant-innova-hrds/issues/107)).
 - **The unit documentation no longer carries untested forum reports about the HRDS+ 50.** What it says about the HRDS+ 50 comes from the handbook, hej.luft's files and the vendor ([#88](https://github.com/mikopp/homeassistant-innova-hrds/issues/88)).
 - **The unit documentation has more of what the vendor confirms.** Water temperature and flow, what too little water or air does, measured power draw and supply-air temperatures, hydraulic advice, the `VMC` contact, what stops a display's requests, and what cools the inverter ([#108](https://github.com/mikopp/homeassistant-innova-hrds/issues/108)).
-- **The compressor's speed limits are documented.** The [unit behaviour reference](doc/references/UNIT_BEHAVIOUR.md#10-compressor) has the vendor's table of output, speed and the parameters behind them.
+- **The compressor's speed limits are documented.** The [unit behaviour reference](doc/references/UNIT_BEHAVIOUR.md#63-compressor) has the vendor's table of output, speed and the parameters behind them.
 
 ### 🧪 Tests and CI
 

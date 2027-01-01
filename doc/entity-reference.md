@@ -53,7 +53,7 @@ configuration and diagnostic entities that belong to operating the unit.
 
 ### Climate
 
-- **Climate**: Current temperature and humidity, an HVAC mode to pick the operating mode, and the action the unit performs. There is no fan mode: the unit has no register for a fan speed ([fan](references/UNIT_BEHAVIOUR.md#91-bands-and-sources)). <a id="climate"></a>
+- **Climate**: Current temperature and humidity, an HVAC mode to pick the operating mode, and the action the unit performs. There is no fan mode: the unit has no register for a fan speed ([fan](references/UNIT_BEHAVIOUR.md#61-fan)). <a id="climate"></a>
   - **Off** switches the unit off and clears the dehumidify and integration requests.
   - **Standby** (Home Assistant's *fan only*): the unit is on with nothing requested, and nothing on the unit can start a request by itself. The action is *Idle*, or *Fan* while the fan runs with nothing requested. Offered without a display or room probe.
   - **Auto**: the unit is on with nothing requested and regulates on its own setpoints. Offered instead of Standby with a display or room probe, while that reading is healthy. Not tested on a real unit.
@@ -182,7 +182,7 @@ Read-only values for troubleshooting. Home Assistant shows them in the Diagnosti
 - **Fan integration request**: The fan request of the room-temperature fan control during an integration request in %; it needs a room temperature probe ([1112](references/MODBUS_REGISTERS.md#reg-1112)). 0 while dehumidifying; a non-zero value during an integration request has not been seen on a real unit yet. <a id="fan-integration-request"></a>
   - **Available for**: `R` units.
 - **Water valve / pump output**: Relay K5, the external water valve (V3V) and the pump output (PM) switched with it: Off, On or Not configured ([1126](references/MODBUS_REGISTERS.md#reg-1126)). <a id="water-valve-pump-output"></a>
-- **Water condenser valve**: Relay K4, the internal valve. A real unit reads On in standby, against the handbook's description, so its meaning is unverified ([UNIT_BEHAVIOUR §11.1](references/UNIT_BEHAVIOUR.md#111-internal-valve-relay-k4)); the climate action does not use it ([1124](references/MODBUS_REGISTERS.md#reg-1124)). <a id="water-condenser-valve"></a>
+- **Water condenser valve**: Relay K4, the internal valve. A real unit reads On in standby, against the handbook's description, so its meaning is unverified ([UNIT_BEHAVIOUR §6.4](references/UNIT_BEHAVIOUR.md#64-internal-valve)); the climate action does not use it ([1124](references/MODBUS_REGISTERS.md#reg-1124)). <a id="water-condenser-valve"></a>
 - **Water circuit check**: `ok` or `attention`; the attribute `issues` lists what is wrong, see [Water circuit](water-and-brine.md#water-circuit). <a id="water-circuit-check"></a>
 - **Supply fan max airflow**: The maximum fan airflow in m³/h, from the airflow calibration in the integration options. <a id="supply-fan-max-airflow"></a>
 - **Max total airflow**: The same value as *Supply fan max airflow*, kept for convenience. <a id="max-total-airflow"></a>

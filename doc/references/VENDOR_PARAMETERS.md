@@ -4,7 +4,7 @@ hej.luft's intended value for every HRDS+ parameter, per firmware and size,
 the parameter files that hold them, and how to load them. Registers (address,
 scale, range) are in [`MODBUS_REGISTERS.md`](MODBUS_REGISTERS.md), what the unit does with them in
 [`UNIT_BEHAVIOUR.md`](UNIT_BEHAVIOUR.md), and where a handbook default differs in
-[§15](UNIT_BEHAVIOUR.md#15-parameters-source-default-and-shipped-value) there. Cited as `[FW]` (provided by hej.luft) and `[VC]` (confirmed by
+[§6](UNIT_EVIDENCE.md#6-factory-values-of-unit-u1) there. Cited as `[FW]` (provided by hej.luft) and `[VC]` (confirmed by
 the vendor).
 
 ## Intended and actual values
@@ -12,7 +12,7 @@ the vendor).
 The values here are the ones hej.luft intends for each firmware and size
 [FW, VC]. A unit can come with other values [VC]: the reference unit
 (firmware 9.2) differs in several parameters, listed in the *Shipped* column of
-[`UNIT_BEHAVIOUR.md` §15](UNIT_BEHAVIOUR.md#15-parameters-source-default-and-shipped-value).
+[`UNIT_EVIDENCE.md` §6](UNIT_EVIDENCE.md#6-factory-values-of-unit-u1).
 Read the unit before relying on a value here.
 
 ## Parameter files
@@ -67,7 +67,7 @@ either:
   table, so the values can be written one by one [VC]. Write the Modbus
   address and baud rate last, if at all: changing them cuts the connection.
   Written values are kept across a power cycle
-  ([`UNIT_BEHAVIOUR.md` §3.6](UNIT_BEHAVIOUR.md#36-persistence-across-a-power-cycle)).
+  ([`UNIT_BEHAVIOUR.md` §4.5](UNIT_BEHAVIOUR.md#45-after-a-power-cut)).
 
 If the display loops on "checking 20k, 50k, 125k, 500k …" after the update,
 loading a parameter file fixes it [FW].
@@ -93,7 +93,7 @@ With the integration, after the update:
 
 * The intended 9.2 set is the 9.3 / 9.4 set with [Pb01](MODBUS_REGISTERS.md#pb01), the valve off delay, at
   30 s instead of 250 s [FW, VC]. Why, and a workaround for 9.2:
-  [`UNIT_BEHAVIOUR.md` §1.2](UNIT_BEHAVIOUR.md#12-what-differs-between-the-variants).
+  [`UNIT_BEHAVIOUR.md` §1.3](UNIT_BEHAVIOUR.md#13-firmware-versions).
 * In every file [PH02](MODBUS_REGISTERS.md#ph02) is Disabled and [PH27](MODBUS_REGISTERS.md#ph27) / [PH28](MODBUS_REGISTERS.md#ph28) are Enabled: after loading
   one, on/off over Modbus is off.
 * [PF27](MODBUS_REGISTERS.md#pf27) / [PF28](MODBUS_REGISTERS.md#pf28), the minimum fan speed, are 50 %; 30 % has been used at
@@ -514,7 +514,7 @@ are not parameters and not part of the files, so they are not listed.
 
 ³ Changed with firmware 9.2. The fan keeps running while the water valve is open, whatever this says.
 
-⁴ Why the value differs between the firmware versions: [`UNIT_BEHAVIOUR.md` §1.2](UNIT_BEHAVIOUR.md#12-what-differs-between-the-variants).
+⁴ Why the value differs between the firmware versions: [`UNIT_BEHAVIOUR.md` §1.3](UNIT_BEHAVIOUR.md#13-firmware-versions).
 
 ⁵ Without a CNU2 display: [PH01](MODBUS_REGISTERS.md#ph01) Disabled, [HA00](MODBUS_REGISTERS.md#ha00) None.
 

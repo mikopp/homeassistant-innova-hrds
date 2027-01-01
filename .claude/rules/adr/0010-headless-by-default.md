@@ -31,7 +31,7 @@ paths:
 Without a display, PH01 = 1 keeps the unit OFF by display forever (an OFF
 from any source beats a Modbus ON), and HA00 ≠ 0 makes it wait for room T/H
 from a display that is not there (handbook 5.1). The unit keeps both across
-a power cycle (`UNIT_BEHAVIOUR.md` §3.6, T7), so in steady state the sync
+a power cycle (`UNIT_BEHAVIOUR.md` §4.5, T7), so in steady state the sync
 writes nothing; it only repairs a setting changed elsewhere. After PH01 = 0
 the real unit still read `off_by_display` until the first Modbus ON (T7).
 

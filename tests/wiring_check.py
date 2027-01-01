@@ -397,9 +397,9 @@ def vendor_post_problems(text: str) -> list[str]:
 def check_vendor_posts() -> None:
     """Forum posts by the vendor are linked and listed in the post table (ADR-0027)."""
     print("== vendor posts are linked ==")
-    behaviour = (ROOT / "doc/references/UNIT_BEHAVIOUR.md").read_text("utf-8")
+    evidence = (ROOT / "doc/references/UNIT_EVIDENCE.md").read_text("utf-8")
     listed = set(
-        re.findall(r"^\| \[(V#\d+)\] \| [^|]*\d{4}-\d\d-\d\d[^|]*\|", behaviour, re.M)
+        re.findall(r"^\| \[(V#\d+)\] \| [^|]*\d{4}-\d\d-\d\d[^|]*\|", evidence, re.M)
     )
     targets: dict[str, str] = {}
     for path in sorted(
@@ -411,13 +411,88 @@ def check_vendor_posts() -> None:
         problems = vendor_post_problems(text)
         for tag, url in VENDOR_POST_LINK.findall(text):
             if tag not in listed:
-                problems.append(f"{tag} has no dated row in UNIT_BEHAVIOUR.md §13")
+                problems.append(f"{tag} has no dated row in UNIT_EVIDENCE.md §5")
             if targets.setdefault(tag, url) != url:
                 problems.append(f"{tag} stands for two posts")
         check(
             not problems,
             f"{path.relative_to(ROOT)}: vendor posts {problems or 'linked'}",
         )
+
+
+def unit_page_problems(behaviour: str, evidence: str) -> list[str]:
+    """Test tags without a row, and test rows without a unit (ADR-0043)."""
+    units = set(re.findall(r"^\| \*\*(U\d+)\*\* \|", evidence, re.M))
+    rows = dict(
+        re.findall(
+            r'^\| <a id="t\d+"></a>(T\d+) \| [^|]*\| ([^|]*?) \|', evidence, re.M
+        )
+    )
+    cited = set(re.findall(r"\bT\d+\b", behaviour))
+    return [
+        *(
+            f"{tag} has no row in UNIT_EVIDENCE.md §2"
+            for tag in sorted(cited - {*rows})
+        ),
+        *(f"{tag} names no tested unit" for tag, u in rows.items() if u not in units),
+    ]
+
+
+def heading_anchors(text: str) -> set[str]:
+    """Anchors of a page: GitHub's for its headings, and the explicit ones."""
+    titles = re.findall(r"^#{1,6} (.+)$", text, re.M)
+    return {
+        *(re.sub(r"[^\w\- ]", "", t.lower()).strip().replace(" ", "-") for t in titles),
+        *re.findall(r'<a id="([^"]+)"', text),
+    }
+
+
+def check_unit_pages() -> None:
+    """The behaviour page, its evidence and its diagrams belong together (ADR-0043)."""
+    print("== unit tests and diagrams are linked ==")
+    folder = ROOT / "doc/references"
+    pages = {
+        name: (folder / name).read_text("utf-8")
+        for name in ("UNIT_BEHAVIOUR.md", "UNIT_EVIDENCE.md")
+    }
+    problems = unit_page_problems(*pages.values())
+    check(not problems, f"tests have a row with a unit {problems or ''}")
+
+    anchors = {name: heading_anchors(text) for name, text in pages.items()}
+    dead = []
+    for path in [
+        *ROOT.glob("doc/**/*.md"),
+        *ROOT.glob("plans/*.md"),
+        *ROOT.glob("*.md"),
+    ]:
+        if "superseded" in path.parts:
+            continue
+        text = path.read_text("utf-8")
+        links = re.findall(r"(UNIT_[A-Z]+\.md)#([\w-]+)", text)
+        if path.name in pages:
+            links += [(path.name, a) for a in re.findall(r"\]\(#([\w-]+)\)", text)]
+        dead += [
+            f"{path.relative_to(ROOT)}: {name}#{anchor}"
+            for name, anchor in links
+            if anchor not in anchors.get(name, ())
+        ]
+    check(not dead, f"links into the unit pages exist {dead or ''}")
+
+    used = set(
+        re.findall(
+            r"!\[[^\]]+\]\((\.\./images/unit/[^)]+)\)", pages["UNIT_BEHAVIOUR.md"]
+        )
+    )
+    files = {f"../images/unit/{p.name}" for p in (ROOT / "doc/images/unit").glob("*")}
+    check(
+        used == files, f"every diagram is shown, with alt text {sorted(used ^ files)}"
+    )
+    bare = [
+        p.name
+        for p in (ROOT / "doc/images/unit").glob("*.svg")
+        if not re.search(r"<title.*<desc", p.read_text("utf-8"), re.S)
+    ]
+    check(not bare, f"every diagram has a title and a description {bare or ''}")
 
 
 def entity_slug(name: str) -> str:
@@ -1027,6 +1102,7 @@ def main() -> int:
         check(not missing, f"{lang}.json covers all entities (missing: {missing})")
 
     check_vendor_posts()
+    check_unit_pages()
 
     check_registers(const)
 

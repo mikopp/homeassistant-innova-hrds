@@ -42,7 +42,7 @@ paths:
 
 The unit takes no fan-speed request over Modbus. PM20 is the display's
 setpoint ("via Display (read only)", handbook PM20); the unit sets it itself
-(`UNIT_BEHAVIOUR.md` §9.1, T22). Without a display a write inside the band was
+(`UNIT_BEHAVIOUR.md` §6.1, T22). Without a display a write inside the band was
 acknowledged and never seen at a 0.5 s read (T23, T28), one below the band was
 refused with exception 04 (T27). Raising the band minimum raises a running
 fan, lowering it does not (T24–T26). The fan starts and stops with the DEU /

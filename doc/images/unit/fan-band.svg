@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">How a fan request becomes a fan speed</title>
+  <desc id="desc">Graph of fan speed against fan request. A request of 0 to 100 percent, from the display or as 0 to 10 volts, is scaled linearly into the band between the minimum and the maximum of the active mode: PF28 to PF10 for dehumidifying (DEU), PF27 to PF09 for INT; handbook defaults 50 and 85 percent. A request of 0 gives the minimum, 100 gives the maximum. If both sources ask, the higher request wins: in the example the display asks for 30 percent and the voltage is 6 V, which is 60 percent; the voltage wins and the fan runs at 71 percent. Without a display and without a voltage the fan runs at the minimum. Modbus can only change the limits of the band, it cannot send a request. During INT the two sources count only if PF31 is not 0.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1f2933; }
+    .h { font-size: 20px; font-weight: 600; }
+    .b { font-weight: 600; }
+    .s { font-size: 13px; fill: #46535f; }
+    .m { text-anchor: middle; }
+    .e { text-anchor: end; }
+    .card { fill: #f6f8fa; stroke: #c9d1d9; }
+    .on { fill: #d9ebfb; stroke: #1b5e9b; stroke-width: 2; }
+    .off { fill: #ffffff; stroke: #6b7782; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .box { fill: #ffffff; stroke: #46535f; stroke-width: 1.5; }
+    .gate { fill: #fdebd8; stroke: #a8480a; stroke-width: 2; }
+    .air { fill: none; stroke: #3d7a4e; stroke-width: 5; }
+    .water { fill: none; stroke: #1b5e9b; stroke-width: 4; }
+    .idle { fill: none; stroke: #6b7782; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .line { fill: none; stroke: #46535f; stroke-width: 1.5; }
+    .ev { fill: none; stroke: #8a949e; stroke-width: 1; stroke-dasharray: 3 4; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#46535f"/></marker>
+    <marker id="air" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z" fill="#3d7a4e"/></marker>
+    <marker id="wat" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z" fill="#1b5e9b"/></marker>
+    <pattern id="stop" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fdebd8"/><path d="M0 0V8" stroke="#a8480a" stroke-width="2.5"/></pattern>
+    <pattern id="wait" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#ffffff"/><path d="M0 0V8" stroke="#8a949e" stroke-width="2"/></pattern>
+  </defs>
+  <rect x="0.5" y="0.5" width="959" height="539" rx="12" fill="#ffffff" stroke="#c9d1d9"/>
+  <text x="28" y="38" class="h">How a fan request becomes a fan speed</text>
+  <path d="M150 90.0V440H530.0" class="line"/>
+  <path d="M144 440.0H150" class="line"/>
+  <text x="138" y="445.0" class="s e">0 %</text>
+  <path d="M144 265.0H150" class="line"/>
+  <text x="138" y="270.0" class="s e">50 %</text>
+  <path d="M144 142.5H150" class="line"/>
+  <text x="138" y="147.5" class="s e">85 %</text>
+  <path d="M144 90.0H150" class="line"/>
+  <text x="138" y="95.0" class="s e">100 %</text>
+  <text x="28" y="76" class="b">Fan speed</text>
+  <path d="M150.0 440V447" class="line"/>
+  <text x="150.0" y="463" class="s m">0 %</text>
+  <text x="150.0" y="480" class="s m">0 V</text>
+  <path d="M226.0 440V447" class="line"/>
+  <text x="226.0" y="463" class="s m">20 %</text>
+  <text x="226.0" y="480" class="s m">2 V</text>
+  <path d="M302.0 440V447" class="line"/>
+  <text x="302.0" y="463" class="s m">40 %</text>
+  <text x="302.0" y="480" class="s m">4 V</text>
+  <path d="M378.0 440V447" class="line"/>
+  <text x="378.0" y="463" class="s m">60 %</text>
+  <text x="378.0" y="480" class="s m">6 V</text>
+  <path d="M454.0 440V447" class="line"/>
+  <text x="454.0" y="463" class="s m">80 %</text>
+  <text x="454.0" y="480" class="s m">8 V</text>
+  <path d="M530.0 440V447" class="line"/>
+  <text x="530.0" y="463" class="s m">100 %</text>
+  <text x="530.0" y="480" class="s m">10 V</text>
+  <text x="340" y="503" class="b m">Request (display in %, FAN input in V)</text>
+  <rect x="150" y="142.5" width="380" height="122.5" rx="0" class="card"/>
+  <path d="M150 142.5H548" class="idle"/>
+  <path d="M150 265.0H548" class="idle"/>
+  <path d="M150 265.0L530.0 142.5" fill="none" stroke="#1b5e9b" stroke-width="4"/>
+  <text x="160" y="132.5" class="s">maximum of the band</text>
+  <text x="520" y="287.0" class="s e">minimum of the band</text>
+  <path d="M264.0 440V235.2" class="ev"/>
+  <circle cx="264.0" cy="228.2" r="6" fill="#ffffff" stroke="#1b5e9b" stroke-width="2"/>
+  <path d="M378.0 440V198.5" class="line"/>
+  <path d="M378.0 191.5H156" class="line" marker-end="url(#a)"/>
+  <circle cx="378.0" cy="191.5" r="7" fill="#1b5e9b"/>
+  <text x="274.0" y="372" class="s">display</text>
+  <text x="274.0" y="390" class="s">30 %</text>
+  <text x="388.0" y="372" class="b">voltage 6 V</text>
+  <text x="388.0" y="390" class="b">= 60 %, wins</text>
+  <text x="160" y="183.5" class="b">71 %</text>
+  <rect x="560" y="76" width="376" height="122" rx="8" class="card"/>
+  <text x="576" y="100" class="b">Limits of the band (default)</text>
+  <text x="576" y="126" class="s">Mode</text>
+  <text x="676" y="126" class="s">Minimum</text>
+  <text x="806" y="126" class="s">Maximum</text>
+  <text x="576" y="150" class="b">DEU</text>
+  <text x="676" y="150">PF28 (50 %)</text>
+  <text x="806" y="150">PF10 (85 %)</text>
+  <text x="576" y="174" class="b">INT</text>
+  <text x="676" y="174">PF27 (50 %)</text>
+  <text x="806" y="174">PF09 (85 %)</text>
+  <rect x="560" y="212" width="376" height="74" rx="8" class="box"/>
+  <text x="576" y="236" class="b">The higher request wins</text>
+  <text x="576" y="256" class="s">Display and 0–10 V are compared.</text>
+  <text x="576" y="274" class="s">During INT both count only with PF31 = 1 or 2.</text>
+  <rect x="560" y="300" width="376" height="56" rx="8" class="box"/>
+  <text x="576" y="324" class="b">No display and no voltage</text>
+  <text x="576" y="344" class="s">The fan runs at the minimum.</text>
+  <rect x="560" y="370" width="376" height="74" rx="8" class="box"/>
+  <text x="576" y="394" class="b">Modbus changes only the limits</text>
+  <text x="576" y="414" class="s">It can write the four parameters above.</text>
+  <text x="576" y="432" class="s">It cannot send a fan request.</text>
+  <text x="28" y="526" class="s">Example with the default limits: 50 % + 60 % of (85 % − 50 %) = 71 %.</text>
+</svg>

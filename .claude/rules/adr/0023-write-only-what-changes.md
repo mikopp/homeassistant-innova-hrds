@@ -25,7 +25,7 @@ paths:
 ## Context
 
 The unit keeps its parameters in EEPROM, which wears with every write; the
-write-cycle limit is undocumented (`UNIT_BEHAVIOUR.md` §3.6). Before PR #39,
+write-cycle limit is undocumented (`UNIT_BEHAVIOUR.md` §4.5). Before PR #39,
 every service call wrote its registers even when unchanged, so an automation
 repeating a mode wore the EEPROM, and every setup rewrote all required
 settings.

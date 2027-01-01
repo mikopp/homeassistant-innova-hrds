@@ -94,7 +94,8 @@ Each topic has one home; link to it instead of repeating it (ADR-0027).
 | Topic | Home |
 |-------|------|
 | Why the integration is built as it is (guards, write policy, entity mapping, tests, CI) | [`doc/adr/`](doc/adr/README.md) |
-| How the unit behaves, and what was tested on real hardware (evidence log `T1…`) | [`doc/references/UNIT_BEHAVIOUR.md`](doc/references/UNIT_BEHAVIOUR.md) |
+| How an HRDS+ behaves: modes, control, sequences, limits, quirks; what is seen but not understood is boxed (ADR-0043) | [`doc/references/UNIT_BEHAVIOUR.md`](doc/references/UNIT_BEHAVIOUR.md), diagrams in `doc/images/unit/` |
+| How we know it: source tags, tested units (`U1…`), test log (`T1…`), forum posts, factory values of U1 | [`doc/references/UNIT_EVIDENCE.md`](doc/references/UNIT_EVIDENCE.md) |
 | Which registers exist: addresses, encodings, values, menus and parameter groups (§3), installer parameters (§6 to §8) | [`doc/references/MODBUS_REGISTERS.md`](doc/references/MODBUS_REGISTERS.md); those the HRDS+ does not use: [`MODBUS_REGISTERS_UNUSED.md`](doc/references/MODBUS_REGISTERS_UNUSED.md), never an entity (ADR-0042) |
 | Source PDFs and how to search them, technical data, airflow estimate | [`doc/references/README.md`](doc/references/README.md) |
 | hej.luft's intended parameter values and files (`doc/references/parameter-files/`) per firmware and size; loading them after a firmware update | [`doc/references/VENDOR_PARAMETERS.md`](doc/references/VENDOR_PARAMETERS.md) |

@@ -10,8 +10,8 @@ be read by both humans and agents. If a value here disagrees with the PDF, the
 PDF wins — please fix this file.
 
 What the unit *does* with these registers (states, sequences, seasons,
-variants, what was tested on hardware) is in
-[`UNIT_BEHAVIOUR.md`](UNIT_BEHAVIOUR.md). How the Home Assistant integration
+variants) is in [`UNIT_BEHAVIOUR.md`](UNIT_BEHAVIOUR.md), what was tested on
+hardware in [`UNIT_EVIDENCE.md`](UNIT_EVIDENCE.md). How the Home Assistant integration
 uses them is in [`../adr/`](../adr/README.md) and [`../../README.md`](../../README.md),
 not here.
 
@@ -69,7 +69,7 @@ Factory serial defaults:
   contiguous chunks per function code.
 * **Keep the chunks small.** On a real unit behind an RS-485→TCP gateway a
   120-register read got no reply at all, while 10-register reads covered the
-  whole map ([UNIT_BEHAVIOUR evidence T9](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)).
+  whole map ([UNIT_EVIDENCE T9](UNIT_EVIDENCE.md#t9)).
   Whether the limit is the gateway's or the controller's is open.
 * The manual's own list is chapter 6, "FULL MODBUS REGISTER LIST" of
   `HRDS+_Modbus_RTU_RS485_DE.pdf`, in address order; this file holds the same
@@ -116,12 +116,12 @@ Factory serial defaults:
     decimals*. e.g. `40 %` is the raw value `4000`; `85 %` is `8500`.
   * Humidity ([PU01](#pu01), `AI_HretRoom`, warning setpoint): integer **%RH**, no scale.
   * Working hours ([PM00](#pm00)…[PM04](#pm04)): raw = whole hours in two words, low word first
-    ([UNIT_BEHAVIOUR T29](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)). The display's "Hours x10" shows raw ÷ 10, so
+    ([UNIT_EVIDENCE T29](UNIT_EVIDENCE.md#t29)). The display's "Hours x10" shows raw ÷ 10, so
     the shipped limit raw `20000` ("2000.0") is 20000 h.
   * A date or time is a 32-bit value in two words (low word at the lower
     address). The manual gives the range but not the encoding; the clock
     ([1101](#reg-1101)/[1102](#reg-1102)) counts seconds since 2000-01-01 00:00
-    ([UNIT_BEHAVIOUR T41](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)).
+    ([UNIT_EVIDENCE T41](UNIT_EVIDENCE.md#t41)).
   * The scale of the installer parameters (§6 to §8) was checked against a
     real unit's raw read-back, except for 21 rows that take the scale of their
     neighbours: [PF22](MODBUS_REGISTERS_UNUSED.md#pf22), [PS03](MODBUS_REGISTERS_UNUSED.md#ps03), [PA54](#pa54), [PH15](#ph15), [PH18](#ph18),
@@ -225,7 +225,7 @@ works, and where the register is:
 
 The rows themselves are in [§7.9](#79-other-modbus-link-enables-limits-and-display-ph) (the enables), [§8.1](#81-configuration-pg), [§8.2](#82-analog-inputs-ha) and
 [§8.3](#83-digital-inputs-hb). What each setting does is in
-[UNIT_BEHAVIOUR §3](UNIT_BEHAVIOUR.md#3-control-sources-and-precedence); §10
+[UNIT_BEHAVIOUR §4](UNIT_BEHAVIOUR.md#4-who-controls-it); §10
 gives the write sequences.
 
 ## 5. Operation: the user menu and live values
@@ -256,11 +256,11 @@ request (digital input function 5/6 "Dehumidification request", bit
 "Dehum request" of [257](#reg-257)), **INT** the integration request (function 7/8 "Heat
 regulation request", bit "Integration/thermo request"); "by BMS" is the
 manual's word for Modbus [HB 5.3, MB p.5, p.13]. Only DEU can be read back; INT
-cannot ([UNIT_BEHAVIOUR §3.3](UNIT_BEHAVIOUR.md#33-requests-deu-and-int)).
+cannot ([UNIT_BEHAVIOUR §4.3](UNIT_BEHAVIOUR.md#43-requests-deu-and-int)).
 
 > **Integration (INT)** (`0x0473`) cools in summer and supports heating in
 > winter; **DEU** (`0x0474`) dehumidifies. What each request does in which
-> season: [UNIT_BEHAVIOUR §6–§7](UNIT_BEHAVIOUR.md#6-summer-operation).
+> season: [UNIT_BEHAVIOUR §3](UNIT_BEHAVIOUR.md#3-operating-modes).
 
 The enables for these writes are in [§4](#4-setup); the season switch over Modbus
 ([HB04](#hb04)) is in [§8.3](#83-digital-inputs-hb), the season mode and priority ([PC05](#pc05),
@@ -271,14 +271,14 @@ The enables for these writes are in [§4](#4-setup); the season switch over Modb
 unrelated: [1139](#reg-1139) is the **INT request** (cooling in summer, heating support in
 winter, written by the BMS); [1112](#reg-1112) is a read-only "fans integration request", a
 fan request in % of the INT fan control ([§5.3](#53-fan-compressor-dampers-and-valves)). It read 0 while the supply
-fan ran for a dehumidify request ([UNIT_BEHAVIOUR T16](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)).
+fan ran for a dehumidify request ([UNIT_EVIDENCE T16](UNIT_EVIDENCE.md#t16)).
 
 ### 5.2 Setpoints
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0630` | 1584 | <a id="reg-1584"></a><a id="setc"></a>`SEtC_SummerSetpoint` | R/W | INT16 ×0.1 °C | [PH07](#ph07)…[PH08](#ph08) | Summer (cooling) room setpoint. Default 24.0 °C. The Modbus manual's maximum of 158.0 is in °F (70 °C) [V#202]. |
-| `0x0631` | 1585 | <a id="reg-1585"></a><a id="seth"></a>`SEtH_WinterSetpoint` | R/W | INT16 ×0.1 °C | [PH09](#ph09)…[PH10](#ph10) | Winter (heating) room setpoint. Default 14.0 °C. The Modbus manual's 20.0 °C and 15.0…158.0 °C do not fit the HRDS+ ([UNIT_BEHAVIOUR §3.4](UNIT_BEHAVIOUR.md#34-setpoints)). |
+| `0x0631` | 1585 | <a id="reg-1585"></a><a id="seth"></a>`SEtH_WinterSetpoint` | R/W | INT16 ×0.1 °C | [PH09](#ph09)…[PH10](#ph10) | Winter (heating) room setpoint. Default 14.0 °C. The Modbus manual's 20.0 °C and 15.0…158.0 °C do not fit the HRDS+ ([UNIT_BEHAVIOUR §4.4](UNIT_BEHAVIOUR.md#44-room-sensors-and-setpoints)). |
 | `0x0632` | 1586 | <a id="reg-1586"></a><a id="pu01"></a>`PU01_Humidity_Setpoint` | R/W | ×1 | 0…100 %RH [²](#range-controller) | Humidity setpoint of the unit's own dehumidifying. Default 55 %RH. |
 | `0x0457` | 1111 | <a id="reg-1111"></a>`Actual_Setpoint` | R/O | INT16 ×0.1 °C | — | Active room setpoint in use |
 | `0x0633` | 1587 | <a id="reg-1587"></a><a id="scc"></a>`SCC_Comfort_SetpointCold` | R/W | INT16 ×0.1 °C | [PH07](#ph07)…[PH08](#ph08) | Comfort band cooling setpoint |
@@ -293,7 +293,7 @@ fan ran for a dehumidify request ([UNIT_BEHAVIOUR T16](UNIT_BEHAVIOUR.md#13-evid
 
 > Setpoints only take effect when a display is present **or** external probes
 > are connected [MB p.6]. Clamps and automatic thresholds:
-> [UNIT_BEHAVIOUR §3.3–§3.4](UNIT_BEHAVIOUR.md#33-requests-deu-and-int).
+> [UNIT_BEHAVIOUR §4.3 and §4.4](UNIT_BEHAVIOUR.md#43-requests-deu-and-int).
 
 [PU01](#pu01) is clamped by [PH29](#ph29)/[PH30](#ph30) ([§7.9](#79-other-modbus-link-enables-limits-and-display-ph)); the room-temperature
 limits of the setpoints are [PH07](#ph07)–[PH10](#ph10) (same section); the
@@ -311,8 +311,8 @@ valves' in [§7.4](#74-water-valves-pb).
 
 How the airflow behaves (passive MVHR flow, recirculation coupled to every
 request, what is known about running without it) is in
-[UNIT_BEHAVIOUR §9](UNIT_BEHAVIOUR.md#9-fan), in particular
-[§9.3 Recirculation is coupled to every request](UNIT_BEHAVIOUR.md#93-recirculation-is-coupled-to-every-request-r-variant).
+[UNIT_BEHAVIOUR §6.1](UNIT_BEHAVIOUR.md#61-fan), in particular
+[§6.2 Recirculation is coupled to every request](UNIT_BEHAVIOUR.md#62-recirculation).
 
 **Fan**
 
@@ -320,8 +320,8 @@ request, what is known about running without it) is in
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x027F` | 639 | <a id="reg-639"></a>`outAO_SupplyFan` | R/O | ×0.01 | 0–100 % | Actual supply-fan analog output %: the speed the fan is driven at |
 | `0x045F` | 1119 | <a id="reg-1119"></a>`SupplyFan_Status` | R/O | — | — | `0=Disable`, `1=OFF`, `2=Wait ON`, `3=ON`, `4=Wait OFF`, `5=Alarm` |
-| `0x045D` | 1117 | <a id="reg-1117"></a>`actRPMsupplyFan` | R/O | — | 0–65535 rpm | Supply-fan actual RPM. Needs an input allocated to the tachometer (input function 45 or 46, §8.2 and §8.3); 0 without one ([UNIT_BEHAVIOUR §9.1](UNIT_BEHAVIOUR.md#91-bands-and-sources)) |
-| `0x0458` | 1112 | <a id="reg-1112"></a>`FanIntegration_Request` | R/O | ×0.01 | 0–100 % | "Fans integration request": the fan request of the integration (INT) fan control ([PF31](#pf31)) [MB p.14]. Not a 0/1 flag and not the INT request ([1139](#reg-1139)), see §5.1. Read 0 while the fan ran during two dehumidify requests ([UNIT_BEHAVIOUR T16, T18](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)) |
+| `0x045D` | 1117 | <a id="reg-1117"></a>`actRPMsupplyFan` | R/O | — | 0–65535 rpm | Supply-fan actual RPM. Needs an input allocated to the tachometer (input function 45 or 46, §8.2 and §8.3); 0 without one ([UNIT_BEHAVIOUR §6.1](UNIT_BEHAVIOUR.md#61-fan)) |
+| `0x0458` | 1112 | <a id="reg-1112"></a>`FanIntegration_Request` | R/O | ×0.01 | 0–100 % | "Fans integration request": the fan request of the integration (INT) fan control ([PF31](#pf31)) [MB p.14]. Not a 0/1 flag and not the INT request ([1139](#reg-1139)), see §5.1. Read 0 while the fan ran during two dehumidify requests ([UNIT_BEHAVIOUR T16, T18](UNIT_EVIDENCE.md#2-test-log)) |
 | `0x045A` | 1114 | <a id="reg-1114"></a>`SupplyFan_ManualRequest` | R/O | ×0.01 | 0–100 % | Current manual (display) fan request; reads the same as [PM20](#pm20) |
 | `0x045B` | 1115 | <a id="reg-1115"></a>`Supply_TimeBandsRequest` | R/O | ×0.01 | 0–100 % | Supply-fan time-band request [MB p.15] |
 | `0x045C` | 1116 | <a id="reg-1116"></a>`SupplyFan_RemoteRequest` | R/O | ×0.01 | 0–100 % | Current potentiometer (0–10 V) fan request |
@@ -343,7 +343,7 @@ request, what is known about running without it) is in
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0464` | 1124 | <a id="reg-1124"></a>`outDO_WaterCond` | R/O | — | — | Internal water condenser valve (relay K4): `0=OFF`, `1=ON`, `2=Disable`. A real unit reads `1` in standby, against the handbook's description; the vendor assumes that OFF means cooling and ON dehumidifying, not checked [V#202]; see [UNIT_BEHAVIOUR §11.1](UNIT_BEHAVIOUR.md#111-internal-valve-relay-k4). |
+| `0x0464` | 1124 | <a id="reg-1124"></a>`outDO_WaterCond` | R/O | — | — | Internal water condenser valve (relay K4): `0=OFF`, `1=ON`, `2=Disable`. A real unit reads `1` in standby, against the handbook's description; the vendor assumes that OFF means cooling and ON dehumidifying, not checked [V#202]; see [UNIT_BEHAVIOUR §6.4](UNIT_BEHAVIOUR.md#64-internal-valve). |
 | `0x0466` | 1126 | <a id="reg-1126"></a>`outDO_WaterFlow` | R/O | — | — | External water valve V3V (relay K5) — the PM pump output is switched together with it: `0=OFF`, `1=ON`, `2=Disable` (output not configured). |
 
 **Free-cooling**
@@ -384,7 +384,7 @@ input) are digital inputs with no analog register; they raise AL12 / AL11.
 Sources: [HB 6.3, 6.7, 7.3]; [MB p.7].
 
 What each probe drives, and how the unit behaves with and without a display
-or probes: [UNIT_BEHAVIOUR §8](UNIT_BEHAVIOUR.md#8-display-and-probe-configurations).
+or probes: [UNIT_BEHAVIOUR §4.4](UNIT_BEHAVIOUR.md#44-room-sensors-and-setpoints).
 The source of the room temperature and humidity is [HA00](#ha00) ([§8.2](#82-analog-inputs-ha)).
 
 **Probe fault bits**
@@ -435,7 +435,7 @@ per signal** (`bitN..bitN+1`); a non-zero pair means active. The exception is
 | `0x0302` | 770 | <a id="reg-770"></a>`PackedAlarm_3` | R/O | — | — | bit00=AL33, bit01=AL34, bit02=AL35, bit04=AL37, bit05=AL38, bit06=AL39 |
 
 **Alarm codes.** What triggers each alarm, what it stops and how it resets:
-[UNIT_BEHAVIOUR §12](UNIT_BEHAVIOUR.md#12-alarms-and-what-they-do-to-the-flow).
+[UNIT_BEHAVIOUR §7](UNIT_BEHAVIOUR.md#7-protections-and-alarms).
 
 | Code | Description |
 |------|-------------|
@@ -610,7 +610,7 @@ Level 2, password `1` ([PSd2](#psd2)). The hour counters, the manual settings
 the reference unit the low word holds whole hours and the high words read 0, as they must
 below 65536 h. The range is the manual's 9999.0 in whole hours; the integration uses only
 the low word, so up to 65535 h
-([UNIT_BEHAVIOUR T29](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)).
+([UNIT_EVIDENCE T29](UNIT_EVIDENCE.md#t29)).
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
@@ -622,7 +622,7 @@ the low word, so up to 65535 h
 | `0x064B` | 1611 | <a id="reg-1611"></a>`PM04_Cmp_Hours (High)` | R/W | — | — | High word of [PM04](#pm04) |
 | `0x064C` | 1612 | <a id="reg-1612"></a><a id="pm90"></a>`PM90_LastMaintainDate (Low)` | R/W | — | 01.01.2008 00:00:01 … 19.01.2068 03:14:07 | Last maintenance date, low word of a 32-bit value |
 | `0x064D` | 1613 | <a id="reg-1613"></a>`PM90_LastMaintainDate (High)` | R/W | — | — | Last maintenance date, high word |
-| `0x064E` | 1614 | <a id="reg-1614"></a><a id="pm20"></a>`PM20_SupplyFan_Manual` | R/W | ×0.01 | 0–100 % [²](#range-controller) | Supply-fan manual setpoint of the **display**. Listed R/W in the raw parameter table [MB p.18], defined "via Display (read only)" in the handbook (PM20, §5.3); the unit sets it itself, a written value does not hold, one outside the band answers exception 04 ([UNIT_BEHAVIOUR §9.1](UNIT_BEHAVIOUR.md#91-bands-and-sources); evidence [T22, T23, T27, T28](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)). Not a fan-speed command |
+| `0x064E` | 1614 | <a id="reg-1614"></a><a id="pm20"></a>`PM20_SupplyFan_Manual` | R/W | ×0.01 | 0–100 % [²](#range-controller) | Supply-fan manual setpoint of the **display**. Listed R/W in the raw parameter table [MB p.18], defined "via Display (read only)" in the handbook (PM20, §5.3); the unit sets it itself, a written value does not hold, one outside the band answers exception 04 ([UNIT_BEHAVIOUR §6.1](UNIT_BEHAVIOUR.md#61-fan); evidence [T22, T23, T27, T28](UNIT_EVIDENCE.md#2-test-log)). Not a fan-speed command |
 | `0x064F` | 1615 | <a id="pm21"></a><a id="reg-1615"></a>`PM21_Enable_CmpManual` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor forced |
 | `0x0650` | 1616 | <a id="reg-1616"></a><a id="pm80"></a>`PM80_Calibration_ReturnRoomProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Room temperature probe offset |
 | `0x0651` | 1617 | <a id="reg-1617"></a><a id="pm81"></a>`PM81_Calibration_OutdoorProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Outdoor temperature probe offset |
@@ -638,8 +638,8 @@ the low word, so up to 65535 h
 
 Level 3, password `2` ([PSd3](#psd3)). Groups in the handbook's order. How the
 settings behave in operation is in [UNIT_BEHAVIOUR](UNIT_BEHAVIOUR.md); the
-parameters' defaults and shipped values are in
-[§15 there](UNIT_BEHAVIOUR.md#15-parameters-source-default-and-shipped-value).
+parameters' defaults and what the tested unit was delivered with are in
+[UNIT_EVIDENCE §6](UNIT_EVIDENCE.md#6-factory-values-of-unit-u1).
 
 ### 7.1 Control (PC)
 
@@ -679,19 +679,19 @@ fan registers (output, status, requests) are in [§5.3](#53-fan-compressor-dampe
 
 > The Modbus table does not state the [PF01](#pf01)/[PF03](#pf03) unit. Seconds: with
 > [PF03](#pf03) = 30 the fan ran on for under a minute on the reference unit
-> ([UNIT_BEHAVIOUR T19](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)).
+> ([UNIT_EVIDENCE T19](UNIT_EVIDENCE.md#t19)).
 
 **How the bands apply.** The min/max pairs are per-mode bands; the handbook
 scales display and 0–10 V requests linearly into the active band (§6.2). A unit
 with neither runs at the band minimum; there, a minimum raised during a run
 raises [1114](#reg-1114)/[1614](#reg-1614), a lowered one leaves them
-([UNIT_BEHAVIOUR T24–T26](UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)). No register takes a fan-speed request from the BMS;
+([UNIT_EVIDENCE T24–T26](UNIT_EVIDENCE.md#t24)). No register takes a fan-speed request from the BMS;
 the band registers are the only fan-speed registers the Modbus manual's fan
 chapter lists as writable [MB p.7]. Other writable fan setpoints, each tied to
 a condition: [FSC](#fsc)/[FSE](#fse)/[FSN](#fsn) ([1595](#reg-1595)–[1597](#reg-1597), time bands, need time programs
 [PH03](#ph03)) [MB p.18], [PF23](#pf23) ([1660](#reg-1660), forced by a digital input with input
 function 19 or 20) [MB p.20], [PF26](#pf26) ([1637](#reg-1637), run-on). Behaviour:
-[UNIT_BEHAVIOUR §9.1](UNIT_BEHAVIOUR.md#91-bands-and-sources).
+[UNIT_BEHAVIOUR §6.1](UNIT_BEHAVIOUR.md#61-fan).
 
 ### 7.3 Compressor (PE)
 
@@ -732,7 +732,7 @@ function 19 or 20) [MB p.20], [PF26](#pf26) ([1637](#reg-1637), run-on). Behavio
 
 What these mean for an external controller (minimum run times, [PU13](#pu13)
 vetoing a dehumidify request, [PU07](#pu07) as the unit's own hysteresis):
-[UNIT_BEHAVIOUR §3.3, §9, §10](UNIT_BEHAVIOUR.md#33-requests-deu-and-int). The
+[UNIT_BEHAVIOUR §4.3](UNIT_BEHAVIOUR.md#43-requests-deu-and-int). The
 humidity setpoint [PU01](#pu01) is in [§5.2](#52-setpoints).
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
@@ -804,7 +804,7 @@ Changing the Modbus link ([PH11](#ph11)–[PH14](#ph14)) cuts the connection ([�
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x06F1` | 1777 | <a id="reg-1777"></a><a id="ph01"></a>`PH01_Enable_OnOffByKey` (also `Enable_OnOffByDisplay`) | R/W | — | — | **PH01** — set `0` if no wired display is present. While `1` with no display the unit stays `sm_UnitStatus` = `0` (OFF by display) permanently, and an OFF from any source beats a Modbus ON. Factory value is `1`. `0` does not stop a fitted display's automatic requests. See [UNIT_BEHAVIOUR §3.1](UNIT_BEHAVIOUR.md#31-on--off). |
+| `0x06F1` | 1777 | <a id="reg-1777"></a><a id="ph01"></a>`PH01_Enable_OnOffByKey` (also `Enable_OnOffByDisplay`) | R/W | — | — | **PH01** — set `0` if no wired display is present. While `1` with no display the unit stays `sm_UnitStatus` = `0` (OFF by display) permanently, and an OFF from any source beats a Modbus ON. Factory value is `1`. `0` does not stop a fitted display's automatic requests. See [UNIT_BEHAVIOUR §4.1](UNIT_BEHAVIOUR.md#41-on--off). |
 | `0x06F2` | 1778 | <a id="reg-1778"></a><a id="ph02"></a>`PH02_Enable_OnOffByBMS` | R/W | — | — | **PH02** — set `1` to allow On/Off over Modbus (`0=Disabled,1=Enabled`). |
 | `0x06F3` | 1779 | <a id="reg-1779"></a><a id="ph03"></a>`PH03_Enable_Scheduler` (also `PH03_EnableTimePrograms`) | R/W | — | — | `0=No`, `1=Yes`. Time programs can switch the unit OFF (status `off_by_scheduler`). |
 | `0x06F4` | 1780 | <a id="reg-1780"></a><a id="ph04"></a>`PH04_HolidayType` | R/W | ×1 | 0…1 [²](#range-controller) | Unit state on holiday (0 off, 1 on) |
@@ -859,13 +859,13 @@ machine type and options, and the allocation of the controller's inputs and
 outputs to functions. The function codes (what `45` or `19` means on an input)
 are the tables after the `HD` parameters in the handbook, §5.3; the allocation
 of the reference unit is in
-[UNIT_BEHAVIOUR §2.3](UNIT_BEHAVIOUR.md#23-terminals-inputs-and-outputs).
+[UNIT_EVIDENCE §3](UNIT_EVIDENCE.md#3-details-behind-the-log).
 
 ### 8.1 Configuration (PG)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0705` | 1797 | <a id="reg-1797"></a><a id="pg01"></a>`PG01_MachineType` | R/W | — | — | Fan arrangement: `0=supply fan only`, `1=supply fan + exhaust fan` (handbook PG01: „Entfeuchter nur mit Zuluftventilator“ / „mit Zuluft- und Abluftventilator“). **Not** a flag for the recirculation fan: use `outDO_RecircDamper` ([1134](#reg-1134)) for that ([UNIT_BEHAVIOUR §1.2](UNIT_BEHAVIOUR.md#12-what-differs-between-the-variants)). |
+| `0x0705` | 1797 | <a id="reg-1797"></a><a id="pg01"></a>`PG01_MachineType` | R/W | — | — | Fan arrangement: `0=supply fan only`, `1=supply fan + exhaust fan` (handbook PG01: „Entfeuchter nur mit Zuluftventilator“ / „mit Zuluft- und Abluftventilator“). **Not** a flag for the recirculation fan: use `outDO_RecircDamper` ([1134](#reg-1134)) for that ([UNIT_BEHAVIOUR §1.2](UNIT_BEHAVIOUR.md#12-variants)). |
 | `0x0706` | 1798 | <a id="reg-1798"></a><a id="pg02"></a>`PG02_EnableIntegration` | R/W | — | — | Enable the active-cooling integration function |
 | `0x0707` | 1799 | <a id="reg-1799"></a><a id="pg03"></a>`PG03_EnableFreeCoolingHeating` | R/W | — | `0=No`, `1=Yes` | Enables free cooling/heating; only then does `AI_Toutdoor` ([500](#reg-500)) drive anything. |
 | `0x070A` | 1802 | <a id="reg-1802"></a><a id="psd4"></a>`PSd4_CostructorPassword` | R/W | — | −999…9999 [²](#range-controller) | Manufacturer password |
@@ -914,8 +914,8 @@ CNU2 [PH01](#ph01) = 0, [HA00](#ha00) = 0. A real unit without a display shipped
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0725` | 1829 | <a id="reg-1829"></a><a id="hc01"></a>HC01 | R/W | ×1 | 0…7 [²](#range-controller) | AO1 allocation (compressor) |
-| `0x0726` | 1830 | <a id="reg-1830"></a><a id="hc02"></a>HC02 | R/W | ×1 | 0…7 [²](#range-controller) | AO2 allocation. Free as shipped (0). It takes a function of the controller, never a value: Modbus cannot set the output ([UNIT_BEHAVIOUR §2.3](UNIT_BEHAVIOUR.md#23-terminals-inputs-and-outputs)) |
-| `0x0727` | 1831 | <a id="hc03"></a><a id="reg-1831"></a>HC03 | R/W | ×1 | 0…7 [²](#range-controller) | AO3 allocation. Free as shipped (0). It takes a function of the controller, never a value: Modbus cannot set the output ([UNIT_BEHAVIOUR §2.3](UNIT_BEHAVIOUR.md#23-terminals-inputs-and-outputs)) |
+| `0x0726` | 1830 | <a id="reg-1830"></a><a id="hc02"></a>HC02 | R/W | ×1 | 0…7 [²](#range-controller) | AO2 allocation. Free as shipped (0). It takes a function of the controller, never a value: Modbus cannot set the output ([UNIT_BEHAVIOUR §2.4](UNIT_BEHAVIOUR.md#24-terminals)) |
+| `0x0727` | 1831 | <a id="hc03"></a><a id="reg-1831"></a>HC03 | R/W | ×1 | 0…7 [²](#range-controller) | AO3 allocation. Free as shipped (0). It takes a function of the controller, never a value: Modbus cannot set the output ([UNIT_BEHAVIOUR §2.4](UNIT_BEHAVIOUR.md#24-terminals)) |
 | `0x0728` | 1832 | <a id="reg-1832"></a><a id="hc04"></a>`HC04` | R/W | — | — | Analog output allocation of the supply fan (raw code; `1` = 0-10 V supply fan). |
 
 ### 8.5 Digital outputs (HD)
@@ -1034,7 +1034,7 @@ outdoor temp [500](#reg-500), water temp [501](#reg-501), supply/discharge temp 
 
 **Is the unit on?** — read [1104](#reg-1104); `5` = ON, anything `0–4` = a specific OFF cause.
 A written request reads back late (several polls on a real unit), see
-[UNIT_BEHAVIOUR §3.3](UNIT_BEHAVIOUR.md#33-requests-deu-and-int).
+[UNIT_BEHAVIOUR §4.3](UNIT_BEHAVIOUR.md#43-requests-deu-and-int).
 
 **Check errors / status** — read [1103](#reg-1103) (any-alarm flag) then [768](#reg-768)/[769](#reg-769)/[770](#reg-770)
 (per-bit alarm codes); decode with the alarm codes in [§5.6](#56-alarms).

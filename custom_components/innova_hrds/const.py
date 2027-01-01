@@ -167,7 +167,7 @@ FAN_STATUS = {
     5: "alarm",
 }
 # The fan statuses in which the fan turns: ON and the run-on Wait OFF (at PF26,
-# T19). Wait ON is the PS01 delay before the start (UNIT_BEHAVIOUR.md 9.2).
+# T19). Wait ON is the PS01 delay before the start (UNIT_BEHAVIOUR.md 6.1).
 # The only definition of a running fan (ADR-0028).
 FAN_RUNNING_STATUSES = frozenset({"on", "wait_off"})
 COMPRESSOR_STATUS = {
@@ -449,7 +449,7 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
     },
     # "Fans integration request" (MB): a 0-100 % fan request like 1113-1116,
     # not a flag and not recirculation; 0 through dehumidify runs
-    # (MODBUS_REGISTERS.md sections 5.3 and 7.2, UNIT_BEHAVIOUR.md T16, T18).
+    # (MODBUS_REGISTERS.md sections 5.3 and 7.2, UNIT_EVIDENCE.md T16, T18).
     C_FAN_INTEGRATION_REQUEST: {
         **_register("FanIntegration_Request"),
         "UNIT": "%",
@@ -525,7 +525,7 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
     },
     # PM20, the unit's own manual fan request ("via Display (read only)",
     # handbook 5.3). Shown read-only: a written value does not hold, and one
-    # outside the band is refused (UNIT_BEHAVIOUR.md 9.1, T23, T27, T28).
+    # outside the band is refused (UNIT_BEHAVIOUR.md 6.1, T23, T27, T28).
     C_FAN_MANUAL: {
         **_register("PM20"),
         "UNIT": "%",
@@ -736,7 +736,7 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "UNIT": "\u00b0C",
     },
     # The *display's* manual fan request. Diagnostic only; 1614 (PM20) reads
-    # the same and does not hold a Modbus write (UNIT_BEHAVIOUR.md T22, T23).
+    # the same and does not hold a Modbus write (UNIT_EVIDENCE.md T22, T23).
     C_FAN_MANUAL_REQUEST: {
         **_register("SupplyFan_ManualRequest"),
         "UNIT": "%",
@@ -1245,7 +1245,7 @@ COMPUTED_BINARY_SENSORS: Dict[str, Dict[str, Any]] = {
     # source or no integration function.
     C_AUTO_HEATING: {},
     # On while the damper (1134) is open and the fan (1119) runs: the R
-    # variant's recirculation. No register reports it (UNIT_BEHAVIOUR.md §9.3).
+    # variant's recirculation. No register reports it (UNIT_BEHAVIOUR.md §6.2).
     C_RECIRCULATION_ACTIVE: {},
     # The unit switches the fan with its requests; Modbus cannot (ADR-0034).
     C_SUPPLY_FAN_RUNNING: {

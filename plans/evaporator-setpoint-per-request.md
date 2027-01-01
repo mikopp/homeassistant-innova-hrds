@@ -120,7 +120,7 @@ request, and the 8 °C INT guard. Then `/adr check` knows both are intended.
    [#92](https://github.com/mikopp/homeassistant-innova-hrds/issues/92).
 7. [TODO] Close: per the new-plan skill. Homes: the new ADR,
    `doc/entity-reference.md`, READMEs, CHANGELOG, a `T` row in
-   `UNIT_BEHAVIOUR.md` §13; close #101.
+   `UNIT_EVIDENCE.md` §2; close #101.
 
 ## Scope
 

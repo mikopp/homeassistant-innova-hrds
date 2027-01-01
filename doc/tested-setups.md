@@ -16,7 +16,7 @@ The open hardware questions are in [`../plans/todo.md`](../plans/todo.md).
 | **Not tested** | Only covered by the handbooks and by CI (a simulated unit and a real Home Assistant container). It may work; nobody has confirmed it. |
 
 CI alone never makes a row **Works**. Evidence from the unit itself is logged
-in [`references/UNIT_BEHAVIOUR.md` §13](references/UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware)
+in [`references/UNIT_EVIDENCE.md` §2](references/UNIT_EVIDENCE.md#2-test-log)
 (`T1`, `T2`, …); a row here cites it.
 
 ## Units
@@ -32,7 +32,7 @@ in [`references/UNIT_BEHAVIOUR.md` §13](references/UNIT_BEHAVIOUR.md#13-evidenc
 
 The firmware column is the revision the unit reports, shown as
 [*Firmware*](entity-reference.md#firmware) on the device page; please include it in a report. Which
-version is which: [`UNIT_BEHAVIOUR.md` §1.2](references/UNIT_BEHAVIOUR.md#12-what-differs-between-the-variants).
+version is which: [`UNIT_BEHAVIOUR.md` §1.3](references/UNIT_BEHAVIOUR.md#13-firmware-versions).
 
 ## The same unit under other names
 

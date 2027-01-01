@@ -30,7 +30,7 @@ Content of a plan:
 1. Goal and behaviour: what the user gets.
 2. ADRs that govern the change, and any it contradicts. A contradiction needs
    a superseding ADR (`/adr`) as a step before the code.
-3. Homes it will update (entity reference, `UNIT_BEHAVIOUR.md`, register
+3. Homes it will update (entity reference, `UNIT_BEHAVIOUR.md`, `UNIT_EVIDENCE.md`, register
    doc, READMEs, CHANGELOG, a new ADR, ...).
 4. Numbered steps, each with a status tag and its dependencies. A hardware
    step names the `[INFERRED]` tag or `todo.md` item it settles.

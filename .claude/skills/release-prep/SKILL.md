@@ -21,7 +21,7 @@ owner runs it locally; this skill adds the parts that need judgement.
         changes, like the existing headings).
 - [ ] 3. plans/todo.md against the Unreleased entries:
         * remove items this release resolves (with the evidence
-          the item asks for: a T row in UNIT_BEHAVIOUR.md, ADR-0027);
+          the item asks for: a T row in UNIT_EVIDENCE.md, ADR-0027);
         * note items this release makes possible or more urgent;
         * change nothing that is not backed by an entry or evidence.
         List every change for the PR body.

@@ -138,7 +138,7 @@ Entity names start with the name you gave the unit when adding the integration
 5. **Minimum room temperature ([PU13](references/MODBUS_REGISTERS.md#pu13))** in the Configuration section: the unit
    refuses to dehumidify below it. With no room temperature probe, a Modbus
    dehumidify request started the compressor at the shipped 10 °C
-   ([T15](references/UNIT_BEHAVIOUR.md#13-evidence-log-what-was-seen-on-real-hardware));
+   ([T15](references/UNIT_EVIDENCE.md#t15));
    a higher value is untested.
 6. Each setup switch carries a `hint` attribute that says when to leave it on or
    off. Two matter most: leave [*Enable free cooling/heating*](entity-reference.md#enable-free-cooling-heating) ([PG03](references/MODBUS_REGISTERS.md#pg03)) **off**
@@ -174,11 +174,11 @@ Good to know:
 * **Full control** of a unit without a display: turn on all three, then *Allow
   operational requests*.
 * A request that is still on when you turn its enable on starts at once
-  ([UNIT_BEHAVIOUR §3.3](references/UNIT_BEHAVIOUR.md#33-requests-deu-and-int)).
+  ([UNIT_BEHAVIOUR §4.3](references/UNIT_BEHAVIOUR.md#43-requests-deu-and-int)).
   The integration therefore checks that like a start (the gate, the brine guard,
   the season).
 * The unit keeps its settings across a power cycle, so the enables stay as you
-  left them ([UNIT_BEHAVIOUR §3.6](references/UNIT_BEHAVIOUR.md#36-persistence-across-a-power-cycle)).
+  left them ([UNIT_BEHAVIOUR §4.5](references/UNIT_BEHAVIOUR.md#45-after-a-power-cut)).
 * Fan speed bands and every other setting (setpoints, selects, setup entities)
   need no enable.
 
@@ -241,7 +241,7 @@ set *T/H probe source* ([HA00](references/MODBUS_REGISTERS.md#ha00)) to *None / 
 temperature and humidity are then missing in Home Assistant too.
 
 What each display and probe configuration does:
-[UNIT_BEHAVIOUR §8](references/UNIT_BEHAVIOUR.md#8-display-and-probe-configurations).
+[UNIT_BEHAVIOUR §4.4](references/UNIT_BEHAVIOUR.md#44-room-sensors-and-setpoints).
 The inputs, probe types and [HA00](references/MODBUS_REGISTERS.md#ha00) values:
 [MODBUS_REGISTERS §5.4](references/MODBUS_REGISTERS.md#54-sensors-and-probes).
 

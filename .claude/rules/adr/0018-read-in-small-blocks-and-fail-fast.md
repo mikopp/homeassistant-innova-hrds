@@ -35,7 +35,7 @@ paths:
 
 The address space (0x0100–0x077A) is wide and sparse. A 120-register read
 was never answered through the real RS-485→TCP gateway, while 10-register
-reads covered the whole map (`UNIT_BEHAVIOUR.md` T9; 0.9.0 did not load).
+reads covered the whole map (`UNIT_EVIDENCE.md` T9; 0.9.0 did not load).
 A slow gateway once made a running unit read `off_by_display` because
 replies were decoded against the wrong blocks.
 
