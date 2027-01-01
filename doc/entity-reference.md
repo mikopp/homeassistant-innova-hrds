@@ -93,7 +93,7 @@ configuration and diagnostic entities that belong to operating the unit.
 - **Dehumidify differential**: The unit's own dehumidify hysteresis, 0–100 %RH ([PU07](references/MODBUS_REGISTERS.md#pu07), [1694](references/MODBUS_REGISTERS.md#reg-1694)). <a id="dehumidify-differential"></a>
   - **Available for**: units with a display or a humidity probe.
   - **Remarks**: Configuration entity.
-- **Min room temp for dehumidify**: Below this room temperature the unit refuses to dehumidify, **also when Home Assistant asks**, 0–30 °C ([PU13](references/MODBUS_REGISTERS.md#pu13), [1889](references/MODBUS_REGISTERS.md#reg-1889)). <a id="min-room-temp-for-dehumidify"></a>
+- **Min room temp for dehumidify**: Below this room temperature the unit refuses to dehumidify, **also when Home Assistant asks**, if the unit knows the room temperature, 0–30 °C ([PU13](references/MODBUS_REGISTERS.md#pu13), [1889](references/MODBUS_REGISTERS.md#reg-1889)). <a id="min-room-temp-for-dehumidify"></a>
   - **Remarks**: Configuration entity.
 - **Min room temp differential**: How far above *Min room temp for dehumidify* the unit allows dehumidifying again, 0.1–20 °C ([PU14](references/MODBUS_REGISTERS.md#pu14), [1890](references/MODBUS_REGISTERS.md#reg-1890)). <a id="min-room-temp-differential"></a>
   - **Remarks**: Configuration entity.
@@ -136,7 +136,7 @@ configuration and diagnostic entities that belong to operating the unit.
 - **Outdoor temperature**: Outdoor temperature in °C ([500](references/MODBUS_REGISTERS.md#reg-500)). The unit only uses it for free cooling and heating ([PG03](references/MODBUS_REGISTERS.md#pg03)). <a id="outdoor-temperature"></a>
   - **Available for**: units with an outdoor probe (NTC, IP65).
 - **Water temperature**: Water temperature at the unit in °C; the unit's over- and under-temperature protection uses it ([501](references/MODBUS_REGISTERS.md#reg-501)). <a id="water-temperature"></a>
-- **Supply air temperature**: Supply air temperature in °C, for monitoring ([503](references/MODBUS_REGISTERS.md#reg-503)). <a id="supply-air-temperature"></a>
+- **Compressor discharge temperature**: Temperature of the hot gas at the compressor's outlet in °C, for monitoring; it is not the supply air ([503](references/MODBUS_REGISTERS.md#reg-503)). <a id="compressor-discharge-temperature"></a>
   - **Available for**: units with a supply air probe (NTC).
 - **Exhaust air temperature**: Exhaust air temperature in °C, for monitoring ([502](references/MODBUS_REGISTERS.md#reg-502)). <a id="exhaust-air-temperature"></a>
   - **Available for**: units with an exhaust air probe (NTC).
@@ -170,7 +170,7 @@ is only meant for units with an extract fan, which the HRDS+ does not have.
   - **Remarks**: Needs *Enable dehumidify (DEU) via Modbus (PH28)* on the setup device.
 - **Integration request (cool in summer, heat in winter)**: The integration request: dehumidify and cool in summer, **heat in winter**. Refused outside summer unless *Allow winter heating* is on in the integration options; always refused in winter on a brine circuit ([1139](references/MODBUS_REGISTERS.md#reg-1139)). <a id="integration-request-cool-in-summer-heat-in-winter"></a>
   - **Remarks**: Needs *Enable integration (INT) via Modbus (PH27)* on the setup device.
-- **Force dehumidify when cooling**: On (factory): an integration request also starts the compressor. Off: the integration request cools only with the water ([PU05](references/MODBUS_REGISTERS.md#pu05), [1692](references/MODBUS_REGISTERS.md#reg-1692)); see [Operating modes in summer](using.md#operating-modes-in-summer). <a id="force-dehumidify-when-cooling"></a>
+- **Force dehumidify when cooling**: On (factory): an integration request also starts the compressor. Off: the integration request cools only with the water, according to the handbook; not tested ([PU05](references/MODBUS_REGISTERS.md#pu05), [1692](references/MODBUS_REGISTERS.md#reg-1692)); see [Operating modes in summer](using.md#operating-modes-in-summer). <a id="force-dehumidify-when-cooling"></a>
   - **Remarks**: Configuration entity.
 
 ### Diagnostic
@@ -182,7 +182,7 @@ Read-only values for troubleshooting. Home Assistant shows them in the Diagnosti
 - **Fan integration request**: The fan request of the room-temperature fan control during an integration request in %; it needs a room temperature probe ([1112](references/MODBUS_REGISTERS.md#reg-1112)). 0 while dehumidifying; a non-zero value during an integration request has not been seen on a real unit yet. <a id="fan-integration-request"></a>
   - **Available for**: `R` units.
 - **Water valve / pump output**: Relay K5, the external water valve (V3V) and the pump output (PM) switched with it: Off, On or Not configured ([1126](references/MODBUS_REGISTERS.md#reg-1126)). <a id="water-valve-pump-output"></a>
-- **Water condenser valve**: Relay K4, the internal valve. A real unit reads On in standby, against the handbook's description, so its meaning is unverified ([UNIT_BEHAVIOUR §6.4](references/UNIT_BEHAVIOUR.md#64-internal-valve)); the climate action does not use it ([1124](references/MODBUS_REGISTERS.md#reg-1124)). <a id="water-condenser-valve"></a>
+- **Water condenser valve**: Relay K4, the internal valve. On in standby and while dehumidifying, because the output is set as normally closed. It should read Off while cooling, which has not been seen yet ([UNIT_BEHAVIOUR §6.4](references/UNIT_BEHAVIOUR.md#64-internal-valve)); the climate action does not use it ([1124](references/MODBUS_REGISTERS.md#reg-1124)). <a id="water-condenser-valve"></a>
 - **Water circuit check**: `ok` or `attention`; the attribute `issues` lists what is wrong, see [Water circuit](water-and-brine.md#water-circuit). <a id="water-circuit-check"></a>
 - **Supply fan max airflow**: The maximum fan airflow in m³/h, from the airflow calibration in the integration options. <a id="supply-fan-max-airflow"></a>
 - **Max total airflow**: The same value as *Supply fan max airflow*, kept for convenience. <a id="max-total-airflow"></a>

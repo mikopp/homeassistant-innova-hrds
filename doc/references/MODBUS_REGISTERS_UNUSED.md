@@ -140,13 +140,13 @@ Columns, encodings and section numbers are those of
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0688` | 1672 | <a id="reg-1672"></a><a id="pe10"></a>`PE10_DefrostTimeout` | R/W | ×1 | 1…99 h | Defrost interval |
-| `0x0689` | 1673 | <a id="reg-1673"></a><a id="pe11"></a>`PE11_Setpoint_EndDefrost` | R/W | ×0.1 | -15…70 °C | End of defrost setpoint |
+| `0x0689` | 1673 | <a id="reg-1673"></a><a id="pe11"></a>`PE11_Setpoint_EndDefrost` | R/W | ×0.1 | 0…20 °C | End of defrost setpoint |
 | `0x068A` | 1674 | <a id="reg-1674"></a><a id="pe12"></a>`PE12_DefrostMaxTime` | R/W | ×1 | 1…99 min | Maximum defrost time |
 | `0x068B` | 1675 | <a id="reg-1675"></a><a id="pe13"></a>`PE13_DrippingTime` | R/W | ×1 | 0…15 min | Dripping time |
 | `0x068C` | 1676 | <a id="reg-1676"></a><a id="pe14"></a>`PE14_DefrostCountingType` | R/W | ×1 | 0…2 | Defrost interval counting |
-| `0x068D` | 1677 | <a id="reg-1677"></a><a id="pe15"></a>`PE15_SetpointDefrostCount` | R/W | ×0.1 | -15…70 °C | Defrost counting setpoint |
+| `0x068D` | 1677 | <a id="reg-1677"></a><a id="pe15"></a>`PE15_SetpointDefrostCount` | R/W | ×0.1 | 0…20 °C | Defrost counting setpoint |
 | `0x068E` | 1678 | <a id="reg-1678"></a><a id="pe16"></a>`PE16_SwitchTimeCondValve` | R/W | ×0.1 | 0…99.9 s | Condenser valve switch time; not used on the HRDS+ (the handbook's "msec" is wrong, [V#198]) |
-| `0x068F` | 1679 | <a id="reg-1679"></a><a id="pe17"></a>`PE17_Setpoint_HPprealarm` | R/W | ×0.1 | 16…42 bar | High-pressure pre-alarm setpoint |
+| `0x068F` | 1679 | <a id="reg-1679"></a><a id="pe17"></a>`PE17_Setpoint_HPprealarm` | R/W | ×0.1 | 16…45 bar | High-pressure pre-alarm setpoint |
 | `0x0690` | 1680 | <a id="reg-1680"></a><a id="pe18"></a>`PE18_Diff_HPprealarm` | R/W | ×0.1 | 0.1…10 bar | High-pressure pre-alarm differential |
 | `0x0691` | 1681 | <a id="reg-1681"></a><a id="pe19"></a>`PE19_IncDecPerc_HPprealarm` | R/W | ×0.01 | 0…100 % | Compressor step at high-pressure pre-alarm |
 | `0x0692` | 1682 | <a id="reg-1682"></a><a id="pe20"></a>`PE20_TimeIncDec_HPprealarm` | R/W | ×1 | 1…999 s | Step interval at high-pressure pre-alarm |
@@ -210,7 +210,7 @@ Columns, encodings and section numbers are those of
 | `0x06C1` | 1729 | <a id="reg-1729"></a><a id="pa13"></a>`PA13_Delay_AirFilterAlarm` | R/W | ×1 | 0…999 s | Filter alarm delay |
 | `0x06C2` | 1730 | <a id="reg-1730"></a><a id="pa14"></a>`PA14_ResetType_AirFilterAlarm` | R/W | ×1 | 0…1 | Filter alarm reset type |
 | `0x06C3` | 1731 | <a id="reg-1731"></a><a id="pa15"></a>`PA15_AirFilterAlarm_SignalType` | R/W | ×1 | 0…2 | Filter alarm relay |
-| `0x06CA` | 1738 | <a id="reg-1738"></a><a id="pa22"></a>`PA22_NumberEvents_HighHum` | R/W | ×1 | 0…99 | High humidity events |
+| `0x06CA` | 1738 | <a id="reg-1738"></a><a id="pa22"></a>`PA22_NumberEvents_HighHum` | R/W | ×1 | 0…5 | High humidity events |
 | `0x06CB` | 1739 | <a id="pa23"></a><a id="reg-1739"></a>`PA23_StartupDelay_TachoFan` | R/W | ×1 | 0…999 s | Fan speed sensor alarm delay after reset |
 | `0x06CC` | 1740 | <a id="reg-1740"></a><a id="pa24"></a>`PA24_Delay_TachoFan` | R/W | ×1 | 0…999 s | Fan speed sensor alarm delay |
 | `0x06CD` | 1741 | <a id="pa25"></a><a id="reg-1741"></a>`PA25_MaxRPM_TachoFan` | R/W | ×1 | 0…9999 rpm | Fan max speed for speed sensor alarm |
@@ -235,11 +235,11 @@ Columns, encodings and section numbers are those of
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0700` | 1792 | <a id="reg-1792"></a><a id="ph20"></a>`PH20_MaxPPM_AirQuality` | R/W | ×1 | 0…9999 | Air quality probe max |
-| `0x0701` | 1793 | <a id="reg-1793"></a><a id="ph21"></a>`PH21_MinValHighPressure` | R/W | ×0.1 | 0…87 bar | Pressure probe min |
-| `0x0702` | 1794 | <a id="reg-1794"></a><a id="ph22"></a>`PH22_MaxValHighPressure` | R/W | ×0.1 | 0…87 bar | Pressure probe max |
+| `0x0701` | 1793 | <a id="reg-1793"></a><a id="ph21"></a>`PH21_MinValHighPressure` | R/W | ×0.1 | 5…60 bar | Pressure probe min |
+| `0x0702` | 1794 | <a id="reg-1794"></a><a id="ph22"></a>`PH22_MaxValHighPressure` | R/W | ×0.1 | 5…60 bar | Pressure probe max |
 | `0x0703` | 1795 | <a id="reg-1795"></a><a id="ph23"></a>`PH23_Enable_EvcoLed` | R/W | ×1 | 0…1 | EVCO LED |
-| `0x074A` | 1866 | <a id="reg-1866"></a><a id="ph24"></a>`PH24_MinValEvapPressure` | R/W | ×0.1 | 0…87 bar | Evaporation pressure probe min |
-| `0x074B` | 1867 | <a id="reg-1867"></a><a id="ph25"></a>`PH25_MaxValEvapPressure` | R/W | ×0.1 | 0…87 bar | Evaporation pressure probe max |
+| `0x074A` | 1866 | <a id="reg-1866"></a><a id="ph24"></a>`PH24_MinValEvapPressure` | R/W | ×0.1 | 1…60 bar | Evaporation pressure probe min |
+| `0x074B` | 1867 | <a id="reg-1867"></a><a id="ph25"></a>`PH25_MaxValEvapPressure` | R/W | ×0.1 | 1…60 bar | Evaporation pressure probe max |
 
 ### 8.1 Configuration (PG)
 

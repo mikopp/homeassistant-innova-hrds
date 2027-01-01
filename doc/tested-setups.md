@@ -24,10 +24,10 @@ in [`references/UNIT_EVIDENCE.md` §2](references/UNIT_EVIDENCE.md#2-test-log)
 | Unit | Firmware | Status | Notes |
 |------|----------|--------|-------|
 | hej.luft **HRDS+ 30** `H R K DC` (part number `V08000002D`), headless | `V01.00.09.02` (9.2) [T1] | **Works** | The maintainer's unit (reference unit). Seen: identity and the whole register map read, the required settings and the first Modbus ON, OFF written over Modbus [T1 to T9, T14]; full dehumidify cycles with valve and pump, damper, fan and compressor read-backs, start and stop [T10 to T19]; the fan speed owned by the unit [T22 to T28]; the season switch [T31]; the on/off state kept across a power cycle [T30]. An integration (INT) cycle is not recorded yet |
-| HRDS+ 50 | — | Not tested | The size has no register (the `model` option sets it). Only the airflow estimate differs |
+| HRDS+ 50 | — | Not tested | The unit cannot detect its size (the `model` option sets it). Only the airflow estimate differs |
 | Units without recirculation (non-`R`) | — | Not tested | No fan, damper or fan entities are created when the damper output ([1134](references/MODBUS_REGISTERS.md#reg-1134)) reads *disabled* |
 | Units without the integration function (no `DC`, [PG02](references/MODBUS_REGISTERS.md#pg02) = 0) | — | Not tested | *Cool* and *Heat* are not offered |
-| Unit with a CNU2 display | — | Not tested | The display and [HA00](references/MODBUS_REGISTERS.md#ha00) = 1/2 path, the headless sync skipped |
+| Unit with a CNU2 display | — | Not tested | The display and [HA00](references/MODBUS_REGISTERS.md#ha00) = 5/6 path, the headless sync skipped |
 | Unit with external room or outdoor probes | — | Not tested | Target humidity and temperature, climate *Auto* mode (CI only) |
 
 The firmware column is the revision the unit reports, shown as
@@ -84,7 +84,7 @@ with the diagnostic output, see [Add your setup](#add-your-setup).
 ### Water circuit
 
 The unit's water source decides what it can do (see
-[`references/UNIT_BEHAVIOUR.md` §2.2](references/UNIT_BEHAVIOUR.md) for the
+[`references/UNIT_BEHAVIOUR.md` §2.3](references/UNIT_BEHAVIOUR.md#23-hydraulic-connections) for the
 handbook's variants 1 to 6 and the separate ground loop).
 
 | Scenario | Status | Notes |

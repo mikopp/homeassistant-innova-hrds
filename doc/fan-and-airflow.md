@@ -67,7 +67,8 @@ What you can change over Modbus is the speed band: *Fan min speed* and *Fan max
 speed* for dehumidify and for cooling. The fan starts at the band minimum (50 %
 as shipped) and the unit keeps its speed within the band. On the reference unit,
 raising the minimum above the running speed raised the fan within a minute;
-lowering it did not slow the fan, and the next run starts at the minimum.
+lowering it did not slow the fan. Whether the next run then starts at the new
+minimum is not tested.
 Lowering the maximum and the cooling band are not tested. Each change is a write
 to the unit's memory, so do not drive the band from a control loop. Details:
 [UNIT_BEHAVIOUR §6.1](references/UNIT_BEHAVIOUR.md#61-fan); the

@@ -85,8 +85,9 @@ There are four units: 30 and 50, each with and without recirculation, all `K DC`
 
 Telling them apart over Modbus:
 
-* **Size:** not readable, only on the type plate [HB 2.3; INFERRED from MB, which lists
-  no such register].
+* **Size:** on the type plate [HB 2.3]. No register measures or reports it. [PH19](MODBUS_REGISTERS.md#ph19)
+  holds hej.luft's size code: 15 or 16 = HRDS+ 30, 17 or 18 = HRDS+ 50 [HB 5.3, VC]. It is a stored
+  setting, so a wrong parameter file makes it wrong.
 * **`R`:** the damper output `outDO_RecircDamper` ([1134](MODBUS_REGISTERS.md#reg-1134)) reads 0 or 1 on an `R` unit [[T5], [T11]]. That a
   non-`R` unit reads 2 (disabled) is [INFERRED]. [PG01](MODBUS_REGISTERS.md#pg01) is the fan arrangement, not
   the `R` flag: it is 0 on an `R` unit too [HB 5.3; [T5]].
@@ -141,8 +142,8 @@ Choosing the evaporator setpoint [PU11](MODBUS_REGISTERS.md#pu11):
 * One setpoint serves both requests. The vendor suggests 6.0 °C (the default) for DEU,
   for the most dehumidification, and 11 °C for INT: less dehumidification but warmer
   supply air, so less risk of condensation on uninsulated ducts [VC].
-* INT should not run with less than 8 °C: the supply air gets cold enough to condense on
-  the ducts [VC].
+* For cooling the vendor also names 10 to 12 °C [V#7]. The lower the setpoint during INT, the
+  colder the supply air, and the more likely it condenses on uninsulated ducts.
 * Keep it between 5 and 12 °C, also when a home automation writes it per request
   [VC; [V#106]]. The compressor's data sheet gives −15 to +12 °C as evaporating
   temperature [V#106].
@@ -479,15 +480,16 @@ temperature or humidity [MB p.6]. They are limited to [PH07](MODBUS_REGISTERS.md
   A headless unit raises none [T15].
 * A missing probe reads a fixed error value, not 0
   ([`MODBUS_REGISTERS.md` §5.4](MODBUS_REGISTERS.md#54-sensors-and-probes)) [T3].
-* The default of [SEtH](MODBUS_REGISTERS.md#seth) is 14.0 °C [HB 5.3, 6.1.2; FW; [T2]]. The Modbus manual's 20.0 °C, with a
-  range from 15.0 °C [MB p.6], does not fit the HRDS+
+* The default of [SEtH](MODBUS_REGISTERS.md#seth) is 14.0 °C [HB 5.3, 6.1.2; FW; [T2]]. The Modbus manual's 20.0 °C
+  [MB p.6] does not fit the HRDS+
   ([#114](https://github.com/mikopp/homeassistant-innova-hrds/issues/114)).
 * An outdoor probe (`AI_Toutdoor`) only serves free cooling and heating, and only with [PG03](MODBUS_REGISTERS.md#pg03) = 1. That
   acts through a bypass output [HB 5.3], which a standard HRDS+ does not have wired
   [INFERRED].
-* **The unit does not know its supply air temperature** unless a discharge probe is fitted;
-  exhaust and discharge probes are for display only [INFERRED from HB 6, which uses
-  neither; [T18]].
+* **The unit does not know its supply air temperature** [[T18]]: none of its input functions
+  is a supply air probe [HB 5.3]. Register [503](MODBUS_REGISTERS.md#reg-503) is for a probe on the
+  compressor's outlet, which the HRDS+ comes without. Chapter 6 of the handbook uses neither
+  this one nor the exhaust air probe [HB 6].
 
 > [!NOTE]
 > **Observed, not yet explained (U1).** With no room temperature the interlock [PU13](MODBUS_REGISTERS.md#pu13) did
@@ -593,8 +595,11 @@ room is colder than [PU13](MODBUS_REGISTERS.md#pu13), or in summer the water is 
   outside can follow the compressor: on while [1122](MODBUS_REGISTERS.md#reg-1122) reads ON, Wait ON or Wait OFF [VC].
 
 > [!NOTE]
-> **Observed, not yet explained (U1).** After a stop by AL03 the compressor output kept falling
-> for about 3 minutes while its status already read OFF [T38].
+> **Observed, not yet explained (U1).** After a stop by AL03 the compressor output fell from
+> 45 % to 0 within 3 to 4 minutes [T38]. The two ramps explain that (calculated: 174 s), but not why
+> the compressor status already read OFF meanwhile. Two normal stops were faster than the ramps:
+> about 35 s from 26.5 %, where they give about 65 s [[T19], [T36]]
+> ([#94](https://github.com/mikopp/homeassistant-innova-hrds/issues/94)).
 
 ---
 
@@ -798,7 +803,7 @@ Status: Disabled, Alarm, Manual, OFF, Wait ON, Wait OFF, ON [HB 6.3]. Read `CmpS
 | Below [PC08](MODBUS_REGISTERS.md#pc08) for [PA16](MODBUS_REGISTERS.md#pa16), until above [PC08](MODBUS_REGISTERS.md#pc08) + [PA17](MODBUS_REGISTERS.md#pa17) | winter | AL04: heating blocked | [HB 7.4] |
 | Above [PC07](MODBUS_REGISTERS.md#pc07) for [PA16](MODBUS_REGISTERS.md#pa16), until below [PC07](MODBUS_REGISTERS.md#pc07) − [PA17](MODBUS_REGISTERS.md#pa17) | summer | AL03: INT blocked, and DEU unless [PU03](MODBUS_REGISTERS.md#pu03) = 1 | [HB 7.4]; the compressor stops above [PC07](MODBUS_REGISTERS.md#pc07) and restarts 2 K below [MB p.7] |
 
-* Specified water: 10–25 °C for cooling [HB 10]. The vendor once named 7–25 °C [V#126]; the
+* Specified water: 10–25 °C for cooling, 25–35 °C for heating [HB 10]. The vendor once named 7–25 °C [V#126]; the
   handbook's range applies, as the safer one.
 * **The probe reads the water at the unit, before the condenser.** While V3V + PM are closed
   that is standing water at about the temperature of its surroundings; it reaches the circuit's
@@ -827,13 +832,14 @@ A **blocking** alarm stops the compressor and closes the damper and the external
 
 | Alarm | Trigger | Effect on the flow | Reset |
 |-------|---------|--------------------|-------|
-| AL02 | Room RH > [PA19](MODBUS_REGISTERS.md#pa19), or `DEU` input longer than [PA58](MODBUS_REGISTERS.md#pa58), for longer than [PA21](MODBUS_REGISTERS.md#pa21) | [PA57](MODBUS_REGISTERS.md#pa57) = 0: display only. [PA57](MODBUS_REGISTERS.md#pa57) = 1: unit stops | Power cycle; display-only also when the DEU demand is satisfied; blocking after [PA60](MODBUS_REGISTERS.md#pa60) |
+| AL02 | Room RH > [PA19](MODBUS_REGISTERS.md#pa19), or `DEU` input longer than [PA58](MODBUS_REGISTERS.md#pa58) (0 = not monitored), for longer than [PA21](MODBUS_REGISTERS.md#pa21) | [PA57](MODBUS_REGISTERS.md#pa57) = 0: display only. [PA57](MODBUS_REGISTERS.md#pa57) = 1: unit stops | Power cycle; display-only also when the DEU demand is satisfied; blocking after [PA60](MODBUS_REGISTERS.md#pa60) |
 | AL03 | Summer, valve active with a request, water > [PC07](MODBUS_REGISTERS.md#pc07) for [PA16](MODBUS_REGISTERS.md#pa16) | INT blocked, DEU blocked unless [PU03](MODBUS_REGISTERS.md#pu03) = 1, sniffing | Water < [PC07](MODBUS_REGISTERS.md#pc07) − [PA17](MODBUS_REGISTERS.md#pa17) |
 | AL04 | Winter INT, valve active, water < [PC08](MODBUS_REGISTERS.md#pc08) for [PA16](MODBUS_REGISTERS.md#pa16) | Heating blocked, sniffing | Water > [PC08](MODBUS_REGISTERS.md#pc08) + [PA17](MODBUS_REGISTERS.md#pa17) |
 | AL11 | Low-pressure switch or frost thermostat for [PA31](MODBUS_REGISTERS.md#pa31) (bypassed [PA30](MODBUS_REGISTERS.md#pa30) after a start); also if active when a start is requested | Compressor stops / does not start | Auto; manual after [PA32](MODBUS_REGISTERS.md#pa32) events per hour |
 | AL12 | High-pressure switch | Compressor stops at once | Auto; manual after [PA35](MODBUS_REGISTERS.md#pa35) per hour |
 | AL16 | Water < [PA43](MODBUS_REGISTERS.md#pa43) for [PA42](MODBUS_REGISTERS.md#pa42) | Fan stops | Water > [PA43](MODBUS_REGISTERS.md#pa43) + [PA44](MODBUS_REGISTERS.md#pa44) |
 | AL18 | Generic alarm | Everything off | Manual |
+| AL19 | Generic warning | Display only | Auto |
 | AL22 | Fan hours reach the limit | Display only | Manual (alarm menu, or fan hours to 0) |
 | AL25 | I/O configuration error (e.g. [HB04](MODBUS_REGISTERS.md#hb04) not 3/4) | Everything off | Auto [MB p.6] |
 | AL26 | Clock lost (long power cut) | Time programs disabled | Auto |
@@ -860,7 +866,7 @@ A normal dehumidify run raises none of them, also not during the cold start of t
 | Heat, or dehumidify in winter, on brine | [§2.3](#23-hydraulic-connections), [§3.7](#37-dehumidify-in-winter) |
 | Take a fan speed over Modbus | [§6.1](#61-fan) |
 | Drive a 0–10 V device of your own from AO2 or AO3 | [§2.4](#24-terminals) |
-| Report its size, its supply air temperature, its inverter temperature or the effective INT request | [§1.2](#12-variants), [§4.3](#43-requests-deu-and-int), [§4.4](#44-room-sensors-and-setpoints), [§6.2](#62-recirculation) |
+| Detect its own size, or report its supply air temperature, its inverter temperature or the effective INT request | [§1.2](#12-variants), [§4.3](#43-requests-deu-and-int), [§4.4](#44-room-sensors-and-setpoints), [§6.2](#62-recirculation) |
 | Have its Modbus request override an automatic one of the display | [§4.3](#43-requests-deu-and-int) |
 
 **What may surprise you**
@@ -969,6 +975,7 @@ winter INT, valve on, water_T < PC08 for PA16 -> AL04                      # HB 
 ```
 
 [V#1]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_1#894751
+[V#7]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_1#894759
 [V#44]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_3#907283
 [V#68]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#926662
 [V#74]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#927145

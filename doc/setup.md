@@ -51,7 +51,7 @@ cable and the termination switch on the board.
 |-------|---------|-------|
 | Name  | `HRDS+` | Display name / device name |
 | Host  | —       | IP / hostname of the [Modbus gateway](#the-modbus-gateway) |
-| Port  | [502](references/MODBUS_REGISTERS.md#reg-502)   | Modbus TCP port |
+| Port  | 502   | Modbus TCP port |
 | Modbus slave ID | `1` | Factory default unit address |
 | Scan interval | `30 s` | Polling period (min 5 s) |
 | Model | `30`    | Device size: `30` = HRDS+ 30 (max 300 m³/h), `50` = HRDS+ 50 (max 500 m³/h). Sets the airflow defaults. |
@@ -223,14 +223,14 @@ probes must be **installed by the installer**; they do not come built in.
 | Room temperature | NTC 10 kΩ B3435 (wall or duct mount) **or** CNU2 display | For automatic cooling/heating and dehumidify gating |
 | Room humidity | 0–10 V or 4–20 mA humidity transmitter **or** CNU2 display | For automatic dehumidify |
 | Outdoor temperature | NTC 10 kΩ B3435, IP65-rated | Only for free cooling/heating ([PG03](references/MODBUS_REGISTERS.md#pg03)); otherwise optional |
-| Exhaust / supply air temperature | NTC 10 kΩ B3435 | Optional; display and monitoring only |
+| Exhaust air temperature, compressor discharge temperature | NTC 10 kΩ B3435 | Optional; display and monitoring only |
 
 **With no display and no external probes** (the default, with *A wired CNU2
 display is connected* left off) the integration sets [HA00](references/MODBUS_REGISTERS.md#ha00) = 0 and [PH01](references/MODBUS_REGISTERS.md#ph01) = 0
 for you. The unit then responds only to explicit Modbus commands: dehumidify and
-cooling work normally; only the automatic setpoint-based triggers are inactive.
+cooling work the same way (cooling has not been tried on a unit yet); only the automatic setpoint-based triggers are inactive.
 Probe readings that are not wired (room temperature and humidity, outdoor,
-exhaust, supply air, the probe-OK flags) show **unknown**, and the
+exhaust air, compressor discharge, the probe-OK flags) show **unknown**, and the
 climate entity shows no current temperature or humidity. That is expected, not
 an error. The factory-wired water and evaporator temperatures keep working.
 

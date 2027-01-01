@@ -209,11 +209,7 @@ No INT request has been run yet. One summer INT run answers most of these.
       the HRDS+ one? Needs a diagnostic dump from an owner.
 - [ ] **Non-`R` unit read-back.** Does `outDO_RecircDamper` ([1134](../doc/references/MODBUS_REGISTERS.md#reg-1134)) read
       `2 = Disable` without recirculation, and what do the fan registers read?
-- [ ] **What does [503](../doc/references/MODBUS_REGISTERS.md#reg-503) measure?** The integration calls it the supply air
-      temperature. The handbook's input function 49 is "Compressor discharge gas
-      temperature", and [PM84](../doc/references/MODBUS_REGISTERS.md#pm84), its offset, is the compressor outlet probe.
-      Ask the vendor; if so, [*Supply air temperature*](../doc/entity-reference.md#supply-air-temperature) has the wrong name.
-- [ ] **Supply-air temperature.** The unit's supply probe ([503](../doc/references/MODBUS_REGISTERS.md#reg-503)) is not fitted,
+- [ ] **Supply-air temperature.** The unit has no input for a supply air probe,
       so none has been read on the reference unit. The vendor's measurements
       ([V#116]) are in `UNIT_BEHAVIOUR.md` §3.3. Log an external sensor downstream
       of the HRDS through a run to check them here; that also shows what K4 does

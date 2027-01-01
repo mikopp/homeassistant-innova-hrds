@@ -174,14 +174,14 @@ handbook]:
 m³/h  ≈  (RPM / RPM_max) × Q_max  ≈  (output% / 100) × Q_max
 ```
 
-* `Q_max` = the variant's recirculation maximum, 300 (HRDS+ 30) / [500](MODBUS_REGISTERS.md#reg-500) (HRDS+ 50).
+* `Q_max` = the variant's recirculation maximum, 300 (HRDS+ 30) / 500 (HRDS+ 50).
 * `RPM_max` = the speed at 100 % output; not published, calibrate once.
 * When the fan is off (`SupplyFan_Status` reads OFF), its share is 0 m³/h;
   only the MVHR's passive flow passes, which the unit cannot see.
 
 Accuracy: the affinity law only holds at constant duct resistance. A loaded
 filter or long, narrow ducts move less air at the same speed (see the
-available-pressure curves, p.81). For better accuracy, fit a line through two
+available-pressure curves, p.84). For better accuracy, fit a line through two
 known balanced flows from the MVHR commissioning report. Treat the result as
 indicative, not metered.
 

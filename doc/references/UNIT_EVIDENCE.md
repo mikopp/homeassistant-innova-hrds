@@ -216,6 +216,7 @@ On energiesparhaus.at:
 | # | Who | What |
 |---|-----|------|
 | [V#1] | vendor side, 2025-08-24 | HRDS+ 30 and 50 use the same compressor, limited differently by parameters |
+| [V#7] | vendor side, 2025-08-24 | The compressor holds the evaporator at [PU11](MODBUS_REGISTERS.md#pu11) ±1 K; 10–12 °C for cooling with little or no dehumidification; not much below 6.0 °C, or the coils can ice up |
 | [V#44] | vendor side, 2025-12-04 | "Immer wenn der Kompressor läuft, ist auch der Umluftbetrieb aktiv"; the inverter's heat sink sits in the recirculation section and is cooled by that air, without recirculation it sits permanently in the airflow; the MVHR air cools the other electronics slightly |
 | [V#68] | vendor side, 2026-05-03 | Firmware current from March 2026; user-menu screenshot with the outputs and their relays |
 | [V#74] | vendor side, 2026-05-07 | Measured power draw of an HRDS+ 30 |
@@ -225,7 +226,7 @@ On energiesparhaus.at:
 | [V#106] | vendor side, 2026-05-31 | Evaporator setpoint not above 12 °C; compressor data sheet: −15 to +12 °C |
 | [V#116] | vendor side, 2026-06-20 | Measured supply-air temperatures in three cases; [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) can be lowered to limit the output, "aber erstmal nicht unter 45,2%", the speed of every compressor start (oil lubrication) |
 | [V#118] | vendor side, 2026-06-21 | 1.5–2.0 l/min for dehumidifying, about 4.0–5.0 l/min for additional cooling |
-| F#119 | field report, 2026-06-21 | HRDS+ 50 on brine: supply air temperature measured without the compressor ([`UNIT_BEHAVIOUR.md` §3.3](UNIT_BEHAVIOUR.md#33-dehumidify-deu)) |
+| F#119 | field report, 2026-06-21 | HRDS+ 50 on brine: supply air temperature measured without the compressor ([`UNIT_BEHAVIOUR.md` §3.5](UNIT_BEHAVIOUR.md#35-summer-with-cold-water-no-compressor)) |
 | [V#126] | vendor side, 2026-06-29 | Allowed water temperature 7–25 °C; differs from the handbook of December 2026, 10–25 °C [HB 10]. The owner chose the handbook's range on 2026-12-25, as the safer one |
 | [V#130] | vendor side, 2026-08-01 | No dehumidifying while the heat pump heats or makes hot water: high-pressure alarm |
 | [V#132] | vendor side, 2026-08-04 | Fan speed cannot be set over Modbus; the minimums can be raised |
@@ -293,7 +294,7 @@ holds raw registers).
 | [PA19](MODBUS_REGISTERS.md#pa19) / [PA20](MODBUS_REGISTERS.md#pa20) | HB 5.3, 7.4 | 70 / 5 % | **75** / **1** % | Humidity warning AL02 later and with less hysteresis; needs a humidity probe |
 | [PA30](MODBUS_REGISTERS.md#pa30) / [PA31](MODBUS_REGISTERS.md#pa31) | HB 5.3, 7.4 | 120 / 30 s | 120 / 30 s | — |
 | [PA42](MODBUS_REGISTERS.md#pa42) / [PA43](MODBUS_REGISTERS.md#pa43) / [PA44](MODBUS_REGISTERS.md#pa44) | HB 5.3, 7.4 | 5 s / 3.0 °C / 2.0 °C | 5 s / 3.0 °C / 2.0 °C | — |
-| [PA58](MODBUS_REGISTERS.md#pa58) | HB 5.3, 7.4 | 999 min | **0 min** | Time the `DEU` contact may be closed before AL02; no contact is wired on U1 |
+| [PA58](MODBUS_REGISTERS.md#pa58) | HB 5.3, 7.4 | 999 min | **0 min** | The `DEU` contact is not monitored: no AL02 if it stays closed; no contact is wired on U1 |
 | [PA59](MODBUS_REGISTERS.md#pa59) | HB 5.3 | 0 (always) | **1** (only in summer) | The `ALL` alarm contact does not work in winter |
 | [PS01](MODBUS_REGISTERS.md#ps01) | HB 5.3, 6.2 | 20 s | **90 s** | Fan starts 90 s after the damper opens |
 | [PE01](MODBUS_REGISTERS.md#pe01) / [PE02](MODBUS_REGISTERS.md#pe02) / [PE03](MODBUS_REGISTERS.md#pe03) | HB 5.3, 6.3 | 300 / 20 / 420 s | 300 / 20 / 420 s | — |
@@ -318,6 +319,7 @@ holds raw registers).
 [`UNIT_BEHAVIOUR.md` §1.3](UNIT_BEHAVIOUR.md#13-firmware-versions).
 
 [V#1]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_1#894751
+[V#7]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_1#894759
 [V#44]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_3#907283
 [V#68]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#926662
 [V#74]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_4#927145

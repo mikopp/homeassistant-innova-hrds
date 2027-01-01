@@ -95,7 +95,7 @@ pip install 'pymodbus>=3.13.1'
 python3 scripts/diagnose_hrds.py <gateway-ip> --json diag.json
 ```
 
-Add `--port N` / `--unit N` if your gateway does not use port [502](references/MODBUS_REGISTERS.md#reg-502) / slave id 1,
+Add `--port N` / `--unit N` if your gateway does not use port 502 / slave id 1,
 and `--display` if a CNU2 display is fitted. **Attach `diag.json` to the issue.**
 The file contains the gateway address in its `host` field: replace it before
 posting.

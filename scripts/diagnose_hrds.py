@@ -550,7 +550,7 @@ def step_sensors(rows: dict, extras: dict) -> None:
         (const.C_EVAPORATOR_TEMPERATURE, "Evaporator (511) [factory]", 39, -30, 90),
         (const.C_OUTDOOR_TEMPERATURE, "Outdoor temp (500)", 29, -40, 60),
         (const.C_EXHAUST_TEMPERATURE, "Exhaust temp (502)", None, -40, 80),
-        (const.C_SUPPLY_TEMPERATURE, "Discharge temp (503)", None, -40, 80),
+        (const.C_SUPPLY_TEMPERATURE, "Compressor discharge (503)", None, -40, 140),
     ]
     print(f"  {'probe':30}{'value':>10}  verdict")
     for key, label, alarm, lo, hi in probes:

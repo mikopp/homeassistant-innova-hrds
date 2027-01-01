@@ -238,6 +238,8 @@ ROOM_HUMIDITY_PROBE_INPUT = {
 C_ROOM_TEMPERATURE = "room_temperature"
 C_OUTDOOR_TEMPERATURE = "outdoor_temperature"
 C_WATER_TEMPERATURE = "water_temperature"
+# Compressor discharge gas (HB 5.3, input function 49), not supply air; the key
+# keeps its old name so that entity ids and history survive.
 C_SUPPLY_TEMPERATURE = "supply_temperature"
 C_ROOM_HUMIDITY = "room_humidity"
 C_ACTUAL_SETPOINT = "actual_setpoint"

@@ -78,8 +78,8 @@ subscribe with `hub.async_add_my_modbus_sensor(callback)`.
 * Two requests: **DEU** (`dehumidify`, 1140) and **INT**
   (`integration_request`, 1139). INT dehumidifies and cools in summer and
   heats in winter (valve and pump only, no compressor).
-* Variants (type plate `HRDS+ 30 H R K DC`): size 30/50 has no register (the
-  `model` option); **R** (recirculation fan + damper) shows as damper output
+* Variants (type plate `HRDS+ 30 H R K DC`): size 30/50 is the `model`
+  option (PH19 holds a size code, but is only a stored setting); **R** (recirculation fan + damper) shows as damper output
   1134 not `disabled` (PG01 is the fan arrangement, not this); **DC** (INT
   available) is PG02 = 1.
 * Only analog registers (FC 03/04), direct PDU addresses, temperatures ×0.1,
