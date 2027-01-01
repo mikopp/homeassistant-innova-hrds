@@ -19,12 +19,14 @@ Decided by the owner (2027-01-01):
 * Ranges follow the vendor's values for each request.
 * PU11 is read first and written only if it has to change.
 * PU11 is not set back when a request ends.
+* As low a PU11 as possible, as long as the supply ducts do not sweat.
 
 Waiting for the owner: approval of this plan, including
 
 * the dehumidify range **5 to 7 °C** (see *Ranges*: no source gives a range for
   the setpoint in DEU alone),
-* **11 °C** as the default for cooling (recommended) or 12 °C.
+* **11 °C** as the default for cooling (recommended) or 12 °C; the user can set
+  another value in the range (see *Supply air and ducts when cooling*).
 
 ## Behaviour
 
@@ -49,13 +51,43 @@ part of it the sources name:
 | Setting | Default | Range | Source |
 |---------|---------|-------|--------|
 | Dehumidify | 6.0 °C | 5.0–7.0 °C | Default and lower end: [VC], [V#7] (much below 6.0 °C the coils can ice up). Upper end: in DEU the evaporator should settle at 5.0–7.0 °C [HB 8.2]; that is the evaporator's temperature, using it for the setpoint is our choice. At 10–12 °C there is little or no dehumidification [V#7] |
-| Cool | 11.0 °C | 10.0–12.0 °C | 11 °C [VC], 10–12 °C [V#7], never above 12 °C [V#106] |
+| Cool | 11.0 °C | 8.0–12.0 °C | 11 °C [VC], 10–12 °C [V#7], never above 12 °C [V#106]. Lower end: our choice, inside the vendor's 5–12 °C, for insulated ducts or dry rooms |
 
 11 rather than 12 °C: the unit holds PU11 ± [PU12](../doc/references/MODBUS_REGISTERS.md#pu12) (1.0 °C), so at 11 °C the
 evaporator stays within the 12 °C of the compressor's data sheet.
 
 The numbers enforce the range. It is checked again before every PU11 write: a
 stored value outside it is not written, the default is used and a warning logged.
+
+### Supply air and ducts when cooling
+
+An uninsulated duct sweats on the outside when its surface is colder than the
+dew point of the air around it. So the room decides, not PU11 alone.
+
+**Estimate, not measured.** The only measurement is the vendor's: evaporator
+5.8 °C, air before the coil 23.3 °C, supply air 10.7 °C, fan at 70 % [V#116].
+The supply air was 28 % of the way from the evaporator to the incoming air.
+With the same share at 24 °C incoming air:
+
+| PU11 | Supply air about | Enough for a room at 24 °C up to about |
+|------|------------------|------------------------------------|
+| 6 °C | 11 °C | 44 % humidity |
+| 8 °C | 12.5 °C | 49 % |
+| 10 °C | 14 °C | 53 % |
+| 11 °C | 14.5 °C | 56 % |
+| 12 °C | 15.5 °C | 59 % |
+
+* The right column takes the duct as cold as the air in it. A real duct surface
+  is somewhat warmer, which is a margin. Less airflow makes the air colder.
+* **No PU11 in the range is safe for every uninsulated duct:** at 26 °C and 60 %
+  the dew point is 17.6 °C. Such a house needs insulated ducts or *Dry* first.
+* At a start the evaporator falls far below PU11 for some minutes
+  ([`UNIT_BEHAVIOUR.md` §6.3](../doc/references/UNIT_BEHAVIOUR.md#63-compressor)); PU11 does not prevent that.
+* DEU is different: the water register warms the air again (22.6 °C in the
+  vendor's measurement [V#116]), so a low PU11 does not make the ducts sweat.
+  Very cold water or a high flow can, whatever PU11 is.
+
+Step 6 replaces the estimate by a measurement.
 
 ### Which value a request needs
 
@@ -109,6 +141,8 @@ Goes into the entity reference and `doc/using.md`:
 * After turning the switch off, PU11 keeps its last value. Set it back with the
   installer number if needed.
 * With the switch on, the next request overwrites a PU11 set by hand.
+* Which cool setting suits which room humidity, and that uninsulated ducts can
+  still sweat at 12 °C.
 
 ## Water circuit check
 
@@ -178,8 +212,10 @@ write, not what PU11 holds).
 6. [TODO] (after 3, owner, summer) One cooling run with the switch on, then *Dry*.
    PU11 reads the cool setting before the compressor starts and the dehumidify
    setting after *Dry*; the evaporator settles on each. It is the first INT cycle
-   on a real unit and can serve [#92](https://github.com/mikopp/homeassistant-innova-hrds/issues/92) as well. A sensor in the supply duct
-   would also give data for [#123](https://github.com/mikopp/homeassistant-innova-hrds/issues/123).
+   on a real unit and can serve [#92](https://github.com/mikopp/homeassistant-innova-hrds/issues/92) as well. Log the supply air after the
+   unit, and temperature and humidity around the duct, at 11 °C and, if the duct
+   stays dry, at a lower setting: this checks the estimate and the default, and
+   gives data for [#123](https://github.com/mikopp/homeassistant-innova-hrds/issues/123).
 7. [TODO] Close: per the new-plan skill. Homes: the new ADR,
    `doc/entity-reference.md`, `doc/using.md`, CHANGELOG, a `T` row in
    `UNIT_EVIDENCE.md` §2; close #101.
@@ -198,3 +234,4 @@ PU11 is checked only when Home Assistant raises DEU or INT. Not covered:
 
 [V#7]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_1#894759
 [V#106]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_6#929229
+[V#116]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_6#930842
