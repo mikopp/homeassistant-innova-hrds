@@ -8,7 +8,7 @@ request needs another value. It never refuses a request because of PU11.
 
 ## Status
 
-2027-01-01: **approved by the owner**; not started, no code, no ADR. Next: step 1.
+2027-01-01: **approved by the owner**. Step 1 (the ADR) is done; no code yet. Next: step 2.
 Tracked in [#101](https://github.com/mikopp/homeassistant-innova-hrds/issues/101).
 
 Decided by the owner (2027-01-01):
@@ -103,6 +103,7 @@ after this one:
 
 * Winter INT heats with the building's warm water and the compressor off
   ([`UNIT_BEHAVIOUR.md` §3.6](../doc/references/UNIT_BEHAVIOUR.md#36-heat-in-winter-int)), so it needs no PU11.
+* A latched INT the unit does not act on (PH27 or PG02 off) does not count.
 * Season: `hub.active_season` (ADR-0013); unknown counts as not summer. PU05
   unknown counts as on.
 * PU05 off is the compressor-free cooling of
@@ -154,29 +155,13 @@ write, or it would judge a cooling setpoint as 6.0 °C.
 
 ## ADRs
 
-A new ADR (`/adr new`) before any code: PU11 is written with a request. It has to
-settle:
-
-* **ADR-0023** says installer parameters SHOULD NOT be toggled per operating
-  cycle from code. This is a deliberate exception: opt-in, and only when the kind
-  of request changes, not per cycle. The write limit of the EEPROM is not
-  documented.
-* **ADR-0010** (only PH01/HA00 written unasked): PU11 is written only as part of
-  a request the user raises, with the switch on. Adjust the invariant in
-  `CLAUDE.md` to name it.
-* **ADR-0006**: every write goes through `write_entity_value`. So PU11 goes
-  through it too, not straight to `_write_registers`; that also reads an
-  installer register back.
-
-No conflict: ADR-0012, 0013, 0014 (PU11 is written only after the request, and
-in the climate entity every write of the mode, has passed
-`check_write_allowed`; no new guard), ADR-0016 (setup device), ADR-0017 (PU11 is
-in `INSTALLER_LOGIC_KEYS`, still not polled), ADR-0034 (the numbers say what to
-write, not what PU11 holds).
+The rules are in [ADR-0045](../.claude/rules/adr/0045-the-evaporator-setpoint-is-written-only-with-a-request.md): a
+deliberate exception to ADR-0023, in line with ADR-0006, 0010, 0012 to 0014, 0016,
+0017 and 0034.
 
 ## Steps
 
-1. [TODO] The ADR, as above.
+1. [DONE] Recorded as [ADR-0045](../.claude/rules/adr/0045-the-evaporator-setpoint-is-written-only-with-a-request.md).
 2. [TODO] (after 1) `const.py`: the switch, the two numbers with their ranges,
    `SETUP_KEYS`, en/de translations. Integration-held numbers are new: add the
    entity class in `number.py` and check that `wiring_check.py` covers it.
@@ -184,8 +169,9 @@ write, not what PU11 holds).
    * one function that returns the PU11 a request needs, or none (table above);
    * in `write_entity_value`, for DEU or INT on, after `check_write_allowed` and
      before the request: write PU11 through `write_entity_value`, with a
-     read that must succeed; catch the failure and log it. The climate modes
-     need no code of their own: *Dry* clears INT before it raises DEU;
+     read that must succeed; catch the failure and log it. In `climate.py`
+     only *Heat* changes: it clears DEU before it raises INT, or a DEU still on
+     would ask for the dehumidify setting. *Dry* and *Cool* already fit;
    * the `evaporator_above_target` condition.
 4. [TODO] (after 3) Tests (`tests/ha`, simulator), counting PU11 writes:
    * DEU: PU11 becomes the dehumidify setting before DEU. Again: no write.
@@ -204,6 +190,7 @@ write, not what PU11 holds).
    * A state of another entry is not restored.
    * `evaporator_above_target`: judged at 5.0 and 10.0 °C, silent at 11 °C, also
      right after the integration changed PU11.
+   * Add the ids of these tests to `## Confirmation` of ADR-0045.
 5. [TODO] (with 3) `doc/entity-reference.md` (three entities), `doc/using.md`
    (short section, *What the user has to know*), `doc/water-and-brine.md` (when
    the check judges), READMEs if they list such features, CHANGELOG.
@@ -226,7 +213,7 @@ PU11 is checked only when Home Assistant raises DEU or INT. Not covered:
   from them cannot be read, so a DEU from Home Assistant beside such an INT uses
   the dehumidify setting.
 * What changes under a request that is already on: the season, PU05, a Modbus
-  enable, or PU11 itself. The next request from Home Assistant checks again.
+  enable, the unit being switched on, or PU11 itself. The next request from Home Assistant checks again.
 * Changing PU11 to control the humidity (field report in #101): that would mean
   repeated writes (ADR-0023).
 

@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-10-23
+date: 2027-01-01
 decision-makers: mikopp
 topics: [modbus-writes]
 paths:
@@ -46,3 +46,4 @@ settings.
 ## More information
 
 PR #39, merged with PR #41. Where writes may happen at all: ADR-0006.
+Deliberate exception to the last rule, for PU11 with a request: ADR-0045.

@@ -1,0 +1,87 @@
+---
+status: accepted
+date: 2027-01-01
+decision-makers: mikopp
+topics: [modbus-writes, requests]
+paths:
+  - "custom_components/innova_hrds/__init__.py"
+  - "custom_components/innova_hrds/const.py"
+  - "custom_components/innova_hrds/{switch,number,climate}.py"
+---
+
+# ADR-0045: The evaporator setpoint is written only with a request, when the user turned that on
+
+## Decision
+
+- The integration MAY write PU11 (1873) by itself only as part of a DEU or INT
+  request raised through Home Assistant, and only while a setup switch allows
+  it. The switch MUST default to off; with it off the integration MUST NOT
+  write PU11 except when the user sets the installer number.
+- The value MUST follow from the requests as they are after this one. A
+  latched INT the unit does not act on (PH27 or PG02 off) does not count:
+  - INT in summer, with or without DEU: the cooling setting;
+  - DEU without INT, or with INT in winter: the dehumidify setting;
+  - INT without DEU in winter, or in summer with PU05 off: PU11 MUST NOT be
+    touched, the compressor stays off.
+
+  The season is `hub.active_season`, unknown counts as not summer (ADR-0013);
+  an unknown PU05 counts as on.
+- The two settings MUST be numbers the integration holds: dehumidify 5 to
+  10 °C (default 6), cooling 8 to 12 °C (default 11). The range MUST be checked
+  again before a write; for a stored value outside it the default is used and
+  a warning logged. Switch and numbers MUST restore only a state stored with
+  their own unique id, as ADR-0012 demands of the gate.
+- PU11 MUST be written before the request, through `write_entity_value`
+  (ADR-0006), and only after the request passed `check_write_allowed`. A
+  refused request MUST NOT change PU11.
+- The live register MUST be read first and written only if it differs. A
+  failed read MUST count as a failed write: nothing is written to PU11,
+  unlike other writes in `_write_registers`.
+- A PU11 read or write that fails MUST be logged as a warning and MUST NOT
+  stop the request. No value of PU11 MAY refuse a request.
+- PU11 MUST NOT be set back: not when a request ends, at a restart, or when
+  the switch is turned on or off.
+- A climate mode MUST order its writes so that it changes PU11 at most once:
+  COOL raises INT before DEU, DRY clears INT before it raises DEU, HEAT clears
+  DEU before it raises INT.
+
+## Context
+
+The unit has one evaporator setpoint for both requests, while the vendor
+suggests a low one for dehumidifying and a higher one for cooling
+(`UNIT_BEHAVIOUR.md` §2.1). It only steers the compressor, which does not run
+when INT heats (§3.6). ADR-0023 says installer parameters SHOULD NOT be toggled
+per operating cycle, because the EEPROM's write limit is not documented. This
+is a deliberate exception: the user opts in, and PU11 is written only when the
+need changes between dehumidifying and cooling, not in every cycle.
+
+## Considered options
+
+- Refuse INT at a low PU11: it is 6.0 °C as delivered, so cooling would be
+  blocked on every new unit.
+- Set PU11 back when a request ends: more writes for the same effect.
+- Compare with `hub.data`: PU11 is not polled (ADR-0017), and someone may have
+  changed it on the unit.
+
+## Consequences
+
+- Good: each request runs at a setpoint that suits it, with few writes.
+- Bad: after cooling, PU11 stays high. A dehumidify request that does not come
+  from Home Assistant then dries little.
+- Bad: an automation that alternates between drying and cooling writes the
+  EEPROM at every change; a PU11 set by hand is overwritten by the next request.
+
+## Confirmation
+
+The general write rules this builds on; the tests of the PU11 rules are added
+here together with the code:
+
+- `tests/ha/test_headless.py::test_same_value_again_writes_nothing`
+- `tests/ha/test_headless.py::test_gate_refuses_requests_and_starts_nothing`
+- `tests/ha/test_restart.py::test_restart_leaves_a_running_unit_alone`
+
+## More information
+
+Origin: issue #101, approved by the owner on 2027-01-01. ADR-0010 still holds:
+PU11 is part of a request the user raises, not written unasked. ADR-0034 too:
+the numbers say what to write, PU11 itself shows the unit's read-back.
