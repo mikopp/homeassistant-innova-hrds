@@ -170,7 +170,7 @@ No INT request has been run yet. One summer INT run answers most of these.
       [user page](../doc/parameter-backup.md)). Backup and dry run work (T42).
       `hrds_load.py --apply` too, through the same write code (T43). Open: a full
       `restore --apply`, and `--include-serial` (the vendor says [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to
-      [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) can be written, [V#202]). More urgent since 0.10.2
+      [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) can be written, [V#202]). More urgent since 0.10.3
       ships the program to users.
 - [ ] **Our `.map` in the Parameters Manager.** Does it load a file that lacks
       items (commands, passwords)?
@@ -180,7 +180,7 @@ No INT request has been run yet. One summer INT run answers most of these.
       (`sources` of [*Dehumidify request active*](../doc/entity-reference.md#dehumidify-request-active)), also with [HA06](../doc/references/MODBUS_REGISTERS.md#ha06) inverted.
       The unit's other fields there read 2: if an unallocated `DEU` or `INT`
       input does too, `sources` stays unknown on such a unit. More urgent since
-      0.10.2 ships `sources` to users.
+      0.10.3 ships `sources` to users.
 
 ## 8. Needs another unit, a display, a probe or extra wiring
 

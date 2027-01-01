@@ -9,28 +9,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 `### ✨ Highlights`, `### 🛠️ Fixes and other changes`, `### 📚 Documentation`,
 `### 🧪 Tests and CI`. Sections before 0.9.4 use the older free-form style.
 
-## Unreleased
-
-### ⚠️ Breaking changes
-
-- **The *Machine type* sensor is gone from the setup device.** It reads *supply fan only* on every HRDS+, with or without recirculation, so it told you nothing about your unit. Whether yours has recirculation shows in [*Recirculation damper*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#recirculation-damper).
-  - If an automation or dashboard uses it, remove it there.
-- **Two sensors moved from the setup device to the installer device:** *Supply fan output allocation (HC04)* and *Recirculation damper relay allocation (HD01)*. They describe the unit's internal wiring, which a normal setup does not need.
-  - If you use them, turn on the [installer device](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#hrds-installer) and choose the new entities, `HC04 …` and `HD01 …`.
-- **The input and output sensors on the installer device (HA, HB, HC and HD) now show text instead of a code number,** for example *Recirculation damper, normally open* instead of 10.
-  - If an automation compares one of them with a number, change it to the text value.
-
-### 📚 Documentation
-
-- **The register reference lists what each code of an input or output means** ([inputs](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#82-analog-inputs-ha), [analog outputs](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#84-analog-outputs-hc), [relays](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#85-digital-outputs-hd)).
-
-### 🧪 Tests and CI
-
-- **A test that failed at random under load is fixed.** The test clock now fires due timers in order instead of all at once.
-
----
-
-## 0.10.2 (2027-01-01): Parameter backup, and only what the HRDS+ uses
+## 0.10.3 (2027-01-01): Parameter backup, and only what the HRDS+ uses
 
 ### ⚠️ Breaking changes
 
@@ -44,6 +23,12 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
   - If an automation or dashboard uses it, remove it there.
 - **The *Outdoor temperature* sensor and the switch *Enable free cooling/heating* are gone.** They belong to a function that opens an air bypass by the outdoor temperature, and the HRDS+ has no such bypass. The setup check no longer asks you to switch it off either ([#138](https://github.com/mikopp/homeassistant-innova-hrds/issues/138)).
   - If an automation or dashboard uses one of them, remove it there. On the unit there is nothing to change. Cooling with cold water and no compressor is not affected.
+- **The *Machine type* sensor is gone from the setup device.** It reads *supply fan only* on every HRDS+, with or without recirculation, so it told you nothing about your unit. Whether yours has recirculation shows in [*Recirculation damper*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#recirculation-damper).
+  - If an automation or dashboard uses it, remove it there.
+- **Two sensors moved from the setup device to the installer device:** *Supply fan output allocation (HC04)* and *Recirculation damper relay allocation (HD01)*. They describe the unit's internal wiring, which a normal setup does not need.
+  - If you use them, turn on the [installer device](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#hrds-installer) and choose the new entities, `HC04 …` and `HD01 …`.
+- **The input and output sensors on the installer device (HA, HB, HC and HD) now show text instead of a code number,** for example *Recirculation damper, normally open* instead of 10.
+  - If an automation compares one of them with a number, change it to the text value.
 
 ### ✨ Highlights
 
@@ -70,12 +55,13 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 - **The guide now says what to do when the supply air gets too cold while dehumidifying.** This can happen with cold brine or a high water flow: throttle the flow first, then raise the airflow ([#121](https://github.com/mikopp/homeassistant-innova-hrds/issues/121)).
 - **The installer device is now described by section,** as in the unit's menus and the register reference: which parameters each section holds and which you can change.
 - **The register reference has the right lower limit for the summer setpoint,** −15 °C instead of 15 °C, and the right upper limit, 70 °C instead of 158 ([#130](https://github.com/mikopp/homeassistant-innova-hrds/issues/130)).
-- **The register reference is more complete.** Scale and range are filled in for the hour counters, the output percentages and the room temperature limit for dehumidifying ([PU13, PU14](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#75-dehumidification-pu)).
+- **The register reference is more complete.** It lists what each code of an input or output means ([inputs](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#82-analog-inputs-ha), [analog outputs](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#84-analog-outputs-hc), [relays](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#85-digital-outputs-hd)), and scale and range are filled in for the hour counters, the output percentages and the room temperature limit for dehumidifying ([PU13, PU14](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#75-dehumidification-pu)).
 
 ### 🧪 Tests and CI
 
 - **The checks on every pull request now compare each place that names a Modbus register with the register reference:** address, code, access, scale, range, values, installer names and sections, and every link. The integration, the diagnostic script and the backup program now share one register table (`registers.py`), and entity names are only in the translations.
 - The simulated unit resets the right alarm for each reset register.
+- **A test that failed at random under load is fixed.** The test clock now fires due timers in order instead of all at once.
 
 ---
 
