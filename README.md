@@ -11,7 +11,7 @@
 [![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mikopp&repository=homeassistant-innova-hrds&category=integration)
 <!-- ha-marketplace:exclude-end -->
 
-**English** · [Deutsch](README.de.md)
+**English** · [Deutsch](README.de.md) · [What's new](https://github.com/mikopp/homeassistant-innova-hrds/releases/latest) · [All release notes](https://github.com/mikopp/homeassistant-innova-hrds/releases)
 
 Bring your [**hej.luft HRDS+ 30 / 50**](https://www.hejluft.at/hrds) dehumidification and cooling module,
 made by [**Innova**](https://www.innova.it/en/), fully into Home Assistant.

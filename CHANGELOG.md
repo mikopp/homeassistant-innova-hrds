@@ -14,6 +14,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 ### 📚 Documentation
 
 - **You can now [request a feature](https://github.com/mikopp/homeassistant-innova-hrds/issues/new/choose) with its own form.** Every issue now also has a type: Bug, Feature or Task.
+- **The release notes are now one click away.** The top of the README, which the Marketplace also shows, links to what is new in the latest version and to the notes of all versions.
 
 ---
 
