@@ -18,6 +18,7 @@ from __future__ import annotations
 import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, State
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant.common import (
     mock_restore_cache_with_extra_data,
@@ -226,6 +227,89 @@ async def test_restored_gate_allows_requests_straight_away(hass, sim, clock):
 
     assert s.state("climate", CLIMATE).attributes["hvac_action"] == "drying"
     await hass.config_entries.async_unload(s.entry.entry_id)
+
+
+# ---- the evaporator settings (ADR-0045) ------------------------------------
+PER_REQUEST = ("switch", "evaporator_setpoint_per_request")
+DEHUMIDIFY_AT = ("number", "evaporator_setpoint_dehumidify")
+COOL_AT = ("number", "evaporator_setpoint_cooling")
+
+
+def assert_evaporator_settings(
+    s: Setup, on: bool, dehumidify: float, cooling: float
+) -> None:
+    """What the three entities show is what the hub holds."""
+    hub = s.entry.runtime_data
+    assert s.state(*PER_REQUEST).state == ("on" if on else "off")
+    assert float(s.state(*DEHUMIDIFY_AT).state) == dehumidify
+    assert float(s.state(*COOL_AT).state) == cooling
+    assert hub.evaporator_setpoint_per_request is on
+    assert hub.evaporator_setpoint_dehumidify == dehumidify
+    assert hub.evaporator_setpoint_cooling == cooling
+
+
+def stored_settings(s: Setup, owner_entry: str, values: tuple) -> list:
+    """The three last states, as stored by the entities of entry ``owner_entry``.
+
+    The state itself can be ``unavailable`` (unit offline at shutdown).
+    """
+    return [
+        (
+            State(s.entity_id(*entity), "unavailable"),
+            {"unique_id": f"{owner_entry}-{entity[1]}", "value": value},
+        )
+        for entity, value in zip(
+            (PER_REQUEST, DEHUMIDIFY_AT, COOL_AT), values, strict=True
+        )
+    ]
+
+
+@pytest.mark.parametrize(
+    ("values", "own", "expected"),
+    [
+        ((True, 7.5, 9.0), True, (True, 7.5, 9.0)),
+        # Left behind by an earlier entry under the same entity ids.
+        ((True, 7.5, 9.0), False, (False, 6.0, 11.0)),
+        # Outside the range: kept as stored, for the check before a write.
+        ((False, 20.0, 2.0), True, (False, 20.0, 2.0)),
+    ],
+)
+async def test_evaporator_settings_are_restored_only_from_their_own_state(
+    hass, sim, values, own, expected
+):
+    s = await add_entry(hass, sim)
+    assert_evaporator_settings(s, False, 6.0, 11.0)  # the defaults
+    stored = stored_settings(s, s.entry.entry_id if own else "another", values)
+    assert await hass.config_entries.async_unload(s.entry.entry_id)
+    mock_restore_cache_with_extra_data(hass, stored)
+    s.device.clear_write_log()
+    await hass.config_entries.async_setup(s.entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert_evaporator_settings(s, *expected)
+    assert s.device.write_log == []
+    await hass.config_entries.async_unload(s.entry.entry_id)
+
+
+async def test_evaporator_settings_write_nothing_and_keep_their_range(
+    hass, setup, clock
+):
+    setup.device.clear_write_log()
+    await setup.service("switch", "turn_on", PER_REQUEST[1])
+    await setup.service("number", "set_value", DEHUMIDIFY_AT[1], value=5.0)
+    await setup.service("number", "set_value", COOL_AT[1], value=12.0)
+    for key, value in (
+        (DEHUMIDIFY_AT[1], 4.9),
+        (DEHUMIDIFY_AT[1], 10.1),
+        (COOL_AT[1], 7.9),
+        (COOL_AT[1], 12.1),
+    ):
+        with pytest.raises(ServiceValidationError):
+            await setup.service("number", "set_value", key, value=value)
+    await clock.poll()
+
+    assert_evaporator_settings(setup, True, 5.0, 12.0)
+    assert setup.device.write_log == []
 
 
 @pytest.mark.parametrize(

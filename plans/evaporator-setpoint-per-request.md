@@ -8,7 +8,8 @@ request needs another value. It never refuses a request because of PU11.
 
 ## Status
 
-2027-01-01: **approved by the owner**. Step 1 (the ADR) is done; no code yet. Next: step 2.
+2027-01-01: **approved by the owner**. Steps 1 (the ADR) and 2 (the
+entities; nothing writes PU11 yet) are done. Next: step 3.
 Tracked in [#101](https://github.com/mikopp/homeassistant-innova-hrds/issues/101).
 
 Decided by the owner (2027-01-01):
@@ -162,9 +163,7 @@ deliberate exception to ADR-0023, in line with ADR-0006, 0010, 0012 to 0014, 001
 ## Steps
 
 1. [DONE] Recorded as [ADR-0045](../.claude/rules/adr/0045-the-evaporator-setpoint-is-written-only-with-a-request.md).
-2. [TODO] (after 1) `const.py`: the switch, the two numbers with their ranges,
-   `SETUP_KEYS`, en/de translations. Integration-held numbers are new: add the
-   entity class in `number.py` and check that `wiring_check.py` covers it.
+2. [DONE] The three setup entities, held on the hub; ranges in `const.py`.
 3. [TODO] (after 2) `__init__.py`:
    * one function that returns the PU11 a request needs, or none (table above);
    * in `write_entity_value`, for DEU or INT on, after `check_write_allowed` and

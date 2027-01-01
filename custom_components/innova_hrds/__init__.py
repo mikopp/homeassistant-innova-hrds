@@ -124,6 +124,8 @@ from .const import (
     EVAPORATOR_CHECK_RUN_SECONDS,
     EVAPORATOR_CHECK_SETPOINT,
     EVAPORATOR_CHECK_WARM_SECONDS,
+    EVAPORATOR_COOLING_RANGE,
+    EVAPORATOR_DEHUMIDIFY_RANGE,
     FAN_KEYS,
     FAN_RUNNING_STATUSES,
     HEADLESS_SETTINGS,
@@ -538,6 +540,13 @@ class HrdsModbusHub:
         # through the setup checks and turned the switch on; restored by the
         # switch entity across restarts.
         self.operation_allowed = False
+        # Whether a request sets the evaporator setpoint (PU11), and to what in
+        # degC (ADR-0045); off and the defaults until the setup device's
+        # entities restore them. A restored number can be outside its range
+        # (EVAPORATOR_SETPOINT_RANGES): check before a write.
+        self.evaporator_setpoint_per_request: bool = False
+        self.evaporator_setpoint_dehumidify: float = EVAPORATOR_DEHUMIDIFY_RANGE.default
+        self.evaporator_setpoint_cooling: float = EVAPORATOR_COOLING_RANGE.default
         self.setup_issues: list[str] = []
         self.water_issues: list[str] = []
         # Packed_logicDI1 (257) as last read, for the DEU and INT contacts.

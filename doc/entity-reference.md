@@ -199,6 +199,13 @@ The **Setup check** sensor lists what is left to fix; the
 - **Unit has integration function (PG02)**: On when the unit has the integration (INT) function, [PG02](references/MODBUS_REGISTERS.md#pg02) = 1 ([1798](references/MODBUS_REGISTERS.md#reg-1798)). An installer setting, read-only, not a Modbus permission. <a id="unit-has-integration-function-pg02"></a>
 - **Remote on/off contact closed**: State of the remote on/off contact (meaning inferred, unverified) ([257](references/MODBUS_REGISTERS.md#reg-257), bit 0). <a id="remote-on-off-contact-closed"></a>
 
+### Numbers
+
+- **Evaporator temperature for dehumidifying**: The temperature a dehumidify request is to set for the evaporator (the cold coil that dries the air), 5–10 °C, default 6 °C ([PU11](references/MODBUS_REGISTERS.md#pu11), [1873](references/MODBUS_REGISTERS.md#reg-1873)). <a id="evaporator-temperature-for-dehumidifying"></a>
+  - **Remarks**: From about 10 °C there is little or no drying. Much below 6 °C the coils can ice up. Kept by Home Assistant and across restarts; changing it writes nothing to the unit.
+- **Evaporator temperature for cooling**: The same for a cooling request in summer, 8–12 °C, default 11 °C ([PU11](references/MODBUS_REGISTERS.md#pu11), [1873](references/MODBUS_REGISTERS.md#reg-1873)). <a id="evaporator-temperature-for-cooling"></a>
+  - **Remarks**: With a low value the supply ducts can sweat, above all uninsulated ones in humid rooms. Kept by Home Assistant and across restarts; changing it writes nothing to the unit.
+
 ### Selects
 
 - **T/H probe source (HA00)**: Which source feeds the room temperature and humidity ([HA00](references/MODBUS_REGISTERS.md#ha00), [1803](references/MODBUS_REGISTERS.md#reg-1803)). **Set to *None / external probes* when running without a display.** With a display fitted, that setting also ends the display's automatic requests, but its room temperature and humidity are then missing. <a id="t-h-probe-source-ha00"></a>
@@ -220,6 +227,7 @@ The **Setup check** sensor lists what is left to fix; the
 ### Switches
 
 - **Allow operational requests**: The integration's own safety gate. Off after installing; while off, switching on, dehumidifying, cooling and heating are refused. Kept across restarts. See [Allow operational requests](setup.md#allow-operational-requests). <a id="allow-operational-requests"></a>
+- **Set evaporator temperature with requests (PU11)**: Allows a dehumidify or cooling request from Home Assistant to set the evaporator temperature to the matching number above ([PU11](references/MODBUS_REGISTERS.md#pu11), [1873](references/MODBUS_REGISTERS.md#reg-1873)). Off after installing; kept across restarts. <a id="set-evaporator-temperature-with-requests-pu11"></a>
 - **Enable on/off via Modbus (PH02)**: Lets Home Assistant switch the unit on and off ([PH02](references/MODBUS_REGISTERS.md#ph02), [1778](references/MODBUS_REGISTERS.md#reg-1778)). Yours to set; the integration never changes it ([What Home Assistant may control](setup.md#what-home-assistant-may-control)). <a id="enable-on-off-via-modbus-ph02"></a>
 - **Enable dehumidify (DEU) via Modbus (PH28)**: Lets Home Assistant request dehumidifying ([PH28](references/MODBUS_REGISTERS.md#ph28), [1870](references/MODBUS_REGISTERS.md#reg-1870)). Yours to set. <a id="enable-dehumidify-deu-via-modbus-ph28"></a>
 - **Enable integration (INT) via Modbus (PH27)**: Lets Home Assistant request integration: cool in summer, heat in winter ([PH27](references/MODBUS_REGISTERS.md#ph27), [1869](references/MODBUS_REGISTERS.md#reg-1869)). Yours to set. <a id="enable-integration-int-via-modbus-ph27"></a>

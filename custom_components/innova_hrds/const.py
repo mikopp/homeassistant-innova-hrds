@@ -12,7 +12,7 @@ import logging
 import re
 import sys
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
+from typing import Any, Dict, NamedTuple, Optional
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -86,6 +86,21 @@ EVAPORATOR_CHECK_RUN_SECONDS = 600
 # Our choice, not the handbook's: how long it must read too warm without a
 # break, so that one reading (e.g. taken across a compressor stop) is not enough.
 EVAPORATOR_CHECK_WARM_SECONDS = 120
+
+
+class SetpointRange(NamedTuple):
+    """Default and allowed range of a setpoint the integration holds, in degC."""
+
+    default: float
+    low: float
+    high: float
+
+
+# The evaporator setpoint (PU11) the integration asks for with a request
+# (ADR-0045). Not copies of a register: PU11 itself shows the read-back.
+EVAPORATOR_DEHUMIDIFY_RANGE = SetpointRange(default=6.0, low=5.0, high=10.0)
+EVAPORATOR_COOLING_RANGE = SetpointRange(default=11.0, low=8.0, high=12.0)
+EVAPORATOR_SETPOINT_STEP = 0.1  # degC, as the installer number of PU11
 # The unit is driven over Modbus; a wired CNU2 display is the exception.
 DEFAULT_HAS_DISPLAY = False
 # Opt-in: the installer device (installer_params.py). Its registers are never
@@ -307,6 +322,15 @@ C_REMOTE_CONTACT_CLOSED = "remote_contact_closed"
 C_SETUP_CHECK = "setup_check"
 # Composite switch (no register): gate for operational requests.
 C_OPERATION_ALLOWED = "operation_allowed"
+# Settings the integration holds itself (no register): whether it sets PU11
+# with a request, and to what. Each key is also the hub attribute's name.
+C_EVAPORATOR_PER_REQUEST = "evaporator_setpoint_per_request"
+C_EVAPORATOR_DEHUMIDIFY = "evaporator_setpoint_dehumidify"
+C_EVAPORATOR_COOLING = "evaporator_setpoint_cooling"
+EVAPORATOR_SETPOINT_RANGES: Dict[str, SetpointRange] = {
+    C_EVAPORATOR_DEHUMIDIFY: EVAPORATOR_DEHUMIDIFY_RANGE,
+    C_EVAPORATOR_COOLING: EVAPORATOR_COOLING_RANGE,
+}
 C_ENABLE_ONOFF_DISPLAY = "enable_onoff_display"
 C_ENABLE_ONOFF_BMS = "enable_onoff_bms"
 C_ENABLE_DEHUM_BMS = "enable_dehumidify_bms"
@@ -874,10 +898,11 @@ for _code, _kind, _on in INSTALLER_PARAMS:
         _props["RW"] = 0
     ENTITIES_DICT[installer_key(_code)] = _props
 
-# Guidance shown as the `hint` attribute of a setup switch: when to leave it on
-# or turn it off. Home Assistant has no tooltip for entities; the attribute is
-# what the more-info dialog shows. {key: (English, German)}
-SWITCH_HINTS: Dict[str, tuple[str, str]] = {
+# Guidance shown as the `hint` attribute of a setup switch or setting: when to
+# turn it on or off, what a value does. Home Assistant has no tooltip for
+# entities; the attribute is what the more-info dialog shows.
+# {key: (English, German)}
+ENTITY_HINTS: Dict[str, tuple[str, str]] = {
     C_ENABLE_ONOFF_DISPLAY: (
         "Leave OFF without a CNU2 display: the unit would otherwise stay off "
         "waiting for it. The integration keeps it off unless the display option is "
@@ -910,6 +935,27 @@ SWITCH_HINTS: Dict[str, tuple[str, str]] = {
         "Heizen im Winter (Klima Kühlen/Heizen, 'Integrationsanforderung'). AUS: "
         "das Gerät ignoriert diese Anforderung; Home Assistant zeigt nur an, was "
         "das Gerät tut.",
+    ),
+    C_EVAPORATOR_PER_REQUEST: (
+        "Turn ON to let a dehumidify or cooling request from Home Assistant set "
+        "the evaporator temperature (PU11) to the value below. It then keeps the "
+        "last value set. OFF: Home Assistant does not change it with a request.",
+        "AN, damit eine Entfeuchtungs- oder Kühlanforderung aus Home Assistant die "
+        "Verdampfertemperatur (PU11) auf den Wert unten stellt. Sie behält dann "
+        "den zuletzt gesetzten Wert. AUS: Home Assistant ändert sie nicht mit "
+        "einer Anforderung.",
+    ),
+    C_EVAPORATOR_DEHUMIDIFY: (
+        "From about 10 °C there is little or no drying; much below 6 °C the coils "
+        "can ice up.",
+        "Ab etwa 10 °C wird kaum oder gar nicht entfeuchtet; deutlich unter 6 °C "
+        "können die Register vereisen.",
+    ),
+    C_EVAPORATOR_COOLING: (
+        "Lower cools more, but the supply ducts can sweat, above all uninsulated "
+        "ones in humid rooms.",
+        "Tiefer kühlt stärker, aber die Zuluftkanäle können schwitzen, vor allem "
+        "ungedämmte in feuchten Räumen.",
     ),
 }
 
@@ -1041,6 +1087,9 @@ HEADLESS_SETTINGS: Dict[str, tuple[str, int]] = {
 SETUP_KEYS = frozenset(
     {
         C_OPERATION_ALLOWED,
+        C_EVAPORATOR_PER_REQUEST,
+        C_EVAPORATOR_DEHUMIDIFY,
+        C_EVAPORATOR_COOLING,
         C_SETUP_CHECK,
         C_UNIT_STATUS,
         C_ENABLE_ONOFF_DISPLAY,
@@ -1287,6 +1336,9 @@ CLIMATE_TYPES: dict[str, MyClimateEntityDescription] = {}
 BUTTON_TYPES: dict[str, MyButtonEntityDescription] = {}
 # Composite switches that are not backed by a register.
 OPERATION_TYPES: dict[str, MyBinaryEntityDescription] = {}
+# Settings the integration holds itself: not backed by a register.
+SETTING_SWITCH_TYPES: dict[str, MyBinaryEntityDescription] = {}
+SETTING_NUMBER_TYPES: dict[str, MyNumberEntityDescription] = {}
 
 
 # ------------------------------------------------------------------
@@ -1455,6 +1507,22 @@ def init() -> None:
         key=C_OPERATION_ALLOWED,
         translation_key=C_OPERATION_ALLOWED,
     )
+    SETTING_SWITCH_TYPES[C_EVAPORATOR_PER_REQUEST] = MyBinaryEntityDescription(
+        key=C_EVAPORATOR_PER_REQUEST,
+        translation_key=C_EVAPORATOR_PER_REQUEST,
+        entity_category=entity_category_for(C_EVAPORATOR_PER_REQUEST),
+    )
+    for key, limits in EVAPORATOR_SETPOINT_RANGES.items():
+        SETTING_NUMBER_TYPES[key] = MyNumberEntityDescription(
+            key=key,
+            translation_key=key,
+            entity_category=entity_category_for(key),
+            native_min_value=limits.low,
+            native_max_value=limits.high,
+            native_step=EVAPORATOR_SETPOINT_STEP,
+            native_unit_of_measurement="°C",
+            mode=NumberMode.BOX,
+        )
 
     for key, props in ENTITIES_DICT.items():
         cls = _classify(props)

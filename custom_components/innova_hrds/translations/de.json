@@ -1061,6 +1061,9 @@
       },
       "inst_pa52": {
         "name": "PA52 Alarm Uhr (RTC)"
+      },
+      "evaporator_setpoint_per_request": {
+        "name": "Verdampfertemperatur mit Anforderung setzen (PU11)"
       }
     },
     "select": {
@@ -1383,6 +1386,12 @@
       },
       "inst_ph04": {
         "name": "PH04 Zustand im Urlaub (0 aus, 1 an)"
+      },
+      "evaporator_setpoint_dehumidify": {
+        "name": "Verdampfertemperatur zum Entfeuchten"
+      },
+      "evaporator_setpoint_cooling": {
+        "name": "Verdampfertemperatur zum Kühlen"
       }
     },
     "button": {

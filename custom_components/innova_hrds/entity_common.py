@@ -6,16 +6,18 @@ import logging
 from typing import Any, Dict, List, Type, TypeVar
 
 from homeassistant.const import CONF_NAME
-from homeassistant.core import callback
+from homeassistant.core import State, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
+from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
 
 from .const import (
     ATTR_MANUFACTURER,
     DEFAULT_NAME,
     DOMAIN,
     ENTITIES_DICT,
+    ENTITY_HINTS,
     INSTALLER_DEVICE_EXTRA_KEYS,
     INSTALLER_DEVICE_SUFFIX,
     INSTALLER_KEYS,
@@ -94,6 +96,60 @@ class HubBackedEntity(Entity):
 
     def _apply_hub_payload(self, payload: Any) -> None:
         """Map the hub payload onto entity attributes (override in subclasses)."""
+
+
+class HintedEntity(HubBackedEntity):
+    """An entity with a `hint` attribute in the user's language, if it has one."""
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        hint = ENTITY_HINTS.get(self.entity_description.key)
+        if hint is None:
+            return None
+        german = self.hass is not None and self.hass.config.language.startswith("de")
+        return {"hint": hint[1] if german else hint[0]}
+
+
+class _OwnedData(ExtraStoredData):
+    """What is stored with a state: its owner (unique id) and maybe the value."""
+
+    def __init__(self, unique_id: str | None, value: Any) -> None:
+        self.unique_id = unique_id
+        self.value = value
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"unique_id": self.unique_id, "value": self.value}
+
+
+class OwnedRestoreEntity(HubBackedEntity, RestoreEntity):
+    """An entity the integration holds itself, restored only with its own state.
+
+    Home Assistant keys restored state by entity id, and a re-added entry gets
+    the same entity id as the one it replaces. The stored state therefore
+    carries the unique id (which contains the config entry id), and a state
+    left behind by another entry is not restored. A state stored without an
+    owner is not restored either.
+    """
+
+    async def async_get_own_last_state(self) -> tuple[State, dict[str, Any]] | None:
+        """The last state and its stored data, if this very entity stored them."""
+        last = await self.async_get_last_state()
+        extra = await self.async_get_last_extra_data()
+        if last is None or extra is None:
+            return None
+        data = extra.as_dict()
+        if data.get("unique_id") != self.unique_id:
+            return None
+        return last, data
+
+    @property
+    def _stored_value(self) -> Any:
+        """A value to store beside the state (which can be `unavailable`)."""
+        return None
+
+    @property
+    def extra_restore_state_data(self) -> ExtraStoredData:
+        return _OwnedData(self.unique_id, self._stored_value)
 
 
 def _identifiers(device_info) -> set:
