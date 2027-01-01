@@ -22,7 +22,8 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import (
     MockConfigEntry,
-    async_fire_time_changed,
+    async_fire_time_changed_exact,
+    get_scheduled_timer_handles,
 )
 from pytest_homeassistant.syrupy import (
     HomeAssistantSnapshotExtension,
@@ -78,7 +79,12 @@ def _no_ha_deprecations(caplog: pytest.LogCaptureFixture):
 
 
 class Clock:
-    """Fire HA time listeners as if time had moved on, without freezing it."""
+    """Fire HA time listeners as if time had moved on, without freezing it.
+
+    The timers due fire in order, each one's work done before the next, as they
+    would in real time. Fired all at once, a poll and the re-reads scheduled
+    before it race for the hub's lock in the executor.
+    """
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
@@ -86,8 +92,17 @@ class Clock:
 
     async def advance(self, seconds: float) -> None:
         self.offset += timedelta(seconds=seconds)
-        async_fire_time_changed(self.hass, dt_util.utcnow() + self.offset)
-        # Interval jobs run as background tasks.
+        loop = self.hass.loop
+        # Half a second of slack, as Home Assistant's own test helper gives.
+        until = loop.time() + self.offset.total_seconds() + 0.5
+        due = [t for t in get_scheduled_timer_handles(loop) if t.when() <= until]
+        for timer in sorted(due, key=lambda t: t.when()):
+            if timer.cancelled():  # also set once it has been fired
+                continue
+            ahead = timedelta(seconds=timer.when() - loop.time(), milliseconds=1)
+            async_fire_time_changed_exact(self.hass, dt_util.utcnow() + ahead)
+            # Interval jobs run as background tasks.
+            await self.hass.async_block_till_done(wait_background_tasks=True)
         await self.hass.async_block_till_done(wait_background_tasks=True)
 
     async def poll(self) -> None:

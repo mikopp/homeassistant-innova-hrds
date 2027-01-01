@@ -9,6 +9,14 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 `### ✨ Highlights`, `### 🛠️ Fixes and other changes`, `### 📚 Documentation`,
 `### 🧪 Tests and CI`. Sections before 0.9.4 use the older free-form style.
 
+## Unreleased
+
+### 🧪 Tests and CI
+
+- **A test that failed at random under load is fixed.** The test clock now fires due timers in order instead of all at once.
+
+---
+
 ## 0.10.2 (2027-01-01): Parameter backup, and only what the HRDS+ uses
 
 ### ⚠️ Breaking changes
