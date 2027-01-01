@@ -8,14 +8,18 @@ dehumidification module (made by INNOVA S.r.l.) over **Modbus TCP**. Domain `inn
 ## Decisions are ADRs
 
 Every design decision is an ADR in [`doc/adr/`](doc/adr/README.md) (index
-there). The accepted ADRs that govern a file load into your context
-automatically when you read that file (real files in `.claude/rules/adr/`,
-path-scoped). Proposed and superseded ADRs (`doc/adr/proposed/`,
+there). An ADR is about a topic and binds that logic in any file. To save
+context, the accepted ones likely to matter load by file path when you read a
+file (`.claude/rules/adr/`).
+Only the rules and their reason load. The background (context, options,
+consequences, how it is checked) has the same file name in `doc/adr/accepted/`:
+read it before you change or contradict a rule, or when one is unclear
+(ADR-0046). Proposed and superseded ADRs (`doc/adr/proposed/`,
 `doc/adr/superseded/`) are history: do not read, search or list them in normal
 work; `/adr` gets a digest from `python3 tests/adr_check.py --history`.
-For logic in a file no ADR path covers (a new module), the topic map
-`.claude/rules/adr-topics.md` (loads with any code) names the ADRs per topic:
-read those before the first edit. ADRs are binding: follow them, or stop and
+The topic map `.claude/rules/adr-topics.md` (loads with any code) names the
+ADRs per topic: when you add or move logic on a topic, in a new or an existing
+file, first read its ADRs that have not loaded. ADRs are binding: follow them, or stop and
 propose a superseding ADR. Use the `/adr` skill to record a new decision
 (`new`), change one (`supersede`), reject one, or check a diff before a PR
 (`check`); it challenges a decision that revives a retired one (ADR-0029).
@@ -143,10 +147,10 @@ compressor, `HA` inputs, …, table in §3); §9 maps address ranges to sections
 ```
 ruff check . && ruff format .
 python3 tests/wiring_check.py   # registers against the page, translations, platforms, groups; no HA needed (--registers: only the first)
-python3 tests/adr_check.py      # ADR format, scopes, folders, indexes, topic map (--fix)
+python3 tests/adr_check.py      # ADR format, scopes, folders, indexes, topic map (--fix also divides an accepted ADR)
 python3 tests/plans_check.py    # plan files: Status, Close, sizes, named plans exist
 python3 scripts/release.py check   # CHANGELOG under Unreleased, versions agree
-pytest tests/sim tests/ha tests/test_wiring.py tests/test_release_script.py tests/test_plans_check.py tests/test_hrds_registers.py tests/test_hrds_parameters.py tests/test_hrds_load.py   # needs requirements_test.txt, Python 3.14
+pytest tests/sim tests/ha tests/test_wiring.py tests/test_release_script.py tests/test_plans_check.py tests/test_adr_check.py tests/test_hrds_registers.py tests/test_hrds_parameters.py tests/test_hrds_load.py   # needs requirements_test.txt, Python 3.14
 ```
 
 Run `wiring_check.py` after any entity change, `adr_check.py` after any ADR

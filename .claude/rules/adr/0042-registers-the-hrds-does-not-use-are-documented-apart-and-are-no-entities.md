@@ -7,6 +7,7 @@ paths:
   - "custom_components/innova_hrds/const.py"
   - "custom_components/innova_hrds/installer_params.py"
   - "doc/references/MODBUS_REGISTERS*.md"
+  - "custom_components/innova_hrds/__init__.py"
 ---
 
 # ADR-0042: Registers the HRDS+ does not use are documented apart and are no entities
@@ -31,38 +32,10 @@ paths:
 - `registers.py` MUST keep the unused registers, last in their section: backup,
   restore, load and the diagnostic script cover them (ADR-0039, ADR-0041).
 
-## Context
+## Why
 
-The controller is a general one. The vendor asked that parameters the HRDS+ does
-not use are not open to every user ([V#203] in `UNIT_BEHAVIOUR.md`). 130 of the 237
-installer rows were greyed out, 42 of them enabled by default. Of the 151 greyed-out
-parameters 21 turned out to matter (PH19 is the size code, PF07 and PF08
-limit PF26). The air quality reading (506) belongs to units with an
-extract fan ([V#202]); its sensor on the main device could only show unknown. So could
-*Supply air temperature* (503) and *Exhaust air temperature* (502): the handbook describes
-no such probes for the HRDS+ (HB 6.7). The outdoor temperature (500) only serves free
-cooling (PG03), which needs an air bypass the HRDS+ does not have; the handbook marks it
-"N/A" (HB 5.2.4).
+The controller is a general one. The vendor asked that parameters the HRDS+
+does not use are not open to every user, and sensors for parts it lacks could
+only show unknown.
 
-## Considered options
-
-- Keep the rows disabled by default: still one click from a write.
-- Drop every greyed-out parameter: loses the 21 above.
-- Drop the registers from the documentation: backups and dumps contain them.
-
-## Consequences
-
-- Good: the installer device holds only what matters, about half as many registers
-  are read at setup.
-- Bad: hardware added to free inputs (a flow switch) is set up at the display only.
-
-## Confirmation
-
-- `tests/test_wiring.py::test_wiring_check` ("no entity uses a register the HRDS+
-  does not use")
-- `tests/ha/test_installer.py::test_entities_of_unused_parameters_are_removed`
-- `tests/ha/test_installer.py::test_greyed_out_rows_that_stay_are_disabled_by_default`
-
-## More information
-
-Extends ADR-0017 and ADR-0040.
+Background, before changing or contradicting this: `doc/adr/accepted/0042-registers-the-hrds-does-not-use-are-documented-apart-and-are-no-entities.md`

@@ -1,0 +1,38 @@
+# Background of ADR-0004: Home Assistant and pymodbus versions follow Home Assistant
+
+The decision is in its [rules](../../../.claude/rules/adr/0004-home-assistant-and-pymodbus-versions-follow-home-assistant.md) (ADR-0046).
+
+## Context
+
+The integration runs on the pymodbus Home Assistant installs; testing
+against another version tests something users never run. Dependabot's
+pymodbus 3.16 PRs (#18, #20) were closed for that reason. A deprecated
+`via_device` call only surfaced as a log warning until the deprecation guard
+made it fail (PR #23).
+
+## Consequences
+
+- Good: CI tests exactly what users run; HA deprecations are caught before
+  they break.
+- Bad: raising the minimum HA is a deliberate edit to `hacs.json`, the
+  manifest requirement and both test pins.
+
+## Confirmation
+
+- `tests/ha/test_versions.py::test_pytest_homeassistant_is_the_installed_ha_release`
+- `tests/ha/test_versions.py::test_requirements_pin_is_the_installed_release`
+- `tests/ha/test_versions.py::test_in_process_ha_matches_docker_image`
+- `tests/ha/test_versions.py::test_pymodbus_matches_home_assistant`
+- `tests/e2e/test_zz_log_hygiene.py::test_no_errors_or_deprecations_from_the_integration`
+
+```sh
+grep -q '"pymodbus>=' custom_components/innova_hrds/manifest.json
+! grep -q '==' custom_components/innova_hrds/manifest.json
+```
+
+## More information
+
+`77f2aec` (HA 2026.9 baseline), PR #17 (hassfest `>=`), PR #22 (version
+alignment), PR #23 (deprecation guard), #74 (test stack moved from
+`pytest-homeassistant-custom-component` to `pytest-homeassistant`; a package
+rename and a stricter patch-level match, not a new decision).

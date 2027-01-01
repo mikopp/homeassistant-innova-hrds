@@ -15,6 +15,10 @@ paths:
 - MUST NOT ...
 - SHOULD ...
 
+## Why
+
+At most 300 characters: what goes wrong without these rules. Loads with them.
+
 ## Context
 
 The forces and the evidence in a few lines. Link evidence instead of
