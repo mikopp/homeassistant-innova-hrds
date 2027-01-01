@@ -1061,6 +1061,9 @@
       },
       "inst_pa52": {
         "name": "PA52 Clock (RTC) alarm"
+      },
+      "evaporator_setpoint_per_request": {
+        "name": "Set evaporator temperature with requests (PU11)"
       }
     },
     "select": {
@@ -1383,6 +1386,12 @@
       },
       "inst_ph04": {
         "name": "PH04 Unit state on holiday (0 off, 1 on)"
+      },
+      "evaporator_setpoint_dehumidify": {
+        "name": "Evaporator temperature for dehumidifying"
+      },
+      "evaporator_setpoint_cooling": {
+        "name": "Evaporator temperature for cooling"
       }
     },
     "button": {

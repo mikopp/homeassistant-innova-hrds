@@ -124,6 +124,16 @@ No INT request has been run yet. One summer INT run answers most of these.
       feedback.
 - [ ] **`hvac_action` while cooling.** *Drying* shows during DEU; confirm
       *Cooling* during an INT run and *Idle*/*Off* after it.
+- [ ] **Evaporator setpoint with the request** (ADR-0045). Turn on
+      [*Set evaporator temperature with requests (PU11)*](../doc/entity-reference.md#set-evaporator-temperature-with-requests-pu11),
+      run *Cool*, then *Dry*: [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) should read 11.0 °C before the
+      compressor starts and 6.0 °C after *Dry*, and the evaporator should settle
+      on each.
+- [ ] **Supply air and ducts when cooling.** In the same run log the supply air
+      after the unit, and temperature and humidity around the duct, at 11 °C and,
+      if the duct stays dry, at a lower setting. This checks the estimate in
+      [`doc/using.md`](../doc/using.md#cooling-and-the-supply-ducts) and the default of 11 °C, and gives
+      data for [#123](https://github.com/mikopp/homeassistant-innova-hrds/issues/123).
 - [ ] **INT with [PU05](../doc/references/MODBUS_REGISTERS.md#pu05) off (water above [PU08](../doc/references/MODBUS_REGISTERS.md#pu08)).** Set
       [*Force dehumidify when cooling*](../doc/entity-reference.md#force-dehumidify-when-cooling) off, request Cool with no DEU:
       the compressor should stay off. Does the valve/pump run and does the

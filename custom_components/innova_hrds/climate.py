@@ -83,6 +83,11 @@ _WINTER_MIN_TEMP = ENTITIES_DICT[C_WINTER_SETPOINT]["MIN"]
 _MAX_TEMP = ENTITIES_DICT[CLIMATE_TARGET_TEMP]["MAX"]
 
 
+# One mode change at a time: each writes several registers, and the writes of two
+# overlapping ones would mix into a state neither asked for.
+PARALLEL_UPDATES = 1
+
+
 async def async_setup_entry(hass, entry, async_add_entities):
     """Set up the climate entity from a config entry."""
     return await setup_platform_from_types(
@@ -286,10 +291,10 @@ class HrdsClimate(HubBackedEntity, ClimateEntity):
                     "while it is on and nothing is requested: that is Auto."
                 )
             writes = [(C_INTEGRATION_REQUEST, 0), (C_DEHUMIDIFY, 0)]
-        elif hvac_mode in (HVACMode.COOL, HVACMode.HEAT):
+        # The order of the two requests decides the evaporator setpoint (ADR-0045).
+        elif hvac_mode == HVACMode.COOL:
             if (
-                hvac_mode == HVACMode.COOL
-                and not hub.modbus_enabled(C_DEHUMIDIFY)
+                not hub.modbus_enabled(C_DEHUMIDIFY)
                 and hub.data.get(C_FORCE_DEHUM_IN_COOLING) == "off"
             ):
                 raise ServiceValidationError(
@@ -298,10 +303,9 @@ class HrdsClimate(HubBackedEntity, ClimateEntity):
                     "cooling' (PU05) on the setup device. To cool with the water "
                     "only, turn on the integration request instead."
                 )
-            writes = [
-                (C_INTEGRATION_REQUEST, 1),
-                (C_DEHUMIDIFY, 1 if hvac_mode == HVACMode.COOL else 0),
-            ]
+            writes = [(C_INTEGRATION_REQUEST, 1), (C_DEHUMIDIFY, 1)]
+        elif hvac_mode == HVACMode.HEAT:
+            writes = [(C_DEHUMIDIFY, 0), (C_INTEGRATION_REQUEST, 1)]
         elif hvac_mode == HVACMode.DRY:
             writes = [(C_INTEGRATION_REQUEST, 0), (C_DEHUMIDIFY, 1)]
         else:

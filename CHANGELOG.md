@@ -11,8 +11,13 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ## Unreleased
 
+### ✨ Highlights
+
+- **New: Home Assistant can set the evaporator temperature to suit each request.** One value for drying, a higher one for cooling. It is off until you turn it on on the setup device ([how it works](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/using.md#evaporator-temperature-per-request), [#101](https://github.com/mikopp/homeassistant-innova-hrds/issues/101)).
+
 ### 🛠️ Fixes and other changes
 
+- **The water circuit check now also warns at other evaporator settings.** It judges a too warm evaporator at any setpoint from 5 to 10 °C, not only at 6 °C ([#101](https://github.com/mikopp/homeassistant-innova-hrds/issues/101)).
 - **The integration is easier to find in the Marketplace.** It now shows up when you filter by the connection type *Modbus*.
 - ***Cool* no longer runs without the compressor unnoticed.** With both [*Enable dehumidify (DEU) via Modbus (PH28)*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#enable-dehumidify-deu-via-modbus-ph28) and [*Force dehumidify when cooling*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#force-dehumidify-when-cooling) off, it is now refused, and the message says which switch to turn on ([#150](https://github.com/mikopp/homeassistant-innova-hrds/issues/150)).
 

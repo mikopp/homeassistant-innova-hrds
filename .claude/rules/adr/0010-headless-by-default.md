@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-10-21
+date: 2027-01-01
 decision-makers: mikopp
 topics: [modbus-writes, config]
 paths:
@@ -53,3 +53,4 @@ the real unit still read `off_by_display` until the first Modbus ON (T7).
 
 PR #15 (headless), PR #31 (`unit_waiting_for_first_on`), PR #39 / #41
 (same-poll judgement, cap). Write budget: ADR-0023. Enables: ADR-0022.
+PU11, written only with a request the user raises and after opt-in: ADR-0045.

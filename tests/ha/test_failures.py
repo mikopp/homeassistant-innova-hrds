@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -361,6 +362,63 @@ async def test_evaporator_not_judged_with_another_setpoint(setup, clock, poll_mi
     assert not evaporator_issue(s)
     await poll_minutes(1)
     assert evaporator_issue(s)
+
+
+@pytest.mark.parametrize("entry_options", [{"installer_device": True}])
+async def test_evaporator_gets_ten_minutes_after_a_new_setpoint(
+    setup, clock, poll_minutes
+):
+    """A change inside the judged range, seen long after the last poll."""
+    s = setup
+    await start_dehumidifying(s, clock)
+    await poll_minutes(10)
+    assert evaporator_issue(s)
+    clock.offset += timedelta(seconds=50)
+    await s.service("number", "set_value", "inst_pu11", value=8)
+    assert not evaporator_issue(s)
+    await poll_minutes(9)
+    assert not evaporator_issue(s)
+    await poll_minutes(2)
+    assert evaporator_issue(s)
+
+
+@pytest.mark.parametrize(
+    ("setpoint", "expected"), [(50, True), (100, True), (101, False), (110, False)]
+)
+async def test_evaporator_judged_across_the_dehumidify_range(
+    hass, sim, clock, poll_minutes, setpoint, expected
+):
+    sim.device.set_holding(R.PU11_EVAPORATOR_SETPOINT, setpoint)
+    s = await add_entry(hass, sim)
+    await start_dehumidifying(s, clock)
+    await poll_minutes(11)
+    assert evaporator_issue(s) is expected
+    await hass.config_entries.async_unload(s.entry.entry_id)
+
+
+@pytest.mark.parametrize("setting", [5.0, 10.0])
+async def test_evaporator_judged_at_the_setpoint_a_request_wrote(
+    setup, clock, poll_minutes, setting
+):
+    """PU11 is read back after each write, or a cooling setpoint passes as 6 °C."""
+    s = setup
+    await allow_operation(s)
+    await s.service("switch", "turn_on", "evaporator_setpoint_per_request")
+    await s.service(
+        "number", "set_value", "evaporator_setpoint_dehumidify", value=setting
+    )
+    await start_dehumidifying(s, clock)
+    assert s.device.holding[R.PU11_EVAPORATOR_SETPOINT] == setting * 10
+    await poll_minutes(11)
+    assert evaporator_issue(s)
+    # Cooling, then the integration request off by itself: PU11 stays at 11 °C.
+    await set_hvac_mode(s, clock, "cool")
+    await s.service("switch", "turn_off", "integration_request")
+    await poll_minutes(15)
+    assert s.state("binary_sensor", "dehumidify_request").state == "on"
+    assert s.state("sensor", "compressor_status").state == "on"
+    assert s.device.holding[R.PU11_EVAPORATOR_SETPOINT] == 110
+    assert not evaporator_issue(s)
 
 
 @pytest.mark.parametrize(

@@ -267,6 +267,8 @@ REFERENCE_PLATFORMS = {
     **TYPED_DICT_PLATFORM,
     "CLIMATE_TYPES": "climate",
     "OPERATION_TYPES": "switch",
+    "SETTING_SWITCH_TYPES": "switch",
+    "SETTING_NUMBER_TYPES": "number",
 }
 # The reference follows Home Assistant's "Supported functionality" pattern
 # (ADR-0036): `## <device>`, `### <platform>` or `### Diagnostic`, then
@@ -946,7 +948,7 @@ def main() -> int:
         return result()
 
     print("== typed dicts populated ==")
-    for name in [*TYPED_DICT_PLATFORM, "CLIMATE_TYPES"]:
+    for name in REFERENCE_PLATFORMS:
         entries = getattr(const, name)
         check(len(entries) > 0, f"{name} has {len(entries)} entries")
     check("probe_source" in const.SELECT_TYPES, "probe_source classified as a select")
@@ -963,11 +965,26 @@ def main() -> int:
         and all(all(t) for t in const.SETUP_ISSUE_TEXTS.values()),
         "every setup issue slug has an English and a German text",
     )
-    print("== switch hints ==")
+    print("== entity hints ==")
+    settings = set(const.SETTING_SWITCH_TYPES) | set(const.SETTING_NUMBER_TYPES)
     check(
-        set(const.SWITCH_HINTS) <= set(const.BINARY_TYPES),
-        "every switch hint belongs to a register-backed switch",
+        set(const.ENTITY_HINTS) <= set(const.BINARY_TYPES) | settings,
+        "every hint belongs to a switch or an integration-held setting",
     )
+
+    print("== integration-held settings ==")
+    check(
+        not settings & set(const.ENTITIES_DICT),
+        "no integration-held setting is backed by a register",
+    )
+    check(settings <= const.SETUP_KEYS, "integration-held settings are on setup")
+    low, high = const.VENDOR_LIMITS["PU11"]
+    bad = [
+        key
+        for key, r in const.EVAPORATOR_SETPOINT_RANGES.items()
+        if not low <= r.low <= r.default <= r.high <= high
+    ]
+    check(not bad, f"evaporator ranges lie within the vendor's PU11 range ({bad})")
 
     print("== headless / identity / probe sentinel ==")
     # PG01 is the fan arrangement, not "has recirculation"; reading it as the
@@ -1095,7 +1112,7 @@ def main() -> int:
         entity = json.loads((COMP / f"translations/{lang}.json").read_text())["entity"]
         missing = [
             f"{platform}.{key}"
-            for name, platform in TYPED_DICT_PLATFORM.items()
+            for name, platform in REFERENCE_PLATFORMS.items()
             for key in getattr(const, name)
             if key not in entity.get(platform, {})
         ]
@@ -1130,6 +1147,8 @@ def main() -> int:
         | set(const.COMPUTED_SENSORS)
         | set(const.COMPUTED_BINARY_SENSORS)
         | set(const.OPERATION_TYPES)
+        | set(const.SETTING_SWITCH_TYPES)
+        | set(const.SETTING_NUMBER_TYPES)
     )
     for label in ("SETUP_KEYS", "CONFIG_KEYS", "DIAGNOSTIC_KEYS"):
         stray = sorted(set(getattr(const, label)) - known)

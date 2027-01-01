@@ -8,6 +8,7 @@ Back to the [README](../README.md). Every entity: [entity reference](entity-refe
 - [Season and winter heating](#season-and-winter-heating)
 - [The unit heats on its own](#the-unit-heats-on-its-own)
 - [Setting target humidity and target temperature](#setting-target-humidity-and-target-temperature)
+- [Evaporator temperature per request](#evaporator-temperature-per-request)
 - [In automations](#in-automations)
 - [What the device page shows](#what-the-device-page-shows)
 
@@ -195,6 +196,90 @@ HRDS+ device: [*Summer setpoint minimum*](entity-reference.md#summer-setpoint-mi
 [*maximum*](entity-reference.md#summer-setpoint-maximum), and
 [*Winter setpoint minimum*](entity-reference.md#winter-setpoint-minimum) and
 [*maximum*](entity-reference.md#winter-setpoint-maximum).
+
+## Evaporator temperature per request
+
+The **evaporator** is the cold coil that dries the air. The unit holds it at one
+setpoint, [PU11](references/MODBUS_REGISTERS.md#pu11), for dehumidifying and
+cooling alike. A low value dries most. For cooling a higher value is better: the
+air from the unit is less cold
+([UNIT_BEHAVIOUR §2.1](references/UNIT_BEHAVIOUR.md#21-air-path)). Home
+Assistant can set PU11 to suit each request.
+
+To turn it on, open the **HRDS+ setup** device:
+
+1. Check [*Evaporator temperature for dehumidifying*](entity-reference.md#evaporator-temperature-for-dehumidifying)
+   (default 6 °C) and [*Evaporator temperature for cooling*](entity-reference.md#evaporator-temperature-for-cooling)
+   (default 11 °C).
+2. Turn on [*Set evaporator temperature with requests (PU11)*](entity-reference.md#set-evaporator-temperature-with-requests-pu11).
+   It is off after installing.
+
+When Home Assistant then switches on a dehumidify or integration request, it
+first reads PU11 and writes it only if it needs another value:
+
+| What you request | PU11 gets |
+|---|---|
+| **Dry** (dehumidify), also in winter, also beside **Heat** | the dehumidifying value |
+| **Cool** (integration request in summer), with or without dehumidify | the cooling value |
+| **Heat** (integration request in winter, no dehumidify) | not changed: heating never changes it, the compressor is off |
+| Integration request in summer, no dehumidify, with [*Force dehumidify when cooling*](entity-reference.md#force-dehumidify-when-cooling) off | not changed |
+
+A request is never refused because of PU11. If PU11 cannot be read or written,
+the request still goes out and a warning is logged.
+
+### What you have to know
+
+* **PU11 is not set back when a request ends.** After cooling it stays at the
+  cooling value until Home Assistant next raises a dehumidify request. A
+  dehumidify request from the display, a contact or the unit's own room probe
+  then runs at that value and dries little. So the switch suits units whose
+  requests come from Home Assistant.
+* **To go from cooling back to drying, choose *Dry*.** Only switching the
+  integration request off, with dehumidify still on, leaves the cooling value.
+* Only a new request from Home Assistant sets PU11. A change of season or of
+  [*Force dehumidify when cooling*](entity-reference.md#force-dehumidify-when-cooling)
+  during a request does not, nor does turning on a Modbus enable.
+* After you turn the switch off, PU11 keeps its last value. To set it back, use
+  the number *PU11 Evaporator temperature setpoint* on the
+  [installer device](entity-reference.md#hrds-installer).
+* With the switch on, the next request overwrites a PU11 you set by hand.
+* Each change is one write to the unit's EEPROM (its parameter memory, which
+  wears with writes). An automation that alternates **Dry** and **Cool** every
+  day causes two writes a day. Repeating the same kind of request writes nothing.
+
+### Cooling and the supply ducts
+
+An uninsulated duct sweats on its **outside** when its surface is colder than
+the **dew point** (the temperature at which water condenses) of the air around
+it. So the room air around the duct decides. That the supply air itself is dry
+does not prevent this.
+
+**This table is an estimate, not a measurement on your unit.** It is scaled from
+a single measurement by the vendor, with the fan at 70 %
+([UNIT_BEHAVIOUR §3.3](references/UNIT_BEHAVIOUR.md#33-dehumidify-deu)), to air
+entering the unit at 24 °C:
+
+| Cooling value (PU11) | Supply air about | Enough for a room at 24 °C up to about |
+|---|---|---|
+| 6 °C | 11 °C | 44 % humidity |
+| 8 °C | 12.5 °C | 49 % humidity |
+| 10 °C | 14 °C | 53 % humidity |
+| 11 °C | 14.5 °C | 56 % humidity |
+| 12 °C | 15.5 °C | 59 % humidity |
+
+* The humidity column takes the duct surface to be as cold as the air inside. A
+  real duct is somewhat warmer, which gives a margin. Less airflow makes the air
+  colder.
+* The default is 11 and not 12 °C because the unit holds PU11 only within
+  [PU12](references/MODBUS_REGISTERS.md#pu12) (1 °C): at 11 °C the evaporator stays within the vendor's
+  limit of 12 °C.
+* The cooling number offers 8 to 12 °C. The 6 °C row shows what happens if PU11
+  stays at the dehumidifying value.
+* **Uninsulated ducts can still sweat at 12 °C.** At 26 °C and 60 % humidity the
+  dew point is 17.6 °C. Such a house needs insulated ducts, or dry the air with
+  **Dry** first.
+* At each start the evaporator is much colder than PU11 for some minutes
+  ([UNIT_BEHAVIOUR §6.3](references/UNIT_BEHAVIOUR.md#63-compressor)).
 
 ## In automations
 

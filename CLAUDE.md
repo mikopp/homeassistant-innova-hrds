@@ -26,7 +26,8 @@ Do not restate ADR content in this file.
 * All Modbus writes go through `hub.write_entity_value`; never add a periodic
   or unconditional write (ADR-0006, ADR-0023).
 * The integration writes nothing on its own except the headless PH01/HA00
-  sync (ADR-0010); never the PH02/PH27/PH28 Modbus enables (ADR-0022).
+  sync (ADR-0010) and, once the user turned it on, PU11 as part of a DEU or INT
+  request (ADR-0045); never the PH02/PH27/PH28 Modbus enables (ADR-0022).
 * Every request passes `check_write_allowed`: enables, season, brine guard,
   operation gate (ADR-0012, ADR-0013, ADR-0014).
 * Verify the device before anything can write (ADR-0009).
