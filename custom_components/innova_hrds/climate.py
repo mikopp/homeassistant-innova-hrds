@@ -82,6 +82,11 @@ _WINTER_MIN_TEMP = ENTITIES_DICT[C_WINTER_SETPOINT]["MIN"]
 _MAX_TEMP = ENTITIES_DICT[CLIMATE_TARGET_TEMP]["MAX"]
 
 
+# One mode change at a time: each writes several registers, and the writes of two
+# overlapping ones would mix into a state neither asked for.
+PARALLEL_UPDATES = 1
+
+
 async def async_setup_entry(hass, entry, async_add_entities):
     """Set up the climate entity from a config entry."""
     return await setup_platform_from_types(

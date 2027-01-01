@@ -172,11 +172,14 @@ _LOGGER = logging.getLogger(__name__)
 # (the client timeout is 3 s; a healthy gateway answers in well under 1 s).
 C_PROBE_MAX_SECONDS = 1.5
 
+# The numbers are set up first and alone: they restore the evaporator settings,
+# which must be in force before a request can be raised.
+FIRST_PLATFORMS = [Platform.NUMBER]
 PLATFORMS = [
+    *FIRST_PLATFORMS,
     Platform.SENSOR,
     Platform.BINARY_SENSOR,
     Platform.SWITCH,
-    Platform.NUMBER,
     Platform.SELECT,
     Platform.CLIMATE,
     Platform.BUTTON,
@@ -365,7 +368,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ):
         ent_registry.async_remove(old_id)
 
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await hass.config_entries.async_forward_entry_setups(entry, FIRST_PLATFORMS)
+    await hass.config_entries.async_forward_entry_setups(
+        entry, [p for p in PLATFORMS if p not in FIRST_PLATFORMS]
+    )
     return True
 
 
@@ -529,7 +535,8 @@ class HrdsModbusHub:
         self._airflow_max = airflow_max
         self._pending_refresh: Optional[Any] = None
         # A request written but not yet read back: key -> (commanded value,
-        # when it was written, what the unit last read). See PENDING_KEYS.
+        # when it was written, what the unit last read). See PENDING_KEYS; PU11
+        # too when a request writes it.
         self._pending: Dict[str, Tuple[str, float, Any]] = {}
         self._pending_lock = threading.Lock()
         # One DEU or INT write at a time: each judges PU11 on the other's state.
@@ -1226,7 +1233,7 @@ class HrdsModbusHub:
                     PENDING_RECHECK_SECONDS[-1],
                     actual,
                 )
-                if actual is None:
+                if actual is None and key not in INSTALLER_KEYS:
                     self.data.pop(key, None)
                 else:
                     self.data[key] = actual
@@ -1878,11 +1885,17 @@ class HrdsModbusHub:
         if setpoint is None:
             return
         pu11 = installer_key("PU11")
+        with self._pending_lock:
+            pending = self._pending.get(pu11)
+        if pending is not None and round(pending[0], 1) == round(setpoint, 1):
+            return  # written a moment ago, not read back yet
         try:
             await self.write_entity_value(pu11, setpoint, must_read=True)
         except Exception as err:  # noqa: BLE001 - the request matters more
             # What PU11 holds now is not certain: unknown rather than stale.
-            self.data.pop(pu11, None)
+            with self._pending_lock:
+                self._pending.pop(pu11, None)
+            self.data[pu11] = None
             _LOGGER.warning(
                 "Could not set the evaporator setpoint (PU11) to %s °C; "
                 "sending %s anyway: %s",
@@ -1898,8 +1911,8 @@ class HrdsModbusHub:
     ) -> None:
         """Encode and write a single entity's value, then refresh.
 
-        With ``must_read``, a register that cannot be read is not written, and
-        a failed read before or after the write raises.
+        With ``must_read`` (PU11 with a request), a register that cannot be read
+        is not written, and the value is pending until the unit reads it back.
         """
         if entity_key in (C_DEHUMIDIFY, C_INTEGRATION_REQUEST):
             async with self._request_lock:
@@ -1930,7 +1943,19 @@ class HrdsModbusHub:
         # A pending request's register may still lag behind the last command,
         # so its read-back cannot tell whether this write is needed.
         with self._pending_lock:
+            if entity_key in INSTALLER_KEYS and not must_read:
+                # Set by the user: no longer waiting for what a request wrote.
+                self._pending.pop(entity_key, None)
             compare = entity_key not in self._pending
+            if must_read:
+                # Before the write, so that a cancelled call is verified as well.
+                # Scaled like a read-back, which it is compared with.
+                wanted = raw * (get_entity_factor(props) or 1)
+                previous = self.data.get(entity_key)
+                self._pending[entity_key] = (wanted, time.monotonic(), previous)
+                self.data[entity_key] = wanted
+        if must_read:
+            self.async_schedule_verify()
         ok = await self._hass.async_add_executor_job(
             self._write_registers, reg, words, compare, must_read
         )
@@ -1943,14 +1968,12 @@ class HrdsModbusHub:
             raise HomeAssistantError(message)
         if entity_key in INSTALLER_KEYS:
             # Not in the regular poll: read back just this one register.
-            read_back = await self._hass.async_add_executor_job(
+            await self._hass.async_add_executor_job(
                 self._do_read_keys, frozenset({entity_key})
             )
             self._compute_derived()
             for cb in self._sensors:
                 cb()
-            if must_read and not read_back:
-                raise HomeAssistantError(f"Reading back {entity_key} failed")
             return
         if entity_key in PENDING_KEYS:
             # Show the command now; the unit may take a while to mirror it.

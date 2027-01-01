@@ -25,8 +25,9 @@ _LOGGER = logging.getLogger(__name__)
 
 async def async_setup_entry(hass, entry, async_add_entities):
     for types_dict, entity_cls in (
-        (OPERATION_TYPES, HrdsOperationSwitch),
+        # Before the gate: in force when it opens.
         (SETTING_SWITCH_TYPES, HrdsSettingSwitch),
+        (OPERATION_TYPES, HrdsOperationSwitch),
     ):
         await setup_platform_from_types(
             hass=hass,

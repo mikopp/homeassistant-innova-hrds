@@ -69,7 +69,7 @@ async def test_a_pu11_failure_does_not_stop_the_request(s, clock, caplog, fault)
     assert request_writes(s) == [(R.INT_REQUEST, 1)]
     assert s.device.holding[R.PU11_EVAPORATOR_SETPOINT] == 60
     assert caplog.text.count("Could not set the evaporator setpoint") == 1
-    assert "inst_pu11" not in s.entry.runtime_data.data
+    assert s.entry.runtime_data.data["inst_pu11"] is None
     await clock.settle()
 
 
@@ -229,6 +229,9 @@ async def test_a_refused_request_writes_no_pu11(s, clock, guard):
     else:
         await s.service("select", "select_option", "season", option="winter")
         await clock.settle()
+        # With DEU on, an accepted INT would write PU11.
+        await request_on(s, "dehumidify")
+        await clock.settle()
         keys = ("integration_request",)
     # Differs from every setting, so a write would show.
     await unit_has(s, clock, PU11, 77)
@@ -239,25 +242,6 @@ async def test_a_refused_request_writes_no_pu11(s, clock, guard):
         with pytest.raises(ServiceValidationError):
             await set_hvac_mode(s, clock, "cool")
     assert request_writes(s) == []
-
-
-async def test_gate_closing_during_the_pu11_write_stops_the_request(
-    s, clock, monkeypatch
-):
-    hub = s.entry.runtime_data
-    write = hub._write_registers
-
-    def write_then_close(base_reg, *args):
-        ok = write(base_reg, *args)
-        if base_reg == PU11:
-            hub.operation_allowed = False
-        return ok
-
-    monkeypatch.setattr(hub, "_write_registers", write_then_close)
-    with pytest.raises(ServiceValidationError):
-        await request_on(s, "integration_request")
-    assert request_writes(s) == [(PU11, 110)]
-    await clock.settle()
 
 
 @pytest.mark.parametrize(

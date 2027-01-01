@@ -235,7 +235,7 @@ the request still goes out and a warning is logged.
   integration request off, with dehumidify still on, leaves the cooling value.
 * Only a new request from Home Assistant sets PU11. A change of season or of
   [*Force dehumidify when cooling*](entity-reference.md#force-dehumidify-when-cooling)
-  during a request does not.
+  during a request does not, nor does turning on a Modbus enable.
 * After you turn the switch off, PU11 keeps its last value. To set it back, use
   the number *PU11 Evaporator temperature setpoint* on the
   [installer device](entity-reference.md#hrds-installer).

@@ -35,3 +35,6 @@ Thumbs.db
 
 # e2e test logs
 tests/e2e/.artifacts/
+
+# Blueprints Home Assistant copies in when a test sets up automations
+tests/testing_config/
