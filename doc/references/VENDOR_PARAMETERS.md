@@ -11,7 +11,7 @@ the vendor).
 
 The values here are the ones hej.luft intends for each firmware and size
 [FW, VC]. A unit can come with other values [VC]: the reference unit
-(firmware 9.2) differs in several parameters, listed in the *Shipped* column of
+(firmware 9.2) was delivered with 32 other values, listed in
 [`UNIT_EVIDENCE.md` §6](UNIT_EVIDENCE.md#6-factory-values-of-unit-u1).
 Read the unit before relying on a value here.
 

@@ -34,7 +34,7 @@ not yet explained* in `UNIT_BEHAVIOUR.md`.
 
 | Unit | Model | Firmware | Display / probes | Settings | Water | Tests |
 |------|-------|----------|------------------|----------|-------|-------|
-| **U1** | HRDS+ 30 `R` `DC`, the reference unit (repository owner) | `V01.00.09.02` (9.2) [T1] | none / none (headless) | As delivered ([§6](#6-factory-values-of-unit-u1)) up to 2026-12-28, then hej.luft's values except [PE04](MODBUS_REGISTERS.md#pe04) and [PS01](MODBUS_REGISTERS.md#ps01) [T43] | brine, own pump on `PM` in a branch parallel to the heat pump [T38] | T1 to T43 |
+| **U1** | HRDS+ 30 `R` `DC`, the reference unit (repository owner) | `V01.00.09.02` (9.2) [T1] | none / none (headless) | As delivered up to 2026-12-28, since then partly hej.luft's values ([§6](#6-factory-values-of-unit-u1)) [T43] | brine, own pump on `PM` in a branch parallel to the heat pump [T38] | T1 to T43 |
 
 No HRDS+ 50, no non-`R` unit and no unit with a display or external probes has been read; what
 `UNIT_BEHAVIOUR.md` says about them comes from the documents. Installations the integration has
@@ -249,57 +249,69 @@ On energiesparhaus.at:
 
 ## 6. Factory values of unit U1
 
-What U1 held when it was delivered [T2], against the handbook's default. *Defined in* names the handbook's
-parameter table (`HB 5.3`) and the section that says what the parameter does. Scaling is applied (the
-dump holds raw registers). U1 has carried hej.luft's values since 2026-12-28, except [PE04](MODBUS_REGISTERS.md#pe04) and [PS01](MODBUS_REGISTERS.md#ps01) [T43].
+What U1 held when it was delivered [T2], against the handbook's default and the value hej.luft intends for
+such a unit: HRDS+ 30, firmware 9.2, no display
+([parameter file](parameter-files/fw9.2/HRDS+30_noDisplay_FW9.2.map) [FW]; other sizes and firmware:
+[`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md)). "same" means as in the handbook; a **bold** value of U1 is not
+what hej.luft intends. *Defined in* names the handbook's parameter table (`HB 5.3`) and the section that says
+what the parameter does. Scaling is applied (the dump holds raw registers).
 
-* U1 did not ship with the handbook's values everywhere, and the differing ones are not those hej.luft
-  intends either [FW, VC]: for [PE07](MODBUS_REGISTERS.md#pe07), [PE22](MODBUS_REGISTERS.md#pe22) and the size code [PH19](MODBUS_REGISTERS.md#ph19) it had 50 %, 50 % and 15 instead of
-  55 %, 55 % and 16 [T2, VC].
-* hej.luft's intended values are in [`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md). In every row below that has a
-  handbook default they equal it, except [Pb01](MODBUS_REGISTERS.md#pb01) (30 s on firmware 9.2, 250 s on 9.3 / 9.4), and [PH01](MODBUS_REGISTERS.md#ph01) and
-  [HA00](MODBUS_REGISTERS.md#ha00) on units without a display [FW].
+* **hej.luft's values are the handbook's defaults** in every row but three: [Pb01](MODBUS_REGISTERS.md#pb01) (30 s on firmware 9.2, 250 s on
+  9.3 / 9.4), and [PH01](MODBUS_REGISTERS.md#ph01) and [HA00](MODBUS_REGISTERS.md#ha00), which are 0 without a display.
+* **U1 came with 32 other values than hej.luft intends,** of the 280 in both the file and the factory dump
+  (without commands and passwords). 26 are in the table. The other six belong to parameters the HRDS+ does not
+  use, intended value in brackets: [SDC](MODBUS_REGISTERS_UNUSED.md#sdc) 28 °C (26), [PS04](MODBUS_REGISTERS_UNUSED.md#ps04) 0 % (20), [PA11](MODBUS_REGISTERS_UNUSED.md#pa11) 5 (3), [PF29](MODBUS_REGISTERS_UNUSED.md#pf29) 40 % (20), [PF30](MODBUS_REGISTERS_UNUSED.md#pf30) 70 % (75),
+  [PF33](MODBUS_REGISTERS_UNUSED.md#pf33) 40 % (30). Another 72 settings of the file, most of them times
+  of the time programs, are not in the dump.
+* **What changed since:** [PH01](MODBUS_REGISTERS.md#ph01) and [HA00](MODBUS_REGISTERS.md#ha00) were set to 0 for operation without a display [T7]. On 2026-12-28 hej.luft's
+  values were loaded for [PF01](MODBUS_REGISTERS.md#pf01), [PF03](MODBUS_REGISTERS.md#pf03), [PE07](MODBUS_REGISTERS.md#pe07), [PE22](MODBUS_REGISTERS.md#pe22), [Pb02](MODBUS_REGISTERS.md#pb02), [Pb08](MODBUS_REGISTERS.md#pb08), [PA11](MODBUS_REGISTERS_UNUSED.md#pa11), [PA16](MODBUS_REGISTERS.md#pa16), [PH19](MODBUS_REGISTERS.md#ph19), [PU12](MODBUS_REGISTERS.md#pu12) and [PE32](MODBUS_REGISTERS.md#pe32) [T43]. [PE04](MODBUS_REGISTERS.md#pe04)
+  and [PS01](MODBUS_REGISTERS.md#ps01) were left out, and the remaining differences were not part of that list.
 * Where behaviour could be checked, it followed the handbook with the value U1 had ([PS01](MODBUS_REGISTERS.md#ps01), [Pb07](MODBUS_REGISTERS.md#pb07)/[Pb08](MODBUS_REGISTERS.md#pb08),
   [PF28](MODBUS_REGISTERS.md#pf28), [PU11](MODBUS_REGISTERS.md#pu11), [PE32](MODBUS_REGISTERS.md#pe32)); the delay of the compressor start is not explained yet ([`UNIT_BEHAVIOUR.md` §5.1](UNIT_BEHAVIOUR.md#51-start)).
 
-| Setting | Defined in | Handbook default | U1 as delivered | Effect of the difference |
-|---------|------------|------------------|---------|--------------------------|
-| [HA00](MODBUS_REGISTERS.md#ha00) | HB 5.3, MB p.5 | 6 (CNU2 T+H) | 2 (old CNU T+H) | Expects a display that is not there |
-| [PH01](MODBUS_REGISTERS.md#ph01) / [PH02](MODBUS_REGISTERS.md#ph02) | HB 5.3, MB p.5 | 1 / 0 | 1 / 0 | OFF by display; the BMS on/off write is ignored |
-| [PH27](MODBUS_REGISTERS.md#ph27) / [PH28](MODBUS_REGISTERS.md#ph28) | MB p.5 | 1 / 1 | 1 / 1 | — |
-| [PG03](MODBUS_REGISTERS.md#pg03) | HB 5.3 | 0 | 1 | Free cooling enabled without an outdoor probe |
-| [PC05](MODBUS_REGISTERS.md#pc05) | HB 5.3, 3.2 | 0 (manual) | 0 | — |
-| [HB04](MODBUS_REGISTERS.md#hb04) | MB p.6, HB 4.5 | not checked | 4 (contact normally open, open = summer) | Season reads summer with the `E/I` terminal open |
-| [PC09](MODBUS_REGISTERS.md#pc09) / [PC10](MODBUS_REGISTERS.md#pc10) | HB 5.3 | 20.0 / 10.0 °C | 20.0 / 10.0 °C | — |
-| [PC11](MODBUS_REGISTERS.md#pc11), [PC12](MODBUS_REGISTERS.md#pc12), [PH03](MODBUS_REGISTERS.md#ph03), [PA57](MODBUS_REGISTERS.md#pa57), [PU02](MODBUS_REGISTERS.md#pu02), [PU03](MODBUS_REGISTERS.md#pu03) | HB 5.3 | 0 | 0 | — |
-| [PH07](MODBUS_REGISTERS.md#ph07) / [PH08](MODBUS_REGISTERS.md#ph08) | HB 5.3 | 14.0 / 28.0 °C | 28.0 / 28.0 °C | [SEtC](MODBUS_REGISTERS.md#setc) pinned to 28.0 °C (`Actual_Setpoint` read 28.0) |
-| [PH09](MODBUS_REGISTERS.md#ph09) / [PH10](MODBUS_REGISTERS.md#ph10) | HB 5.3 | 14.0 / 14.0 °C | 14.0 / 14.0 °C | [SEtH](MODBUS_REGISTERS.md#seth) pinned to 14.0 °C |
-| [PH29](MODBUS_REGISTERS.md#ph29) / [PH30](MODBUS_REGISTERS.md#ph30) | HB 5.3 | 0 / 100 % | 55 / 65 % | [PU01](MODBUS_REGISTERS.md#pu01) limited to 55–65 % |
-| [PU05](MODBUS_REGISTERS.md#pu05) | HB 5.3, 6.1.1 | 1 (yes) | 1 | — |
-| [PU07](MODBUS_REGISTERS.md#pu07) | HB 5.3, 6.1.1 | 5 % | 3 % | Narrower DEU hysteresis |
-| [PU08](MODBUS_REGISTERS.md#pu08) / [PU09](MODBUS_REGISTERS.md#pu09) / [PU10](MODBUS_REGISTERS.md#pu10) | HB 5.3, 6.3 | 10.0 °C / 1 / 120 min | same | — |
-| [PU11](MODBUS_REGISTERS.md#pu11) | HB 5.3, 6.3 | 6.0 °C | 6.0 °C | — |
-| [PU12](MODBUS_REGISTERS.md#pu12) | HB 5.3, 6.3 | 1.0 °C | 1.5 °C | Wider evaporator dead band |
-| [PU13](MODBUS_REGISTERS.md#pu13) | HB 5.3, 6.1.1 (7.2) | 22.0 °C | 10.0 °C | DEU allowed down to 10 °C room T |
-| [PC07](MODBUS_REGISTERS.md#pc07) | HB 5.3, 7.4 | 30.0 °C | 30.0 °C | — |
-| [PC08](MODBUS_REGISTERS.md#pc08) | HB 5.3, 7.4; MB p.7 | 20.0 °C | 10.0 °C | Winter heating with cooler water |
-| [PA16](MODBUS_REGISTERS.md#pa16) | HB 5.3, 7.4 | 600 s | 900 s | AL03/AL04 take longer to raise |
-| [PA17](MODBUS_REGISTERS.md#pa17) | HB 5.3, 7.4 | 2.0 °C | 2.0 °C | — |
-| [PA30](MODBUS_REGISTERS.md#pa30) / [PA31](MODBUS_REGISTERS.md#pa31) | HB 5.3, 7.4 | 120 / 30 s | same | — |
-| [PA42](MODBUS_REGISTERS.md#pa42) / [PA43](MODBUS_REGISTERS.md#pa43) / [PA44](MODBUS_REGISTERS.md#pa44) | HB 5.3, 7.4 | 5 s / 3.0 °C / 2.0 °C | same | — |
-| [PS01](MODBUS_REGISTERS.md#ps01) | HB 5.3, 6.2 | 20 s | 90 s | Fan starts 90 s after the damper opens |
-| [PE01](MODBUS_REGISTERS.md#pe01) / [PE02](MODBUS_REGISTERS.md#pe02) / [PE03](MODBUS_REGISTERS.md#pe03) | HB 5.3, 6.3 | 300 / 20 / 420 s | same | — |
-| [PE04](MODBUS_REGISTERS.md#pe04) | HB 5.3, 6.3 | 120 s | 180 s | Longer fan to compressor delay (not what held the first start, T11) |
-| [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) | HB 5.3, 6.3 | 55 % (HRDS+ 30), 68 % (HRDS+ 50) | 50 % / 50 % | Compressor capped at 50 % instead of 55 % |
-| [PE28](MODBUS_REGISTERS.md#pe28) / [PE30](MODBUS_REGISTERS.md#pe30) | HB 5.3, 6.3 | 52 rps / 60 s | same | — |
-| [PF01](MODBUS_REGISTERS.md#pf01) / [PF03](MODBUS_REGISTERS.md#pf03) | HB 5.3, 6.2 | 10 / 0 s | 60 / 30 s | Longer fan minimum run and a run-on |
-| [PF26](MODBUS_REGISTERS.md#pf26) | HB 5.3, 6.2 | 40 % | 40 % | — |
-| [PF27](MODBUS_REGISTERS.md#pf27) / [PF28](MODBUS_REGISTERS.md#pf28), [PF09](MODBUS_REGISTERS.md#pf09) / [PF10](MODBUS_REGISTERS.md#pf10) | HB 5.3, 6.2 | 50 / 50 %, 85 / 85 % | same | — |
-| [Pb01](MODBUS_REGISTERS.md#pb01) | HB 5.3, 6.4 | 255 s | 30 s | Shorter valve run-on |
-| [Pb02](MODBUS_REGISTERS.md#pb02) / [Pb03](MODBUS_REGISTERS.md#pb03) | HB 5.3, 6.4 | 60 s / 3 min | 360 s / 3 min | Longer valve opening in each sniffing step |
-| [Pb07](MODBUS_REGISTERS.md#pb07) / [Pb08](MODBUS_REGISTERS.md#pb08) | HB 5.3, 6.4 | 60 s / 99 min | 60 s / 60 min | Pulse every 61 min instead of every 100 min ([Pb08](MODBUS_REGISTERS.md#pb08) is minutes in the handbook's parameter table) |
-| [PH19](MODBUS_REGISTERS.md#ph19) | HB 5.3 | 16 (HRDS+ 30), 18 (HRDS+ 50) | 15 | Not the intended size code; no effect on operation (no air-quality probe) |
-| [HD05](MODBUS_REGISTERS.md#hd05) | HB 5.3 | not checked | water valve | Water valve allocated to its output |
+| Setting | Defined in | Handbook default | Intended by hej.luft | U1 as delivered | Effect of the difference |
+|---------|------------|------------------|----------------------|-----------------|--------------------------|
+| [HA00](MODBUS_REGISTERS.md#ha00) | HB 5.3, MB p.5 | 6 (CNU2 T+H) | 0 (none) | **2** (old CNU T+H) | Expects a display that is not there |
+| [PH01](MODBUS_REGISTERS.md#ph01) / [PH02](MODBUS_REGISTERS.md#ph02) | HB 5.3, MB p.5 | 1 / 0 | 0 / 0 | **1** / 0 | OFF by display; the BMS on/off write is ignored |
+| [PH27](MODBUS_REGISTERS.md#ph27) / [PH28](MODBUS_REGISTERS.md#ph28) | MB p.5 | 1 / 1 | same | 1 / 1 | — |
+| [PG03](MODBUS_REGISTERS.md#pg03) | HB 5.3 | 0 | same | **1** | Free cooling enabled without an outdoor probe |
+| [PC05](MODBUS_REGISTERS.md#pc05) | HB 5.3, 3.2 | 0 (manual) | same | 0 | — |
+| [HB04](MODBUS_REGISTERS.md#hb04) | MB p.6, HB 4.5 | 4 | same | 4 (contact normally open, open = summer) | Season reads summer with the `E/I` terminal open |
+| [PC09](MODBUS_REGISTERS.md#pc09) / [PC10](MODBUS_REGISTERS.md#pc10) | HB 5.3 | 20.0 / 10.0 °C | same | 20.0 / 10.0 °C | — |
+| [PC11](MODBUS_REGISTERS.md#pc11), [PC12](MODBUS_REGISTERS.md#pc12), [PH03](MODBUS_REGISTERS.md#ph03), [PA57](MODBUS_REGISTERS.md#pa57), [PU02](MODBUS_REGISTERS.md#pu02), [PU03](MODBUS_REGISTERS.md#pu03) | HB 5.3 | 0 | same | 0 | — |
+| [PH07](MODBUS_REGISTERS.md#ph07) / [PH08](MODBUS_REGISTERS.md#ph08) | HB 5.3 | 14.0 / 28.0 °C | same | **28.0** / 28.0 °C | [SEtC](MODBUS_REGISTERS.md#setc) pinned to 28.0 °C (`Actual_Setpoint` read 28.0) |
+| [PH09](MODBUS_REGISTERS.md#ph09) / [PH10](MODBUS_REGISTERS.md#ph10) | HB 5.3 | 14.0 / 14.0 °C | same | 14.0 / 14.0 °C | [SEtH](MODBUS_REGISTERS.md#seth) pinned to 14.0 °C |
+| [PH29](MODBUS_REGISTERS.md#ph29) / [PH30](MODBUS_REGISTERS.md#ph30) | HB 5.3 | 0 / 100 % | same | **55** / **65** % | [PU01](MODBUS_REGISTERS.md#pu01) limited to 55–65 % |
+| [PU05](MODBUS_REGISTERS.md#pu05) | HB 5.3, 6.1.1 | 1 (yes) | same | 1 | — |
+| [PU07](MODBUS_REGISTERS.md#pu07) | HB 5.3, 6.1.1 | 5 % | same | **3 %** | Narrower DEU hysteresis |
+| [PU08](MODBUS_REGISTERS.md#pu08) / [PU09](MODBUS_REGISTERS.md#pu09) / [PU10](MODBUS_REGISTERS.md#pu10) | HB 5.3, 6.3 | 10.0 °C / 1 / 120 min | same | 10.0 °C / 1 / 120 min | — |
+| [PU11](MODBUS_REGISTERS.md#pu11) | HB 5.3, 6.3 | 6.0 °C | same | 6.0 °C | — |
+| [PU12](MODBUS_REGISTERS.md#pu12) | HB 5.3, 6.3 | 1.0 °C | same | **1.5 °C** | Wider evaporator dead band |
+| [PU13](MODBUS_REGISTERS.md#pu13) | HB 5.3, 6.1.1 (7.2) | 22.0 °C | same | **10.0 °C** | DEU allowed down to 10 °C room T |
+| [PC07](MODBUS_REGISTERS.md#pc07) | HB 5.3, 7.4 | 30.0 °C | same | 30.0 °C | — |
+| [PC08](MODBUS_REGISTERS.md#pc08) | HB 5.3, 7.4; MB p.7 | 20.0 °C | same | **10.0 °C** | Winter heating with cooler water |
+| [PA16](MODBUS_REGISTERS.md#pa16) | HB 5.3, 7.4 | 600 s | same | **900 s** | AL03/AL04 take longer to raise |
+| [PA17](MODBUS_REGISTERS.md#pa17) | HB 5.3, 7.4 | 2.0 °C | same | 2.0 °C | — |
+| [PA19](MODBUS_REGISTERS.md#pa19) / [PA20](MODBUS_REGISTERS.md#pa20) | HB 5.3, 7.4 | 70 / 5 % | same | **75** / **1** % | Humidity warning AL02 later and with less hysteresis; needs a humidity probe |
+| [PA30](MODBUS_REGISTERS.md#pa30) / [PA31](MODBUS_REGISTERS.md#pa31) | HB 5.3, 7.4 | 120 / 30 s | same | 120 / 30 s | — |
+| [PA42](MODBUS_REGISTERS.md#pa42) / [PA43](MODBUS_REGISTERS.md#pa43) / [PA44](MODBUS_REGISTERS.md#pa44) | HB 5.3, 7.4 | 5 s / 3.0 °C / 2.0 °C | same | 5 s / 3.0 °C / 2.0 °C | — |
+| [PA58](MODBUS_REGISTERS.md#pa58) | HB 5.3, 7.4 | 999 min | same | **0 min** | Time the `DEU` contact may be closed before AL02; no contact is wired on U1 |
+| [PA59](MODBUS_REGISTERS.md#pa59) | HB 5.3 | 0 (always) | same | **1** (only in summer) | The `ALL` alarm contact does not work in winter |
+| [PS01](MODBUS_REGISTERS.md#ps01) | HB 5.3, 6.2 | 20 s | same | **90 s** | Fan starts 90 s after the damper opens |
+| [PE01](MODBUS_REGISTERS.md#pe01) / [PE02](MODBUS_REGISTERS.md#pe02) / [PE03](MODBUS_REGISTERS.md#pe03) | HB 5.3, 6.3 | 300 / 20 / 420 s | same | 300 / 20 / 420 s | — |
+| [PE04](MODBUS_REGISTERS.md#pe04) | HB 5.3, 6.3 | 120 s | same | **180 s** | Longer fan to compressor delay (not what held the first start, T11) |
+| [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) | HB 5.3, 6.3 | 55 % (HRDS+ 30), 68 % (HRDS+ 50) | same | **50 %** / **50 %** | Compressor capped at 50 % instead of 55 % |
+| [PE28](MODBUS_REGISTERS.md#pe28) / [PE30](MODBUS_REGISTERS.md#pe30) | HB 5.3, 6.3 | 52 rps / 60 s | same | 52 rps / 60 s | — |
+| [PE32](MODBUS_REGISTERS.md#pe32) | HB 5.3, 6.3 | 255 min | same | **90 min** | The compressor stops for its oil return after 90 minutes at low speed instead of 255 [T34] |
+| [PF01](MODBUS_REGISTERS.md#pf01) / [PF03](MODBUS_REGISTERS.md#pf03) | HB 5.3, 6.2 | 10 / 0 s | same | **60** / **30** s | Longer fan minimum run and a run-on |
+| [PF07](MODBUS_REGISTERS.md#pf07) | HB 5.3 | 20 % | same | **30 %** | None seen: higher lower limit for the run-on speed [PF26](MODBUS_REGISTERS.md#pf26), which is above it |
+| [PF26](MODBUS_REGISTERS.md#pf26) | HB 5.3, 6.2 | 40 % | same | 40 % | — |
+| [PF27](MODBUS_REGISTERS.md#pf27) / [PF28](MODBUS_REGISTERS.md#pf28), [PF09](MODBUS_REGISTERS.md#pf09) / [PF10](MODBUS_REGISTERS.md#pf10) | HB 5.3, 6.2 | 50 / 50 %, 85 / 85 % | same | 50 / 50 %, 85 / 85 % | — |
+| [Pb01](MODBUS_REGISTERS.md#pb01) | HB 5.3, 6.4 | 255 s | 30 s | 30 s | Shorter valve run-on |
+| [Pb02](MODBUS_REGISTERS.md#pb02) / [Pb03](MODBUS_REGISTERS.md#pb03) | HB 5.3, 6.4 | 60 s / 3 min | same | **360 s** / 3 min | Longer valve opening in each sniffing step |
+| [Pb07](MODBUS_REGISTERS.md#pb07) / [Pb08](MODBUS_REGISTERS.md#pb08) | HB 5.3, 6.4 | 60 s / 99 min | same | 60 s / **60 min** | Pulse every 61 min instead of every 100 min ([Pb08](MODBUS_REGISTERS.md#pb08) is minutes in the handbook's parameter table) |
+| [PH19](MODBUS_REGISTERS.md#ph19) | HB 5.3 | 16 (HRDS+ 30), 18 (HRDS+ 50) | same | **15** | Not the intended size code; no effect on operation (no air-quality probe) |
+| [HD05](MODBUS_REGISTERS.md#hd05) | HB 5.3 | 12 (water valve) | same | 12 (water valve) | — |
 
 [V#1]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_1#894751
 [V#44]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_3#907283
