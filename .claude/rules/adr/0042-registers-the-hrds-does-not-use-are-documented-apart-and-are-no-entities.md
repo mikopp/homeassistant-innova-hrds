@@ -26,7 +26,8 @@ paths:
 - An entity dropped for this reason MUST be removed from the registry at setup
   (`async_setup_entry` does it for every `inst_` key without a row, and for
   `air_quality`, `supply_temperature`, `exhaust_temperature`, `outdoor_temperature`
-  and `enable_free_cooling`).
+  and `enable_free_cooling`). The same holds for `machine_type` (PG01): the register
+  is used, but the handbook greys out its only other value.
 - `registers.py` MUST keep the unused registers, last in their section: backup,
   restore, load and the diagnostic script cover them (ADR-0039, ADR-0041).
 

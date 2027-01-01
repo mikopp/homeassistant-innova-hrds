@@ -89,8 +89,9 @@ Telling them apart over Modbus:
   holds hej.luft's size code: 15 or 16 = HRDS+ 30, 17 or 18 = HRDS+ 50 [HB 5.3, VC]. It is a stored
   setting, so a wrong parameter file makes it wrong.
 * **`R`:** the damper output `outDO_RecircDamper` ([1134](MODBUS_REGISTERS.md#reg-1134)) reads 0 or 1 on an `R` unit [[T5], [T11]]. That a
-  non-`R` unit reads 2 (disabled) is [INFERRED]. [PG01](MODBUS_REGISTERS.md#pg01) is the fan arrangement, not
-  the `R` flag: it is 0 on an `R` unit too [HB 5.3; [T5]].
+  non-`R` unit reads 2 (disabled) is [INFERRED]. [PG01](MODBUS_REGISTERS.md#pg01) is not
+  the `R` flag: it says whether a machine has an exhaust fan besides the supply fan, and is 0
+  on every HRDS+, also on an `R` unit [HB 5.3, FW; [T5]].
 * **Cooling and heating:** [PG02](MODBUS_REGISTERS.md#pg02) = 0 switches INT off in both seasons [HB 6.1.3]. It is a
   setting, not a detection of hardware.
 * **Controller:** device identification (FC 43) returns `EVCO`, a product code and the

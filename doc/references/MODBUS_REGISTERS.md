@@ -839,8 +839,9 @@ Changing the Modbus link ([PH11](#ph11)–[PH14](#ph14)) cuts the connection ([�
 
 Level 4, password `10` ([PSd4](#psd4)), reachable only while the unit is OFF. The
 machine type and options, and the allocation of the controller's inputs and
-outputs to functions. The function codes (what `45` or `19` means on an input)
-are the tables after the `HD` parameters in the handbook, §5.3; the allocation
+outputs to functions. The function codes of the inputs are in
+[§8.2](#82-analog-inputs-ha), those of the outputs in
+[§8.4](#84-analog-outputs-hc) and [§8.5](#85-digital-outputs-hd); the allocation
 of the reference unit is in
 [UNIT_EVIDENCE §3](UNIT_EVIDENCE.md#3-details-behind-the-log).
 
@@ -848,7 +849,7 @@ of the reference unit is in
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0705` | 1797 | <a id="reg-1797"></a><a id="pg01"></a>`PG01_MachineType` | R/W | — | — | Fan arrangement: `0=supply fan only`, `1=supply fan + exhaust fan` (handbook PG01: „Entfeuchter nur mit Zuluftventilator“ / „mit Zuluft- und Abluftventilator“). **Not** a flag for the recirculation fan: use `outDO_RecircDamper` ([1134](#reg-1134)) for that ([UNIT_BEHAVIOUR §1.2](UNIT_BEHAVIOUR.md#12-variants)). |
+| `0x0705` | 1797 | <a id="reg-1797"></a><a id="pg01"></a>`PG01_MachineType` | R/W | — | — | Fan arrangement: `0=supply fan only`, `1=supply fan + exhaust fan` (handbook PG01: „Entfeuchter nur mit Zuluftventilator“ / „mit Zuluft- und Abluftventilator“). Always `0` on the HRDS+: the handbook greys out the value `1` [HB 5.3], and hej.luft's files hold `0` ([list](VENDOR_PARAMETERS.md)). No entity. **Not** a flag for the recirculation fan: use `outDO_RecircDamper` ([1134](#reg-1134)) for that ([UNIT_BEHAVIOUR §1.2](UNIT_BEHAVIOUR.md#12-variants)). |
 | `0x0706` | 1798 | <a id="reg-1798"></a><a id="pg02"></a>`PG02_EnableIntegration` | R/W | — | — | Enable the active-cooling integration function |
 | `0x070A` | 1802 | <a id="reg-1802"></a><a id="psd4"></a>`PSd4_CostructorPassword` | R/W | — | −999…9999 [²](#range-controller) | Manufacturer password |
 
@@ -882,6 +883,76 @@ CNU2 [PH01](#ph01) = 0, [HA00](#ha00) = 0. A real unit without a display shipped
 | `0x0711` | 1809 | <a id="ha06"></a><a id="reg-1809"></a>HA06 | R/W | ×1 | 0…52 [²](#range-controller) | AI6 allocation (dehumidify request DI) |
 | `0x0712` | 1810 | <a id="ha07"></a><a id="reg-1810"></a>HA07 | R/W | ×1 | 0…52 [²](#range-controller) | AI7 allocation (integration request DI) |
 
+Functions of the analog and digital inputs [HB 5.3]; NC = normally closed, NO = normally open.
+[HA02](#ha02), [HA03](#ha03), [HB03](#hb03) and [HB04](#hb04) use the same codes; the values that
+make sense there are in their rows. Each row's range limits which codes it takes.
+
+| [HA01](#ha01), [HA04](#ha04) to [HA07](#ha07), [HB01](#hb01), [HB02](#hb02) value | Meaning |
+|---|---|
+| `0` | Disabled |
+| `1` | Remote ON/OFF NC |
+| `2` | Remote ON/OFF NO |
+| `3` | Summer/Winter NC |
+| `4` | Summer/Winter NO |
+| `5` | Dehumidification request NC |
+| `6` | Dehumidification request NO |
+| `7` | Heat regulation request NC |
+| `8` | Heat regulation request NO |
+| `9` | Water flow switch NC |
+| `10` | Water flow switch NO |
+| `11` | Supply air flow switch NC |
+| `12` | Supply air flow switch NO |
+| `13` | Return air flow switch NC |
+| `14` | Return air flow switch NO |
+| `15` | Supply filters differential pressure switch NC |
+| `16` | Supply filters differential pressure switch NO |
+| `17` | Return filters differential pressure switch NC |
+| `18` | Return filters differential pressure switch NO |
+| `19` | Fans forced by DI NC |
+| `20` | Fans forced by DI NO |
+| `21` | Supply fan thermal switch NC |
+| `22` | Supply fan thermal switch NO |
+| `23` | Return fan thermal switch NC |
+| `24` | Return fan thermal switch NO |
+| `25` | Low pressure NC |
+| `26` | Low pressure NO |
+| `27` | High pressure NC |
+| `28` | High pressure NO |
+| `29` | Compressor thermal switch NC |
+| `30` | Compressor thermal switch NO |
+| `31` | Fire/smoke NC |
+| `32` | Fire/smoke NO |
+| `33` | Phase sequence NC |
+| `34` | Phase sequence NO |
+| `35` | Antifreeze NC |
+| `36` | Antifreeze NO |
+| `37` | Generic alarm NC |
+| `38` | Generic alarm NO |
+| `39` | Generic warning NC |
+| `40` | Generic warning NO |
+| `41` | Economy NC |
+| `42` | Economy NO |
+| `43` | Ventilation only NC |
+| `44` | Ventilation only NO |
+| `45` | Return/room temperature (AI) or supply fan tachometer (DI) |
+| `46` | Outside temperature (AI) or return fan tachometer (DI) |
+| `47` | Water temperature |
+| `48` | Exhaust temperature |
+| `49` | Compressor discharge gas temperature |
+| `50` | Temperature Free-Cooling |
+| `51` | Compressor defrost temperature |
+| `52` | Evaporator temperature |
+| `53` | Room humidity 4-20 mA |
+| `54` | Room humidity 0-10 V |
+| `55` | Air quality 4-20 mA |
+| `56` | Air quality 0-10 V |
+| `57` | Fan potentiometer 4-20 mA |
+| `58` | Fan potentiometer 0-10 V |
+| `59` | High pressure 4-20 mA |
+| `60` | High pressure 0-5 V |
+| `61` | Evaporator pressure 4-20 mA |
+| `62` | Evaporator pressure 0-10 V |
+
 ### 8.3 Digital inputs (HB)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
@@ -898,18 +969,67 @@ CNU2 [PH01](#ph01) = 0, [HA00](#ha00) = 0. A real unit without a display shipped
 | `0x0725` | 1829 | <a id="reg-1829"></a><a id="hc01"></a>HC01 | R/W | ×1 | 0…7 [²](#range-controller) | AO1 allocation (compressor) |
 | `0x0726` | 1830 | <a id="reg-1830"></a><a id="hc02"></a>HC02 | R/W | ×1 | 0…7 [²](#range-controller) | AO2 allocation. Free as shipped (0). It takes a function of the controller, never a value: Modbus cannot set the output ([UNIT_BEHAVIOUR §2.4](UNIT_BEHAVIOUR.md#24-terminals)) |
 | `0x0727` | 1831 | <a id="hc03"></a><a id="reg-1831"></a>HC03 | R/W | ×1 | 0…7 [²](#range-controller) | AO3 allocation. Free as shipped (0). It takes a function of the controller, never a value: Modbus cannot set the output ([UNIT_BEHAVIOUR §2.4](UNIT_BEHAVIOUR.md#24-terminals)) |
-| `0x0728` | 1832 | <a id="reg-1832"></a><a id="hc04"></a>`HC04` | R/W | — | — | Analog output allocation of the supply fan (raw code; `1` = 0-10 V supply fan). |
+| `0x0728` | 1832 | <a id="reg-1832"></a><a id="hc04"></a>HC04 | R/W | ×1 | 0…7 [²](#range-controller) | AO4 allocation (supply fan). Shipped with `1` |
+
+Functions of the analog outputs [HB 5.3]:
+
+| [HC01](#hc01) to [HC04](#hc04) value | Meaning |
+|---|---|
+| `0` | Disabled |
+| `1` | 0-10 V supply fan |
+| `2` | PWM supply fan |
+| `3` | 0-10 V return fan |
+| `4` | PWM return fan |
+| `5` | 0-10 V compressor |
+| `6` | PWM compressor |
+| `7` | 0-10 V external air damper |
 
 ### 8.5 Digital outputs (HD)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x072E` | 1838 | <a id="reg-1838"></a><a id="hd01"></a>`HD01` | R/W | — | — | Relay DO1 allocation (raw code; `10` = recirculation damper NO, `9` = NC). |
+| `0x072E` | 1838 | <a id="reg-1838"></a><a id="hd01"></a>HD01 | R/W | ×1 | 0…30 [²](#range-controller) | DO1 allocation (recirculation damper). Shipped with `10` |
 | `0x072F` | 1839 | <a id="reg-1839"></a><a id="hd02"></a>HD02 | R/W | ×1 | 0…30 [²](#range-controller) | DO2 allocation (serious alarm) |
 | `0x0730` | 1840 | <a id="reg-1840"></a><a id="hd03"></a>HD03 | R/W | ×1 | 0…30 [²](#range-controller) | DO3 allocation (VMC contact, switches with the recirculation damper). Shipped with the same function as [HD01](#hd01), recirculation damper NO |
 | `0x0731` | 1841 | <a id="reg-1841"></a><a id="hd04"></a>HD04 | R/W | ×1 | 0…30 [²](#range-controller) | DO4 allocation (water condensation valve) |
 | `0x0732` | 1842 | <a id="hd05"></a><a id="reg-1842"></a>HD05 | R/W | ×1 | 0…30 [²](#range-controller) | DO5 allocation (external water valve / pump) |
 | `0x0733` | 1843 | <a id="reg-1843"></a><a id="hd06"></a>HD06 | R/W | ×1 | 0…30 [²](#range-controller) | DO6 allocation (compressor) |
+
+Functions of the relay outputs [HB 5.3]; NC = normally closed, NO = normally open:
+
+| [HD01](#hd01) to [HD06](#hd06) value | Meaning |
+|---|---|
+| `0` | Disabled |
+| `1` | Supply fan NC |
+| `2` | Supply fan NO |
+| `3` | Return fan NC |
+| `4` | Return fan NO |
+| `5` | Compressor NC |
+| `6` | Compressor NO |
+| `7` | External air damper NC |
+| `8` | External air damper NO |
+| `9` | Recirculation damper NC |
+| `10` | Recirculation damper NO |
+| `11` | Water valve NC |
+| `12` | Water valve NO |
+| `13` | Water condensation valve NC |
+| `14` | Water condensation valve NO |
+| `15` | Air condensation valve NC |
+| `16` | Air condensation valve NO |
+| `17` | Heat recovery exchanger NC |
+| `18` | Heat recovery exchanger NO |
+| `19` | Bypass Free-Cooling/Free-Heating NC |
+| `20` | Bypass Free-Cooling/Free-Heating NO |
+| `21` | ON/OFF NC |
+| `22` | ON/OFF NO |
+| `23` | Summer/Winter NC |
+| `24` | Summer/Winter NO |
+| `25` | Serious alarm NC |
+| `26` | Serious alarm NO |
+| `27` | Minor alarm NC |
+| `28` | Minor alarm NO |
+| `29` | High humidity NC |
+| `30` | High humidity NO |
 
 ## 9. Address map
 

@@ -212,12 +212,9 @@ The **Setup check** sensor lists what is left to fix; the
 
 - **Setup check**: `ok` or `attention`; the attribute `issues` lists the open items and `to_fix` says what to do about each. <a id="setup-check"></a>
 - **Unit status**: Why the unit is off (by display, digital input, Modbus, time program or clock), or On ([1104](references/MODBUS_REGISTERS.md#reg-1104)). <a id="unit-status"></a>
-- **Machine type (PG01)**: The fan arrangement ([PG01](references/MODBUS_REGISTERS.md#pg01), [1797](references/MODBUS_REGISTERS.md#reg-1797)): *supply fan only* or *supply and exhaust fan*. **Not** a recirculation flag: an `R` unit reads *supply fan only*. <a id="machine-type-pg01"></a>
 - **Remote on/off input (HB03)**: How the remote on/off contact is used ([HB03](references/MODBUS_REGISTERS.md#hb03), [1824](references/MODBUS_REGISTERS.md#reg-1824)): unused, normally closed or normally open. <a id="remote-on-off-input-hb03"></a>
 - **Season change owner (PC11)**: Who owns the season change when a display is connected ([PC11](references/MODBUS_REGISTERS.md#pc11), [1878](references/MODBUS_REGISTERS.md#reg-1878)). <a id="season-change-owner-pc11"></a>
 - **Temperature unit (PH05)**: Celsius or Fahrenheit ([PH05](references/MODBUS_REGISTERS.md#ph05), [1781](references/MODBUS_REGISTERS.md#reg-1781)). <a id="temperature-unit-ph05"></a>
-- **Supply fan output allocation (HC04)**: Raw allocation of the supply fan output ([HC04](references/MODBUS_REGISTERS.md#hc04), [1832](references/MODBUS_REGISTERS.md#reg-1832)). <a id="supply-fan-output-allocation-hc04"></a>
-- **Recirculation damper relay allocation (HD01)**: Raw allocation of relay DO1 ([HD01](references/MODBUS_REGISTERS.md#hd01), [1838](references/MODBUS_REGISTERS.md#reg-1838)): 10 = recirculation damper NO, 9 = NC. Not *disabled* on an `R` unit. <a id="recirculation-damper-relay-allocation-hd01"></a>
 - **Damper pre-start time (PS01)**: How long the damper opens before the fan starts, in seconds ([PS01](references/MODBUS_REGISTERS.md#ps01), [1698](references/MODBUS_REGISTERS.md#reg-1698)). <a id="damper-pre-start-time-ps01"></a>
 
 ### Switches
@@ -277,10 +274,10 @@ Assistant shows a group together, as far as it separates writable parameters
 | [§7.8 Protection and alarm settings (PA)](references/MODBUS_REGISTERS.md#78-protection-and-alarm-settings-pa) | Alarm delays, relays and limits | Configuration entities |
 | [§7.9 Other: Modbus link, enables, limits and display (PH)](references/MODBUS_REGISTERS.md#79-other-modbus-link-enables-limits-and-display-ph) | Holiday program, Modbus and CAN link, refrigerant | Configuration entity: [PH04](references/MODBUS_REGISTERS.md#ph04); the rest is read-only (changing the link would cut the connection) |
 | [§7.10 Test mode (PT)](references/MODBUS_REGISTERS.md#710-test-mode-pt) | Test mode | Read-only, diagnostic |
-| [§8.2 Analog inputs (HA)](references/MODBUS_REGISTERS.md#82-analog-inputs-ha) | Allocation of the analog inputs | Read-only, diagnostic |
-| [§8.3 Digital inputs (HB)](references/MODBUS_REGISTERS.md#83-digital-inputs-hb) | Allocation of the digital inputs | Read-only, diagnostic |
-| [§8.4 Analog outputs (HC)](references/MODBUS_REGISTERS.md#84-analog-outputs-hc) | Allocation of the analog outputs | Read-only, diagnostic |
-| [§8.5 Digital outputs (HD)](references/MODBUS_REGISTERS.md#85-digital-outputs-hd) | Allocation of the digital outputs | Read-only, diagnostic |
+| [§8.2 Analog inputs (HA)](references/MODBUS_REGISTERS.md#82-analog-inputs-ha) | What each analog input is used for (probes, requests) | Read-only, diagnostic, as text |
+| [§8.3 Digital inputs (HB)](references/MODBUS_REGISTERS.md#83-digital-inputs-hb) | What each digital input is used for (pressure switches) | Read-only, diagnostic, as text |
+| [§8.4 Analog outputs (HC)](references/MODBUS_REGISTERS.md#84-analog-outputs-hc) | What each analog output drives (fan, compressor) | Read-only, diagnostic, as text |
+| [§8.5 Digital outputs (HD)](references/MODBUS_REGISTERS.md#85-digital-outputs-hd) | What each relay switches (damper, alarm, valves, compressor) | Read-only, diagnostic, as text |
 
 * Parameters the HRDS+ does not use (for example for a return fan, a heat
   exchanger or an expansion board) have no entity; see

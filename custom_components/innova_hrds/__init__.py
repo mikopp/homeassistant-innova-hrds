@@ -142,7 +142,7 @@ from .const import (
     ROOM_HUMIDITY_PROBE_CODES,
     ROOM_TEMP_PROBE_CODES,
     TACHOMETER_ALLOCATION_KEYS,
-    TACHOMETER_INPUT_CODES,
+    TACHOMETER_INPUT_SLUGS,
     TEMPERATURE_TARGET_KEYS,
     WATER_CIRCUIT_BRINE,
     get_entity_bitmask,
@@ -339,6 +339,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         (Platform.SENSOR, "exhaust_temperature"),
         (Platform.SENSOR, "outdoor_temperature"),
         (Platform.SWITCH, "enable_free_cooling"),
+        # PG01: in use, but with one possible value on the HRDS+.
+        (Platform.SENSOR, "machine_type"),
+        # HC04 and HD01: on the installer device now, as text.
+        (Platform.SENSOR, "fan_output_allocation"),
+        (Platform.SENSOR, "damper_relay_allocation"),
     ):
         if old_id := ent_registry.async_get_entity_id(
             platform, DOMAIN, f"{entry.entry_id}-{key}"
@@ -897,7 +902,7 @@ class HrdsModbusHub:
         # An allocation not read counts as a possible tachometer: the speed is
         # then shown as the unit reports it.
         self.has_tachometer = any(
-            d.get(key) is None or int(d[key]) in TACHOMETER_INPUT_CODES
+            d.get(key) is None or d[key] in TACHOMETER_INPUT_SLUGS
             for key in TACHOMETER_ALLOCATION_KEYS
         )
         # The primed read-back is published when the entities are added.

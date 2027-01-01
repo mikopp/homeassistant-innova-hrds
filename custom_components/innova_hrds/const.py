@@ -9,6 +9,7 @@ platform files. See ``doc/references/MODBUS_REGISTERS.md`` for the source data.
 from __future__ import annotations
 
 import logging
+import re
 import sys
 from dataclasses import dataclass
 from typing import Any, Dict, Optional
@@ -38,7 +39,7 @@ from homeassistant.const import (
 from pymodbus.client import ModbusTcpClient
 
 from .installer_params import INSTALLER_PARAMS, VENDOR_LIMITS, installer_key
-from .registers import register
+from .registers import INPUT_FUNCTIONS, register
 
 thismodule = sys.modules[__name__]
 _LOGGER = logging.getLogger(__name__)
@@ -180,10 +181,6 @@ COMPRESSOR_STATUS = {
     6: "off",
 }
 OPERATING_MODE = {0: "summer", 1: "winter", 2: "auto"}
-# PG01 - fan arrangement, NOT whether a recirculation fan exists. Handbook:
-# "0: dehumidifier with supply fan only, 1: with supply and exhaust fan". An `R`
-# unit reads 0 (its single fan is the recirculation fan).
-MACHINE_TYPE = {0: "supply_fan_only", 1: "supply_and_exhaust_fan"}
 # HB03 - remote ON/OFF digital input (the OFF/OFF terminals): 2 = normally open
 # (factory), 1 = normally closed, 0 = not used.
 REMOTE_ONOFF_INPUT = {0: "unused", 1: "normally_closed", 2: "normally_open"}
@@ -259,7 +256,6 @@ C_RECIRCULATION_ACTIVE = "recirculation_active"
 # Computed binary sensor: the fan turns, from its status (1119).
 C_SUPPLY_FAN_RUNNING = "supply_fan_running"
 # Read-only sensors derived from holding registers (RW=0)
-C_MACHINE_TYPE = "machine_type"
 C_INTEGRATION_AVAILABLE = "integration_available"
 # Read-only enum sensor from digital output register
 C_RECIRCULATION_DAMPER = "recirculation_damper"
@@ -305,8 +301,6 @@ C_BRINE_GUARD = "brine_temperature_guard"
 C_AUTO_HEATING = "automatic_heating"
 C_SEASON_OWNER = "season_owner"
 C_TEMPERATURE_UNIT = "temperature_unit"
-C_FAN_OUTPUT_ALLOCATION = "fan_output_allocation"
-C_DAMPER_RELAY_ALLOCATION = "damper_relay_allocation"
 C_DAMPER_PRESTART = "damper_prestart_time"
 C_REMOTE_CONTACT_CLOSED = "remote_contact_closed"
 # Computed: summary of what still needs the user's attention.
@@ -553,16 +547,11 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "SWITCH": {"off": 0, "on": 1},
     },
     # --- Hardware-variant read-only sensors (holding registers, RW=0) ---
-    # PG01_MachineType (1797): fan arrangement (supply only / supply + exhaust).
-    # It does NOT say whether a recirculation fan is fitted: use the damper
-    # output (1134, `disabled` = no damper wired) for that.
+    # No entity for PG01_MachineType (1797): it is always 0 on an HRDS+ and does
+    # NOT say whether a recirculation fan is fitted. The damper output does
+    # (1134, `disabled` = no damper wired).
     # PG02_EnableIntegration (1798): 0=cooling disabled, 1=cooling enabled on this unit.
     # RW=0 forces read-only classification even though RT is HOLDING.
-    C_MACHINE_TYPE: {
-        **_register("PG01"),
-        "VALUES": MACHINE_TYPE,
-        "RW": 0,
-    },
     C_INTEGRATION_AVAILABLE: {
         **_register("PG02"),
         "SWITCH": {"off": 0, "on": 1},
@@ -612,16 +601,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
     C_TEMPERATURE_UNIT: {
         **_register("PH05"),
         "VALUES": TEMPERATURE_UNIT,
-        "RW": 0,
-    },
-    # Raw allocation codes: HC04 1 = 0-10 V supply fan; HD01 10 = recirculation
-    # damper NO, 9 = NC. Shown raw so unfamiliar codes are not hidden.
-    C_FAN_OUTPUT_ALLOCATION: {
-        **_register("HC04"),
-        "RW": 0,
-    },
-    C_DAMPER_RELAY_ALLOCATION: {
-        **_register("HD01"),
         "RW": 0,
     },
     C_DAMPER_PRESTART: {
@@ -827,6 +806,12 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
     },
 }
 
+
+def _function_slug(label: str) -> str:
+    """State slug of an input or output function (registers.py)."""
+    return re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")
+
+
 # Installer-menu parameters (installer_params.py) on their own child device.
 INSTALLER_KEYS: frozenset[str] = frozenset(
     installer_key(row[0]) for row in INSTALLER_PARAMS
@@ -838,6 +823,9 @@ INSTALLER_KEYS: frozenset[str] = frozenset(
 # return fan; HB 5.3 input functions). Without one, 1117 has nothing to count.
 # AI2/AI3 (HA02/HA03) are left out: there 45/46 are the room/outdoor probes.
 TACHOMETER_INPUT_CODES = frozenset({45, 46})
+TACHOMETER_INPUT_SLUGS = frozenset(
+    _function_slug(INPUT_FUNCTIONS[code]) for code in TACHOMETER_INPUT_CODES
+)
 TACHOMETER_ALLOCATION_KEYS: frozenset[str] = frozenset(
     installer_key(code)
     for code in (
@@ -862,6 +850,12 @@ for _code, _kind, _on in INSTALLER_PARAMS:
     _props: Dict[str, Any] = {**_register(_code), "ENABLED": _on}
     if _kind == "s":
         _props["SWITCH"] = {"off": 0, "on": 1}
+    elif _code.startswith(("HA", "HB", "HC", "HD")):  # allocation: function as text
+        _props["VALUES"] = {
+            raw: _function_slug(label)
+            for raw, label in _row.values.items()
+            if raw <= _row.high
+        }
     else:
         _low, _high = VENDOR_LIMITS.get(_code, (_row.low, _row.high))
         if _row.words == 2:  # the integration reads and writes only the low word
@@ -1062,10 +1056,7 @@ SETUP_KEYS = frozenset(
         C_ONOFF_BY_DI_REQUEST,
         C_SEASON_OWNER,
         C_TEMPERATURE_UNIT,
-        C_MACHINE_TYPE,
         C_INTEGRATION_AVAILABLE,
-        C_FAN_OUTPUT_ALLOCATION,
-        C_DAMPER_RELAY_ALLOCATION,
         C_DAMPER_PRESTART,
         C_TEMP_PROBE_OK,
         C_HUMIDITY_PROBE_OK,
