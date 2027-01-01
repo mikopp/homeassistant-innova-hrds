@@ -19,7 +19,7 @@ from custom_components.innova_hrds.const import DOMAIN
 from tests.sim import registers as R
 from tests.sim.server import free_port
 
-from .conftest import add_entry, entry_data
+from .conftest import CLIMATE, add_entry, enable_modbus_control, entry_data
 
 
 async def _submit(hass: HomeAssistant, data: dict):
@@ -77,10 +77,16 @@ async def test_user_flow_cannot_connect(hass, sim):
 
 
 async def test_user_flow_wrong_vendor(hass, sim):
-    sim.identity_override = {0: "ACME", 1: "HEATPUMP-9", 2: "1.0"}
-    sim.apply_identity()
-    result = await _submit(hass, entry_data(sim))
-    assert result["errors"] == {"base": "wrong_device"}
+    for vendor, product in (
+        ("ACME", "HEATPUMP-9"),
+        (sim.device.identity[0], "HEATPUMP-9"),
+        ("ACME", sim.device.identity[1]),
+    ):
+        sim.identity_override = {0: vendor, 1: product, 2: "1.0"}
+        sim.apply_identity()
+        result = await _submit(hass, entry_data(sim))
+        assert result["errors"] == {"base": "wrong_device"}, (vendor, product)
+    assert sim.device.write_log == [], "nothing may be written to a foreign device"
 
 
 async def test_user_flow_wrong_fingerprint_without_fc43(hass, sim):
@@ -106,7 +112,7 @@ async def test_user_flow_rejects_duplicate_and_invalid_host(hass, sim):
     assert result["errors"] == {CONF_HOST: "invalid_host"}
 
 
-async def test_options_flow_reloads(hass, sim):
+async def test_options_flow_reloads(hass, sim, clock):
     s = await add_entry(hass, sim)
     result = await hass.config_entries.options.async_init(s.entry.entry_id)
     assert result["type"] is FlowResultType.FORM
@@ -128,9 +134,11 @@ async def test_options_flow_reloads(hass, sim):
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert s.entry.state is ConfigEntryState.LOADED
-    hub = s.entry.runtime_data
-    assert hub.allow_winter_heating is True
     assert s.state("sensor", "supply_fan_max_airflow").state == "500.0"
+    await enable_modbus_control(s)
+    await s.service("select", "select_option", "season", option="winter")
+    await clock.settle()
+    assert "heat" in s.state("climate", CLIMATE).attributes["hvac_modes"]
 
 
 async def test_options_flow_reports_unreachable_device(hass, sim):

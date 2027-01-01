@@ -17,7 +17,8 @@ paths:
   them, and MUST NOT write test-mode (PT) parameters to override them.
 - Water problems MUST be reported (`sensor.water_check` from
   `_compute_water_issues`, setup issue `water_pump_output_not_configured`),
-  never acted on. Temperature limits are judged only while water circulates.
+  never acted on. Temperature limits are judged only while water circulates, and PC07
+  and PU08 only in summer, where the unit applies them.
 - 1124 MUST NOT be used as evidence of what the unit does until its meaning
   is verified on hardware.
 

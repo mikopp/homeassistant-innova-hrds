@@ -265,6 +265,13 @@ async def test_unit_heats_on_its_own_and_says_on_what(setup, clock):
     climate = s.state("climate", CLIMATE)
     assert climate.state == "auto"
     assert climate.attributes["hvac_action"] == "heating"
+    # It goes on up to SEtH + PF12 = 14.5 degC.
+    for raw, action in ((144, "heating"), (146, "idle"), (144, "heating")):
+        if raw == 144 and action == "heating":
+            s.device.set_input(R.ROOM_TEMP, 130)
+        s.device.set_input(R.ROOM_TEMP, raw)
+        await clock.poll()
+        assert s.state("climate", CLIMATE).attributes["hvac_action"] == action, raw
 
     # Off has to switch the unit off: nothing else stops its own heating.
     s.device.clear_write_log()
@@ -296,3 +303,37 @@ async def test_target_temperature_range_follows_the_season(setup, clock):
     climate = s.state("climate", CLIMATE).attributes
     assert (climate["min_temp"], climate["max_temp"]) == (14.0, 14.0)
     assert climate["temperature"] == 14.0
+
+
+async def test_summer_is_never_automatic_heating(setup, clock):
+    s = setup
+    await allow_operation(s)
+    await set_hvac_mode(s, clock, "auto")
+    s.device.set_input(R.ROOM_TEMP, 130)  # colder than SEtH - PF12
+    await clock.poll()
+    assert s.state("binary_sensor", "automatic_heating").state == "off"
+
+
+async def test_room_temperature_alone_starts_nothing_without_integration(setup, clock):
+    """PG02 = 0: the unit has no INT, so its temperature sensor can start nothing."""
+    s = setup
+    await allow_operation(s)
+    assert "auto" in s.state("climate", CLIMATE).attributes["hvac_modes"]
+    s.device.set_holding(R.PG02_INTEGRATION, 0)
+    s.device.raise_alarm("AL34")  # no humidity either
+    await clock.poll()
+    assert "auto" not in s.state("climate", CLIMATE).attributes["hvac_modes"]
+
+
+@pytest.mark.parametrize("mode", ["dry", "cool"])
+async def test_auto_hands_over_to_the_units_own_logic(setup, clock, mode):
+    """Auto must drop our request, or the unit would never stop on its own."""
+    s = setup
+    await allow_operation(s)
+    await set_hvac_mode(s, clock, mode)
+    assert s.state("sensor", "compressor_status").state == "on"
+    await set_hvac_mode(s, clock, "auto")
+    assert s.device.holding[R.DEU_REQUEST] == s.device.holding[R.INT_REQUEST] == 0
+    assert s.device.holding[R.BMS_ON] == 1
+    assert s.state("climate", CLIMATE).state == "auto"
+    assert s.state("sensor", "compressor_status").state == "off"  # air dry, cool

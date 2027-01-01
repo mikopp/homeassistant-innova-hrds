@@ -275,3 +275,75 @@ def test_dehum_request_reads_deu(season, coupled, deu, expected):
     ):
         dev.set_holding(address, value)
     assert dev.input[R.DEHUM_REQUEST] == expected
+
+
+def _cool(dev: HrdsDevice) -> None:
+    _enable_and_wake(dev)
+    dev.write(R.INT_REQUEST, 1)
+    dev.write(R.BMS_ON, 1)
+
+
+@pytest.mark.parametrize(("pu05", "status"), [(0, 6), (1, 4)])
+def test_cooling_request_runs_the_compressor_only_with_pu05(pu05, status):
+    """HB 6.1.1, 6.3: INT alone raises a dehumidify request only with PU05."""
+    dev = HrdsDevice()
+    dev.set_holding(R.PU05_DEHUM_IN_COOLING, pu05)
+    _cool(dev)
+    assert dev.input[R.COMPRESSOR_STATUS] == status
+    assert dev.input[R.WATER_VALVE_PUMP] == 1
+
+
+@pytest.mark.parametrize(("pu03", "running"), [(0, 0), (1, 1)])
+def test_al03_ends_dehumidify_unless_pu03(pu03, running):
+    """HB 7.4, T38: the request ends though the Modbus register stays on."""
+    dev = HrdsDevice()
+    dev.set_holding(R.PU03_DEHUM_IN_AL03, pu03)
+    _dehumidify(dev)
+    dev.raise_alarm("AL03")
+    assert dev.holding[R.DEU_REQUEST] == 1
+    assert dev.input[R.DEHUM_REQUEST] == running
+    assert dev.input[R.COMPRESSOR_STATUS] == (4 if running else 6)
+    dev.clear_alarm("AL03")
+    assert dev.input[R.COMPRESSOR_STATUS] == 4
+
+
+def test_cold_summer_water_dries_without_the_compressor():
+    """HB 6.3: below PU08 no compressor; with PU09 it joins as a second step."""
+    dev = HrdsDevice()
+    _dehumidify(dev)
+    dev.set_water_temperature(10.0)
+    assert dev.input[R.COMPRESSOR_STATUS] == 4
+    dev.set_water_temperature(9.9)
+    assert dev.input[R.COMPRESSOR_STATUS] == 6
+    assert dev.input[R.DEHUM_REQUEST] == dev.input[R.WATER_VALVE_PUMP] == 1
+    dev.cold_water_step_due = True  # the request has stood for PU10
+    dev.read("input", R.COMPRESSOR_STATUS, 1)
+    assert dev.input[R.COMPRESSOR_STATUS] == 4
+    dev.set_holding(R.PU09_SECOND_STEP, 0)
+    assert dev.input[R.COMPRESSOR_STATUS] == 6
+
+
+def test_cold_room_keeps_the_compressor_off():
+    """HB 6.3: no compressor in a room below PU13, for INT either."""
+    dev = HrdsDevice()
+    dev.write(R.PU05_DEHUM_IN_COOLING, 1)
+    _cool(dev)
+    dev.plug_probe(R.ROOM_TEMP, 100)
+    assert dev.input[R.COMPRESSOR_STATUS] == 4
+    dev.plug_probe(R.ROOM_TEMP, 99)
+    assert dev.input[R.COMPRESSOR_STATUS] == 6
+
+
+def test_compressor_starts_at_pe28_of_pe27():
+    dev = HrdsDevice()
+    _dehumidify(dev)
+    assert dev.input[R.COMPRESSOR_OUTPUT] == 4522  # 52 of 115 rps
+
+
+def test_generic_alarm_stops_everything():
+    """HB 7.4: AL18 switches everything off."""
+    dev = HrdsDevice()
+    _dehumidify(dev)
+    dev.raise_alarm("AL18")
+    assert dev.input[R.COMPRESSOR_STATUS] == 6
+    assert dev.input[R.WATER_VALVE_PUMP] == dev.input[R.FAN_OUTPUT] == 0

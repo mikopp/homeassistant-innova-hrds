@@ -18,6 +18,9 @@ the passive cold-water path (PR #33, was 10 °C).
 ## Confirmation
 
 - `tests/ha/test_headless.py::test_brine_guard_gates_starts_only`
+- `tests/ha/test_headless.py::test_brine_guard_passes_only_a_warm_reading`
+- `tests/ha/test_headless.py::test_brine_guard_blocks_on_a_reading_older_than_a_day`
+- `tests/ha/test_headless.py::test_winter_dehumidify_on_brine_needs_a_guard`
 - `tests/ha/test_headless.py::test_brine_never_heats`
 - `tests/ha/test_headless.py::test_auto_is_a_start_for_the_brine_guard`
 - `tests/ha/test_headless.py::test_brine_winter_refuses_a_unit_that_would_dehumidify_alone`

@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import asyncio
+
 import pytest
 from homeassistant.const import STATE_UNKNOWN
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 
 from custom_components.innova_hrds.const import (
     DOMAIN,
@@ -16,9 +19,10 @@ from custom_components.innova_hrds.const import (
     INSTALLER_KEYS,
     INSTALLER_LOGIC_KEYS,
 )
+from tests.register_doc import load_registers
 from tests.sim import registers as R
 
-from .conftest import Setup, add_entry
+from .conftest import Setup, add_entry, allow_operation, set_hvac_mode
 
 INSTALLER_ADDRS = {ENTITIES_DICT[k]["REG"] for k in INSTALLER_KEYS}
 LOGIC_ADDRS = {ENTITIES_DICT[k]["REG"] for k in INSTALLER_LOGIC_KEYS}
@@ -72,7 +76,6 @@ async def test_off_by_default_and_not_offered_at_first_install(hass, sim):
     assert not keys & (INSTALLER_KEYS | {"refresh_installer", "installer_last_read"})
     # Only the water-check limits were read, once, at setup.
     assert holding_addresses_read(s) & INSTALLER_ADDRS == LOGIC_ADDRS
-    assert s.entry.runtime_data.data["inst_pc07"] == 30.0
 
 
 async def test_regular_poll_never_reads_installer_registers(hass, sim, clock):
@@ -80,8 +83,20 @@ async def test_regular_poll_never_reads_installer_registers(hass, sim, clock):
     s.sim.read_log.clear()
     await clock.poll()
     await clock.poll()
-    assert s.sim.read_log, "the poll ran"
-    assert not holding_addresses_read(s) & INSTALLER_ADDRS
+    read = holding_addresses_read(s)
+    assert R.DEU_REQUEST in read, "the poll ran"
+    assert not read & INSTALLER_ADDRS
+    # The same by the register page, so a row missing from the integration's own
+    # list shows too: no setting of the alarm (PA), compressor (PE) or output
+    # (HC, HD) groups.
+    page = {
+        row.address
+        for row in load_registers()
+        if (row.code or "")[:2].upper() in ("PA", "PE", "HC", "HD")
+        and "W" in row.access
+    }
+    assert len(page) > 50
+    assert not read & page
 
 
 async def test_values_come_from_setup_and_the_refresh_button(hass, sim, clock):
@@ -90,7 +105,8 @@ async def test_values_come_from_setup_and_the_refresh_button(hass, sim, clock):
     # Read once at setup (that is also what turning the option on does).
     assert float(s.state("number", "inst_pa03").state) == s.device.holding[PA03]
     assert s.state("sensor", "installer_last_read").state != STATE_UNKNOWN
-    first = s.entry.runtime_data.data["installer_last_read"]
+    first = dt_util.parse_datetime(s.state("sensor", "installer_last_read").state)
+    await asyncio.sleep(1)  # the state has whole seconds
 
     s.device.set_holding(PA03, 2)  # changed on the unit
     await clock.poll()
@@ -98,7 +114,8 @@ async def test_values_come_from_setup_and_the_refresh_button(hass, sim, clock):
 
     await s.service("button", "press", "refresh_installer")
     assert float(s.state("number", "inst_pa03").state) == 2
-    assert s.entry.runtime_data.data["installer_last_read"] > first
+    again = dt_util.parse_datetime(s.state("sensor", "installer_last_read").state)
+    assert again > first
 
 
 async def test_write_reads_back_only_that_register(hass, sim, clock):
@@ -269,10 +286,19 @@ async def test_failed_refresh_raises(setup, clock):
     await s.sim.start()
 
 
-def test_greyed_out_rows_that_stay_are_disabled_by_default():
+async def test_greyed_out_rows_that_stay_are_disabled_by_default(hass, sim):
     """The vendor greys them out; a used function still depends on them (ADR-0042)."""
+    s = await add_entry(hass, sim, installer_device=True)
+    registry = er.async_get(hass)
     for code in ("pc06", "pc09", "pc10", "pf08", "pf13", "pf23", "pa04"):
-        assert ENTITIES_DICT[f"inst_{code}"]["ENABLED"] is False, code
+        found = [
+            entry
+            for entry in er.async_entries_for_config_entry(registry, s.entry.entry_id)
+            if entry.unique_id.endswith(f"-inst_{code}")
+        ]
+        assert [e.disabled_by for e in found] == [
+            er.RegistryEntryDisabler.INTEGRATION
+        ], code
 
 
 async def test_entities_of_unused_parameters_are_removed(hass, sim):
@@ -310,6 +336,17 @@ async def test_entities_of_unused_parameters_are_removed(hass, sim):
 
 
 async def test_water_check_uses_pc07_without_the_installer_device(hass, sim, clock):
+    """The limit is the unit's own PC07, not the factory's 30 °C."""
+    sim.device.set_holding(R.PC07_MAX_WATER, 250)
     s = await add_entry(hass, sim)
-    assert s.device.holding[R.PC07_MAX_WATER] == 300  # 30.0 degC, read at setup
-    assert s.entry.runtime_data.data["inst_pc07"] == 30.0
+    assert installer_device(s) is None
+    await allow_operation(s)
+    s.device.set_water_temperature(25.1)
+    await clock.poll()
+    # Standing water reads the plant room: not judged.
+    assert s.state("sensor", "water_check").state == "ok"
+    await set_hvac_mode(s, clock, "dry")
+    assert s.state("sensor", "water_check").attributes["issues"] == ["water_too_warm"]
+    s.device.set_water_temperature(25.0)
+    await clock.poll()
+    assert s.state("sensor", "water_check").state == "ok"

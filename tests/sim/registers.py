@@ -51,7 +51,12 @@ PC07_MAX_WATER = 1633  # PC07_SummerCommutationWater; x0.1 degC
 PF26_FAN_POST_RUN = 1637  # PF26_SupplyFan_PostSpeed; x0.01 %, the fan's run-on speed
 # 0 = no dehumidifying in winter (factory)
 PU02_WINTER_DEHUM = 1689  # PU02_EnableWinterDehum
+# 1 = AL03 does not block DEU
+PU03_DEHUM_IN_AL03 = 1690  # PU03_EnableDehumHighTemp
 PU05_DEHUM_IN_COOLING = 1692  # PU05_ForceDehumInCooling
+# x0.1 degC; summer water below it: no compressor, unless PU09's second step
+PU08_COLD_WATER = 1695  # PU08_SetpointOnlyWaterDehum
+PU09_SECOND_STEP = 1696  # PU09_EnableCmpSecondStep
 # %RH; auto DEU on above PU01 + PU07, off below PU01
 PU07_DEHUM_DIFF = 1694  # PU07_Dehumidity_Diff
 PF07_FAN_MIN_VMC = 1644  # PF07_MinSpeedSupplyFan_VMC; x0.01 %
@@ -77,6 +82,8 @@ PH28_DEU_BMS = 1870  # PH28_Enable_DehumByBMS
 PU11_EVAPORATOR_SETPOINT = 1873  # PU11_Evaporation_Setpoint; x0.1 degC
 PU12_EVAPORATOR_BAND = 1874  # PU12_Evaporation_DeadZone; x0.1 degC
 PU13_MIN_ROOM_TEMP = 1889  # PU13_MinTRoom_disableDEU; x0.1 degC
+PE27_FULL = 1882  # PE27_MaxRPS_Cmp; rps at 100 %
+PE28_START = 1883  # PE28_Frequency_Level1; rps
 PH29_HUM_MIN = 1892  # PH29_Min_Humidity_Setpoint
 PH30_HUM_MAX = 1893  # PH30_Max_Humidity_Setpoint
 

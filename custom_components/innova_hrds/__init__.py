@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import threading
 import time
 from datetime import datetime, timedelta
@@ -962,6 +963,9 @@ class HrdsModbusHub:
             value = float(state.state)
         except ValueError:
             return "not_a_number", None, reported
+        if not math.isfinite(value):
+            # "nan" parses as a float, and no comparison below would block it.
+            return "not_a_number", None, reported
         unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
         if unit and unit != UnitOfTemperature.CELSIUS:
             try:
@@ -1732,7 +1736,9 @@ class HrdsModbusHub:
         if d.get(C_COMPRESSOR_STATUS) == "on" and pump == "off":
             issues.append("pump_off_while_compressor_runs")
         water = d.get(C_WATER_TEMPERATURE)
-        if pump == "on" and water is not None:
+        # PC07 and PU08 are summer limits (handbook 6.3, 7.4): heating water is
+        # warmer than PC07 by design.
+        if pump == "on" and water is not None and self.active_season == "summer":
             max_water = d.get(installer_key("PC07"))
             if max_water is not None and water > max_water:
                 issues.append("water_too_warm")

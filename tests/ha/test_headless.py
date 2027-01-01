@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 import pytest
 from homeassistant.components.climate import ClimateEntityFeature
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 
 from custom_components.innova_hrds.const import DOMAIN, PENDING_RECHECK_SECONDS
 from tests.sim import registers as R
@@ -184,14 +187,22 @@ async def test_cool_without_the_dehumidify_enable_needs_pu05(setup, clock, force
         await set_hvac_mode(s, clock, "cool")
         assert s.device.holding[R.INT_REQUEST] == 1
         assert s.device.writes_to(R.DEU_REQUEST) == []
+        assert s.state("sensor", "compressor_status").state == "on"
+        assert s.state("climate", CLIMATE).attributes["hvac_action"] == "cooling"
         return
     with pytest.raises(ServiceValidationError, match="PH28.*PU05"):
         await set_hvac_mode(s, clock, "cool")
     assert s.device.write_log == []
-    # Cooling without the compressor on purpose: the request itself still works.
+    # Cooling without the compressor on purpose: the request itself still works,
+    # and the card does not claim that the unit cools.
     await s.service("switch", "turn_on", "integration_request")
-    assert s.device.holding[R.INT_REQUEST] == 1
     await clock.settle()
+    assert s.device.holding[R.INT_REQUEST] == 1
+    assert s.state("sensor", "water_valve_pump").state == "on"
+    assert s.state("sensor", "compressor_status").state == "off"
+    climate = s.state("climate", CLIMATE)
+    assert climate.state == "cool"
+    assert climate.attributes["hvac_action"] == "fan"
 
 
 async def test_request_latched_while_disabled_does_not_count(setup, clock):
@@ -364,6 +375,23 @@ async def test_dehumidify(setup, clock):
     assert s.state("sensor", "compressor_status").state == "off"
 
 
+async def test_cool_then_dry_or_standby_drops_the_integration_request(setup, clock):
+    """Leaving Cool must end the cooling, not only change the card."""
+    s = setup
+    await allow_operation(s)
+    for mode, deu, compressor in (("dry", 1, "on"), ("fan_only", 0, "off")):
+        await set_hvac_mode(s, clock, "cool")
+        await set_hvac_mode(s, clock, mode)
+        assert s.device.holding[R.INT_REQUEST] == 0, mode
+        assert s.device.holding[R.DEU_REQUEST] == deu, mode
+        assert s.state("climate", CLIMATE).state == mode
+        assert s.state("sensor", "compressor_status").state == compressor
+    await set_hvac_mode(s, clock, "cool")
+    await set_hvac_mode(s, clock, "off")
+    assert s.device.holding[R.INT_REQUEST] == s.device.holding[R.DEU_REQUEST] == 0
+    assert s.device.holding[R.BMS_ON] == 0
+
+
 async def test_unit_on_without_request_is_standby(setup, clock):
     """Modbus on/off on, nothing requested: Standby, never Off or Auto."""
     s = setup
@@ -520,8 +548,12 @@ async def test_heating_needs_warm_water(setup, clock):
     await clock.settle()
     await set_hvac_mode(s, clock, "heat")
     assert s.state("climate", CLIMATE).attributes["hvac_action"] == "heating"
-    # Below PC08 (factory 10 degC): the request stands, but nothing heats.
-    s.device.set_water_temperature(8.0)
+    # PC08 (factory 10 degC) is the lowest water the unit heats with.
+    s.device.set_water_temperature(10.0)
+    await clock.poll()
+    assert s.state("climate", CLIMATE).attributes["hvac_action"] == "heating"
+    # Below it the request stands, but nothing heats.
+    s.device.set_water_temperature(9.9)
     await clock.poll()
     climate = s.state("climate", CLIMATE)
     assert climate.state == "heat"
@@ -533,6 +565,28 @@ async def test_heating_needs_warm_water(setup, clock):
     await clock.poll()
     assert s.state("sensor", "water_valve_pump").state == "off"
     assert s.state("climate", CLIMATE).attributes["hvac_action"] == "idle"
+    # It opens the valve now and then to measure the water (sniffing, HB 6.4).
+    s.device.force_input(R.WATER_VALVE_PUMP, 1)
+    await clock.poll()
+    assert s.state("sensor", "water_valve_pump").state == "on"
+    assert s.state("climate", CLIMATE).attributes["hvac_action"] == "idle"
+
+
+@pytest.mark.parametrize("entry_options", [{"allow_winter_heating": True}])
+async def test_heating_needs_water_flow_and_no_compressor(setup, clock):
+    """Winter INT heats with flowing water only, the compressor off (HB 6.4)."""
+    s = setup
+    await allow_operation(s)
+    await s.service("select", "select_option", "season", option="winter")
+    await clock.settle()
+    await set_hvac_mode(s, clock, "heat")
+    s.device.set_pump_fault(True)
+    await clock.poll()
+    assert s.state("climate", CLIMATE).attributes["hvac_action"] == "fan"
+    s.device.set_pump_fault(False)
+    s.device.force_input(R.COMPRESSOR_STATUS, 4)
+    await clock.poll()
+    assert s.state("climate", CLIMATE).attributes["hvac_action"] == "drying"
 
 
 async def test_winter_int_from_elsewhere_heats(setup, clock):
@@ -559,17 +613,30 @@ async def test_winter_int_from_elsewhere_heats(setup, clock):
         await s.service("climate", "set_hvac_mode", CLIMATE, hvac_mode="heat")
 
 
-async def test_summer_int_blocked_by_al03_is_drying(setup, clock):
+@pytest.mark.parametrize(
+    ("pu03", "compressor", "action"),
+    [
+        (0, "off", "idle"),  # factory: AL03 ends the dehumidify request too (T38)
+        (1, "on", "drying"),  # dehumidifying goes on, active cooling does not
+    ],
+)
+async def test_al03_ends_cooling(setup, clock, pu03, compressor, action):
+    """AL03 (water above PC07) blocks INT, and DEU unless PU03 = 1 (HB 7.4)."""
     s = setup
+    s.device.set_holding(R.PU03_DEHUM_IN_AL03, pu03)
     await allow_operation(s)
     await set_hvac_mode(s, clock, "cool")
     assert s.state("climate", CLIMATE).attributes["hvac_action"] == "cooling"
-    # AL03 (water above PC07) disables active cooling; the DEU request that
-    # Cool also sets keeps the compressor dehumidifying.
     s.device.raise_alarm("AL03")
     await clock.poll()
-    assert s.state("sensor", "compressor_status").state == "on"
-    assert s.state("climate", CLIMATE).attributes["hvac_action"] == "drying"
+    assert s.state("sensor", "compressor_status").state == compressor
+    climate = s.state("climate", CLIMATE)
+    # The request stands and cools again once the water is cold enough.
+    assert climate.state == "cool"
+    assert climate.attributes["hvac_action"] == action
+    s.device.clear_alarm("AL03")
+    await clock.poll()
+    assert s.state("climate", CLIMATE).attributes["hvac_action"] == "cooling"
 
 
 @pytest.mark.parametrize("entry_options", [{"allow_winter_heating": True}])
@@ -622,7 +689,14 @@ async def test_brine_guard_gates_starts_only(hass, setup, clock):
     await hass.async_block_till_done()
     assert s.state("binary_sensor", "brine_temperature_guard").state == "off"
     await set_hvac_mode(s, clock, "dry")
+    # The water follows once it flows: it dries the air, the compressor stays off.
+    s.device.set_water_temperature(9.0)
+    await clock.poll()
+    assert s.state("sensor", "compressor_status").state == "off"
     assert s.state("climate", CLIMATE).attributes["hvac_action"] == "drying"
+    assert s.state("sensor", "water_check").attributes["issues"] == [
+        "water_below_compressor_limit"
+    ]
 
     # Cold again: the running request is not stopped, only flagged.
     hass.states.async_set(BRINE, "5.0", {"unit_of_measurement": "°C"})
@@ -654,6 +728,25 @@ async def test_brine_unit_with_room_logic_is_told_it_pumps_brine(setup):
     issues = _issues(s)
     assert "unit_heats_on_its_own_on_brine" in issues
     assert "unit_heats_on_its_own" not in issues
+
+
+@pytest.mark.parametrize("sim_options", [{"overlays": ("display_cnu2",)}])
+@pytest.mark.parametrize(
+    "entry_options", [{"has_display": True, "water_circuit": "brine"}]
+)
+async def test_own_heating_on_brine_is_not_shown_as_heating(setup, clock):
+    """The unit pumps brine through the register; that warms nothing."""
+    s = setup
+    await allow_operation(s)
+    await s.service("select", "select_option", "season", option="winter")
+    await clock.settle()
+    await s.service("switch", "turn_on", "unit_on_off")
+    s.device.set_input(R.ROOM_TEMP, 130)
+    await clock.poll()
+    assert s.state("sensor", "water_valve_pump").state == "on"
+    assert s.state("climate", CLIMATE).attributes["hvac_action"] == "fan"
+    sensor = s.state("binary_sensor", "automatic_heating")
+    assert not sensor.attributes["heating"]
 
 
 @pytest.mark.parametrize("sim_options", [{"overlays": ("no_dc",)}])
@@ -730,6 +823,12 @@ async def test_brine_season_change_refused_for_a_unit_that_would_dehumidify_alon
     with pytest.raises(ServiceValidationError, match="brine temperature guard"):
         await s.service("select", "select_option", "season", option="winter")
     assert s.device.holding[R.HB04_SEASON] == R.SEASON_SUMMER
+    # A unit that is off starts nothing, so the season may change.
+    await s.service("switch", "turn_off", "unit_on_off")
+    await clock.settle()
+    await s.service("select", "select_option", "season", option="winter")
+    assert s.device.holding[R.HB04_SEASON] == R.SEASON_WINTER
+    await clock.settle()
 
 
 @pytest.mark.parametrize("sim_options", [{"overlays": ("display_cnu2",)}])
@@ -777,7 +876,14 @@ async def test_refused_dry_leaves_a_running_cool_alone(hass, setup, clock):
     assert s.device.holding[R.INT_REQUEST] == 1
 
 
-@pytest.mark.parametrize("entry_options", [{"water_circuit": "brine"}])
+@pytest.mark.parametrize(
+    "entry_options",
+    [
+        {"water_circuit": "brine"},
+        # The forms refuse the two together; a stored entry may still hold both.
+        {"water_circuit": "brine", "allow_winter_heating": True},
+    ],
+)
 async def test_brine_never_heats(setup, clock):
     s = setup
     await allow_operation(s)
@@ -815,3 +921,238 @@ async def test_brine_season_change_refused_for_a_digital_input_dehumidify(setup,
     await s.service("select", "select_option", "season", option="winter")
     await clock.settle()
     assert s.device.holding[R.HB04_SEASON] == R.SEASON_WINTER
+
+
+@pytest.mark.parametrize(
+    "entry_options",
+    [{"water_circuit": "brine", "brine_temperature_entity": BRINE}],
+)
+@pytest.mark.parametrize(
+    ("reading", "unit", "blocks"),
+    [
+        ("8.0", "°C", False),  # the default minimum itself is warm enough
+        ("7.9", "°C", True),
+        ("50", "°F", False),  # 10 degC
+        ("40", "°F", True),  # 4.4 degC, though 40 is above 8
+        ("12", "%", True),
+        ("warm", None, True),
+        ("nan", "°C", True),
+        ("inf", "°C", True),
+        ("unknown", "°C", True),
+        ("unavailable", "°C", True),
+    ],
+)
+async def test_brine_guard_passes_only_a_warm_reading(
+    hass, setup, clock, reading, unit, blocks
+):
+    """Anything but a temperature at or above the minimum blocks a start."""
+    s = setup
+    await allow_operation(s)
+    attributes = {"unit_of_measurement": unit} if unit else {}
+    hass.states.async_set(BRINE, reading, attributes)
+    await hass.async_block_till_done()
+    guard = s.state("binary_sensor", "brine_temperature_guard")
+    assert guard.state == ("on" if blocks else "off")
+    if blocks:
+        with pytest.raises(ServiceValidationError, match="Brine temperature guard"):
+            await s.service("switch", "turn_on", "dehumidify")
+    else:
+        await s.service("switch", "turn_on", "dehumidify")
+    assert s.device.holding[R.DEU_REQUEST] == (0 if blocks else 1)
+    await clock.settle()
+
+
+@pytest.mark.parametrize(
+    "entry_options",
+    [{"water_circuit": "brine", "brine_temperature_entity": BRINE}],
+)
+@pytest.mark.parametrize(("hours", "blocks"), [(23, False), (25, True)])
+async def test_brine_guard_blocks_on_a_reading_older_than_a_day(
+    hass, setup, clock, hours, blocks
+):
+    s = setup
+    await allow_operation(s)
+    hass.states.async_set(
+        BRINE,
+        "12.0",
+        {"unit_of_measurement": "°C"},
+        timestamp=(dt_util.utcnow() - timedelta(hours=hours)).timestamp(),
+    )
+    await hass.async_block_till_done()
+    if blocks:
+        with pytest.raises(ServiceValidationError, match="has not reported"):
+            await s.service("switch", "turn_on", "dehumidify")
+    else:
+        await s.service("switch", "turn_on", "dehumidify")
+    assert s.device.holding[R.DEU_REQUEST] == (0 if blocks else 1)
+    await clock.settle()
+
+
+@pytest.mark.parametrize(
+    ("entry_options", "allowed"),
+    [
+        ({"water_circuit": "brine"}, False),
+        ({"water_circuit": "brine", "brine_temperature_entity": BRINE}, True),
+        ({"water_circuit": "heating_cooling"}, True),
+    ],
+    ids=["brine", "guarded-brine", "heating-water"],
+)
+async def test_winter_dehumidify_on_brine_needs_a_guard(hass, setup, clock, allowed):
+    """Cold brine freezes the register; switching to winter is the same start."""
+    s = setup
+    await allow_operation(s)
+    hass.states.async_set(BRINE, "12.0", {"unit_of_measurement": "°C"})
+    await hass.async_block_till_done()
+    await set_hvac_mode(s, clock, "dry")
+    if allowed:
+        await s.service("select", "select_option", "season", option="winter")
+        await clock.settle()
+        assert s.device.holding[R.HB04_SEASON] == R.SEASON_WINTER
+    else:
+        with pytest.raises(ServiceValidationError, match="dehumidify request"):
+            await s.service("select", "select_option", "season", option="winter")
+        assert s.device.holding[R.HB04_SEASON] == R.SEASON_SUMMER
+    await s.service("switch", "turn_off", "dehumidify")
+    await clock.settle()
+    await s.service("select", "select_option", "season", option="winter")
+    await clock.settle()
+    if allowed:
+        await s.service("switch", "turn_on", "dehumidify")
+    else:
+        with pytest.raises(ServiceValidationError, match="brine"):
+            await s.service("switch", "turn_on", "dehumidify")
+    assert s.device.holding[R.DEU_REQUEST] == int(allowed)
+    await clock.settle()
+
+
+@pytest.mark.parametrize("entry_options", [{"water_circuit": "brine"}])
+async def test_integration_request_on_brine_refused_in_winter(setup, clock):
+    s = setup
+    await allow_operation(s)
+    await s.service("select", "select_option", "season", option="winter")
+    await clock.settle()
+    with pytest.raises(ServiceValidationError, match="impossible on a brine"):
+        await s.service("switch", "turn_on", "integration_request")
+    assert s.device.holding[R.INT_REQUEST] == 0
+    # A unit that is on pulses the pump and blows cold air (HB 3.8.7).
+    assert s.state("sensor", "water_check").attributes.get("issues", []) == []
+    await s.service("switch", "turn_on", "unit_on_off")
+    await clock.settle()
+    assert s.state("sensor", "water_check").attributes["issues"] == [
+        "brine_unit_on_in_winter"
+    ]
+
+
+@pytest.mark.parametrize("entry_options", [{"allow_winter_heating": True}])
+async def test_season_change_keeps_an_allowed_integration_request(setup, clock):
+    """With winter heating allowed, Cool may turn into Heat with the season."""
+    s = setup
+    await allow_operation(s)
+    await set_hvac_mode(s, clock, "cool")
+    await s.service("select", "select_option", "season", option="winter")
+    await clock.settle()
+    assert s.device.holding[R.HB04_SEASON] == R.SEASON_WINTER
+    assert s.state("climate", CLIMATE).state == "heat"
+
+
+@pytest.mark.parametrize(
+    ("address", "raw", "issue"),
+    [
+        (R.UNIT_STATUS, 1, "unit_off_by_digital_input"),
+        (R.UNIT_STATUS, 3, "unit_off_by_scheduler"),
+        (R.UNIT_STATUS, 4, "unit_off_by_clock"),
+        (R.WATER_VALVE_PUMP, 2, "water_pump_output_not_configured"),
+    ],
+)
+async def test_setup_check_says_what_keeps_the_unit_from_running(
+    setup, clock, address, raw, issue
+):
+    s = setup
+    assert issue not in _issues(s)
+    s.device.force_input(address, raw)
+    await clock.poll()
+    assert _issues(s) == [issue]
+    assert len(s.state("sensor", "setup_check").attributes["to_fix"]) == 1
+
+
+async def test_unknown_season_counts_as_not_summer(setup, clock):
+    """An integration request could heat, so it needs a known summer."""
+    s = setup
+    await allow_operation(s)
+    s.device.force_input(R.MODE_STATUS, 9)
+    s.device.force_input(R.SEASON_READBACK, 9)
+    await clock.poll()
+    assert "cool" not in s.state("climate", CLIMATE).attributes["hvac_modes"]
+    with pytest.raises(ServiceValidationError, match="not in summer"):
+        await s.service("switch", "turn_on", "integration_request")
+    assert s.device.holding[R.INT_REQUEST] == 0
+
+
+@pytest.mark.parametrize(
+    "entry_options",
+    [{"water_circuit": "brine", "brine_temperature_entity": BRINE}],
+)
+@pytest.mark.parametrize("request_reg", [R.DEU_REQUEST, R.INT_REQUEST])
+async def test_switching_on_with_a_latched_request_is_a_start_for_the_brine_guard(
+    hass, setup, clock, request_reg
+):
+    s = setup
+    await allow_operation(s)
+    hass.states.async_set(BRINE, "6.5", {"unit_of_measurement": "°C"})
+    s.device.set_holding(request_reg, 1)  # left on while the unit is off
+    await clock.poll()
+    with pytest.raises(ServiceValidationError, match="Brine temperature guard"):
+        await s.service("switch", "turn_on", "unit_on_off")
+    assert s.device.holding[R.BMS_ON] == 0
+    # Without a request the unit only waits: switching on is no start.
+    s.device.set_holding(request_reg, 0)
+    await clock.poll()
+    await s.service("switch", "turn_on", "unit_on_off")
+    assert s.device.holding[R.BMS_ON] == 1
+    await clock.settle()
+
+
+async def test_setup_check_names_a_unit_set_to_fahrenheit(setup, clock):
+    s = setup
+    s.device.set_holding(1781, 1)  # PH05: 1 = degF, every reading changes
+    await clock.poll()
+    assert _issues(s) == ["temperature_unit_fahrenheit"]
+
+
+@pytest.mark.parametrize(
+    ("entry_options", "flagged"),
+    [
+        ({"water_circuit": "brine"}, True),
+        # With a guard it is the user's deliberate choice.
+        ({"water_circuit": "brine", "brine_temperature_entity": BRINE}, False),
+        ({"water_circuit": "heating_cooling"}, False),
+    ],
+    ids=["brine", "guarded-brine", "heating-water"],
+)
+async def test_setup_check_flags_winter_dehumidify_on_unguarded_brine(
+    setup, clock, flagged
+):
+    s = setup
+    assert _issues(s) == []
+    s.device.set_holding(R.PU02_WINTER_DEHUM, 1)
+    await clock.poll()
+    assert _issues(s) == (["winter_dehumidify_on_brine"] if flagged else [])
+
+
+@pytest.mark.parametrize(
+    "entry_options",
+    [{"water_circuit": "brine", "brine_temperature_entity": BRINE}],
+)
+async def test_brine_guard_is_shown_while_the_unit_is_unreachable(hass, setup, clock):
+    """It judges a sensor in Home Assistant, not the unit."""
+    s = setup
+    await s.sim.stop()
+    await clock.poll()
+    assert s.state("sensor", "unit_status").state == "unavailable"
+    hass.states.async_set(BRINE, "12.0", {"unit_of_measurement": "°C"})
+    await hass.async_block_till_done()
+    assert s.state("binary_sensor", "brine_temperature_guard").state == "off"
+    hass.states.async_set(BRINE, "5.0", {"unit_of_measurement": "°C"})
+    await hass.async_block_till_done()
+    assert s.state("binary_sensor", "brine_temperature_guard").state == "on"
+    await s.sim.start()

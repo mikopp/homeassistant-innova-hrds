@@ -22,7 +22,7 @@ refused Dry used to clear a running Cool before being refused.
 - `tests/ha/test_headless.py::test_turn_on_goes_to_standby_and_turn_off_switches_off`
 - `tests/ha/test_headless.py::test_dehumidify_request_from_another_source_shows_dry`
 - `tests/ha/test_headless.py::test_heating_needs_warm_water`
-- `tests/ha/test_headless.py::test_summer_int_blocked_by_al03_is_drying`
+- `tests/ha/test_headless.py::test_al03_ends_cooling`
 - `tests/ha/test_headless.py::test_refused_dry_leaves_a_running_cool_alone`
 - `tests/ha/test_failures.py::test_off_switches_the_unit_off_when_a_request_cannot_be_cleared`
 - `tests/ha/test_display.py::test_auto_lets_the_unit_dehumidify_on_its_own`

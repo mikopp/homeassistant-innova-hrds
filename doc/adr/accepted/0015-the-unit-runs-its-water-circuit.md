@@ -17,6 +17,7 @@ handbook, so its meaning is open (`plans/todo.md`).
 ## Confirmation
 
 - `tests/ha/test_failures.py::test_water_circuit_problems`
+- `tests/ha/test_failures.py::test_summer_water_limits_are_not_judged_in_winter`
 - `tests/ha/test_installer.py::test_water_check_uses_pc07_without_the_installer_device`
 
 Every PT (test mode) row is read-only:
