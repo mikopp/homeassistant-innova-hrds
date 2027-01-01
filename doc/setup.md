@@ -78,8 +78,8 @@ slave ID.
 ## Without a display
 
 Without a display, the integration keeps two registers at the values the unit
-needs to run under Modbus control. They are the only registers it writes on its
-own:
+needs to run under Modbus control. They are the only registers it writes without
+being asked:
 
 * **[PH01](references/MODBUS_REGISTERS.md#ph01) = 0**: no on/off from a display. With [PH01](references/MODBUS_REGISTERS.md#ph01) = 1 and no display
   the unit stays *Off (display)* and ignores Modbus.
@@ -93,7 +93,12 @@ not keep a write, the integration stops trying after a few polls (see
 [ADR-0010](../.claude/rules/adr/0010-headless-by-default.md)). If you *do* have a
 display, tick the option and the integration leaves both alone. Nothing else is
 written on connection: the Modbus enables are yours
-([What Home Assistant may control](#what-home-assistant-may-control)).
+([What Home Assistant may control](#what-home-assistant-may-control)). With the
+switch
+[*Set evaporator temperature with requests (PU11)*](entity-reference.md#set-evaporator-temperature-with-requests-pu11)
+on, a request also
+sets PU11, see
+[Evaporator temperature per request](using.md#evaporator-temperature-per-request).
 
 ## The devices
 
@@ -101,7 +106,7 @@ The entities are split over three devices by purpose:
 
 | Device | What is there | When you touch it |
 |--------|---------------|-------------------|
-| **HRDS+ setup** (linked to the main device) | What decides whether the unit can run at all: the [*Setup check*](entity-reference.md#setup-check), [*Allow operational requests*](entity-reference.md#allow-operational-requests), the Modbus and display enables, probe allocation, remote on/off and season inputs, time programs, wiring facts | Once, after installing, and again if the wiring changes |
+| **HRDS+ setup** (linked to the main device) | What decides whether the unit can run at all: the [*Setup check*](entity-reference.md#setup-check), [*Allow operational requests*](entity-reference.md#allow-operational-requests), the Modbus and display enables, probe allocation, remote on/off and season inputs, time programs, wiring facts; also the optional [evaporator temperature per request](using.md#evaporator-temperature-per-request) | Once, after installing, and again if the wiring changes |
 | **HRDS+**, main section | Climate, season, the request switches, live readings, status and alarms | Day to day |
 | **HRDS+**, *Configuration* section | Tuning: setpoints (only with a probe), fan bands, minimum room temperature, fan run times | Occasionally |
 | **HRDS+**, *Diagnostic* section | Water valve and pump, water circuit check, airflow calibration | When troubleshooting |

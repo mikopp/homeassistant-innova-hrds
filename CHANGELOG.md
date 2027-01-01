@@ -11,6 +11,14 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ## Unreleased
 
+### ✨ Highlights
+
+- **New: Home Assistant can set the evaporator temperature to suit each request.** One value for drying, a higher one for cooling. It is off until you turn it on on the setup device ([how it works](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/using.md#evaporator-temperature-per-request), [#101](https://github.com/mikopp/homeassistant-innova-hrds/issues/101)).
+
+### 🛠️ Fixes and other changes
+
+- **The water circuit check now also warns at other evaporator settings.** It judges a too warm evaporator at any setpoint from 5 to 10 °C, not only at 6 °C ([#101](https://github.com/mikopp/homeassistant-innova-hrds/issues/101)).
+
 ### 📚 Documentation
 
 - **You can now [request a feature](https://github.com/mikopp/homeassistant-innova-hrds/issues/new/choose) with its own form.** Every issue now also has a type: Bug, Feature or Task.
