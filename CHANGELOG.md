@@ -22,6 +22,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 - ***Cool* no longer runs without the compressor unnoticed.** With both [*Enable dehumidify (DEU) via Modbus (PH28)*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#enable-dehumidify-deu-via-modbus-ph28) and [*Force dehumidify when cooling*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#force-dehumidify-when-cooling) off, it is now refused, and the message says which switch to turn on ([#150](https://github.com/mikopp/homeassistant-innova-hrds/issues/150)).
 - **The brine temperature guard no longer accepts a sensor that reads `nan`.** Such a reading, for example from a template whose source failed, now blocks a start like any other missing temperature ([#152](https://github.com/mikopp/homeassistant-innova-hrds/issues/152)).
 - **Heating water is no longer reported as too warm.** [*Water circuit check*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#water-circuit-check) compares the water with the summer limits only in summer ([#153](https://github.com/mikopp/homeassistant-innova-hrds/issues/153)).
+- **Clearing the brine temperature sensor in the options now also removes its guard entity.** It used to stay behind without a value ([#154](https://github.com/mikopp/homeassistant-innova-hrds/issues/154)).
 
 ### 📚 Documentation
 

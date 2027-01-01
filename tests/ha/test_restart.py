@@ -358,11 +358,9 @@ async def test_options_are_authoritative_after_restart(
     await restart(hass, s)
     await allow_operation(s)
 
-    # Without a sensor the guard is not provided: no entity, or one left over in
-    # the registry from before, which has no value.
+    # Without a sensor there is no guard entity, not even a leftover one.
     entity_id = s.entity_id("binary_sensor", "brine_temperature_guard")
-    state = hass.states.get(entity_id) if entity_id else None
-    assert (state is not None and state.state in ("on", "off")) is guard
+    assert (entity_id is not None) is guard
     if guard:  # brine at 5 degC: no start
         with pytest.raises(ServiceValidationError, match="Brine temperature guard"):
             await s.service("switch", "turn_on", "dehumidify")

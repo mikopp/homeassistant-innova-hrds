@@ -362,6 +362,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         key = old.unique_id.removeprefix(f"{entry.entry_id}-")
         if key.startswith(INSTALLER_PREFIX) and key not in INSTALLER_KEYS:
             ent_registry.async_remove(old.entity_id)
+    # The sensor was cleared in the options: the guard goes with it (ADR-0014).
+    if not brine_entity and (
+        old_id := ent_registry.async_get_entity_id(
+            Platform.BINARY_SENSOR, DOMAIN, f"{entry.entry_id}-{C_BRINE_GUARD}"
+        )
+    ):
+        ent_registry.async_remove(old_id)
     # The fan entity up to 0.9.4: Modbus can neither switch the fan nor set its
     # speed, so it is shown by sensors now (ADR-0034).
     if old_id := ent_registry.async_get_entity_id(
