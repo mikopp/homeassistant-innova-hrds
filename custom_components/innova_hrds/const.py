@@ -39,7 +39,7 @@ from homeassistant.const import (
 from pymodbus.client import ModbusTcpClient
 
 from .installer_params import INSTALLER_PARAMS, VENDOR_LIMITS, installer_key
-from .registers import register
+from .registers import INPUT_FUNCTIONS, register
 
 thismodule = sys.modules[__name__]
 _LOGGER = logging.getLogger(__name__)
@@ -806,6 +806,12 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
     },
 }
 
+
+def _function_slug(label: str) -> str:
+    """State slug of an input or output function (registers.py)."""
+    return re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")
+
+
 # Installer-menu parameters (installer_params.py) on their own child device.
 INSTALLER_KEYS: frozenset[str] = frozenset(
     installer_key(row[0]) for row in INSTALLER_PARAMS
@@ -817,6 +823,9 @@ INSTALLER_KEYS: frozenset[str] = frozenset(
 # return fan; HB 5.3 input functions). Without one, 1117 has nothing to count.
 # AI2/AI3 (HA02/HA03) are left out: there 45/46 are the room/outdoor probes.
 TACHOMETER_INPUT_CODES = frozenset({45, 46})
+TACHOMETER_INPUT_SLUGS = frozenset(
+    _function_slug(INPUT_FUNCTIONS[code]) for code in TACHOMETER_INPUT_CODES
+)
 TACHOMETER_ALLOCATION_KEYS: frozenset[str] = frozenset(
     installer_key(code)
     for code in (
@@ -841,10 +850,11 @@ for _code, _kind, _on in INSTALLER_PARAMS:
     _props: Dict[str, Any] = {**_register(_code), "ENABLED": _on}
     if _kind == "s":
         _props["SWITCH"] = {"off": 0, "on": 1}
-    elif _code.startswith(("HC", "HD")):  # output allocation: the function as text
+    elif _code.startswith(("HA", "HB", "HC", "HD")):  # allocation: function as text
         _props["VALUES"] = {
-            raw: re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")
+            raw: _function_slug(label)
             for raw, label in _row.values.items()
+            if raw <= _row.high
         }
     else:
         _low, _high = VENDOR_LIMITS.get(_code, (_row.low, _row.high))

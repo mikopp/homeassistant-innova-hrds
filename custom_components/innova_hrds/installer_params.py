@@ -19,7 +19,7 @@ PH15 "restore factory defaults" and PH18 "clear alarm history".
 Each row: (code, kind, enabled by default).
 
 kind: "n" writable number, "s" writable 0/1 switch, "r" read-only sensor (an
-output allocation shows its function as text).
+input or output allocation shows its function as text).
 Read-only rows are things that must not be changed from Home Assistant: the
 serial/CAN link settings (changing them cuts the connection), the refrigerant, the compressor safety-time bypass and test mode,
 and PE27/PE28, fixed values matched to the compressor (the vendor asks to allow

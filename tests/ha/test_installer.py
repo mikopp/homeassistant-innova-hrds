@@ -214,10 +214,13 @@ async def test_reset_types_offer_only_automatic_and_manual(hass, sim):
         assert s.device.holding[address] == before
 
 
-async def test_output_allocations_are_shown_as_text(hass, sim):
-    """HC and HD hold the code of a function (HB 5.3), which says nothing to a user."""
+async def test_allocations_are_shown_as_text(hass, sim):
+    """HA to HD hold the code of a function (HB 5.3), which says nothing to a user."""
     s = await add_entry(hass, sim, installer_device=True)
     for key, address, raw, shown in (
+        ("inst_ha01", 1804, 58, "fan_potentiometer_0_10_v"),
+        ("inst_ha05", 1808, 47, "water_temperature"),
+        ("inst_hb01", 1822, 27, "high_pressure_nc"),
         ("inst_hc03", 1831, 0, "disabled"),
         ("inst_hc04", 1832, 1, "0_10_v_supply_fan"),
         ("inst_hd01", 1838, 10, "recirculation_damper_no"),

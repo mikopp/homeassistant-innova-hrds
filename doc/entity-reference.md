@@ -274,8 +274,8 @@ Assistant shows a group together, as far as it separates writable parameters
 | [§7.8 Protection and alarm settings (PA)](references/MODBUS_REGISTERS.md#78-protection-and-alarm-settings-pa) | Alarm delays, relays and limits | Configuration entities |
 | [§7.9 Other: Modbus link, enables, limits and display (PH)](references/MODBUS_REGISTERS.md#79-other-modbus-link-enables-limits-and-display-ph) | Holiday program, Modbus and CAN link, refrigerant | Configuration entity: [PH04](references/MODBUS_REGISTERS.md#ph04); the rest is read-only (changing the link would cut the connection) |
 | [§7.10 Test mode (PT)](references/MODBUS_REGISTERS.md#710-test-mode-pt) | Test mode | Read-only, diagnostic |
-| [§8.2 Analog inputs (HA)](references/MODBUS_REGISTERS.md#82-analog-inputs-ha) | Allocation of the analog inputs | Read-only, diagnostic |
-| [§8.3 Digital inputs (HB)](references/MODBUS_REGISTERS.md#83-digital-inputs-hb) | Allocation of the digital inputs | Read-only, diagnostic |
+| [§8.2 Analog inputs (HA)](references/MODBUS_REGISTERS.md#82-analog-inputs-ha) | What each analog input is used for (probes, requests) | Read-only, diagnostic, as text |
+| [§8.3 Digital inputs (HB)](references/MODBUS_REGISTERS.md#83-digital-inputs-hb) | What each digital input is used for (pressure switches) | Read-only, diagnostic, as text |
 | [§8.4 Analog outputs (HC)](references/MODBUS_REGISTERS.md#84-analog-outputs-hc) | What each analog output drives (fan, compressor) | Read-only, diagnostic, as text |
 | [§8.5 Digital outputs (HD)](references/MODBUS_REGISTERS.md#85-digital-outputs-hd) | What each relay switches (damper, alarm, valves, compressor) | Read-only, diagnostic, as text |
 

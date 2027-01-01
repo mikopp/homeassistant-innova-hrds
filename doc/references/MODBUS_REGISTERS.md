@@ -839,9 +839,9 @@ Changing the Modbus link ([PH11](#ph11)–[PH14](#ph14)) cuts the connection ([�
 
 Level 4, password `10` ([PSd4](#psd4)), reachable only while the unit is OFF. The
 machine type and options, and the allocation of the controller's inputs and
-outputs to functions. The function codes of the outputs are in
-[§8.4](#84-analog-outputs-hc) and [§8.5](#85-digital-outputs-hd), those of the
-inputs (what `45` or `19` means) in the handbook, §5.3; the allocation
+outputs to functions. The function codes of the inputs are in
+[§8.2](#82-analog-inputs-ha), those of the outputs in
+[§8.4](#84-analog-outputs-hc) and [§8.5](#85-digital-outputs-hd); the allocation
 of the reference unit is in
 [UNIT_EVIDENCE §3](UNIT_EVIDENCE.md#3-details-behind-the-log).
 
@@ -882,6 +882,76 @@ CNU2 [PH01](#ph01) = 0, [HA00](#ha00) = 0. A real unit without a display shipped
 | `0x0710` | 1808 | <a id="ha05"></a><a id="reg-1808"></a>HA05 | R/W | ×1 | 0…52 [²](#range-controller) | AI5 allocation (water temperature) |
 | `0x0711` | 1809 | <a id="ha06"></a><a id="reg-1809"></a>HA06 | R/W | ×1 | 0…52 [²](#range-controller) | AI6 allocation (dehumidify request DI) |
 | `0x0712` | 1810 | <a id="ha07"></a><a id="reg-1810"></a>HA07 | R/W | ×1 | 0…52 [²](#range-controller) | AI7 allocation (integration request DI) |
+
+Functions of the analog and digital inputs [HB 5.3]; NC = normally closed, NO = normally open.
+[HA02](#ha02), [HA03](#ha03), [HB03](#hb03) and [HB04](#hb04) use the same codes; the values that
+make sense there are in their rows. Each row's range limits which codes it takes.
+
+| [HA01](#ha01), [HA04](#ha04) to [HA07](#ha07), [HB01](#hb01), [HB02](#hb02) value | Meaning |
+|---|---|
+| `0` | Disabled |
+| `1` | Remote ON/OFF NC |
+| `2` | Remote ON/OFF NO |
+| `3` | Summer/Winter NC |
+| `4` | Summer/Winter NO |
+| `5` | Dehumidification request NC |
+| `6` | Dehumidification request NO |
+| `7` | Heat regulation request NC |
+| `8` | Heat regulation request NO |
+| `9` | Water flow switch NC |
+| `10` | Water flow switch NO |
+| `11` | Supply air flow switch NC |
+| `12` | Supply air flow switch NO |
+| `13` | Return air flow switch NC |
+| `14` | Return air flow switch NO |
+| `15` | Supply filters differential pressure switch NC |
+| `16` | Supply filters differential pressure switch NO |
+| `17` | Return filters differential pressure switch NC |
+| `18` | Return filters differential pressure switch NO |
+| `19` | Fans forced by DI NC |
+| `20` | Fans forced by DI NO |
+| `21` | Supply fan thermal switch NC |
+| `22` | Supply fan thermal switch NO |
+| `23` | Return fan thermal switch NC |
+| `24` | Return fan thermal switch NO |
+| `25` | Low pressure NC |
+| `26` | Low pressure NO |
+| `27` | High pressure NC |
+| `28` | High pressure NO |
+| `29` | Compressor thermal switch NC |
+| `30` | Compressor thermal switch NO |
+| `31` | Fire/smoke NC |
+| `32` | Fire/smoke NO |
+| `33` | Phase sequence NC |
+| `34` | Phase sequence NO |
+| `35` | Antifreeze NC |
+| `36` | Antifreeze NO |
+| `37` | Generic alarm NC |
+| `38` | Generic alarm NO |
+| `39` | Generic warning NC |
+| `40` | Generic warning NO |
+| `41` | Economy NC |
+| `42` | Economy NO |
+| `43` | Ventilation only NC |
+| `44` | Ventilation only NO |
+| `45` | Return/room temperature (AI) or supply fan tachometer (DI) |
+| `46` | Outside temperature (AI) or return fan tachometer (DI) |
+| `47` | Water temperature |
+| `48` | Exhaust temperature |
+| `49` | Compressor discharge gas temperature |
+| `50` | Temperature Free-Cooling |
+| `51` | Compressor defrost temperature |
+| `52` | Evaporator temperature |
+| `53` | Room humidity 4-20 mA |
+| `54` | Room humidity 0-10 V |
+| `55` | Air quality 4-20 mA |
+| `56` | Air quality 0-10 V |
+| `57` | Fan potentiometer 4-20 mA |
+| `58` | Fan potentiometer 0-10 V |
+| `59` | High pressure 4-20 mA |
+| `60` | High pressure 0-5 V |
+| `61` | Evaporator pressure 4-20 mA |
+| `62` | Evaporator pressure 0-10 V |
 
 ### 8.3 Digital inputs (HB)
 
