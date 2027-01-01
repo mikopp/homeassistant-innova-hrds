@@ -4,9 +4,8 @@ date: 2027-01-01
 decision-makers: mikopp
 topics: [modbus-writes]
 paths:
-  - "custom_components/innova_hrds/__init__.py"
+  - "custom_components/innova_hrds/hub_{const,writes}.py"
   - "custom_components/innova_hrds/{climate,switch,number,select}.py"
-  - "custom_components/innova_hrds/const.py"
 ---
 
 # ADR-0023: Write only what changes (EEPROM)

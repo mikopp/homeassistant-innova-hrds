@@ -28,14 +28,13 @@ from .const import (
     C_SUPPLY_FAN_STATUS,
     C_UNIT_STATUS,
     COMPRESSOR_STATUS,
-    EXPECTED_PRODUCT_PREFIX,
-    EXPECTED_VENDOR,
     FAN_STATUS,
     MODE_STATUS,
     UNIT_STATUS,
     get_entity_props,
     get_entity_reg,
 )
+from .hub_const import EXPECTED_PRODUCT_PREFIX, EXPECTED_VENDOR
 
 _LOGGER = logging.getLogger(__name__)
 

@@ -8,6 +8,7 @@ paths:
   - "custom_components/innova_hrds/climate.py"
   - "custom_components/innova_hrds/config_flow.py"
   - "custom_components/innova_hrds/__init__.py"
+  - "custom_components/innova_hrds/hub_{const,readings}.py"
   - "custom_components/innova_hrds/const.py"
   - "tests/sim/device.py"
 ---

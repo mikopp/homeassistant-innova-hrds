@@ -7,14 +7,9 @@ from typing import Any
 
 from homeassistant.components.sensor import SensorEntity
 
-from .const import (
-    C_SETUP_CHECK,
-    C_WATER_CHECK,
-    SENSOR_TYPES,
-    SETUP_ISSUE_TEXTS,
-    MySensorEntityDescription,
-)
+from .const import C_SETUP_CHECK, C_WATER_CHECK, SENSOR_TYPES, MySensorEntityDescription
 from .entity_common import HubBackedEntity, setup_platform_from_types
+from .hub_const import SETUP_ISSUE_TEXTS
 
 _LOGGER = logging.getLogger(__name__)
 

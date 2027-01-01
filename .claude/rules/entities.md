@@ -64,4 +64,4 @@ the register page has it, and start the page's meaning with the English name.
 
 Not register-backed: `COMPUTED_SENSORS` / `COMPUTED_BINARY_SENSORS` (key,
 `UNIT` or `OPTIONS`/`DC`); the hub writes them in
-`_compute_derived()`. Pattern: the airflow sensors.
+`_compute_derived()` (`hub_readings.py`). Pattern: the airflow sensors.

@@ -108,6 +108,10 @@ TEMPLATE_LEFTOVERS = (
 # (ADR, symbol) -> why the file that defines the symbol needs no scope.
 SCOPE_EXCEPTIONS: dict[tuple[str, str], str] = {
     ("0005", "ENTITIES_DICT"): "says which entities; the rule is in entity_common.py",
+    ("0025", "check_write_allowed"): "the rule is that climate.py calls it first",
+    ("0034", "has_display"): "an example of an installation fact among the options",
+    ("0045", "active_season"): "says how the season is judged; ADR-0013 binds it",
+    ("0045", "check_write_allowed"): "the rule is when hub_writes.py calls it",
 }
 
 FAILURES: list[str] = []

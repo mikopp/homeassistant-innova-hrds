@@ -9,9 +9,12 @@ the future instead (:class:`Clock`).
 
 from __future__ import annotations
 
+import sys
+import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import timedelta
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -117,6 +120,26 @@ class Clock:
 @pytest.fixture
 def clock(hass: HomeAssistant) -> Clock:
     return Clock(hass)
+
+
+@pytest.fixture
+def hub_time(clock: Clock, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The hub's own ``time`` moves along with the clock, in each of its modules.
+
+    Only the integration's is shifted; pymodbus and the event loop keep the real
+    one.
+    """
+    shifted = SimpleNamespace(
+        monotonic=lambda: time.monotonic() + clock.offset.total_seconds()
+    )
+    readers = [
+        name
+        for name, module in sys.modules.items()
+        if name.startswith("custom_components.innova_hrds.") and hasattr(module, "time")
+    ]
+    assert readers, "no module of the integration reads the time"
+    for name in readers:
+        monkeypatch.setattr(f"{name}.time", shifted)
 
 
 @pytest.fixture

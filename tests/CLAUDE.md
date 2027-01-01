@@ -62,8 +62,8 @@ dump, not from hardware: run
 `python3 scripts/diagnose_hrds.py <host> [--port N] [--unit N] [--json FILE]`
 reads a real unit (FC 03/04/43 only, it never writes) before the integration
 is installed: identification, connected probes, settings to review, and what
-the integration would write on first connect. It shares `registers.py`
-and `const.py` with the integration, and the block plan; keep its `build_blocks` in sync with `_build_blocks` (ADR-0018).
+the integration would write on first connect. It shares `registers.py`,
+`const.py` and `hub_const.py` with the integration, and the block plan; keep its `build_blocks` in sync with `_build_blocks` in `hub_polling.py` (ADR-0018).
 Needs only `pip install 'pymodbus>=3.13.1'`. Its `--json` output is a
 simulator seed (`devices/README.md`).
 

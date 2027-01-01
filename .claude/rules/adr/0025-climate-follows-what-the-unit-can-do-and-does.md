@@ -5,7 +5,7 @@ decision-makers: mikopp
 topics: [climate, requests, fan]
 paths:
   - "custom_components/innova_hrds/climate.py"
-  - "custom_components/innova_hrds/__init__.py"
+  - "custom_components/innova_hrds/hub_state.py"
 ---
 
 # ADR-0025: The climate mode says what can make the unit act; the action says what it does

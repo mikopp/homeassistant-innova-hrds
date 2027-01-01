@@ -4,9 +4,8 @@ date: 2026-10-21
 decision-makers: mikopp
 topics: [requests, season]
 paths:
-  - "custom_components/innova_hrds/__init__.py"
+  - "custom_components/innova_hrds/hub_{checks,const,guards,readings,state}.py"
   - "custom_components/innova_hrds/{climate,select,binary_sensor,config_flow}.py"
-  - "custom_components/innova_hrds/const.py"
 ---
 
 # ADR-0013: The integration request cools in summer; winter heating is opt-in and the unit's own is reported

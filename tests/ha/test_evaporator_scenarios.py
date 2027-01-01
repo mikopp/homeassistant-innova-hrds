@@ -9,8 +9,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import time
-from types import SimpleNamespace
 
 import pytest
 from homeassistant.core import State
@@ -388,14 +386,7 @@ async def test_installer_number_shows_the_written_value(s, clock):
 
 
 @pytest.fixture
-def minutes(clock, monkeypatch):
-    monkeypatch.setattr(
-        "custom_components.innova_hrds.time",
-        SimpleNamespace(
-            monotonic=lambda: time.monotonic() + clock.offset.total_seconds()
-        ),
-    )
-
+def minutes(clock, hub_time):
     async def _run(n):
         for _ in range(n):
             await clock.advance(60)

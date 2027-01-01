@@ -4,10 +4,10 @@ date: 2026-12-27
 decision-makers: mikopp
 topics: [modbus-reads]
 paths:
-  - "custom_components/innova_hrds/__init__.py"
+  - "custom_components/innova_hrds/hub.py"
+  - "custom_components/innova_hrds/hub_{const,polling}.py"
   - "scripts/diagnose_hrds.py"
   - "tests/sim/server.py"
-  - "custom_components/innova_hrds/const.py"
 ---
 
 # ADR-0018: Read in small blocks; fail the poll on a missing reply

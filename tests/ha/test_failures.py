@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import time
 from datetime import timedelta
-from types import SimpleNamespace
 
 import pytest
 from homeassistant.config_entries import ConfigEntryState
@@ -236,18 +235,8 @@ async def test_summer_water_limits_are_not_judged_in_winter(setup, clock, celsiu
 
 
 @pytest.fixture
-def poll_minutes(clock, monkeypatch):
-    """Poll once a minute, with the hub's clock moving along.
-
-    Only the integration's own ``time`` is shifted; pymodbus and the event loop
-    keep the real one.
-    """
-    monkeypatch.setattr(
-        "custom_components.innova_hrds.time",
-        SimpleNamespace(
-            monotonic=lambda: time.monotonic() + clock.offset.total_seconds()
-        ),
-    )
+def poll_minutes(clock, hub_time):
+    """Poll once a minute, with the hub's clock moving along."""
 
     async def _poll(minutes: int) -> None:
         for _ in range(minutes):

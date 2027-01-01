@@ -4,7 +4,7 @@ date: 2026-12-29
 decision-makers: mikopp
 topics: [state, entities, fan]
 paths:
-  - "custom_components/innova_hrds/__init__.py"
+  - "custom_components/innova_hrds/hub_readings.py"
   - "custom_components/innova_hrds/const.py"
 ---
 

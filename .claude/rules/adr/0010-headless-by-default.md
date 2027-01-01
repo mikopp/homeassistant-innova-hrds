@@ -4,9 +4,9 @@ date: 2027-01-01
 decision-makers: mikopp
 topics: [modbus-writes, config]
 paths:
-  - "custom_components/innova_hrds/__init__.py"
+  - "custom_components/innova_hrds/hub.py"
+  - "custom_components/innova_hrds/hub_{checks,const,polling,writes}.py"
   - "custom_components/innova_hrds/config_flow.py"
-  - "custom_components/innova_hrds/const.py"
 ---
 
 # ADR-0010: Headless by default; PH01 and HA00 are the only settings written unasked

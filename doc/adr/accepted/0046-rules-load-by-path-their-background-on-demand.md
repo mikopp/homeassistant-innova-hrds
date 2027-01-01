@@ -29,7 +29,8 @@ Code 2.1.358), nor does a `sed -i` edit (its documentation).
 ## Consequences
 
 - Good: a third less ADR text per commit (40 to 27 KB in the same replay, with
-  ADR-0045), although ten ADRs now also load for `const.py` and each has a why.
+  ADR-0045). With the hub split into modules since, 25 KB; an edit in one of
+  them loads 6 to 15 KB instead of the 33 KB of the old `__init__.py`.
 - Good: a missing scope fails the lint workflow.
 - Bad: two files per accepted ADR.
 - Bad: new logic that no ADR names still depends on the topic map and

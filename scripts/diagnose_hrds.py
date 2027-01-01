@@ -17,8 +17,9 @@ integration, to verify the assumptions the integration makes:
   write to the unit on its first connect?**
 
 The script NEVER writes to the unit: it only uses FC 03, FC 04 and FC 43.
-It shares the register table (``registers.py``) and the entity table (``const.py``)
-with the integration, so it always checks exactly what the integration would poll.
+It shares the register table (``registers.py``), the entity table (``const.py``)
+and the hub's limits (``hub_const.py``) with the integration, so it always checks
+exactly what the integration would poll.
 
 Requirements:  pip install 'pymodbus>=3.13.1'   (the version HA 2026.11 ships)
 
@@ -68,6 +69,7 @@ import wiring_check  # noqa: E402
 wiring_check.install_stubs()
 sys.modules.update(_real_pymodbus)
 const = wiring_check.load_const()
+hub_const = wiring_check.load_hub_const()
 from innova_hrds.registers import REGISTERS, register  # noqa: E402
 
 IN, HOLD = const.C_REG_TYPE_INPUT_REGISTERS, const.C_REG_TYPE_HOLDING_REGISTERS
@@ -223,7 +225,7 @@ class Dev:
 
 
 def build_blocks(addresses, foreign=frozenset()):
-    """Copy of ``_build_blocks`` in ``__init__.py`` (keep in sync).
+    """Copy of ``_build_blocks`` in ``hub_polling.py`` (keep in sync).
 
     Duplicated because importing the integration package needs Home Assistant.
     """
@@ -233,7 +235,10 @@ def build_blocks(addresses, foreign=frozenset()):
     blocks = []
     start = prev = addresses[0]
     for addr in addresses[1:]:
-        fits = addr - prev <= const.C_MAX_GAP and addr - start + 1 <= const.C_MAX_BLOCK
+        fits = (
+            addr - prev <= hub_const.C_MAX_GAP
+            and addr - start + 1 <= hub_const.C_MAX_BLOCK
+        )
         spans_foreign = any(a in foreign for a in range(prev + 1, addr))
         if fits and not spans_foreign:
             prev = addr
@@ -339,8 +344,8 @@ def step_identity(dev: Dev) -> dict[str, Any]:
         )
         vendor, product = str(fc43.get(0, "")), str(fc43.get(1, ""))
         if (
-            vendor.strip().upper() == const.EXPECTED_VENDOR
-            and product.upper().startswith(const.EXPECTED_PRODUCT_PREFIX)
+            vendor.strip().upper() == hub_const.EXPECTED_VENDOR
+            and product.upper().startswith(hub_const.EXPECTED_PRODUCT_PREFIX)
         ):
             say(
                 OK,
@@ -350,7 +355,7 @@ def step_identity(dev: Dev) -> dict[str, Any]:
             say(
                 ACTION,
                 f"identity check FAILS: {vendor!r} {product!r}, integration expects "
-                f"{const.EXPECTED_VENDOR!r} {const.EXPECTED_PRODUCT_PREFIX}* and would "
+                f"{hub_const.EXPECTED_VENDOR!r} {hub_const.EXPECTED_PRODUCT_PREFIX}* and would "
                 "refuse to set up",
             )
 
@@ -476,7 +481,7 @@ def step_read_all(dev: Dev) -> dict[str, dict[str, Any]]:
             dt == const.C_DT_INT16
             and not const.is_entity_switch(props)
             and not const.is_entity_select(props)
-            and const.is_probe_sentinel(r)
+            and hub_const.is_probe_sentinel(r)
         ):
             # Unwired/failed analog input: the integration reports no value.
             dec = None
@@ -606,7 +611,7 @@ def step_settings(
     # Mirrors HrdsModbusHub._required_settings (keep in sync).
     required = []
     if not has_display:
-        required += [(k, d, raw) for k, (d, raw) in const.HEADLESS_SETTINGS.items()]
+        required += [(k, d, raw) for k, (d, raw) in hub_const.HEADLESS_SETTINGS.items()]
     mode = "display fitted" if has_display else "headless (no display)"
     print(f"  What the integration WRITES when it connects [{mode}]:")
     print("    Only a setting that reads differently (never one that already")
@@ -776,7 +781,7 @@ def step_inputs(dev: Dev) -> dict[str, Any]:
     print(f"  {'reg':>5}  {'raw':>6}  {'x0.1':>8}  state / name")
     for addr, raw in sorted(got.items()):
         name = names.get((IN, addr)) or names.get((0, addr)) or "(not in register map)"
-        if const.is_probe_sentinel(raw):
+        if hub_const.is_probe_sentinel(raw):
             silent.append(addr)
             print(f"  {addr:>5}  {raw:>6}  {'-':>8}  no signal (0x{raw:04X})  {name}")
             continue
@@ -1076,7 +1081,9 @@ def step_snapshot(dev: Dev) -> dict[str, dict[int, int]]:
         print(f"\n  {label} {lo}-{hi}: {len(got)} of {hi - lo + 1} addresses answer")
         for addr, v in sorted(got.items()):
             name = names.get((rt, addr)) or names.get((0, addr)) or "(undocumented)"
-            sentinel = "  <sentinel: no probe>" if const.is_probe_sentinel(v) else ""
+            sentinel = (
+                "  <sentinel: no probe>" if hub_const.is_probe_sentinel(v) else ""
+            )
             print(f"    {addr:5} (0x{addr:04X}) = {v:5} (0x{v:04X})  {name}{sentinel}")
     inp, hold = snap["input"], snap["holding"]
     print("\n  Packed I/O words (2-bit fields; meaning of the values is per manual):")

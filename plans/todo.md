@@ -172,7 +172,7 @@ No INT request has been run yet. One summer INT run answers most of these.
 ## 7. Registers, transport and setup checks
 
 - [ ] **Block-read chunking** (`C_MAX_BLOCK=10`, `C_MAX_GAP=8` in
-      `const.py`). 120 got no reply through the gateway (T9); 10 covers the
+      `hub_const.py`). 120 got no reply through the gateway (T9); 10 covers the
       map. The hub halves a block that is not answered and falls back to
       per-register reads on an error. Find the real limit (gateway or
       controller) and raise the cap if it is safe.
