@@ -219,7 +219,7 @@ are not parameters and not part of the files, so they are not listed.
 | [1616](MODBUS_REGISTERS.md#reg-1616) | [PM80](MODBUS_REGISTERS.md#pm80) Return/Room T. probe calibration | 0.0 °C | 0.0 °C |
 | [1617](MODBUS_REGISTERS.md#reg-1617) | [PM81](MODBUS_REGISTERS.md#pm81) Outdoor T. probe calibration | 0.0 °C | 0.0 °C |
 | [1618](MODBUS_REGISTERS.md#reg-1618) | [PM82](MODBUS_REGISTERS.md#pm82) Water T. probe calibration | 0.0 °C | 0.0 °C |
-| [1619](MODBUS_REGISTERS.md#reg-1619) | [PM83](MODBUS_REGISTERS.md#pm83) Exhaust T. probe calibration | 0.0 °C | 0.0 °C |
+| [1619](MODBUS_REGISTERS_UNUSED.md#reg-1619) | [PM83](MODBUS_REGISTERS_UNUSED.md#pm83) Exhaust T. probe calibration | 0.0 °C | 0.0 °C |
 | [1620](MODBUS_REGISTERS_UNUSED.md#reg-1620) | [PM84](MODBUS_REGISTERS_UNUSED.md#pm84) Discharge T. probe calibration | 0.0 °C | 0.0 °C |
 | [1621](MODBUS_REGISTERS_UNUSED.md#reg-1621) | [PM85](MODBUS_REGISTERS_UNUSED.md#pm85) Compressor defrost T. probe calibration | 0.0 °C | 0.0 °C |
 | [1622](MODBUS_REGISTERS.md#reg-1622) | [PM86](MODBUS_REGISTERS.md#pm86) Room/return H. probe calibration | 0 % | 0 % |

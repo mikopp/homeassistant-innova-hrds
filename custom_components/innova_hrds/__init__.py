@@ -333,9 +333,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             Platform.NUMBER, DOMAIN, f"{entry.entry_id}-{key}"
         ):
             ent_registry.async_remove(old_id)
-    # Entities of registers the HRDS+ does not use (ADR-0042): two sensors and
+    # Entities of registers the HRDS+ does not use (ADR-0042): sensors and
     # the installer parameters that lost their row.
-    for key in ("air_quality", "supply_temperature"):
+    for key in ("air_quality", "supply_temperature", "exhaust_temperature"):
         if old_id := ent_registry.async_get_entity_id(
             Platform.SENSOR, DOMAIN, f"{entry.entry_id}-{key}"
         ):

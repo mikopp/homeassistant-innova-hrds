@@ -243,7 +243,6 @@ C_ACTUAL_SETPOINT = "actual_setpoint"
 C_SUPPLY_FAN_OUTPUT = "supply_fan_output"
 C_COMPRESSOR_OUTPUT = "compressor_output"
 C_SUPPLY_FAN_RPM = "supply_fan_rpm"
-C_EXHAUST_TEMPERATURE = "exhaust_temperature"
 C_EVAPORATOR_TEMPERATURE = "evaporator_temperature"
 C_FAN_MANUAL_REQUEST = "fan_manual_request"
 # Read-only enum sensors
@@ -722,10 +721,6 @@ ENTITIES_DICT: Dict[str, Dict[str, Any]] = {
         "BITMASK": 5,
     },
     # --- Additional sensors (input registers, FC 04) ---
-    C_EXHAUST_TEMPERATURE: {
-        **_register("AI_Texhaust"),
-        "UNIT": "\u00b0C",
-    },
     C_EVAPORATOR_TEMPERATURE: {
         **_register("AI_Tevaporation"),
         "UNIT": "\u00b0C",

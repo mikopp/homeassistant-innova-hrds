@@ -488,8 +488,8 @@ temperature or humidity [MB p.6]. They are limited to [PH07](MODBUS_REGISTERS.md
   [INFERRED].
 * **The unit does not know its supply air temperature** [[T18]]: none of its input functions
   is a supply air probe [HB 5.3]. Register [503](MODBUS_REGISTERS_UNUSED.md#reg-503) is for a probe on the
-  compressor's outlet, which the HRDS+ does not have. An exhaust air probe is for display only
-  [INFERRED from HB 6, which does not use it].
+  compressor's outlet, which the HRDS+ does not have; it has no exhaust air probe
+  ([502](MODBUS_REGISTERS_UNUSED.md#reg-502)) either.
 
 > [!NOTE]
 > **Observed, not yet explained (U1).** With no room temperature the interlock [PU13](MODBUS_REGISTERS.md#pu13) did

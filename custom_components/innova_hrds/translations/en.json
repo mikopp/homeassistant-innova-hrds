@@ -98,9 +98,6 @@
       "supply_fan_rpm": {
         "name": "Supply fan speed"
       },
-      "exhaust_temperature": {
-        "name": "Exhaust air temperature"
-      },
       "evaporator_temperature": {
         "name": "Evaporator temperature"
       },
@@ -576,9 +573,6 @@
       },
       "inst_pm82": {
         "name": "PM82 Water temperature probe offset"
-      },
-      "inst_pm83": {
-        "name": "PM83 Exhaust temperature probe offset"
       },
       "inst_pm86": {
         "name": "PM86 Room humidity probe offset"

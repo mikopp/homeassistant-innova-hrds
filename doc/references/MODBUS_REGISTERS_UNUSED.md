@@ -25,6 +25,7 @@ reason in the table below. "Not wired" describes the unit as delivered.
 | Heat exchanger | [Pr01](#pr01), [Pr02](#pr02), [Pr03](#pr03), [Pr04](#pr04), [Pr05](#pr05), [Pr06](#pr06), [Pr07](#pr07), [Pr08](#pr08), [Pr09](#pr09), [Pr10](#pr10), [PF20](#pf20), [PF21](#pf21), [PF22](#pf22), [PG04](#pg04), [1129](#reg-1129), [1130](#reg-1130), [1131](#reg-1131) | Not fitted |
 | Compressor defrost | [PM85](#pm85), [PF04](#pf04), [PE10](#pe10), [PE11](#pe11), [PE12](#pe12), [PE13](#pe13), [PE14](#pe14), [PE15](#pe15), [504](#reg-504), [1123](#reg-1123) | No active defrost [HB 6.3] |
 | Pressure probes | [PM89](#pm89), [PE17](#pe17), [PE18](#pe18), [PE19](#pe19), [PE20](#pe20), [PA33](#pa33), [PA34](#pa34), [PH21](#ph21), [PH22](#ph22), [PH24](#ph24), [PH25](#ph25), [508](#reg-508), [512](#reg-512) | The unit has pressure switches, no probes [HB 6.3] |
+| Exhaust air probe | [502](#reg-502), [PM83](#pm83) | Not fitted, and the handbook describes no way to add it [HB 6.7] |
 | Compressor discharge probe | [503](#reg-503), [PM84](#pm84), [PA37](#pa37), [PA38](#pa38), [PA39](#pa39), [PA40](#pa40), [PA41](#pa41) | Not fitted, and the handbook describes no way to add it: room temperature and humidity are the probes that can be added [HB 6.7] |
 | External air damper | [PS02](#ps02), [PS03](#ps03), [PS04](#ps04), [PS05](#ps05), [PS08](#ps08), [PS09](#ps09), [PA61](#pa61), [PA62](#pa62), [642](#reg-642), [1127](#reg-1127), [1128](#reg-1128) | Not fitted |
 | Free-cooling bypass | [PM91](#pm91), [PS06](#ps06), [PS07](#ps07), [510](#reg-510) | Not fitted |
@@ -84,6 +85,7 @@ Columns, encodings and section numbers are those of
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
+| `0x01F6` | 502 | <a id="reg-502"></a>`AI_Texhaust` | R/O | INT16 ×0.1 °C | — | Exhaust air temperature |
 | `0x01F7` | 503 | <a id="reg-503"></a>`AI_Tdischarge` | R/O | INT16 ×0.1 °C | — | Compressor discharge (hot gas) temperature [HB 5.3, input function 49] |
 | `0x01F8` | 504 | <a id="reg-504"></a>`AI_TcmpDefrost` | R/O | INT16 ×0.1 °C | — | Compressor defrost temperature probe |
 | `0x01FA` | 506 | <a id="reg-506"></a>`AI_AirQuality` | R/O | INT16 ppm/raw | — | Air quality probe, in ppm |
@@ -100,6 +102,7 @@ Columns, encodings and section numbers are those of
 | `0x0647` | 1607 | <a id="reg-1607"></a>`PM02_ReturnFan_Hours (High)` | R/W | — | — | High word of [PM02](#pm02) |
 | `0x0648` | 1608 | <a id="pm03"></a><a id="reg-1608"></a>`PM03_Limit_CmpHours (Low)` | R/W | ×1 | 0…99990 h | Compressor hours alarm limit |
 | `0x0649` | 1609 | <a id="reg-1609"></a>`PM03_Limit_CmpHours (High)` | R/W | — | — | High word of [PM03](#pm03) |
+| `0x0653` | 1619 | <a id="reg-1619"></a><a id="pm83"></a>`PM83_Calibration_ExhaustProbe` | R/W | ×0.1 | -10…10 °C | Exhaust temperature probe offset |
 | `0x0654` | 1620 | <a id="reg-1620"></a><a id="pm84"></a>`PM84_Calibration_DischargeProbe` | R/W | ×0.1 | -10…10 °C | Compressor discharge temperature probe offset |
 | `0x0655` | 1621 | <a id="reg-1621"></a><a id="pm85"></a>`PM85_Calibration_CmpDefrostProbe` | R/W | ×0.1 | -10…10 °C | Defrost probe offset |
 | `0x0657` | 1623 | <a id="reg-1623"></a><a id="pm87"></a>`PM87_Calibration_AirQualityProbe` | R/W | ×1 | -100…100 ppm | Air quality probe offset |

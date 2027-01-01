@@ -174,7 +174,7 @@ here although the handbook greys them out:
 | Parameters | Why |
 |---|---|
 | [PM20](#pm20), [PM21](#pm21) | Show the manual fan request and a compressor forced on at the display |
-| [PM81](#pm81), [PM83](#pm83) | Offsets of probes that can be added |
+| [PM81](#pm81) | Offset of the outdoor probe, which can be added |
 | [PC06](#pc06), [PC09](#pc09), [PC10](#pc10) | Belong to the automatic season change ([PC05](#pc05)), which is not intended for the HRDS+ [V#202] |
 | [PF07](#pf07), [PF08](#pf08) | Limit the run-on speed [PF26](#pf26) |
 | [PF13](#pf13) | Step time of the fan control chosen with [PF31](#pf31) |
@@ -361,7 +361,6 @@ Read-only values, FC 04.
 | `0x01F3` | 499 | <a id="reg-499"></a>`AI_TreturnRoom` | R/O | INT16 ×0.1 °C | — | Return/room air temperature (needs display or external probe) |
 | `0x01F4` | 500 | <a id="reg-500"></a>`AI_Toutdoor` | R/O | INT16 ×0.1 °C | — | Outdoor air temperature |
 | `0x01F5` | 501 | <a id="reg-501"></a>`AI_Twater` | R/O | INT16 ×0.1 °C | — | Water-circuit temperature |
-| `0x01F6` | 502 | <a id="reg-502"></a>`AI_Texhaust` | R/O | INT16 ×0.1 °C | — | Exhaust air temperature |
 | `0x01F9` | 505 | <a id="reg-505"></a>`AI_HretRoom` | R/O | INT16 %RH | — | Return/room relative humidity (needs display or external probe) |
 | `0x01FB` | 507 | <a id="reg-507"></a>`AI_RemoteSupply` | R/O | INT16 ×0.01 | — | Remote supply-fan potentiometer |
 | `0x01FF` | 511 | <a id="reg-511"></a>`AI_Tevaporation` | R/O | INT16 ×0.1 °C | — | Evaporator temperature (inverter-compressor version only) |
@@ -373,7 +372,6 @@ Read-only values, FC 04.
 | `AI_TreturnRoom` | [499](#reg-499) | AI2 (M2) when [HA02](#ha02) = 45, or the display | NTC 10 kΩ @ 25 °C, B 3435 | Probe fault: AL28 |
 | `AI_Toutdoor` | [500](#reg-500) | configurable input | NTC 10 kΩ B 3435, outdoor rated | Probe fault: AL29 |
 | `AI_Twater` | [501](#reg-501) | AI5 (M5), factory wired | — | Probe fault: AL30 |
-| `AI_Texhaust` | [502](#reg-502) | configurable input | NTC 10 kΩ B 3435 | — |
 | `AI_HretRoom` | [505](#reg-505) | AI3 (M3) when [HA03](#ha03) = 53/54, or the display | 4–20 mA (`53`) or 0–10 V (`54`), 0–100 %RH | Probe fault: AL34 |
 | `AI_Tevaporation` | [511](#reg-511) | AI4 (M4), factory wired | — | Inverter version only; probe fault: AL39 |
 
@@ -395,7 +393,7 @@ The source of the room temperature and humidity is [HA00](#ha00) ([§8.2](#82-an
 **Unwired analog inputs read a sentinel, not a temperature**
 
 Observed on an HRDS+ 30 with no display and no external probes ([HA00](#ha00) = 2,
-[PH01](#ph01) = 1): `AI_TreturnRoom` ([499](#reg-499)), `AI_Toutdoor` ([500](#reg-500)), `AI_Texhaust` ([502](#reg-502)),
+[PH01](#ph01) = 1): `AI_TreturnRoom` ([499](#reg-499)), `AI_Toutdoor` ([500](#reg-500)), `AI_Texhaust` ([502](MODBUS_REGISTERS_UNUSED.md#reg-502)),
 `AI_Tdischarge` ([503](MODBUS_REGISTERS_UNUSED.md#reg-503)), `AI_HretRoom` ([505](#reg-505)) and `AI_AirQuality` ([506](MODBUS_REGISTERS_UNUSED.md#reg-506)) all read raw
 `32772` (`0x8004`); register [507](#reg-507) read `32762` (`0x7FFA`). Decoded as INT16 ×0.1
 that is **-3276.4 °C** (and -32764 %RH), which is never a real reading. The
@@ -625,7 +623,6 @@ the low word, so up to 65535 h
 | `0x0650` | 1616 | <a id="reg-1616"></a><a id="pm80"></a>`PM80_Calibration_ReturnRoomProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Room temperature probe offset |
 | `0x0651` | 1617 | <a id="reg-1617"></a><a id="pm81"></a>`PM81_Calibration_OutdoorProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Outdoor temperature probe offset |
 | `0x0652` | 1618 | <a id="reg-1618"></a><a id="pm82"></a>`PM82_Calibration_WaterProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Water temperature probe offset |
-| `0x0653` | 1619 | <a id="reg-1619"></a><a id="pm83"></a>`PM83_Calibration_ExhaustProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Exhaust temperature probe offset |
 | `0x0656` | 1622 | <a id="reg-1622"></a><a id="pm86"></a>`PM86_Calibration_HreturnRoomProbe` | R/W | ×1 | -10…10 % [²](#range-controller) | Room humidity probe offset |
 | `0x0658` | 1624 | <a id="reg-1624"></a><a id="pm88"></a>`PM88_Calibration_RemoteFansProbe` | R/W | ×1 | -10…10 % [²](#range-controller) | Fan potentiometer offset (calibration). **Scale open, probably ×0.01** ([#130](https://github.com/mikopp/homeassistant-innova-hrds/issues/130)) |
 | `0x065A` | 1626 | <a id="reg-1626"></a><a id="psd2"></a>`PSd2_MaintainPassword` | R/W | — | −999…9999 [²](#range-controller) | Maintenance password |

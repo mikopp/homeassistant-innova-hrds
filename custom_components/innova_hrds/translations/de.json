@@ -98,9 +98,6 @@
       "supply_fan_rpm": {
         "name": "Zuluftventilator-Drehzahl"
       },
-      "exhaust_temperature": {
-        "name": "Fortlufttemperatur"
-      },
       "evaporator_temperature": {
         "name": "Verdampfertemperatur"
       },
@@ -576,9 +573,6 @@
       },
       "inst_pm82": {
         "name": "PM82 Kalibrierung Wassertemperaturfühler"
-      },
-      "inst_pm83": {
-        "name": "PM83 Kalibrierung Fortlufttemperaturfühler"
       },
       "inst_pm86": {
         "name": "PM86 Kalibrierung Raumfeuchtefühler"

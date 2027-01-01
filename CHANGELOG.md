@@ -19,6 +19,8 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
   - If a dashboard shows it, remove it there.
 - **The *Supply air temperature* sensor is gone.** It was no supply air sensor: the register belongs to a probe on the compressor that the HRDS+ does not have, so it could only show unknown ([#138](https://github.com/mikopp/homeassistant-innova-hrds/issues/138)).
   - If an automation or dashboard uses it, remove it there. To measure the supply air, use a sensor of your own in the duct.
+- **The *Exhaust air temperature* sensor is gone too.** The HRDS+ has no such probe either, so it could only show unknown ([#138](https://github.com/mikopp/homeassistant-innova-hrds/issues/138)).
+  - If an automation or dashboard uses it, remove it there.
 
 ### ✨ Highlights
 

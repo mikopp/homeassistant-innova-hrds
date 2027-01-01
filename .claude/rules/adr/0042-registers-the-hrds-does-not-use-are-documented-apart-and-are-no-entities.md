@@ -25,7 +25,7 @@ paths:
   stays MUST be disabled by default if it is an installer row.
 - An entity dropped for this reason MUST be removed from the registry at setup
   (`async_setup_entry` does it for every `inst_` key without a row, and for
-  `air_quality` and `supply_temperature`).
+  `air_quality`, `supply_temperature` and `exhaust_temperature`).
 - `registers.py` MUST keep the unused registers, last in their section: backup,
   restore, load and the diagnostic script cover them (ADR-0039, ADR-0041).
 
@@ -37,7 +37,8 @@ installer rows were greyed out, 42 of them enabled by default. Of the 151 greyed
 parameters 25 turned out to matter (PH19 is the size code, PG03 ships switched on,
 PF07 and PF08 limit PF26). The air quality reading (506) belongs to units with an
 extract fan ([V#202]); its sensor on the main device could only show unknown. So could
-*Supply air temperature* (503): the handbook describes no such probe for the HRDS+ (HB 6.7).
+*Supply air temperature* (503) and *Exhaust air temperature* (502): the handbook describes
+no such probes for the HRDS+ (HB 6.7).
 
 ## Considered options
 
