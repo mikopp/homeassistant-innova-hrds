@@ -17,6 +17,8 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
   - If an automation, script or dashboard uses one of them, remove it there.
 - **The *Air quality* sensor is gone.** hej.luft: an air quality probe is only meant for units with an extract fan, and the HRDS+ has none, so the sensor could only show unknown.
   - If a dashboard shows it, remove it there.
+- **The *Supply air temperature* sensor is gone.** It was no supply air sensor: the register belongs to a probe on the compressor that the HRDS+ does not have, so it could only show unknown ([#138](https://github.com/mikopp/homeassistant-innova-hrds/issues/138)).
+  - If an automation or dashboard uses it, remove it there. To measure the supply air, use a sensor of your own in the duct.
 
 ### ✨ Highlights
 
@@ -28,7 +30,8 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 - **The climate card offers only summer target temperatures the unit accepts.** The unit limits the target to its own minimum and maximum (PH07 and PH08), so a value outside them had no effect; winter already worked this way.
 - **You can now change these limits on the HRDS+ device itself,** without the installer device: minimum and maximum of the summer and winter setpoint are in its *Configuration* section, for units with a display or a room temperature probe ([setting targets](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/using.md#setting-target-humidity-and-target-temperature)).
 - **Three numbers on the installer device no longer offer a value that does not exist.** The reset types PA49, PA51 and PA53 now take only 0 (automatic) or 1 (manual) ([#134](https://github.com/mikopp/homeassistant-innova-hrds/issues/134)).
-- **The sensor *Supply air temperature* is now called [*Compressor discharge temperature*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#compressor-discharge-temperature),** because that is what it measures; the unit has no supply air probe. Its entity ID and history stay ([#138](https://github.com/mikopp/homeassistant-innova-hrds/issues/138)).
+- **The evaporator dead band PU12 on the installer device now goes up to 10 °C instead of 18.** The 18 in the manuals is a °F value ([#139](https://github.com/mikopp/homeassistant-innova-hrds/issues/139)).
+- **The test mode values PT02, PT03 and PT04 on the installer device are now read as whole percent,** as hej.luft's files show them; not confirmed on a unit yet ([#140](https://github.com/mikopp/homeassistant-innova-hrds/issues/140)).
 - **The diagnostic script for issue reports is now `scripts/diagnose_hrds.py`.** Run it from there when you [report a problem](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/troubleshooting.md#reporting-issues).
 - **You can now see where a dehumidify request comes from.** [*Dehumidify request active*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#dehumidify-request-active) has a new attribute `sources`: Modbus, the `DEU` contact, an integration request, or the unit's own display or room probe ([#99](https://github.com/mikopp/homeassistant-innova-hrds/issues/99), [using it](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/using.md#where-a-dehumidify-request-comes-from)).
 

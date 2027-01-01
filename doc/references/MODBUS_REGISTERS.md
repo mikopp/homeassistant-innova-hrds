@@ -174,7 +174,7 @@ here although the handbook greys them out:
 | Parameters | Why |
 |---|---|
 | [PM20](#pm20), [PM21](#pm21) | Show the manual fan request and a compressor forced on at the display |
-| [PM81](#pm81), [PM83](#pm83), [PM84](#pm84) | Offsets of probes that can be added |
+| [PM81](#pm81), [PM83](#pm83) | Offsets of probes that can be added |
 | [PC06](#pc06), [PC09](#pc09), [PC10](#pc10) | Belong to the automatic season change ([PC05](#pc05)), which is not intended for the HRDS+ [V#202] |
 | [PF07](#pf07), [PF08](#pf08) | Limit the run-on speed [PF26](#pf26) |
 | [PF13](#pf13) | Step time of the fan control chosen with [PF31](#pf31) |
@@ -362,7 +362,6 @@ Read-only values, FC 04.
 | `0x01F4` | 500 | <a id="reg-500"></a>`AI_Toutdoor` | R/O | INT16 ×0.1 °C | — | Outdoor air temperature |
 | `0x01F5` | 501 | <a id="reg-501"></a>`AI_Twater` | R/O | INT16 ×0.1 °C | — | Water-circuit temperature |
 | `0x01F6` | 502 | <a id="reg-502"></a>`AI_Texhaust` | R/O | INT16 ×0.1 °C | — | Exhaust air temperature |
-| `0x01F7` | 503 | <a id="reg-503"></a>`AI_Tdischarge` | R/O | INT16 ×0.1 °C | — | Compressor discharge (hot gas) temperature [HB 5.3, input function 49]; the HRDS+ comes without this probe |
 | `0x01F9` | 505 | <a id="reg-505"></a>`AI_HretRoom` | R/O | INT16 %RH | — | Return/room relative humidity (needs display or external probe) |
 | `0x01FB` | 507 | <a id="reg-507"></a>`AI_RemoteSupply` | R/O | INT16 ×0.01 | — | Remote supply-fan potentiometer |
 | `0x01FF` | 511 | <a id="reg-511"></a>`AI_Tevaporation` | R/O | INT16 ×0.1 °C | — | Evaporator temperature (inverter-compressor version only) |
@@ -375,7 +374,6 @@ Read-only values, FC 04.
 | `AI_Toutdoor` | [500](#reg-500) | configurable input | NTC 10 kΩ B 3435, outdoor rated | Probe fault: AL29 |
 | `AI_Twater` | [501](#reg-501) | AI5 (M5), factory wired | — | Probe fault: AL30 |
 | `AI_Texhaust` | [502](#reg-502) | configurable input | NTC 10 kΩ B 3435 | — |
-| `AI_Tdischarge` | [503](#reg-503) | configurable input | NTC 10 kΩ B 3435 | — |
 | `AI_HretRoom` | [505](#reg-505) | AI3 (M3) when [HA03](#ha03) = 53/54, or the display | 4–20 mA (`53`) or 0–10 V (`54`), 0–100 %RH | Probe fault: AL34 |
 | `AI_Tevaporation` | [511](#reg-511) | AI4 (M4), factory wired | — | Inverter version only; probe fault: AL39 |
 
@@ -398,7 +396,7 @@ The source of the room temperature and humidity is [HA00](#ha00) ([§8.2](#82-an
 
 Observed on an HRDS+ 30 with no display and no external probes ([HA00](#ha00) = 2,
 [PH01](#ph01) = 1): `AI_TreturnRoom` ([499](#reg-499)), `AI_Toutdoor` ([500](#reg-500)), `AI_Texhaust` ([502](#reg-502)),
-`AI_Tdischarge` ([503](#reg-503)), `AI_HretRoom` ([505](#reg-505)) and `AI_AirQuality` ([506](MODBUS_REGISTERS_UNUSED.md#reg-506)) all read raw
+`AI_Tdischarge` ([503](MODBUS_REGISTERS_UNUSED.md#reg-503)), `AI_HretRoom` ([505](#reg-505)) and `AI_AirQuality` ([506](MODBUS_REGISTERS_UNUSED.md#reg-506)) all read raw
 `32772` (`0x8004`); register [507](#reg-507) read `32762` (`0x7FFA`). Decoded as INT16 ×0.1
 that is **-3276.4 °C** (and -32764 %RH), which is never a real reading. The
 factory-wired `AI_Twater` ([501](#reg-501)) and `AI_Tevaporation` ([511](#reg-511)) read normally.
@@ -628,7 +626,6 @@ the low word, so up to 65535 h
 | `0x0651` | 1617 | <a id="reg-1617"></a><a id="pm81"></a>`PM81_Calibration_OutdoorProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Outdoor temperature probe offset |
 | `0x0652` | 1618 | <a id="reg-1618"></a><a id="pm82"></a>`PM82_Calibration_WaterProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Water temperature probe offset |
 | `0x0653` | 1619 | <a id="reg-1619"></a><a id="pm83"></a>`PM83_Calibration_ExhaustProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Exhaust temperature probe offset |
-| `0x0654` | 1620 | <a id="reg-1620"></a><a id="pm84"></a>`PM84_Calibration_DischargeProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Compressor discharge temperature probe offset |
 | `0x0656` | 1622 | <a id="reg-1622"></a><a id="pm86"></a>`PM86_Calibration_HreturnRoomProbe` | R/W | ×1 | -10…10 % [²](#range-controller) | Room humidity probe offset |
 | `0x0658` | 1624 | <a id="reg-1624"></a><a id="pm88"></a>`PM88_Calibration_RemoteFansProbe` | R/W | ×1 | -10…10 % [²](#range-controller) | Fan potentiometer offset (calibration). **Scale open, probably ×0.01** ([#130](https://github.com/mikopp/homeassistant-innova-hrds/issues/130)) |
 | `0x065A` | 1626 | <a id="reg-1626"></a><a id="psd2"></a>`PSd2_MaintainPassword` | R/W | — | −999…9999 [²](#range-controller) | Maintenance password |
@@ -745,7 +742,7 @@ humidity setpoint [PU01](#pu01) is in [§5.2](#52-setpoints).
 | `0x06A0` | 1696 | <a id="pu09"></a><a id="reg-1696"></a>`PU09_EnableCmpSecondStep` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor as second step |
 | `0x06A1` | 1697 | <a id="pu10"></a><a id="reg-1697"></a>`PU10_DehumOutBandTime` | R/W | ×1 | 0…240 min [²](#range-controller) | Delay before compressor second step |
 | `0x0751` | 1873 | <a id="pu11"></a><a id="reg-1873"></a>`PU11_Evaporation_Setpoint` | R/W | ×0.1 | 5…12 °C [¹](#range-hrds); controller 0…68 °C | Evaporator temperature setpoint. The 68 is probably °F (20 °C) [INFERRED] |
-| `0x0752` | 1874 | <a id="pu12"></a><a id="reg-1874"></a>`PU12_Evaporation_DeadZone` | R/W | ×0.1 | 0.1…18 °C [²](#range-controller) | Evaporator dead band. The 18 is probably °F (10 K) [INFERRED] |
+| `0x0752` | 1874 | <a id="pu12"></a><a id="reg-1874"></a>`PU12_Evaporation_DeadZone` | R/W | ×0.1 | 0.1…10 °C [²](#range-controller) | Evaporator dead band. The handbook and the Modbus manual print 18.0, a °F value [INFERRED from PA17 and PA44, where the handbook has 10.0] |
 | `0x0761` | 1889 | <a id="reg-1889"></a><a id="pu13"></a>`PU13_MinTRoom_disableDEU` | R/W | ×0.1 | 0–30.0 °C [²](#range-controller) | Room temperature below which dehumidification (and the compressor) is disabled. |
 | `0x0762` | 1890 | <a id="reg-1890"></a><a id="pu14"></a>`PU14_TRoomDIFF_enableDEU` | R/W | ×0.1 | 0.1–20.0 °C [²](#range-controller) | Differential above [PU13](#pu13) at which dehumidification is re-enabled. |
 
@@ -841,16 +838,16 @@ Changing the Modbus link ([PH11](#ph11)–[PH14](#ph14)) cuts the connection ([�
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0769` | 1897 | <a id="reg-1897"></a><a id="pt01"></a>`PT01_Testmode_ability` | R/W | ×1 | 0…1 [²](#range-controller) | Test mode enabled |
-| `0x076A` | 1898 | <a id="reg-1898"></a><a id="pt02"></a>`PT02_Discharge_FanSpeed_Test` | R/W | ×0.01 | 0…100 % [²](#range-controller) | Supply fan speed in test mode. Scale open, maybe ×1: the sources print whole numbers |
-| `0x076B` | 1899 | <a id="reg-1899"></a><a id="pt03"></a>`PT03_Return_FanSpeed_Test` | R/W | ×0.01 | 0…100 % [²](#range-controller) | Return fan speed in test mode. Scale open, maybe ×1: the sources print whole numbers |
-| `0x076C` | 1900 | <a id="reg-1900"></a><a id="pt04"></a>`PT04_ExtDamperPerc_Test` | R/W | ×0.01 | 0…100 % [²](#range-controller) | External damper in test mode. Scale open, maybe ×1: the sources print whole numbers |
+| `0x076A` | 1898 | <a id="reg-1898"></a><a id="pt02"></a>`PT02_Discharge_FanSpeed_Test` | R/W | ×1 | 0…100 % [²](#range-controller) | Supply fan speed in test mode. Scale open: the sources print whole numbers, no unit has confirmed it ([#140](https://github.com/mikopp/homeassistant-innova-hrds/issues/140)) |
+| `0x076B` | 1899 | <a id="reg-1899"></a><a id="pt03"></a>`PT03_Return_FanSpeed_Test` | R/W | ×1 | 0…100 % [²](#range-controller) | Return fan speed in test mode. Scale open: the sources print whole numbers, no unit has confirmed it ([#140](https://github.com/mikopp/homeassistant-innova-hrds/issues/140)) |
+| `0x076C` | 1900 | <a id="reg-1900"></a><a id="pt04"></a>`PT04_ExtDamperPerc_Test` | R/W | ×1 | 0…100 % [²](#range-controller) | External damper in test mode. Scale open: the sources print whole numbers, no unit has confirmed it ([#140](https://github.com/mikopp/homeassistant-innova-hrds/issues/140)) |
 | `0x076D` | 1901 | <a id="reg-1901"></a><a id="pt05"></a>`PT05_RecircDamper_RelayStatus_Test` | R/W | ×1 | 0…1 [²](#range-controller) | Recirculation damper relay in test mode |
 | `0x076E` | 1902 | <a id="reg-1902"></a><a id="pt06"></a>`PT06_SevAlarm_RelayStatus_Test` | R/W | ×1 | 0…1 [²](#range-controller) | Serious alarm relay in test mode |
 | `0x076F` | 1903 | <a id="reg-1903"></a><a id="pt07"></a>`PT07_FreeCoolHeat_RelayStatus_Test` | R/W | ×1 | 0…1 [²](#range-controller) | Free-cooling/heating bypass relay in test mode |
 | `0x0770` | 1904 | <a id="reg-1904"></a><a id="pt08"></a>`PT08_WaterCond_RelayStatus_Test` | R/W | ×1 | 0…1 [²](#range-controller) | Water condensation valve relay in test mode |
 | `0x0771` | 1905 | <a id="reg-1905"></a><a id="pt09"></a>`PT09_WaterFlow_RelayStatus_Test` | R/W | ×1 | 0…1 [²](#range-controller) | Water valve relay in test mode |
 | `0x0778` | 1912 | <a id="reg-1912"></a><a id="pt10"></a>`PT10_Cmp_RelayStatus_Test` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor relay in test mode |
-| `0x0779` | 1913 | <a id="reg-1913"></a><a id="pt11"></a>`PT11_Cmp_Perc_Test` | R/W | ×0.01 | 0…100 % [²](#range-controller) | Compressor percentage in test mode. Scale open, maybe ×1: the sources print whole numbers |
+| `0x0779` | 1913 | <a id="reg-1913"></a><a id="pt11"></a>`PT11_Cmp_Perc_Test` | R/W | ×1 | 0…100 % [²](#range-controller) | Compressor percentage in test mode. Scale open: the sources print whole numbers, no unit has confirmed it ([#140](https://github.com/mikopp/homeassistant-innova-hrds/issues/140)) |
 
 ## 8. Manufacturer menu (level 4)
 
@@ -1030,7 +1027,7 @@ section.
 **Set the temperature target** — summer [1584](#reg-1584), winter [1585](#reg-1585) (°C ×0.1).
 
 **Read sensors** — room temp [499](#reg-499) (×0.1 °C), room humidity [505](#reg-505) (%RH),
-outdoor temp [500](#reg-500), water temp [501](#reg-501), compressor discharge temp [503](#reg-503).
+outdoor temp [500](#reg-500), water temp [501](#reg-501).
 
 **Is the unit on?** — read [1104](#reg-1104); `5` = ON, anything `0–4` = a specific OFF cause.
 A written request reads back late (several polls on a real unit), see

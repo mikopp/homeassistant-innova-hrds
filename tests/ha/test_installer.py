@@ -269,6 +269,8 @@ async def test_entities_of_unused_parameters_are_removed(hass, sim):
             ("number", "inst_pr05"),
             ("switch", "inst_pu04"),
             ("sensor", "air_quality"),
+            ("sensor", "supply_temperature"),
+            ("number", "inst_pm84"),
             # Moved to the main device, but not shown without a probe.
             ("number", "inst_ph07"),
         )
@@ -276,7 +278,7 @@ async def test_entities_of_unused_parameters_are_removed(hass, sim):
     kept = s.entity_id("number", "inst_pa03")
     await hass.config_entries.async_reload(s.entry.entry_id)
     await hass.async_block_till_done()
-    assert [registry.async_get(entity_id) for entity_id in old] == [None] * 4
+    assert [registry.async_get(entity_id) for entity_id in old] == [None] * 6
     assert s.entity_id("number", "summer_setpoint_min") is None
     assert registry.async_get(kept) is not None
 

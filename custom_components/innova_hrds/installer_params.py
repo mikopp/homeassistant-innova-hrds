@@ -50,7 +50,6 @@ INSTALLER_PARAMS: list[tuple[str, str, bool]] = [
     ("PM81", "n", False),
     ("PM82", "n", True),
     ("PM83", "n", False),
-    ("PM84", "n", False),
     ("PM86", "n", True),
     ("PM88", "n", False),
     ("PM92", "n", True),

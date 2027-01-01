@@ -83,9 +83,6 @@
       "water_temperature": {
         "name": "Water temperature"
       },
-      "supply_temperature": {
-        "name": "Compressor discharge temperature"
-      },
       "room_humidity": {
         "name": "Room humidity"
       },
@@ -582,9 +579,6 @@
       },
       "inst_pm83": {
         "name": "PM83 Exhaust temperature probe offset"
-      },
-      "inst_pm84": {
-        "name": "PM84 Compressor discharge temperature probe offset"
       },
       "inst_pm86": {
         "name": "PM86 Room humidity probe offset"

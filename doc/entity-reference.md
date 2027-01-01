@@ -136,8 +136,6 @@ configuration and diagnostic entities that belong to operating the unit.
 - **Outdoor temperature**: Outdoor temperature in °C ([500](references/MODBUS_REGISTERS.md#reg-500)). The unit only uses it for free cooling and heating ([PG03](references/MODBUS_REGISTERS.md#pg03)). <a id="outdoor-temperature"></a>
   - **Available for**: units with an outdoor probe (NTC, IP65).
 - **Water temperature**: Water temperature at the unit in °C; the unit's over- and under-temperature protection uses it ([501](references/MODBUS_REGISTERS.md#reg-501)). <a id="water-temperature"></a>
-- **Compressor discharge temperature**: Temperature of the hot gas at the compressor's outlet in °C, for monitoring; it is not the supply air ([503](references/MODBUS_REGISTERS.md#reg-503)). <a id="compressor-discharge-temperature"></a>
-  - **Available for**: units with a supply air probe (NTC).
 - **Exhaust air temperature**: Exhaust air temperature in °C, for monitoring ([502](references/MODBUS_REGISTERS.md#reg-502)). <a id="exhaust-air-temperature"></a>
   - **Available for**: units with an exhaust air probe (NTC).
 - **Evaporator temperature**: Evaporator temperature in °C; the unit modulates the compressor on it ([511](references/MODBUS_REGISTERS.md#reg-511)). <a id="evaporator-temperature"></a>

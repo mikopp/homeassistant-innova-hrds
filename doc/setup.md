@@ -223,14 +223,14 @@ probes must be **installed by the installer**; they do not come built in.
 | Room temperature | NTC 10 kΩ B3435 (wall or duct mount) **or** CNU2 display | For automatic cooling/heating and dehumidify gating |
 | Room humidity | 0–10 V or 4–20 mA humidity transmitter **or** CNU2 display | For automatic dehumidify |
 | Outdoor temperature | NTC 10 kΩ B3435, IP65-rated | Only for free cooling/heating ([PG03](references/MODBUS_REGISTERS.md#pg03)); otherwise optional |
-| Exhaust air temperature, compressor discharge temperature | NTC 10 kΩ B3435 | Optional; display and monitoring only |
+| Exhaust air temperature | NTC 10 kΩ B3435 | Optional; display and monitoring only |
 
 **With no display and no external probes** (the default, with *A wired CNU2
 display is connected* left off) the integration sets [HA00](references/MODBUS_REGISTERS.md#ha00) = 0 and [PH01](references/MODBUS_REGISTERS.md#ph01) = 0
 for you. The unit then responds only to explicit Modbus commands: dehumidify and
 cooling work the same way (cooling has not been tried on a unit yet); only the automatic setpoint-based triggers are inactive.
 Probe readings that are not wired (room temperature and humidity, outdoor,
-exhaust air, compressor discharge, the probe-OK flags) show **unknown**, and the
+exhaust air, the probe-OK flags) show **unknown**, and the
 climate entity shows no current temperature or humidity. That is expected, not
 an error. The factory-wired water and evaporator temperatures keep working.
 

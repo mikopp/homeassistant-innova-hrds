@@ -83,9 +83,6 @@
       "water_temperature": {
         "name": "Wassertemperatur"
       },
-      "supply_temperature": {
-        "name": "Heißgastemperatur Kompressor"
-      },
       "room_humidity": {
         "name": "Raumluftfeuchtigkeit"
       },
@@ -582,9 +579,6 @@
       },
       "inst_pm83": {
         "name": "PM83 Kalibrierung Fortlufttemperaturfühler"
-      },
-      "inst_pm84": {
-        "name": "PM84 Kalibrierung Heißgasfühler Kompressor"
       },
       "inst_pm86": {
         "name": "PM86 Kalibrierung Raumfeuchtefühler"
