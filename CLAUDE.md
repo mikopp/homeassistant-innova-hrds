@@ -41,6 +41,8 @@ Do not restate ADR content in this file.
   (ADR-0040).
 * A bug in a released version gets an issue; its fix PR says `Fixes #N` and
   its CHANGELOG entry links the issue (ADR-0037).
+* Every issue has a type, Bug, Feature or Task; a label does not replace it.
+  Open and retype issues only with the `/issue` skill (ADR-0044).
 * Feature work starts from an approved plan in `plans/`; finished parts leave
   it and a done plan is deleted (ADR-0038, `/new-plan` skill).
 * `scripts/hrds_parameters.py` is outside the integration's write rules: it
@@ -113,6 +115,7 @@ Each topic has one home; link to it instead of repeating it (ADR-0027).
 | Writing, reducing, splitting and closing a plan | ADR-0038 (loads with `plans/`), `/new-plan` skill |
 | Tests: layers, simulator, how to run | [`tests/CLAUDE.md`](tests/CLAUDE.md) |
 | Repository settings that are not files | [`.github/REPO_SETTINGS.md`](.github/REPO_SETTINGS.md) |
+| Opening, typing and labelling a GitHub issue | `/issue` skill; ADR-0044 |
 | Preparing a release | `python3 scripts/release.py X.Y.Z` (owner) or the `/release-prep` skill (agent); ADR-0031 |
 | Writing a CHANGELOG entry (`## Unreleased`, never a version) | `.claude/rules/changelog.md` (ADR-0032) |
 

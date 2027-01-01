@@ -1,5 +1,6 @@
 name: Hardware report / other unit
 description: It works (or does not) on a unit other than a headless HRDS+ 30 R.
+type: Task
 labels: [hardware-report]
 body:
   - type: markdown
