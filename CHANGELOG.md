@@ -24,6 +24,10 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 - **The register reference lists what each code of an input or output means** ([inputs](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#82-analog-inputs-ha), [analog outputs](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#84-analog-outputs-hc), [relays](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#85-digital-outputs-hd)).
 
+### 🧪 Tests and CI
+
+- **A test that failed at random under load is fixed.** The test clock now fires due timers in order instead of all at once.
+
 ---
 
 ## 0.10.2 (2027-01-01): Parameter backup, and only what the HRDS+ uses
