@@ -11,7 +11,7 @@
 [![Dieses Repository im Marketplace von Home Assistant öffnen.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mikopp&repository=homeassistant-innova-hrds&category=integration)
 <!-- ha-marketplace:exclude-end -->
 
-**Deutsch** · [English](README.md) · [Neuigkeiten](https://github.com/mikopp/homeassistant-innova-hrds/releases/latest) · [Alle Versionshinweise](https://github.com/mikopp/homeassistant-innova-hrds/releases) (EN)
+**Deutsch** · [English](README.md) · [Was ist neu?](https://github.com/mikopp/homeassistant-innova-hrds/releases/latest) · [Alle Releases](https://github.com/mikopp/homeassistant-innova-hrds/releases) (EN)
 
 Holen Sie Ihr Entfeuchtungs- und Kühlmodul [**hej.luft HRDS+ 30 / 50**](https://www.hejluft.at/hrds),
 hergestellt von [**Innova**](https://www.innova.it/en/), vollständig in Home Assistant.
