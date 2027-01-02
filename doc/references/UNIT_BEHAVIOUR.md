@@ -426,8 +426,8 @@ time [HB 2.2, 5.1].
   contact does [HB 4.5, 5.2.4; MB p.6].
 * **Without a display** the `E/I` contact decides, read through [HB04](MODBUS_REGISTERS.md#hb04): `4` = open contact is
   summer, `3` = open contact is winter. Modbus changes the season by writing [HB04](MODBUS_REGISTERS.md#hb04) [MB p.6];
-  seen from summer to winter with no contact wired [T31], the way back is untested
-  ([`plans/todo.md`](../../plans/todo.md)). With a contact wired, `3` inverts its meaning
+  seen both ways with no contact wired [T31, T45]. `ModeStatus` then names the digital input as
+  the source [T45]. With a contact wired, `3` inverts its meaning
   [INFERRED from MB p.6].
 * Any other value in [HB04](MODBUS_REGISTERS.md#hb04) raises **AL25** and switches everything off [MB p.6].
 * Season in force: `ModeStatus` [1110](MODBUS_REGISTERS.md#reg-1110) (with its source) and `Mode_OperatingMode` [1583](MODBUS_REGISTERS.md#reg-1583)
@@ -1043,4 +1043,5 @@ winter INT, valve on, water_T < PC08 for PA16 -> AL04                      # HB 
 [T38]: UNIT_EVIDENCE.md#t38
 [T39]: UNIT_EVIDENCE.md#t39
 [T40]: UNIT_EVIDENCE.md#t40
+[T45]: UNIT_EVIDENCE.md#t45
 [T46]: UNIT_EVIDENCE.md#t46
