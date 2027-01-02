@@ -396,10 +396,10 @@ Set by [PU02](MODBUS_REGISTERS.md#pu02):
 
 ## 4. Who controls it
 
-![Automatic, contact and Modbus sources raise INT or DEU, any one is enough, and both pass an on/off gate that any OFF closes; each Modbus request counts only while its enable is 1](../images/unit/request-sources.svg)
+![Automatic, contact and Modbus sources raise INT or DEU, any one is enough, and both pass an on/off gate that any OFF closes; a command over Modbus is ignored while the setting that permits it is 0](../images/unit/request-sources.svg)
 
-*Any source raises a request; any OFF closes the gate. A Modbus request is the command; its
-enable only lets it count. Sources: HB 4.5, 5.1, 6.1; MB p.5.*
+*Any source raises a request; any OFF closes the gate. Modbus is
+ignored where its permission (PH02, PH27, PH28) is 0. Sources: HB 4.5, 5.1, 6.1; MB p.5.*
 
 The controller takes commands from the CNU2 display, the terminals and Modbus at the same
 time [HB 2.2, 5.1].

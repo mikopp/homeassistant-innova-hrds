@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="980" height="710" viewBox="0 0 980 710" role="img" aria-labelledby="title desc">
   <title id="title">What raises a request, and what holds the unit off</title>
-  <desc id="desc">Sources of the two requests, each combined with OR: any one source is enough. INT (cool in summer, heat in winter): room temperature from the display or an external probe, the INT contact, or the Modbus request 1139 = 1, which counts only if its enable PH27 = 1. PG02 = 0 switches INT off altogether. DEU (dehumidify): room humidity from the display or an external probe, the DEU contact, or the Modbus request 1140 = 1, which counts only if its enable PH28 = 1. In summer, an INT request with PU05 = 1 also raises DEU. Both requests then pass the on/off gate. Any OFF beats every ON. OFF can come from the display (with PH01 = 1), the OFF/OFF contact when it is open, the Modbus request 1105 = 0, which counts only if its enable PH02 = 1, or a time program (with PH03 = 1). Only when none of them says OFF does the unit act on DEU or INT. Exception: with PC12 = 1 a request at the DEU or INT contact starts the unit even with the OFF/OFF contact open. An enable is not a command: while it is 0 the unit ignores the request, also an OFF.</desc>
+  <desc id="desc">Sources of the two requests, each combined with OR: any one source is enough. INT (cool in summer, heat in winter): room temperature from the display or an external probe, the INT contact, or Modbus with Status_Integ_byBMS = 1, ignored while PH27 = 0. PG02 = 0 switches INT off altogether. DEU (dehumidify): room humidity from the display or an external probe, the DEU contact, or Modbus with Status_Dehum_byBMS = 1, ignored while PH28 = 0. In summer, an INT request with PU05 = 1 also raises DEU. Both requests then pass the on/off gate. Any OFF beats every ON. OFF can come from the display (with PH01 = 1), the OFF/OFF contact when it is open, Modbus with Status_OnOff_byBMS = 0, ignored while PH02 = 0, or a time program (with PH03 = 1). Only when none of them says OFF does the unit act on DEU or INT. Exception: with PC12 = 1 a request at the DEU or INT contact starts the unit even with the OFF/OFF contact open. PH02, PH27 and PH28 only permit control over Modbus: at 0 the unit ignores what Modbus says, even an OFF.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1f2933; }
     .h { font-size: 20px; font-weight: 600; }
@@ -41,8 +41,8 @@
   <path d="M370 167H394" class="line"/>
   <rect x="40" y="194" width="330" height="48" rx="6" class="box"/>
   <text x="52" y="223" class="b">Modbus</text>
-  <text x="150" y="214" class="s">request Status_Integ_byBMS = 1</text>
-  <text x="150" y="233" class="s">counts only if enable PH27 = 1</text>
+  <text x="150" y="214" class="s">Status_Integ_byBMS = 1</text>
+  <text x="150" y="233" class="s">ignored while PH27 = 0</text>
   <path d="M370 218H394" class="line"/>
   <path d="M394 121V218" class="line"/>
   <rect x="24" y="266" width="392" height="192" rx="8" class="card"/>
@@ -58,8 +58,8 @@
   <path d="M370 371H394" class="line"/>
   <rect x="40" y="398" width="330" height="48" rx="6" class="box"/>
   <text x="52" y="427" class="b">Modbus</text>
-  <text x="150" y="418" class="s">request Status_Dehum_byBMS = 1</text>
-  <text x="150" y="437" class="s">counts only if enable PH28 = 1</text>
+  <text x="150" y="418" class="s">Status_Dehum_byBMS = 1</text>
+  <text x="150" y="437" class="s">ignored while PH28 = 0</text>
   <path d="M370 422H394" class="line"/>
   <path d="M394 325V422" class="line"/>
   <path d="M394 167H444" class="line" marker-end="url(#a)"/>
@@ -98,22 +98,22 @@
   <rect x="40" y="528" width="214" height="66" rx="6" class="box"/>
   <text x="52" y="548" class="b">Display</text>
   <text x="52" y="567" class="s">switched off with ESC</text>
-  <text x="52" y="585" class="s">counts only if PH01 = 1</text>
+  <text x="52" y="585" class="s">ignored while PH01 = 0</text>
   <rect x="266" y="528" width="214" height="66" rx="6" class="box"/>
   <text x="278" y="548" class="b">OFF/OFF contact</text>
   <text x="278" y="567" class="s">open</text>
   <text x="278" y="585" class="s">always counts **</text>
   <rect x="492" y="528" width="214" height="66" rx="6" class="box"/>
   <text x="504" y="548" class="b">Modbus</text>
-  <text x="504" y="567" class="s">request Status_OnOff_byBMS = 0</text>
-  <text x="504" y="585" class="s">counts only if enable PH02 = 1</text>
+  <text x="504" y="567" class="s">Status_OnOff_byBMS = 0</text>
+  <text x="504" y="585" class="s">ignored while PH02 = 0</text>
   <rect x="718" y="528" width="222" height="66" rx="6" class="box"/>
   <text x="730" y="548" class="b">Time program</text>
   <text x="730" y="567" class="s">a program says OFF</text>
-  <text x="730" y="585" class="s">counts only if PH03 = 1</text>
+  <text x="730" y="585" class="s">ignored while PH03 = 0</text>
   <path d="M754 490V459" class="line" marker-end="url(#a)"/>
   <text x="28" y="632" class="s">*  Measured by the display or an external room probe; without either there is no automatic request.</text>
   <text x="28" y="652" class="s">** With PC12 = 1 a request at the DEU or INT contact starts the unit even with this contact open.</text>
   <text x="28" y="672" class="s">With PH01 = 1 and no display connected the unit stays off.</text>
-  <text x="28" y="692" class="s">An enable is not a command. While it is 0 the unit ignores the Modbus request, also an OFF.</text>
+  <text x="28" y="692" class="s">PH02, PH27 and PH28 only permit control over Modbus. At 0 the unit ignores what Modbus says, even an OFF.</text>
 </svg>

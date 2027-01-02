@@ -204,8 +204,9 @@ Two switches with similar names do different things:
 | [*Enable on/off via Modbus (PH02)*](entity-reference.md#enable-on-off-via-modbus-ph02) | The **permission**: may Home Assistant switch the unit on and off? | [PH02_Enable_OnOffByBMS](references/MODBUS_REGISTERS.md#ph02) |
 | [*Unit on/off request*](entity-reference.md#unit-on-off-request) | The **command**: on or off. The unit follows it only while the permission is on. | [Status_OnOff_byBMS](references/MODBUS_REGISTERS.md#reg-1105) |
 
-The unit runs unless something says *off*. So this happens on a typical unit without
-a display:
+The unit runs unless something says *off*
+([UNIT_BEHAVIOUR §4.1](references/UNIT_BEHAVIOUR.md#41-on--off) lists everything that can, with a picture in
+[§4](references/UNIT_BEHAVIOUR.md#4-who-controls-it)). So this happens on a typical unit without a display:
 
 1. The remote on/off contact is closed (the factory bridge), so it does not say *off*.
    No display or time program does either.
