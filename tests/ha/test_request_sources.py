@@ -10,6 +10,9 @@ from .conftest import add_entry, allow_operation
 
 DEU_CONTACT = 1 << 4
 INT_CONTACT = 1 << 6
+# What the unit reports for an input whose HA06 or HA07 is 0 (T49).
+DEU_UNUSED = 2 << 4
+INT_UNUSED = 2 << 6
 
 
 def _sources(s):
@@ -35,6 +38,7 @@ def _running(s) -> None:
         (1, 0, ["modbus"]),
         (0, DEU_CONTACT, ["digital_input"]),
         (1, DEU_CONTACT, ["modbus", "digital_input"]),
+        (1, DEU_UNUSED | INT_UNUSED, ["modbus"]),
     ],
 )
 async def test_modbus_and_contact(setup, clock, modbus, contacts, expected):
@@ -46,15 +50,17 @@ async def test_modbus_and_contact(setup, clock, modbus, contacts, expected):
     assert _sources(s) == expected
 
 
-@pytest.mark.parametrize("source", ["modbus", "contact"])
+@pytest.mark.parametrize("source", ["modbus", "modbus_unused_inputs", "contact"])
 async def test_summer_integration_request(setup, clock, source):
     s = setup
     _running(s)
     s.device.set_holding(R.PU05_DEHUM_IN_COOLING, 1)
-    if source == "modbus":
-        s.device.set_holding(R.INT_REQUEST, 1)
-    else:
+    if source == "contact":
         _set_contacts(s, INT_CONTACT)
+    else:
+        s.device.set_holding(R.INT_REQUEST, 1)
+    if source == "modbus_unused_inputs":
+        _set_contacts(s, DEU_UNUSED | INT_UNUSED)
     await clock.poll()
     assert _sources(s) == ["integration_request"]
 
@@ -63,8 +69,8 @@ async def test_unknown_when_the_contacts_were_not_read(setup, clock):
     s = setup
     _running(s)
     s.device.set_holding(R.DEU_REQUEST, 1)
-    # Only 0 and 1 are taken as readings; what 2 and 3 mean is unconfirmed.
-    _set_contacts(s, 2 << 4)
+    # 3 was never seen on a unit, so it is no reading.
+    _set_contacts(s, 3 << 4)
     await clock.poll()
     assert _sources(s) is None
 
@@ -137,7 +143,7 @@ async def test_unknown_when_the_integration_contact_is_no_reading(setup, clock):
     s.device.set_holding(R.DEU_REQUEST, 1)
     # The Modbus INT alone would count: the contact still was not read.
     s.device.set_holding(R.INT_REQUEST, 1)
-    _set_contacts(s, 2 << 6)
+    _set_contacts(s, 3 << 6)
     await clock.poll()
     assert _sources(s) is None
 

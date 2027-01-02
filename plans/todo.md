@@ -182,8 +182,8 @@ No INT request has been run yet. One summer INT run answers most of these.
       [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) can be written, [V#202]).
 - [ ] **Our `.map` in the Parameters Manager.** Does it load a file that lacks
       items (commands, passwords)?
-- [ ] **Digital inputs in `Packed_logicDI1` (257).** The OFF/OFF contact and unused
-      inputs: [`winter-tests.md`](winter-tests.md) steps 7 and 9. Open here, for summer: close the
+- [ ] **Digital inputs in `Packed_logicDI1` (257).** The OFF/OFF contact:
+      [`winter-tests.md`](winter-tests.md) step 9. Open here, for summer: close the
       `DEU` and `INT` contacts once; bits 4-5 and 6-7 are taken to read 1
       (`sources` of [*Dehumidify request active*](../doc/entity-reference.md#dehumidify-request-active)), also with [HA06](../doc/references/MODBUS_REGISTERS.md#ha06) inverted.
 
