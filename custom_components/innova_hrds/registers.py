@@ -315,7 +315,7 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     (1616, "PM80_Calibration_ReturnRoomProbe", "rw", 0.1, True, -10, 10, "°C"),
     (1618, "PM82_Calibration_WaterProbe", "rw", 0.1, True, -10, 10, "°C"),
     (1622, "PM86_Calibration_HreturnRoomProbe", "rw", 1, True, -10, 10, "%"),
-    (1624, "PM88_Calibration_RemoteFansProbe", "rw", 1, True, -10, 10, "%"),
+    (1624, "PM88_Calibration_RemoteFansProbe", "rw", 0.01, True, -10, 10, "%"),
     (1626, "PSd2_MaintainPassword", "rw", 1, True, -999, 9999, None),
     (1865, "PM92_Calibration_EvaporationProbe", "rw", 0.1, True, -10, 10, "°C"),
     # not used on the HRDS+ (MODBUS_REGISTERS_UNUSED.md)
