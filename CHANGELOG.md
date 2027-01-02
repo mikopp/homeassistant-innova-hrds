@@ -37,6 +37,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 ### 📚 Documentation
 
 - **Every page now names a Modbus register by its full name,** linked to its row in the [register reference](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md), for example [PH02_Enable_OnOffByBMS](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#ph02) instead of only its code or address. The permission for on/off over Modbus and the on/off request itself can no longer be confused.
+- **The [register reference](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md) now explains what most settings do,** not only what they are called, for example what each value of an alarm relay setting means.
 - **Slow reading with a Waveshare gateway has a simple fix.** [The setup page](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/setup.md#the-modbus-gateway) says which gateway function to turn off.
 - **A button in the README opens the setup form.** It takes you straight to it in your own Home Assistant once the integration is installed.
 - **You can now [request a feature](https://github.com/mikopp/homeassistant-innova-hrds/issues/new/choose) with its own form.** Every issue now also has a type: Bug, Feature or Task.

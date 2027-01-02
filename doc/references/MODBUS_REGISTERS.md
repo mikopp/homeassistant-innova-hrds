@@ -252,13 +252,13 @@ settings of the handbook's user menu.
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0450` | 1104 | <a id="reg-1104"></a>`sm_UnitStatus` | R/O | — | — | `0=OFF by display`, `1=OFF by DI`, `2=OFF by BMS`, `3=OFF by scheduler`, `4=OFF by RTC`, `5=ON` |
-| `0x0451` | 1105 | <a id="reg-1105"></a>`Status_OnOff_byBMS` | R/W | — | — | Unit On/Off request: `0=Off`, `1=On`. (Requires [PH02_Enable_OnOffByBMS](#ph02)=1.) |
-| `0x062F` | 1583 | <a id="reg-1583"></a>`Mode_OperatingMode` | R/O | — | — | Season: `0=Summer`, `1=Winter`, `2=Auto`. Use as feedback. |
-| `0x0456` | 1110 | <a id="reg-1110"></a>`ModeStatus` | R/O | — | — | `0=Summer manual`, `1=Winter manual`, `2=Summer auto`, `3=Winter auto`, `4=Summer DI`, `5=Winter DI` |
-| `0x0461` | 1121 | <a id="reg-1121"></a>`DehumRequest` | R/O | — | — | `0=No`, `1=Yes` — dehumidification currently requested |
-| `0x0473` | 1139 | <a id="reg-1139"></a>`Status_Integ_byBMS` | R/W | — | — | Integration / **active-cooling** request: `0=No`, `1=Yes`. (Requires [PH27_Enable_IntegByBMS](#ph27)=1.) |
-| `0x0474` | 1140 | <a id="reg-1140"></a>`Status_Dehum_byBMS` | R/W | — | — | Dehumidify request: `0=No`, `1=Yes`. (Requires [PH28_Enable_DehumByBMS](#ph28)=1.) |
+| `0x0450` | 1104 | <a id="reg-1104"></a>`sm_UnitStatus` | R/O | — | — | Whether the unit is on, or what keeps it off: `0=OFF by display`, `1=OFF by DI`, `2=OFF by BMS`, `3=OFF by scheduler`, `4=OFF by RTC`, `5=ON` |
+| `0x0451` | 1105 | <a id="reg-1105"></a>`Status_OnOff_byBMS` | R/W | — | — | The on/off command over Modbus: `0=Off`, `1=On`. The unit follows it only while the permission [PH02_Enable_OnOffByBMS](#ph02) is 1. |
+| `0x062F` | 1583 | <a id="reg-1583"></a>`Mode_OperatingMode` | R/O | — | — | Season setting: `0=Summer`, `1=Winter`, `2=Auto`. Read-only: shows the result of a season change. |
+| `0x0456` | 1110 | <a id="reg-1110"></a>`ModeStatus` | R/O | — | — | Season in use and who set it: `0=Summer manual`, `1=Winter manual`, `2=Summer auto`, `3=Winter auto`, `4=Summer DI`, `5=Winter DI` |
+| `0x0461` | 1121 | <a id="reg-1121"></a>`DehumRequest` | R/O | — | — | Whether the unit has a dehumidify request now, from any source: `0=No`, `1=Yes` |
+| `0x0473` | 1139 | <a id="reg-1139"></a>`Status_Integ_byBMS` | R/W | — | — | Integration request over Modbus, **cooling in summer, heating in winter**: `0=No`, `1=Yes`. (Requires [PH27_Enable_IntegByBMS](#ph27)=1.) |
+| `0x0474` | 1140 | <a id="reg-1140"></a>`Status_Dehum_byBMS` | R/W | — | — | Dehumidify request over Modbus: `0=No`, `1=Yes`. (Requires [PH28_Enable_DehumByBMS](#ph28)=1.) |
 
 **Names.** [Status_OnOff_byBMS](#reg-1105), [Status_Dehum_byBMS](#reg-1140) and [Status_Integ_byBMS](#reg-1139)
 are **commands**: the BMS writes them
@@ -296,15 +296,15 @@ fan ran for a dehumidify request ([UNIT_EVIDENCE T16](UNIT_EVIDENCE.md#t16)).
 | `0x0631` | 1585 | <a id="reg-1585"></a><a id="seth"></a>`SEtH_WinterSetpoint` | R/W | INT16 ×0.1 °C | [PH09_MinValue_SetpointHot](#ph09)…[PH10_MaxValue_SetpointHot](#ph10) | Winter (heating) room setpoint. Default 14.0 °C. The Modbus manual's default of 20.0 °C does not fit the HRDS+, and its maximum of 158.0 is °F (70 °C) [V#202] ([UNIT_BEHAVIOUR §4.4](UNIT_BEHAVIOUR.md#44-room-sensors-and-setpoints)). |
 | `0x0632` | 1586 | <a id="reg-1586"></a><a id="pu01"></a>`PU01_Humidity_Setpoint` | R/W | ×1 | 0…100 %RH [²](#range-controller) | Humidity setpoint of the unit's own dehumidifying. Default 55 %RH. |
 | `0x0457` | 1111 | <a id="reg-1111"></a>`Actual_Setpoint` | R/O | INT16 ×0.1 °C | — | Active room setpoint in use |
-| `0x0633` | 1587 | <a id="reg-1587"></a><a id="scc"></a>`SCC_Comfort_SetpointCold` | R/W | INT16 ×0.1 °C | [PH07_MinValue_SetpointCold](#ph07)…[PH08_MaxValue_SetpointCold](#ph08) | Comfort band cooling setpoint |
-| `0x0634` | 1588 | <a id="reg-1588"></a><a id="sch"></a>`SCH_Comfort_SetpointHot` | R/W | INT16 ×0.1 °C | [PH09_MinValue_SetpointHot](#ph09)…[PH10_MaxValue_SetpointHot](#ph10) | Comfort band heating setpoint |
-| `0x0635` | 1589 | <a id="reg-1589"></a><a id="oec"></a>`OEC_Economy_OffsetCold` | R/W | ×0.1 | −20.0…20.0 K [²](#range-controller) | Economy band cooling offset |
-| `0x0636` | 1590 | <a id="reg-1590"></a><a id="oeh"></a>`OEH_Economy_OffsetHot` | R/W | ×0.1 | −20.0…20.0 K [²](#range-controller) | Economy band heating offset |
-| `0x0637` | 1591 | <a id="reg-1591"></a><a id="onc"></a>`ONC_Night_OffsetCold` | R/W | ×0.1 | −20.0…20.0 K [²](#range-controller) | Night band cooling offset |
-| `0x0638` | 1592 | <a id="reg-1592"></a><a id="onh"></a>`ONH_Night_OffsetHot` | R/W | ×0.1 | −20.0…20.0 K [²](#range-controller) | Night band heating offset |
-| `0x063B` | 1595 | <a id="reg-1595"></a><a id="fsc"></a>`FSC_SupplyFan_Comfort` | R/W | ×0.01 | 0–100 % [²](#range-controller); handbook [PF07_MinSpeedSupplyFan_VMC](#pf07)..[PF08_MaxSpeedSupplyFan_VMC](#pf08) | Comfort band supply-fan setpoint |
-| `0x063C` | 1596 | <a id="reg-1596"></a><a id="fse"></a>`FSE_SupplyFan_Economy` | R/W | ×0.01 | 0–100 % [²](#range-controller); handbook [PF07_MinSpeedSupplyFan_VMC](#pf07)..[PF08_MaxSpeedSupplyFan_VMC](#pf08) | Economy band supply-fan setpoint |
-| `0x063D` | 1597 | <a id="reg-1597"></a><a id="fsn"></a>`FSN_SupplyFan_Night` | R/W | ×0.01 | 0–100 % [²](#range-controller); handbook [PF07_MinSpeedSupplyFan_VMC](#pf07)..[PF08_MaxSpeedSupplyFan_VMC](#pf08) | Night band supply-fan setpoint |
+| `0x0633` | 1587 | <a id="reg-1587"></a><a id="scc"></a>`SCC_Comfort_SetpointCold` | R/W | INT16 ×0.1 °C | [PH07_MinValue_SetpointCold](#ph07)…[PH08_MaxValue_SetpointCold](#ph08) | Comfort band: room temperature setpoint in summer |
+| `0x0634` | 1588 | <a id="reg-1588"></a><a id="sch"></a>`SCH_Comfort_SetpointHot` | R/W | INT16 ×0.1 °C | [PH09_MinValue_SetpointHot](#ph09)…[PH10_MaxValue_SetpointHot](#ph10) | Comfort band: room temperature setpoint in winter |
+| `0x0635` | 1589 | <a id="reg-1589"></a><a id="oec"></a>`OEC_Economy_OffsetCold` | R/W | ×0.1 | −20.0…20.0 K [²](#range-controller) | Economy band: offset of the summer setpoint (handbook default 1.0) |
+| `0x0636` | 1590 | <a id="reg-1590"></a><a id="oeh"></a>`OEH_Economy_OffsetHot` | R/W | ×0.1 | −20.0…20.0 K [²](#range-controller) | Economy band: offset of the winter setpoint (handbook default −1.0) |
+| `0x0637` | 1591 | <a id="reg-1591"></a><a id="onc"></a>`ONC_Night_OffsetCold` | R/W | ×0.1 | −20.0…20.0 K [²](#range-controller) | Night band: offset of the summer setpoint (handbook default 2.0) |
+| `0x0638` | 1592 | <a id="reg-1592"></a><a id="onh"></a>`ONH_Night_OffsetHot` | R/W | ×0.1 | −20.0…20.0 K [²](#range-controller) | Night band: offset of the winter setpoint (handbook default −2.0) |
+| `0x063B` | 1595 | <a id="reg-1595"></a><a id="fsc"></a>`FSC_SupplyFan_Comfort` | R/W | ×0.01 | 0–100 % [²](#range-controller); handbook [PF07_MinSpeedSupplyFan_VMC](#pf07)..[PF08_MaxSpeedSupplyFan_VMC](#pf08) | Comfort band: supply-fan speed |
+| `0x063C` | 1596 | <a id="reg-1596"></a><a id="fse"></a>`FSE_SupplyFan_Economy` | R/W | ×0.01 | 0–100 % [²](#range-controller); handbook [PF07_MinSpeedSupplyFan_VMC](#pf07)..[PF08_MaxSpeedSupplyFan_VMC](#pf08) | Economy band: supply-fan speed |
+| `0x063D` | 1597 | <a id="reg-1597"></a><a id="fsn"></a>`FSN_SupplyFan_Night` | R/W | ×0.01 | 0–100 % [²](#range-controller); handbook [PF07_MinSpeedSupplyFan_VMC](#pf07)..[PF08_MaxSpeedSupplyFan_VMC](#pf08) | Night band: supply-fan speed |
 
 > Setpoints only take effect when a display is present **or** external probes
 > are connected [MB p.6]. Clamps and automatic thresholds:
@@ -334,25 +334,25 @@ request, what is known about running without it) is in
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x027F` | 639 | <a id="reg-639"></a>`outAO_SupplyFan` | R/O | ×0.01 | 0–100 % | Actual supply-fan analog output %: the speed the fan is driven at |
-| `0x045F` | 1119 | <a id="reg-1119"></a>`SupplyFan_Status` | R/O | — | — | `0=Disable`, `1=OFF`, `2=Wait ON`, `3=ON`, `4=Wait OFF`, `5=Alarm` |
+| `0x045F` | 1119 | <a id="reg-1119"></a>`SupplyFan_Status` | R/O | — | — | What the supply fan does: `0=Disable`, `1=OFF`, `2=Wait ON`, `3=ON`, `4=Wait OFF`, `5=Alarm`. Wait ON: about to start; Wait OFF: running on after a request [HB 6.2] |
 | `0x045D` | 1117 | <a id="reg-1117"></a>`actRPMsupplyFan` | R/O | — | 0–65535 rpm | Supply-fan actual RPM. Needs an input allocated to the tachometer (input function 45 or 46, [§8.2](#82-analog-inputs-ha) and [§8.3](#83-digital-inputs-hb)); 0 without one ([UNIT_BEHAVIOUR §6.1](UNIT_BEHAVIOUR.md#61-fan)) |
 | `0x0458` | 1112 | <a id="reg-1112"></a>`FanIntegration_Request` | R/O | ×0.01 | 0–100 % | "Fans integration request": the fan request of the integration (INT) fan control ([PF31_IntegrationType](#pf31)) [MB p.14]. Not a 0/1 flag and not the INT request ([Status_Integ_byBMS](#reg-1139)), see [§5.1](#51-unit-status-on-and-off-season-and-requests). Read 0 while the fan ran during two dehumidify requests ([UNIT_BEHAVIOUR T16, T18](UNIT_EVIDENCE.md#2-test-log)) |
 | `0x045A` | 1114 | <a id="reg-1114"></a>`SupplyFan_ManualRequest` | R/O | ×0.01 | 0–100 % | Current manual (display) fan request; reads the same as [PM20_SupplyFan_Manual](#pm20) |
-| `0x045B` | 1115 | <a id="reg-1115"></a>`Supply_TimeBandsRequest` | R/O | ×0.01 | 0–100 % | Supply-fan time-band request [MB p.15] |
-| `0x045C` | 1116 | <a id="reg-1116"></a>`SupplyFan_RemoteRequest` | R/O | ×0.01 | 0–100 % | Current potentiometer (0–10 V) fan request |
+| `0x045B` | 1115 | <a id="reg-1115"></a>`Supply_TimeBandsRequest` | R/O | ×0.01 | 0–100 % | Fan speed the time programs ask for [MB p.15] |
+| `0x045C` | 1116 | <a id="reg-1116"></a>`SupplyFan_RemoteRequest` | R/O | ×0.01 | 0–100 % | Fan speed the potentiometer (0–10 V input) asks for |
 
 **Compressor**
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0281` | 641 | <a id="reg-641"></a>`outAO_Cmp` | R/O | ×0.01 | 0–100 % | Compressor output |
-| `0x0462` | 1122 | <a id="reg-1122"></a>`CmpStatus` | R/O | — | — | `0=Disable`, `1=Alarm`, `2=Manual`, `3=Wait ON`, `4=ON`, `5=Wait OFF`, `6=OFF` — compressor (active cooling/dehum) |
+| `0x0281` | 641 | <a id="reg-641"></a>`outAO_Cmp` | R/O | ×0.01 | 0–100 % | Compressor output; 100 % stands for the speed in [PE27_MaxRPS_Cmp](#pe27) |
+| `0x0462` | 1122 | <a id="reg-1122"></a>`CmpStatus` | R/O | — | — | What the compressor does: `0=Disable`, `1=Alarm`, `2=Manual`, `3=Wait ON`, `4=ON`, `5=Wait OFF`, `6=OFF`. Wait ON and Wait OFF: a protection time ([PE01_TminOffCmp](#pe01) to [PE04_TminFanCmp](#pe04)) must pass first [HB 6.3] |
 
 **Dampers**
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x046E` | 1134 | <a id="reg-1134"></a>`outDO_RecircDamper` | R/O | — | — | `0=OFF` (damper closed), `1=ON` (damper open), `2=Disable` (no damper output allocated; expected on a non-`R` unit) |
+| `0x046E` | 1134 | <a id="reg-1134"></a>`outDO_RecircDamper` | R/O | — | — | Recirculation damper: `0=OFF` (damper closed), `1=ON` (damper open), `2=Disable` (no damper output allocated; expected on a non-`R` unit) |
 
 **Water valves**
 
@@ -370,8 +370,8 @@ Read-only values, FC 04.
 | `0x01F3` | 499 | <a id="reg-499"></a>`AI_TreturnRoom` | R/O | INT16 ×0.1 °C | — | Return/room air temperature (needs display or external probe) |
 | `0x01F5` | 501 | <a id="reg-501"></a>`AI_Twater` | R/O | INT16 ×0.1 °C | — | Water-circuit temperature |
 | `0x01F9` | 505 | <a id="reg-505"></a>`AI_HretRoom` | R/O | INT16 %RH | — | Return/room relative humidity (needs display or external probe) |
-| `0x01FB` | 507 | <a id="reg-507"></a>`AI_RemoteSupply` | R/O | INT16 ×0.01 | — | Remote supply-fan potentiometer |
-| `0x01FF` | 511 | <a id="reg-511"></a>`AI_Tevaporation` | R/O | INT16 ×0.1 °C | — | Evaporator temperature (inverter-compressor version only) |
+| `0x01FB` | 507 | <a id="reg-507"></a>`AI_RemoteSupply` | R/O | INT16 ×0.01 | — | Signal of the fan potentiometer (0–10 V input) |
+| `0x01FF` | 511 | <a id="reg-511"></a>`AI_Tevaporation` | R/O | INT16 ×0.1 °C | — | Evaporator temperature, which the unit modulates the compressor on (inverter-compressor version only) |
 
 **Which probe is on which input**
 
@@ -434,7 +434,7 @@ input without a function reads 2 in [Packed_logicDI1](#reg-257) (seen for `DEU` 
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x044F` | 1103 | <a id="reg-1103"></a>`OR_Alarms` | R/O | — | — | `0/1` cumulative "any alarm active" flag |
+| `0x044F` | 1103 | <a id="reg-1103"></a>`OR_Alarms` | R/O | — | — | `1` while at least one alarm is active, otherwise `0` |
 | `0x0300` | 768 | <a id="reg-768"></a>`PackedAlarm_1` | R/O | — | — | bit00=AL01 … bit15=AL16 |
 | `0x0301` | 769 | <a id="reg-769"></a>`PackedAlarm_2` | R/O | — | — | bit00=AL17 … bit15=AL32 |
 | `0x0302` | 770 | <a id="reg-770"></a>`PackedAlarm_3` | R/O | — | — | bit00=AL33, bit01=AL34, bit02=AL35, bit03=AL36 [MB p.10; p.14 has it as reserved], bit04=AL37, bit05=AL38, bit06=AL39 |
@@ -502,11 +502,11 @@ day takes two words (low word first). The time programs are enabled with
 | `0x044D` | 1101 | <a id="reg-1101"></a>`CLOCK_RTC (Low)` | R/W | — | 01.01.2000 … 19.01.2068 03:14:07 | Real-time clock, low word of a 32-bit value |
 | `0x044E` | 1102 | <a id="reg-1102"></a>`CLOCK_RTC (High)` | R/W | — | — | Real-time clock, high word |
 | `0x0452` | 1106 | <a id="reg-1106"></a>`ActualBand_TB` | R/O | — | — | Active time band: `0=Disable`, `1=OFF`, `2=Comfort`, `3=Economy`, `4=Night`, `5=Holiday`, `6=Economy DI` |
-| `0x0453` | 1107 | <a id="reg-1107"></a>`StartHoliday_BMS` | R/W | — | 0–1 [²](#range-controller) | Start the holiday period |
-| `0x0454` | 1108 | <a id="reg-1108"></a>`Holiday_end (Low)` | R/O | — | 01.01.2000 … 19.01.2068 03:14:07 | Holiday end date, low word of a 32-bit value |
-| `0x0455` | 1109 | <a id="reg-1109"></a>`Holiday_end (High)` | R/O | — | — | Holiday end date, high word |
-| `0x05D9` | 1497 | <a id="reg-1497"></a>`Holiday_Days` | R/W | — | 0–255 [²](#range-controller) | Holiday period, days |
-| `0x05DA` | 1498 | <a id="reg-1498"></a>`Holiday_Hours` | R/W | — | 0–23 [²](#range-controller) | Holiday period, hours |
+| `0x0453` | 1107 | <a id="reg-1107"></a>`StartHoliday_BMS` | R/W | — | 0–1 [²](#range-controller) | Start command for the holiday period |
+| `0x0454` | 1108 | <a id="reg-1108"></a>`Holiday_end (Low)` | R/O | — | 01.01.2000 … 19.01.2068 03:14:07 | Holiday end date and time, low word of a 32-bit value |
+| `0x0455` | 1109 | <a id="reg-1109"></a>`Holiday_end (High)` | R/O | — | — | Holiday end date and time, high word |
+| `0x05D9` | 1497 | <a id="reg-1497"></a>`Holiday_Days` | R/W | — | 0–255 [²](#range-controller) | Length of the holiday period: days |
+| `0x05DA` | 1498 | <a id="reg-1498"></a>`Holiday_Hours` | R/W | — | 0–23 [²](#range-controller) | Length of the holiday period: hours |
 
 **Time program slots**
 
@@ -601,9 +601,9 @@ day takes two words (low word first). The time programs are enabled with
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x063E` | 1598 | <a id="reg-1598"></a><a id="bkm"></a>`BKM_EvjBacklightMode` | R/W | — | 0–3 [²](#range-controller) | Evj/Epj LCD backlight mode |
-| `0x063F` | 1599 | <a id="reg-1599"></a><a id="bku"></a>`BKU_EvjBacklightPerc` | R/W | — | 0–100 % [²](#range-controller) | Evj/Epj LCD backlight percentage |
-| `0x0640` | 1600 | <a id="reg-1600"></a><a id="bkt"></a>`BKT_EvjBacklightTimeout` | R/W | — | 0–241 [²](#range-controller) | Evj/Epj LCD backlight timeout |
+| `0x063E` | 1598 | <a id="reg-1598"></a><a id="bkm"></a>`BKM_EvjBacklightMode` | R/W | — | 0–3 [²](#range-controller) | Backlight of an Evj or Epj display: `0` off, `1` on, `2` timed by [BKT_EvjBacklightTimeout](#bkt) [HB 5.3]. For the CNU2 see [PH31_EpjGraphBacklightMode](#ph31) |
+| `0x063F` | 1599 | <a id="reg-1599"></a><a id="bku"></a>`BKU_EvjBacklightPerc` | R/W | — | 0–100 % [²](#range-controller) | Backlight brightness of an Evj or Epj display |
+| `0x0640` | 1600 | <a id="reg-1600"></a><a id="bkt"></a>`BKT_EvjBacklightTimeout` | R/W | — | 0–241 [²](#range-controller) | Time until the backlight of an Evj or Epj display goes off, in seconds [HB 5.3] |
 | `0x0767` | 1895 | <a id="reg-1895"></a><a id="lng"></a>`LNG_Language` | R/W | — | 0–2 [²](#range-controller) | Display language: `0=English`, `1=Italiano`, `2=Spanish` |
 | `0x0641` | 1601 | <a id="reg-1601"></a><a id="psd1"></a>`PSd1_UserPassword` | R/W | — | −999…9999 [²](#range-controller) | User password |
 
@@ -619,7 +619,7 @@ the low word, so up to 65535 h
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0642` | 1602 | <a id="pm00"></a><a id="reg-1602"></a>`PM00_Limit_FansHours (Low)` | R/W | ×1 | 0…99990 h [²](#range-controller) | Fan hours alarm limit (the display shows ÷ 10) |
+| `0x0642` | 1602 | <a id="pm00"></a><a id="reg-1602"></a>`PM00_Limit_FansHours (Low)` | R/W | ×1 | 0…99990 h [²](#range-controller) | Fan hours alarm limit (the display shows ÷ 10): at this many hours in [PM01_SupplyFan_Hours](#pm01) the filter alarm AL22 comes [MB p.9] |
 | `0x0643` | 1603 | <a id="reg-1603"></a>`PM00_Limit_FansHours (High)` | R/W | — | — | High word of [PM00_Limit_FansHours](#pm00) |
 | `0x0644` | 1604 | <a id="pm01"></a><a id="reg-1604"></a>`PM01_SupplyFan_Hours (Low)` | R/W | ×1 | 0…99990 h [²](#range-controller) | Supply fan hours (0 resets AL22): running-hours counter; write 0 to reset the filter alarm |
 | `0x0645` | 1605 | <a id="reg-1605"></a>`PM01_SupplyFan_Hours (High)` | R/W | — | — | High word of [PM01_SupplyFan_Hours](#pm01) |
@@ -628,13 +628,13 @@ the low word, so up to 65535 h
 | `0x064C` | 1612 | <a id="reg-1612"></a><a id="pm90"></a>`PM90_LastMaintainDate (Low)` | R/W | — | 01.01.2008 00:00:01 … 19.01.2068 03:14:07 | Last maintenance date, low word of a 32-bit value |
 | `0x064D` | 1613 | <a id="reg-1613"></a>`PM90_LastMaintainDate (High)` | R/W | — | — | Last maintenance date, high word |
 | `0x064E` | 1614 | <a id="reg-1614"></a><a id="pm20"></a>`PM20_SupplyFan_Manual` | R/W | ×0.01 | 0–100 % [²](#range-controller) | Supply-fan manual setpoint of the **display**. Listed R/W in the raw parameter table [MB p.18], defined "via Display (read only)" in the handbook (PM20, §5.3); the unit sets it itself, a written value does not hold, one outside the band answers exception 04 ([UNIT_BEHAVIOUR §6.1](UNIT_BEHAVIOUR.md#61-fan); evidence [T22, T23, T27, T28](UNIT_EVIDENCE.md#2-test-log)). Not a fan-speed command |
-| `0x064F` | 1615 | <a id="pm21"></a><a id="reg-1615"></a>`PM21_Enable_CmpManual` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor forced |
-| `0x0650` | 1616 | <a id="reg-1616"></a><a id="pm80"></a>`PM80_Calibration_ReturnRoomProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Room temperature probe offset |
-| `0x0652` | 1618 | <a id="reg-1618"></a><a id="pm82"></a>`PM82_Calibration_WaterProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Water temperature probe offset |
-| `0x0656` | 1622 | <a id="reg-1622"></a><a id="pm86"></a>`PM86_Calibration_HreturnRoomProbe` | R/W | ×1 | -10…10 % [²](#range-controller) | Room humidity probe offset |
-| `0x0658` | 1624 | <a id="reg-1624"></a><a id="pm88"></a>`PM88_Calibration_RemoteFansProbe` | R/W | ×0.01 | -10…10 % [²](#range-controller) | Fan potentiometer offset (calibration) |
+| `0x064F` | 1615 | <a id="pm21"></a><a id="reg-1615"></a>`PM21_Enable_CmpManual` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor forced: `1` forces the compressor to run [HB 5.3] |
+| `0x0650` | 1616 | <a id="reg-1616"></a><a id="pm80"></a>`PM80_Calibration_ReturnRoomProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Room temperature probe offset: corrects the reading of [AI_TreturnRoom](#reg-499) |
+| `0x0652` | 1618 | <a id="reg-1618"></a><a id="pm82"></a>`PM82_Calibration_WaterProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Water temperature probe offset: corrects the reading of [AI_Twater](#reg-501) |
+| `0x0656` | 1622 | <a id="reg-1622"></a><a id="pm86"></a>`PM86_Calibration_HreturnRoomProbe` | R/W | ×1 | -10…10 % [²](#range-controller) | Room humidity probe offset: corrects the reading of [AI_HretRoom](#reg-505) |
+| `0x0658` | 1624 | <a id="reg-1624"></a><a id="pm88"></a>`PM88_Calibration_RemoteFansProbe` | R/W | ×0.01 | -10…10 % [²](#range-controller) | Fan potentiometer offset (calibration): corrects the reading of [AI_RemoteSupply](#reg-507) |
 | `0x065A` | 1626 | <a id="reg-1626"></a><a id="psd2"></a>`PSd2_MaintainPassword` | R/W | — | −999…9999 [²](#range-controller) | Maintenance password |
-| `0x0749` | 1865 | <a id="reg-1865"></a><a id="pm92"></a>`PM92_Calibration_EvaporationProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Evaporator probe offset |
+| `0x0749` | 1865 | <a id="reg-1865"></a><a id="pm92"></a>`PM92_Calibration_EvaporationProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Evaporator probe offset: corrects the reading of [AI_Tevaporation](#reg-511) |
 
 ## 7. Installer menu (level 3)
 
@@ -647,13 +647,13 @@ parameters' defaults and what the tested unit was delivered with are in
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x065F` | 1631 | <a id="pc05"></a><a id="reg-1631"></a>`PC05_ChangeMode_Type` | R/W | ×1 | 0…2 [²](#range-controller) | Season change (0 manual, 1 manual+auto, 2 auto) |
-| `0x0660` | 1632 | <a id="pc06"></a><a id="reg-1632"></a>`PC06_ChangeoverProbe` | R/W | ×1 | 0…1 [²](#range-controller) | Auto season probe (0 water, 1 room) |
-| `0x0661` | 1633 | <a id="pc07"></a><a id="reg-1633"></a>`PC07_SummerCommutationWater` | R/W | ×0.1 | 0…70 °C [²](#range-controller) | Max water temperature for dehumidify / summer integration |
+| `0x065F` | 1631 | <a id="pc05"></a><a id="reg-1631"></a>`PC05_ChangeMode_Type` | R/W | ×1 | 0…2 [²](#range-controller) | Season change (0 manual, 1 manual+auto, 2 auto): who changes between summer and winter |
+| `0x0660` | 1632 | <a id="pc06"></a><a id="reg-1632"></a>`PC06_ChangeoverProbe` | R/W | ×1 | 0…1 [²](#range-controller) | Auto season probe (0 water, 1 room): which temperature decides an automatic season change |
+| `0x0661` | 1633 | <a id="pc07"></a><a id="reg-1633"></a>`PC07_SummerCommutationWater` | R/W | ×0.1 | 0…70 °C [²](#range-controller) | Max water temperature for dehumidify / summer integration. Above it AL03 blocks both; dehumidifying only while [PU03_EnableDehumHighTemp](#pu03) = 0 [MB p.7, p.12] |
 | `0x0662` | 1634 | <a id="pc08"></a><a id="reg-1634"></a>`PC08_WinterCommutationWater` | R/W | ×0.1 | 0…70 °C [²](#range-controller) | Min water temperature for winter integration (below it AL04 blocks heating) |
-| `0x0663` | 1635 | <a id="pc09"></a><a id="reg-1635"></a>`PC09_SummerCommutationAir` | R/W | ×0.1 | 0…70 °C [²](#range-controller) | Auto summer above room temperature |
-| `0x0664` | 1636 | <a id="pc10"></a><a id="reg-1636"></a>`PC10_WinterCommutationAir` | R/W | ×0.1 | 0…70 °C [²](#range-controller) | Auto winter below room temperature |
-| `0x0756` | 1878 | <a id="reg-1878"></a><a id="pc11"></a>`PC11_PriorityChangeMode_Display` | R/W | — | — | Who owns season change: `0=Display`, `1=DI/Digital-IN`. |
+| `0x0663` | 1635 | <a id="pc09"></a><a id="reg-1635"></a>`PC09_SummerCommutationAir` | R/W | ×0.1 | 0…70 °C [²](#range-controller) | Auto summer above room temperature: above this room temperature the unit changes to summer by itself, if [PC05_ChangeMode_Type](#pc05) = 2 and [PC06_ChangeoverProbe](#pc06) = 1 [HB 5.3] |
+| `0x0664` | 1636 | <a id="pc10"></a><a id="reg-1636"></a>`PC10_WinterCommutationAir` | R/W | ×0.1 | 0…70 °C [²](#range-controller) | Auto winter below room temperature: below this room temperature the unit changes to winter by itself, if [PC05_ChangeMode_Type](#pc05) = 2 and [PC06_ChangeoverProbe](#pc06) = 1 [HB 5.3] |
+| `0x0756` | 1878 | <a id="reg-1878"></a><a id="pc11"></a>`PC11_PriorityChangeMode_Display` | R/W | — | — | Who may change the season when a display is connected: `0=Display`, `1=DI/Digital-IN`. |
 | `0x0766` | 1894 | <a id="reg-1894"></a><a id="pc12"></a>`PC12_Enable_OnOFF_by_INT_DEU` | R/W | — | — | `1` = a DEU/INT request on the **digital inputs** starts the unit even with the OFF/OFF contact open. |
 
 ### 7.2 Fans (PF)
@@ -664,20 +664,20 @@ fan registers (output, status, requests) are in [§5.3](#53-fan-compressor-dampe
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0666` | 1638 | <a id="reg-1638"></a><a id="pf01"></a>`PF01_MinTimeOnFan` | R/W | — | 0-999 s [²](#range-controller) | Minimum fan run time. |
-| `0x0668` | 1640 | <a id="reg-1640"></a><a id="pf03"></a>`PF03_MinTimePostFan` | R/W | — | 0-999 s [²](#range-controller) | Fan run-on after the compressor stops (`0` disables it). |
+| `0x0666` | 1638 | <a id="reg-1638"></a><a id="pf01"></a>`PF01_MinTimeOnFan` | R/W | — | 0-999 s [²](#range-controller) | Minimum fan run time: once started, the fan stays on this long even if the request ends earlier [HB 6.2]. |
+| `0x0668` | 1640 | <a id="reg-1640"></a><a id="pf03"></a>`PF03_MinTimePostFan` | R/W | — | 0-999 s [²](#range-controller) | Fan run-on after the compressor stops (`0` disables it). The fan also keeps running until the external water valve is closed ([Pb01_DelayOff_WaterValve](#pb01)) [HB 6.2]. |
 | `0x066C` | 1644 | <a id="reg-1644"></a><a id="pf07"></a>`PF07_MinSpeedSupplyFan_VMC` | R/W | ×0.01 | 0–100 % [²](#range-controller) | Supply-fan min speed in VMC (ventilation-only) mode. Also at most [PF08_MaxSpeedSupplyFan_VMC](#pf08) [HB 5.3] |
-| `0x066D` | 1645 | <a id="pf08"></a><a id="reg-1645"></a>`PF08_MaxSpeedSupplyFan_VMC` | R/W | ×0.01 | 0…100 % [²](#range-controller) | Supply fan max speed (VMC). Also at least [PF07_MinSpeedSupplyFan_VMC](#pf07) [HB 5.3] |
-| `0x066E` | 1646 | <a id="reg-1646"></a><a id="pf09"></a>`PF09_MaxSpeedFan_Integ` | R/W | ×0.01 | 0–100 % [²](#range-controller) | Default 85.00 %. Supply-fan max speed in integration (cooling). Also at least [PF27_MinSpeedFan_Integ](#pf27) [HB 5.3] |
+| `0x066D` | 1645 | <a id="pf08"></a><a id="reg-1645"></a>`PF08_MaxSpeedSupplyFan_VMC` | R/W | ×0.01 | 0…100 % [²](#range-controller) | Supply fan max speed (VMC): in ventilation-only mode. Also at least [PF07_MinSpeedSupplyFan_VMC](#pf07) [HB 5.3] |
+| `0x066E` | 1646 | <a id="reg-1646"></a><a id="pf09"></a>`PF09_MaxSpeedFan_Integ` | R/W | ×0.01 | 0–100 % [²](#range-controller) | Default 85.00 %. Supply-fan max speed in integration (cooling in summer, heating in winter). Also at least [PF27_MinSpeedFan_Integ](#pf27) [HB 5.3] |
 | `0x066F` | 1647 | <a id="reg-1647"></a><a id="pf10"></a>`PF10_MaxSpeedFan_Dehum` | R/W | ×0.01 | 0–100 % [²](#range-controller) | Default 85.00 %. Supply-fan max speed in dehumidify. Also at least [PF28_MinSpeedFan_Dehum](#pf28) [HB 5.3] |
-| `0x0670` | 1648 | <a id="pf11"></a><a id="reg-1648"></a>`PF11_IncDecStepFans` | R/W | ×1 | 1…100 % [²](#range-controller) | Fan speed step |
-| `0x0671` | 1649 | <a id="pf12"></a><a id="reg-1649"></a>`PF12_DeadZone_Integration` | R/W | ×0.1 | 0…20 °C [²](#range-controller) | Room temperature dead band |
-| `0x0672` | 1650 | <a id="pf13"></a><a id="reg-1650"></a>`PF13_TimeDZ_Integration` | R/W | ×1 | 1…100 s [²](#range-controller) | Fan speed step interval (integration) |
-| `0x067C` | 1660 | <a id="pf23"></a><a id="reg-1660"></a>`PF23_SupplyFan_ForcedByDI` | R/W | ×0.01 | 0…100 % [²](#range-controller) | Supply fan speed forced by DI |
-| `0x0665` | 1637 | <a id="pf26"></a><a id="reg-1637"></a>`PF26_SupplyFan_PostSpeed` | R/W | ×0.01 | 0…100 % [²](#range-controller) | Supply fan post-run speed. Also between [PF07_MinSpeedSupplyFan_VMC](#pf07) and [PF08_MaxSpeedSupplyFan_VMC](#pf08) [HB 5.3] |
-| `0x073C` | 1852 | <a id="reg-1852"></a><a id="pf27"></a>`PF27_MinSpeedFan_Integ` | R/W | ×0.01 | 0–100 % [²](#range-controller) | Default 50.00 %. Supply-fan min speed in integration (cooling). Also at most [PF09_MaxSpeedFan_Integ](#pf09) [HB 5.3] |
+| `0x0670` | 1648 | <a id="pf11"></a><a id="reg-1648"></a>`PF11_IncDecStepFans` | R/W | ×1 | 1…100 % [²](#range-controller) | Fan speed step: how much the speed changes at a time, by the room temperature during integration or by the display's keys [HB 5.3, 6.2] |
+| `0x0671` | 1649 | <a id="pf12"></a><a id="reg-1649"></a>`PF12_DeadZone_Integration` | R/W | ×0.1 | 0…20 °C [²](#range-controller) | Room temperature dead band: integration starts and stops at this distance from the setpoint ([UNIT_BEHAVIOUR §4.3](UNIT_BEHAVIOUR.md#43-requests-deu-and-int)) |
+| `0x0672` | 1650 | <a id="pf13"></a><a id="reg-1650"></a>`PF13_TimeDZ_Integration` | R/W | ×1 | 1…100 s [²](#range-controller) | Fan speed step interval (integration): the room temperature changes the fan speed by one step ([PF11_IncDecStepFans](#pf11)) each time this has passed [HB 5.3] |
+| `0x067C` | 1660 | <a id="pf23"></a><a id="reg-1660"></a>`PF23_SupplyFan_ForcedByDI` | R/W | ×0.01 | 0…100 % [²](#range-controller) | Supply fan speed forced by DI: the speed while a digital input forces the fan (input function 19 or 20, [§8.2](#82-analog-inputs-ha)) |
+| `0x0665` | 1637 | <a id="pf26"></a><a id="reg-1637"></a>`PF26_SupplyFan_PostSpeed` | R/W | ×0.01 | 0…100 % [²](#range-controller) | Supply fan post-run speed: while the fan runs on after a request ([PF03_MinTimePostFan](#pf03)). Also between [PF07_MinSpeedSupplyFan_VMC](#pf07) and [PF08_MaxSpeedSupplyFan_VMC](#pf08) [HB 5.3] |
+| `0x073C` | 1852 | <a id="reg-1852"></a><a id="pf27"></a>`PF27_MinSpeedFan_Integ` | R/W | ×0.01 | 0–100 % [²](#range-controller) | Default 50.00 %. Supply-fan min speed in integration (cooling in summer, heating in winter). Also at most [PF09_MaxSpeedFan_Integ](#pf09) [HB 5.3] |
 | `0x073D` | 1853 | <a id="reg-1853"></a><a id="pf28"></a>`PF28_MinSpeedFan_Dehum` | R/W | ×0.01 | 0–100 % [²](#range-controller) | Default 50.00 %. Supply-fan min speed in dehumidify. Also at most [PF10_MaxSpeedFan_Dehum](#pf10) [HB 5.3] |
-| `0x0740` | 1856 | <a id="pf31"></a><a id="reg-1856"></a>`PF31_IntegrationType` | R/W | ×1 | 0…2 [²](#range-controller) | Integration fan control (0 temperature, 1 max of manual/remote, 2 max of all) |
+| `0x0740` | 1856 | <a id="pf31"></a><a id="reg-1856"></a>`PF31_IntegrationType` | R/W | ×1 | 0…2 [²](#range-controller) | Integration fan control (0 temperature, 1 max of manual/remote, 2 max of all): what sets the fan speed during integration. `0`: the room temperature; `1`: the higher of display and potentiometer; `2`: the highest of all three [HB 5.3] |
 
 > The Modbus table does not state the [PF01_MinTimeOnFan](#pf01)/[PF03_MinTimePostFan](#pf03) unit. Seconds: with
 > [PF03](#pf03) = 30 the fan ran on for under a minute on the reference unit
@@ -699,36 +699,36 @@ function 19 or 20) [MB p.20], [PF26_SupplyFan_PostSpeed](#pf26) (run-on). Behavi
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x067F` | 1663 | <a id="pe01"></a><a id="reg-1663"></a>`PE01_TminOffCmp` | R/W | ×1 | 0…999 s [²](#range-controller) | Compressor minimum off time |
-| `0x0680` | 1664 | <a id="pe02"></a><a id="reg-1664"></a>`PE02_TminOnCmp` | R/W | ×1 | 0…999 s [²](#range-controller) | Compressor minimum on time |
-| `0x0681` | 1665 | <a id="pe03"></a><a id="reg-1665"></a>`PE03_TonOnCmp` | R/W | ×1 | 0…999 s [²](#range-controller) | Minimum time between compressor starts |
-| `0x0682` | 1666 | <a id="pe04"></a><a id="reg-1666"></a>`PE04_TminFanCmp` | R/W | ×1 | 0…999 s [²](#range-controller) | Delay fan start to compressor start |
-| `0x0683` | 1667 | <a id="pe05"></a><a id="reg-1667"></a>`PE05_Enable_SecuBypass` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor safety-time bypass |
+| `0x067F` | 1663 | <a id="pe01"></a><a id="reg-1663"></a>`PE01_TminOffCmp` | R/W | ×1 | 0…999 s [²](#range-controller) | Compressor minimum off time: after a stop the compressor stays off at least this long [HB 6.3] |
+| `0x0680` | 1664 | <a id="pe02"></a><a id="reg-1664"></a>`PE02_TminOnCmp` | R/W | ×1 | 0…999 s [²](#range-controller) | Compressor minimum on time: once started, the compressor runs at least this long [HB 6.3] |
+| `0x0681` | 1665 | <a id="pe03"></a><a id="reg-1665"></a>`PE03_TonOnCmp` | R/W | ×1 | 0…999 s [²](#range-controller) | Minimum time between compressor starts, from one start to the next [HB 6.3] |
+| `0x0682` | 1666 | <a id="pe04"></a><a id="reg-1666"></a>`PE04_TminFanCmp` | R/W | ×1 | 0…999 s [²](#range-controller) | Delay fan start to compressor start, when dehumidifying [HB 6.3] |
+| `0x0683` | 1667 | <a id="pe05"></a><a id="reg-1667"></a>`PE05_Enable_SecuBypass` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor safety-time bypass: `1` ignores the protection times [PE01_TminOffCmp](#pe01) to [PE04_TminFanCmp](#pe04) [HB 5.3, 6.3] |
 | `0x0684` | 1668 | <a id="pe06"></a><a id="reg-1668"></a>`PE06_CmpMod_MinPerc` | R/W | ×0.01 | 20…40 % [¹](#range-hrds); controller 0…100 % | Compressor min output (dehumidify). Also at most [PE07_CmpMod_MaxPerc](#pe07) [HB 5.3] |
 | `0x0685` | 1669 | <a id="pe07"></a><a id="reg-1669"></a>`PE07_CmpMod_MaxPerc` | R/W | ×0.01 | 46…69.5 % [¹](#range-hrds); controller 0…100 % | Compressor max output (dehumidify). Also at least [PE06_CmpMod_MinPerc](#pe06) [HB 5.3] |
-| `0x0686` | 1670 | <a id="pe08"></a><a id="reg-1670"></a>`PE08_PercIncDec_CmpMod` | R/W | ×0.01 | 1…100 % [²](#range-controller) | Compressor output step |
-| `0x0687` | 1671 | <a id="pe09"></a><a id="reg-1671"></a>`PE09_TimeIncDec_CmpMod` | R/W | ×1 | 1…100 s [²](#range-controller) | Compressor output step interval |
+| `0x0686` | 1670 | <a id="pe08"></a><a id="reg-1670"></a>`PE08_PercIncDec_CmpMod` | R/W | ×0.01 | 1…100 % [²](#range-controller) | Compressor output step: how much the output changes at a time to hold [PU11_Evaporation_Setpoint](#pu11) [HB 6.3] |
+| `0x0687` | 1671 | <a id="pe09"></a><a id="reg-1671"></a>`PE09_TimeIncDec_CmpMod` | R/W | ×1 | 1…100 s [²](#range-controller) | Compressor output step interval: the output changes by one step ([PE08_PercIncDec_CmpMod](#pe08)) each time this has passed [HB 6.3] |
 | `0x073B` | 1851 | <a id="pe21"></a><a id="reg-1851"></a>`PE21_MinPerc_CmpIntegration` | R/W | ×0.01 | 20…40 % [¹](#range-hrds); controller 0…100 % | Compressor min output (integration). Also at most [PE22_MaxPerc_CmpIntegration](#pe22) [HB 5.3] |
 | `0x074F` | 1871 | <a id="pe22"></a><a id="reg-1871"></a>`PE22_MaxPerc_CmpIntegration` | R/W | ×0.01 | 46…69.5 % [¹](#range-hrds); controller 0…100 % | Compressor max output (integration). Also at least [PE21_MinPerc_CmpIntegration](#pe21) [HB 5.3] |
-| `0x0757` | 1879 | <a id="pe24"></a><a id="reg-1879"></a>`PE24_RampSpeed_RPS` | R/W | ×0.1 | 0…20 rps [²](#range-controller) | Compressor speed ramp |
-| `0x0758` | 1880 | <a id="pe25"></a><a id="reg-1880"></a>`PE25_RampSpeedAlarmOFF_RPS` | R/W | ×0.1 | 0…20 rps [²](#range-controller) | Compressor ramp-down on alarm or off |
-| `0x0759` | 1881 | <a id="pe26"></a><a id="reg-1881"></a>`PE26_RampSpeedMinStep_RPS` | R/W | ×0.1 | 0…20 rps [²](#range-controller) | Ramp to and from minimum step |
+| `0x0757` | 1879 | <a id="pe24"></a><a id="reg-1879"></a>`PE24_RampSpeed_RPS` | R/W | ×0.1 | 0…20 rps [²](#range-controller) | Compressor speed ramp: how fast the speed rises and falls in normal operation [HB 6.3] |
+| `0x0758` | 1880 | <a id="pe25"></a><a id="reg-1880"></a>`PE25_RampSpeedAlarmOFF_RPS` | R/W | ×0.1 | 0…20 rps [²](#range-controller) | Compressor ramp-down on alarm or off: how fast the compressor slows down when a blocking alarm or OFF stops it [HB 6.3] |
+| `0x0759` | 1881 | <a id="pe26"></a><a id="reg-1881"></a>`PE26_RampSpeedMinStep_RPS` | R/W | ×0.1 | 0…20 rps [²](#range-controller) | Ramp to and from minimum step: how fast the compressor goes between standstill and its minimum speed [HB 6.3] |
 | `0x075A` | 1882 | <a id="pe27"></a><a id="reg-1882"></a>`PE27_MaxRPS_Cmp` | R/W | ×1 | 115 rps, fixed [¹](#range-hrds); controller 0…200 rps | Compressor max speed, the speed 100 % output stands for; never change it |
-| `0x075B` | 1883 | <a id="pe28"></a><a id="reg-1883"></a>`PE28_Frequency_Level1` | R/W | ×1 | 52 rps, fixed [¹](#range-hrds); controller 0…200 rps | Compressor step 1 speed; never change it |
-| `0x075C` | 1884 | <a id="reg-1884"></a><a id="pe29"></a>`PE29_Frequency_Level2` | R/W | ×1 | 80 rps, fixed [¹](#range-hrds); controller 0…200 rps | Compressor step 2 speed; step 2 is not used on the HRDS+ [V#200] |
-| `0x075D` | 1885 | <a id="pe30"></a><a id="reg-1885"></a>`PE30_Time_Level1` | R/W | ×1 | 0…255 s [²](#range-controller) | Minimum time at step 1 |
-| `0x075F` | 1887 | <a id="pe32"></a><a id="reg-1887"></a>`PE32_MaxTime_UnderLevel1` | R/W | ×1 | 0…255 min [²](#range-controller) | Maximum time below step 1 |
-| `0x0760` | 1888 | <a id="pe33"></a><a id="reg-1888"></a>`PE33_EnableRPSControl` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor speed (rps) control |
+| `0x075B` | 1883 | <a id="pe28"></a><a id="reg-1883"></a>`PE28_Frequency_Level1` | R/W | ×1 | 52 rps, fixed [¹](#range-hrds); controller 0…200 rps | Compressor step 1 speed: the speed at every start, held for [PE30_Time_Level1](#pe30) [HB 6.3]; never change it |
+| `0x075C` | 1884 | <a id="reg-1884"></a><a id="pe29"></a>`PE29_Frequency_Level2` | R/W | ×1 | 80 rps, fixed [¹](#range-hrds); controller 0…200 rps | Compressor step 2 speed; step 2 is not used on the HRDS+ [V#200]. 80 rps is also the most the compressor's data sheet allows ([UNIT_BEHAVIOUR §6.3](UNIT_BEHAVIOUR.md#63-compressor)); never change it |
+| `0x075D` | 1885 | <a id="pe30"></a><a id="reg-1885"></a>`PE30_Time_Level1` | R/W | ×1 | 0…255 s [²](#range-controller) | Minimum time at step 1: how long the compressor is held at [PE28_Frequency_Level1](#pe28) at a start, and when it rises past that speed [HB 6.3] |
+| `0x075F` | 1887 | <a id="pe32"></a><a id="reg-1887"></a>`PE32_MaxTime_UnderLevel1` | R/W | ×1 | 0…255 min [²](#range-controller) | Maximum time below step 1: after this long below [PE28_Frequency_Level1](#pe28) the compressor stops and restarts after its protection times, so that its oil returns [HB 6.3] |
+| `0x0760` | 1888 | <a id="pe33"></a><a id="reg-1888"></a>`PE33_EnableRPSControl` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor speed (rps) control: `1` switches on the three speed ramps [PE24_RampSpeed_RPS](#pe24) to [PE26_RampSpeedMinStep_RPS](#pe26) [HB 6.3] |
 
 ### 7.4 Water valves (Pb)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0693` | 1683 | <a id="pb01"></a><a id="reg-1683"></a>`Pb01_DelayOff_WaterValve` | R/W | ×1 | 0…999 s [²](#range-controller) | Water valve close delay |
-| `0x0694` | 1684 | <a id="pb02"></a><a id="reg-1684"></a>`Pb02_ActiveTime_SniffingValve` | R/W | ×1 | 1…999 s [²](#range-controller) | Valve sniffing active time (temperature alarm) |
-| `0x0695` | 1685 | <a id="pb03"></a><a id="reg-1685"></a>`Pb03_WaitTime_SniffingValve` | R/W | ×1 | 1…99 min [²](#range-controller) | Valve sniffing wait time (temperature alarm) |
-| `0x0739` | 1849 | <a id="pb07"></a><a id="reg-1849"></a>`Pb07_ActiveTime_SniffingWaterValve` | R/W | ×1 | 1…999 s [²](#range-controller) | Anti-stagnation valve active time |
-| `0x073A` | 1850 | <a id="pb08"></a><a id="reg-1850"></a>`Pb08_WaitTime_SniffingWaterValve` | R/W | ×1 | 1…99 min [²](#range-controller) | Anti-stagnation valve wait time |
+| `0x0693` | 1683 | <a id="pb01"></a><a id="reg-1683"></a>`Pb01_DelayOff_WaterValve` | R/W | ×1 | 0…999 s [²](#range-controller) | Water valve close delay: the valve stays open this long after the last request, so that water flows while the compressor stops [HB 6.4] |
+| `0x0694` | 1684 | <a id="pb02"></a><a id="reg-1684"></a>`Pb02_ActiveTime_SniffingValve` | R/W | ×1 | 1…999 s [²](#range-controller) | Valve sniffing active time (temperature alarm): after AL03 or AL04 the valve opens this long to check the water again [HB 6.4] |
+| `0x0695` | 1685 | <a id="pb03"></a><a id="reg-1685"></a>`Pb03_WaitTime_SniffingValve` | R/W | ×1 | 1…99 min [²](#range-controller) | Valve sniffing wait time (temperature alarm): after AL03 or AL04 the valve stays closed this long between two checks [HB 6.4] |
+| `0x0739` | 1849 | <a id="pb07"></a><a id="reg-1849"></a>`Pb07_ActiveTime_SniffingWaterValve` | R/W | ×1 | 1…999 s [²](#range-controller) | Anti-stagnation valve active time: the valve opens this long so that the water does not stand still [HB 6.4] |
+| `0x073A` | 1850 | <a id="pb08"></a><a id="reg-1850"></a>`Pb08_WaitTime_SniffingWaterValve` | R/W | ×1 | 1…99 min [²](#range-controller) | Anti-stagnation valve wait time: the valve stays closed this long between two such openings [HB 6.4] |
 
 ### 7.5 Dehumidification (PU)
 
@@ -739,17 +739,17 @@ humidity setpoint [PU01_Humidity_Setpoint](#pu01) is in [§5.2](#52-setpoints).
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0699` | 1689 | <a id="reg-1689"></a><a id="pu02"></a>`PU02_EnableWinterDehum` | R/W | — | — | `0=No`, `1=With water`, `2=Without water` |
-| `0x069A` | 1690 | <a id="pu03"></a><a id="reg-1690"></a>`PU03_EnableDehumHighTemp` | R/W | ×1 | 0…1 [²](#range-controller) | Dehumidify during high-temperature alarm |
-| `0x069C` | 1692 | <a id="reg-1692"></a><a id="pu05"></a>`PU05_ForceDehumInCooling` | R/W | — | — | Force dehumidify when cooling requested |
-| `0x069E` | 1694 | <a id="reg-1694"></a><a id="pu07"></a>`PU07_Dehumidity_Diff` | R/W | — | 0-100 %RH [²](#range-controller) | Automatic DEU request on above [PU01_Humidity_Setpoint](#pu01) + PU07, off below [PU01](#pu01). |
-| `0x069F` | 1695 | <a id="pu08"></a><a id="reg-1695"></a>`PU08_SetpointOnlyWaterDehum` | R/W | ×0.1 | 0…30 °C [²](#range-controller) | Cold-water-only dehumidify below water temperature |
-| `0x06A0` | 1696 | <a id="pu09"></a><a id="reg-1696"></a>`PU09_EnableCmpSecondStep` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor as second step |
-| `0x06A1` | 1697 | <a id="pu10"></a><a id="reg-1697"></a>`PU10_DehumOutBandTime` | R/W | ×1 | 0…240 min [²](#range-controller) | Delay before compressor second step |
-| `0x0751` | 1873 | <a id="pu11"></a><a id="reg-1873"></a>`PU11_Evaporation_Setpoint` | R/W | ×0.1 | 5…12 °C [¹](#range-hrds); controller 0…68 °C | Evaporator temperature setpoint. The 68 is probably °F (20 °C) [INFERRED] |
+| `0x0699` | 1689 | <a id="reg-1689"></a><a id="pu02"></a>`PU02_EnableWinterDehum` | R/W | — | — | Whether the unit dehumidifies in winter: `0=No`, `1=With water`, `2=Without water`. 2 does not work on the HRDS+; 1 is forbidden on brine ([UNIT_BEHAVIOUR §3.7](UNIT_BEHAVIOUR.md#37-dehumidify-in-winter)) |
+| `0x069A` | 1690 | <a id="pu03"></a><a id="reg-1690"></a>`PU03_EnableDehumHighTemp` | R/W | ×1 | 0…1 [²](#range-controller) | Dehumidify during high-temperature alarm: `1` keeps dehumidifying although AL03 is active (water above [PC07_SummerCommutationWater](#pc07)) [HB 7.3] |
+| `0x069C` | 1692 | <a id="reg-1692"></a><a id="pu05"></a>`PU05_ForceDehumInCooling` | R/W | — | — | Force dehumidify when cooling requested: `1` lets an integration request in summer also start the compressor; with `0` it does not ask for dehumidifying [HB 6.3] |
+| `0x069E` | 1694 | <a id="reg-1694"></a><a id="pu07"></a>`PU07_Dehumidity_Diff` | R/W | — | 0-100 %RH [²](#range-controller) | Hysteresis of the unit's own dehumidifying: the automatic DEU request comes on above [PU01_Humidity_Setpoint](#pu01) + PU07 and goes off below [PU01](#pu01). |
+| `0x069F` | 1695 | <a id="pu08"></a><a id="reg-1695"></a>`PU08_SetpointOnlyWaterDehum` | R/W | ×0.1 | 0…30 °C [²](#range-controller) | Cold-water-only dehumidify below water temperature: in summer, with colder water, the compressor stays off and the water alone dries the air [HB 6.3] |
+| `0x06A0` | 1696 | <a id="pu09"></a><a id="reg-1696"></a>`PU09_EnableCmpSecondStep` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor as second step: when cold water alone dries ([PU08_SetpointOnlyWaterDehum](#pu08)), `1` adds the compressor after [PU10_DehumOutBandTime](#pu10) if the request is still on [HB 6.3] |
+| `0x06A1` | 1697 | <a id="pu10"></a><a id="reg-1697"></a>`PU10_DehumOutBandTime` | R/W | ×1 | 0…240 min [²](#range-controller) | Delay before compressor second step: how long cold water dries alone before the compressor joins, if [PU09_EnableCmpSecondStep](#pu09) = 1 [HB 6.3] |
+| `0x0751` | 1873 | <a id="pu11"></a><a id="reg-1873"></a>`PU11_Evaporation_Setpoint` | R/W | ×0.1 | 5…12 °C [¹](#range-hrds); controller 0…68 °C | Evaporator temperature setpoint: the unit modulates the compressor to hold it [HB 6.3]. The 68 is probably °F (20 °C) [INFERRED] |
 | `0x0752` | 1874 | <a id="pu12"></a><a id="reg-1874"></a>`PU12_Evaporation_DeadZone` | R/W | ×0.1 | 0.1…10 °C [²](#range-controller) | Evaporator dead band. The handbook and the Modbus manual print 18.0, a °F value [INFERRED from [PA17_Diff_TemperatureAlarm](#pa17) and [PA44_Diff_AntifFreeze](#pa44), where the handbook has 10.0] |
-| `0x0761` | 1889 | <a id="reg-1889"></a><a id="pu13"></a>`PU13_MinTRoom_disableDEU` | R/W | ×0.1 | 0–30.0 °C [²](#range-controller) | Room temperature below which dehumidification (and the compressor) is disabled. |
-| `0x0762` | 1890 | <a id="reg-1890"></a><a id="pu14"></a>`PU14_TRoomDIFF_enableDEU` | R/W | ×0.1 | 0.1–20.0 °C [²](#range-controller) | Differential above [PU13_MinTRoom_disableDEU](#pu13) at which dehumidification is re-enabled. |
+| `0x0761` | 1889 | <a id="reg-1889"></a><a id="pu13"></a>`PU13_MinTRoom_disableDEU` | R/W | ×0.1 | 0–30.0 °C [²](#range-controller) | Room temperature below which the unit does not dehumidify and the compressor does not start [HB 6.3]. |
+| `0x0762` | 1890 | <a id="reg-1890"></a><a id="pu14"></a>`PU14_TRoomDIFF_enableDEU` | R/W | ×0.1 | 0.1–20.0 °C [²](#range-controller) | How far above [PU13_MinTRoom_disableDEU](#pu13) the room must be before the unit dehumidifies again. |
 
 ### 7.6 Dampers (PS)
 
@@ -764,40 +764,43 @@ The HRDS+ has no heat exchanger: [Pr01_SetpointDiff_Recover](MODBUS_REGISTERS_UN
 
 ### 7.8 Protection and alarm settings (PA)
 
+An alarm can be reported as light or as serious. As shipped, only serious alarms have a
+relay: K2 ([HD02_DO2_Allocation](#hd02)) [HB 5.3].
+
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x06B5` | 1717 | <a id="reg-1717"></a><a id="pa01"></a>`PA01_Enable_FansHoursAlarm` | R/W | ×1 | 0…1 [²](#range-controller) | Fan hours alarm |
-| `0x06B7` | 1719 | <a id="reg-1719"></a><a id="pa03"></a>`PA03_HoursAlarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | Hours alarm relay (0 none, 1 light, 2 serious) |
-| `0x06B8` | 1720 | <a id="reg-1720"></a><a id="pa04"></a>`PA04_Delay_ProbeAlarm` | R/W | ×1 | 0…240 s [²](#range-controller) | Probe alarm delay |
-| `0x06B9` | 1721 | <a id="reg-1721"></a><a id="pa05"></a>`PA05_ProbeAlarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | Probe alarm relay |
-| `0x06C4` | 1732 | <a id="pa16"></a><a id="reg-1732"></a>`PA16_Delay_TemperatureAlarm` | R/W | ×1 | 1…999 s [²](#range-controller) | High/low water temperature alarm delay |
-| `0x06C5` | 1733 | <a id="pa17"></a><a id="reg-1733"></a>`PA17_Diff_TemperatureAlarm` | R/W | ×0.1 | 0.1…10 °C [²](#range-controller) | High/low water temperature alarm differential |
-| `0x06C6` | 1734 | <a id="reg-1734"></a><a id="pa18"></a>`PA18_TempAlarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | High/low water temperature alarm relay |
+| `0x06B5` | 1717 | <a id="reg-1717"></a><a id="pa01"></a>`PA01_Enable_FansHoursAlarm` | R/W | ×1 | 0…1 [²](#range-controller) | Fan hours alarm: `1` raises AL22 when [PM01_SupplyFan_Hours](#pm01) reaches [PM00_Limit_FansHours](#pm00) [HB 5.3, MB p.9] |
+| `0x06B7` | 1719 | <a id="reg-1719"></a><a id="pa03"></a>`PA03_HoursAlarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | Hours alarm relay (0 none, 1 light, 2 serious): which relay the working hours alarm switches |
+| `0x06B8` | 1720 | <a id="reg-1720"></a><a id="pa04"></a>`PA04_Delay_ProbeAlarm` | R/W | ×1 | 0…240 s [²](#range-controller) | Probe alarm delay: how long a probe must be faulty before its alarm comes |
+| `0x06B9` | 1721 | <a id="reg-1721"></a><a id="pa05"></a>`PA05_ProbeAlarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | Probe alarm relay: which alarm relay it switches, `0` none, `1` light alarm, `2` serious alarm |
+| `0x06C4` | 1732 | <a id="pa16"></a><a id="reg-1732"></a>`PA16_Delay_TemperatureAlarm` | R/W | ×1 | 1…999 s [²](#range-controller) | High/low water temperature alarm delay: how long the water must be too warm (AL03) or too cold (AL04) before the alarm comes [HB 7.4] |
+| `0x06C5` | 1733 | <a id="pa17"></a><a id="reg-1733"></a>`PA17_Diff_TemperatureAlarm` | R/W | ×0.1 | 0.1…10 °C [²](#range-controller) | High/low water temperature alarm differential: how far the water must be back inside the limits [PC07_SummerCommutationWater](#pc07) or [PC08_WinterCommutationWater](#pc08) before the alarm ends [MB p.7] |
+| `0x06C6` | 1734 | <a id="reg-1734"></a><a id="pa18"></a>`PA18_TempAlarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | High/low water temperature alarm relay: which alarm relay it switches, `0` none, `1` light alarm, `2` serious alarm |
 | `0x06C7` | 1735 | <a id="pa19"></a><a id="reg-1735"></a>`PA19_Setpoint_HighHumWarning` | R/W | ×1 | 0…100 %RH [²](#range-controller) | High humidity warning setpoint: above it the warning AL02 is triggered. Default 70 %RH. Also at least [PU01_Humidity_Setpoint](#pu01) [HB 5.3] |
-| `0x06C8` | 1736 | <a id="reg-1736"></a><a id="pa20"></a>`PA20_Diff_HighHumWarning` | R/W | ×1 | 0…100 % [²](#range-controller) | High humidity warning differential |
-| `0x06C9` | 1737 | <a id="pa21"></a><a id="reg-1737"></a>`PA21_OutbandTime_HighHumAlarm` | R/W | ×1 | 0…60 min [²](#range-controller) | High humidity time before alarm |
-| `0x06D2` | 1746 | <a id="pa30"></a><a id="reg-1746"></a>`PA30_BypassTime_LowPressure` | R/W | ×1 | 0…999 s [²](#range-controller) | Low-pressure alarm bypass time |
-| `0x06D3` | 1747 | <a id="pa31"></a><a id="reg-1747"></a>`PA31_Delay_LowPressureAlarm` | R/W | ×1 | 0…999 s [²](#range-controller) | Low-pressure alarm delay |
-| `0x06D4` | 1748 | <a id="pa32"></a><a id="reg-1748"></a>`PA32_NumberEvents_LPalarm` | R/W | ×1 | 0…5 [²](#range-controller) | Low-pressure alarms per hour before manual reset |
-| `0x06D7` | 1751 | <a id="pa35"></a><a id="reg-1751"></a>`PA35_NumberEvents_HPalarm` | R/W | ×1 | 0…5 [²](#range-controller) | High-pressure alarms per hour before manual reset |
-| `0x06D8` | 1752 | <a id="reg-1752"></a><a id="pa36"></a>`PA36_PressureAlarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | Pressure alarm relay |
-| `0x06DE` | 1758 | <a id="pa42"></a><a id="reg-1758"></a>`PA42_Delay_AntifreezeAlarm` | R/W | ×1 | 0…999 s [²](#range-controller) | Antifreeze alarm delay |
-| `0x06DF` | 1759 | <a id="pa43"></a><a id="reg-1759"></a>`PA43_Setpoint_AntiFreezeAlarm` | R/W | ×0.1 | 0…20 °C [²](#range-controller) | Antifreeze water temperature setpoint |
-| `0x06E0` | 1760 | <a id="pa44"></a><a id="reg-1760"></a>`PA44_Diff_AntifFreeze` | R/W | ×0.1 | 0.1…10 °C [²](#range-controller) | Antifreeze differential |
-| `0x06E1` | 1761 | <a id="reg-1761"></a><a id="pa45"></a>`PA45_AntiFreezeAlarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | Antifreeze alarm relay |
-| `0x06E4` | 1764 | <a id="reg-1764"></a><a id="pa48"></a>`PA48_Delay_GenericWarning` | R/W | ×1 | 0…999 s [²](#range-controller) | Generic warning delay |
-| `0x06E5` | 1765 | <a id="reg-1765"></a><a id="pa49"></a>`PA49_ResetType_GenericWarning` | R/W | ×1 | 0…1 [²](#range-controller) | Generic warning reset type |
-| `0x06E6` | 1766 | <a id="reg-1766"></a><a id="pa50"></a>`PA50_Delay_GenericAlarm` | R/W | ×1 | 0…999 s [²](#range-controller) | Generic alarm delay |
-| `0x06E7` | 1767 | <a id="reg-1767"></a><a id="pa51"></a>`PA51_ResetType_GenericAlarm` | R/W | ×1 | 0…1 [²](#range-controller) | Generic alarm reset type |
-| `0x06E8` | 1768 | <a id="reg-1768"></a><a id="pa52"></a>`PA52_Enable_RTCalarm` | R/W | ×1 | 0…1 [²](#range-controller) | Clock (RTC) alarm |
-| `0x06E9` | 1769 | <a id="reg-1769"></a><a id="pa53"></a>`PA53_ResetType_RTCalarm` | R/W | ×1 | 0…1 [²](#range-controller) | Clock alarm reset type |
-| `0x06EA` | 1770 | <a id="reg-1770"></a><a id="pa54"></a>`PA54_RTCalarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | RTC alarm signal type (0 none, 1 light, 2 serious) |
-| `0x06EB` | 1771 | <a id="reg-1771"></a><a id="pa55"></a>`PA55_PhasesSequence_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | Phase sequence alarm relay |
-| `0x06EC` | 1772 | <a id="reg-1772"></a><a id="pa56"></a>`PA56_ExpansionAlarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | Expansion alarm relay |
-| `0x0754` | 1876 | <a id="pa57"></a><a id="reg-1876"></a>`PA57_Type_HighHumidityAlarm` | R/W | ×1 | 0…1 [²](#range-controller) | High humidity alarm type (0 display, 1 blocking) |
-| `0x0755` | 1877 | <a id="pa58"></a><a id="reg-1877"></a>`PA58_MaxTime_DehumByDI` | R/W | ×1 | 0…999 min [²](#range-controller) | Max dehumidify time forced by DI; 0 = not monitored [HB 7.4] |
-| `0x0763` | 1891 | <a id="reg-1891"></a><a id="pa59"></a>`PA59_AlarmRelaySigMode` | R/W | ×1 | 0…1 [²](#range-controller) | Alarm relay (0 always, 1 summer only) |
-| `0x0768` | 1896 | <a id="pa60"></a><a id="reg-1896"></a>`PA60_AutoReset_Delay_HighHumidity` | R/W | ×1 | 0…9999 s [²](#range-controller) | Auto-reset delay of high humidity block |
+| `0x06C8` | 1736 | <a id="reg-1736"></a><a id="pa20"></a>`PA20_Diff_HighHumWarning` | R/W | ×1 | 0…100 % [²](#range-controller) | High humidity warning differential: hysteresis of [PA19_Setpoint_HighHumWarning](#pa19) [HB 5.3] |
+| `0x06C9` | 1737 | <a id="pa21"></a><a id="reg-1737"></a>`PA21_OutbandTime_HighHumAlarm` | R/W | ×1 | 0…60 min [²](#range-controller) | High humidity time before alarm: how long the humidity must be too high before AL02 comes [MB p.6] |
+| `0x06D2` | 1746 | <a id="pa30"></a><a id="reg-1746"></a>`PA30_BypassTime_LowPressure` | R/W | ×1 | 0…999 s [²](#range-controller) | Low-pressure alarm bypass time: after a compressor start the low-pressure switch is ignored this long ([UNIT_BEHAVIOUR §7](UNIT_BEHAVIOUR.md#7-protections-and-alarms)) |
+| `0x06D3` | 1747 | <a id="pa31"></a><a id="reg-1747"></a>`PA31_Delay_LowPressureAlarm` | R/W | ×1 | 0…999 s [²](#range-controller) | Low-pressure alarm delay: how long the low-pressure switch must report before AL11 comes ([UNIT_BEHAVIOUR §7](UNIT_BEHAVIOUR.md#7-protections-and-alarms)) |
+| `0x06D4` | 1748 | <a id="pa32"></a><a id="reg-1748"></a>`PA32_NumberEvents_LPalarm` | R/W | ×1 | 0…5 [²](#range-controller) | Low-pressure alarms per hour before manual reset: after this many, AL11 must be reset by hand [MB p.12] |
+| `0x06D7` | 1751 | <a id="pa35"></a><a id="reg-1751"></a>`PA35_NumberEvents_HPalarm` | R/W | ×1 | 0…5 [²](#range-controller) | High-pressure alarms per hour before manual reset: after this many, AL12 must be reset by hand [MB p.12] |
+| `0x06D8` | 1752 | <a id="reg-1752"></a><a id="pa36"></a>`PA36_PressureAlarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | Pressure alarm relay: which alarm relay it switches, `0` none, `1` light alarm, `2` serious alarm |
+| `0x06DE` | 1758 | <a id="pa42"></a><a id="reg-1758"></a>`PA42_Delay_AntifreezeAlarm` | R/W | ×1 | 0…999 s [²](#range-controller) | Antifreeze alarm delay: how long the water must be below [PA43_Setpoint_AntiFreezeAlarm](#pa43) before AL16 comes ([UNIT_BEHAVIOUR §7](UNIT_BEHAVIOUR.md#7-protections-and-alarms)) |
+| `0x06DF` | 1759 | <a id="pa43"></a><a id="reg-1759"></a>`PA43_Setpoint_AntiFreezeAlarm` | R/W | ×0.1 | 0…20 °C [²](#range-controller) | Antifreeze water temperature setpoint: below it AL16 stops the fan [HB 7.3] |
+| `0x06E0` | 1760 | <a id="pa44"></a><a id="reg-1760"></a>`PA44_Diff_AntifFreeze` | R/W | ×0.1 | 0.1…10 °C [²](#range-controller) | Antifreeze differential: how far above [PA43_Setpoint_AntiFreezeAlarm](#pa43) the water must be before AL16 ends ([UNIT_BEHAVIOUR §7](UNIT_BEHAVIOUR.md#7-protections-and-alarms)) |
+| `0x06E1` | 1761 | <a id="reg-1761"></a><a id="pa45"></a>`PA45_AntiFreezeAlarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | Antifreeze alarm relay: which alarm relay it switches, `0` none, `1` light alarm, `2` serious alarm |
+| `0x06E4` | 1764 | <a id="reg-1764"></a><a id="pa48"></a>`PA48_Delay_GenericWarning` | R/W | ×1 | 0…999 s [²](#range-controller) | Generic warning delay: how long the input must report before AL19 comes |
+| `0x06E5` | 1765 | <a id="reg-1765"></a><a id="pa49"></a>`PA49_ResetType_GenericWarning` | R/W | ×1 | 0…1 [²](#range-controller) | Generic warning reset type: whether AL19 ends by itself (`0`) or is reset by hand (`1`) [HB 5.3] |
+| `0x06E6` | 1766 | <a id="reg-1766"></a><a id="pa50"></a>`PA50_Delay_GenericAlarm` | R/W | ×1 | 0…999 s [²](#range-controller) | Generic alarm delay: how long the input must report before AL18 comes |
+| `0x06E7` | 1767 | <a id="reg-1767"></a><a id="pa51"></a>`PA51_ResetType_GenericAlarm` | R/W | ×1 | 0…1 [²](#range-controller) | Generic alarm reset type: whether AL18 ends by itself (`0`) or is reset by hand (`1`) [HB 5.3] |
+| `0x06E8` | 1768 | <a id="reg-1768"></a><a id="pa52"></a>`PA52_Enable_RTCalarm` | R/W | ×1 | 0…1 [²](#range-controller) | Clock (RTC) alarm: `1` raises AL26 when the clock has failed |
+| `0x06E9` | 1769 | <a id="reg-1769"></a><a id="pa53"></a>`PA53_ResetType_RTCalarm` | R/W | ×1 | 0…1 [²](#range-controller) | Clock alarm reset type: whether AL26 ends by itself (`0`) or is reset by hand (`1`) [HB 5.3] |
+| `0x06EA` | 1770 | <a id="reg-1770"></a><a id="pa54"></a>`PA54_RTCalarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | RTC alarm signal type (0 none, 1 light, 2 serious): which alarm relay AL26 switches |
+| `0x06EB` | 1771 | <a id="reg-1771"></a><a id="pa55"></a>`PA55_PhasesSequence_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | Phase sequence alarm relay: which alarm relay it switches, `0` none, `1` light alarm, `2` serious alarm |
+| `0x06EC` | 1772 | <a id="reg-1772"></a><a id="pa56"></a>`PA56_ExpansionAlarm_SignalType` | R/W | ×1 | 0…2 [²](#range-controller) | Expansion alarm relay: which alarm relay it switches, `0` none, `1` light alarm, `2` serious alarm |
+| `0x0754` | 1876 | <a id="pa57"></a><a id="reg-1876"></a>`PA57_Type_HighHumidityAlarm` | R/W | ×1 | 0…1 [²](#range-controller) | High humidity alarm type (0 display, 1 blocking): whether AL02 is only shown or switches the unit off [MB p.12] |
+| `0x0755` | 1877 | <a id="pa58"></a><a id="reg-1877"></a>`PA58_MaxTime_DehumByDI` | R/W | ×1 | 0…999 min [²](#range-controller) | Max dehumidify time forced by DI; 0 = not monitored [HB 7.4]. A `DEU` contact closed for longer counts as too much humidity, and AL02 comes after [PA21_OutbandTime_HighHumAlarm](#pa21) [MB p.6] |
+| `0x0763` | 1891 | <a id="reg-1891"></a><a id="pa59"></a>`PA59_AlarmRelaySigMode` | R/W | ×1 | 0…1 [²](#range-controller) | Alarm relay (0 always, 1 summer only): whether the alarm relays also work in winter |
+| `0x0768` | 1896 | <a id="pa60"></a><a id="reg-1896"></a>`PA60_AutoReset_Delay_HighHumidity` | R/W | ×1 | 0…9999 s [²](#range-controller) | Auto-reset delay of high humidity block: how long until a blocking AL02 ([PA57_Type_HighHumidityAlarm](#pa57) = 1) is reset by itself [HB 5.3] |
 
 ### 7.9 Other: Modbus link, enables, limits and display (PH)
 
@@ -807,34 +810,34 @@ Changing the Modbus link ([PH11_Modbus_Address](#ph11)–[PH14_Modbus_StopBit](#
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x06F1` | 1777 | <a id="reg-1777"></a><a id="ph01"></a>`PH01_Enable_OnOffByKey` (also `Enable_OnOffByDisplay`) | R/W | — | — | Set `0` if no wired display is present. While `1` with no display the unit stays off permanently ([sm_UnitStatus](#reg-1104) = `0`, OFF by display), and an OFF from any source beats a Modbus ON. Factory value is `1`. `0` does not stop a fitted display's automatic requests. See [UNIT_BEHAVIOUR §4.1](UNIT_BEHAVIOUR.md#41-on--off). |
-| `0x06F2` | 1778 | <a id="reg-1778"></a><a id="ph02"></a>`PH02_Enable_OnOffByBMS` | R/W | — | — | Set `1` to allow On/Off over Modbus (`0=Disabled,1=Enabled`). |
-| `0x06F3` | 1779 | <a id="reg-1779"></a><a id="ph03"></a>`PH03_Enable_Scheduler` (also `PH03_EnableTimePrograms`) | R/W | — | — | `0=No`, `1=Yes`. Time programs can switch the unit OFF (status `off_by_scheduler`). |
+| `0x06F2` | 1778 | <a id="reg-1778"></a><a id="ph02"></a>`PH02_Enable_OnOffByBMS` | R/W | — | — | The permission to switch the unit on and off over Modbus: `0=Disabled,1=Enabled`. The on/off command itself is [Status_OnOff_byBMS](#reg-1105). |
+| `0x06F3` | 1779 | <a id="reg-1779"></a><a id="ph03"></a>`PH03_Enable_Scheduler` (also `PH03_EnableTimePrograms`) | R/W | — | — | Time programs: `0=No`, `1=Yes`. They can switch the unit OFF (status `off_by_scheduler`). |
 | `0x06F4` | 1780 | <a id="reg-1780"></a><a id="ph04"></a>`PH04_HolidayType` | R/W | ×1 | 0…1 [²](#range-controller) | Unit state on holiday (0 off, 1 on) |
-| `0x06F5` | 1781 | <a id="reg-1781"></a><a id="ph05"></a>`PH05_TemperatureUM` | R/W | — | — | `0=°C`, `1=°F` |
+| `0x06F5` | 1781 | <a id="reg-1781"></a><a id="ph05"></a>`PH05_TemperatureUM` | R/W | — | — | Unit of all temperatures: `0=°C`, `1=°F` |
 | `0x06F6` | 1782 | <a id="reg-1782"></a><a id="ph06"></a>`PH06_PressureUM` | R/W | ×1 | 0…1 [²](#range-controller) | Pressure unit (0 bar, 1 psi) |
 | `0x06F7` | 1783 | <a id="ph07"></a><a id="reg-1783"></a>`PH07_MinValue_SetpointCold` | R/W | ×0.1 | -15…70 °C [²](#range-controller) | Summer setpoint min. Also at most [PH08_MaxValue_SetpointCold](#ph08) [HB 5.3] |
 | `0x06F8` | 1784 | <a id="ph08"></a><a id="reg-1784"></a>`PH08_MaxValue_SetpointCold` | R/W | ×0.1 | -15…70 °C [²](#range-controller) | Summer setpoint max. Also at least [PH07_MinValue_SetpointCold](#ph07) [HB 5.3] |
 | `0x06F9` | 1785 | <a id="ph09"></a><a id="reg-1785"></a>`PH09_MinValue_SetpointHot` | R/W | ×0.1 | -15…70 °C [²](#range-controller) | Winter setpoint min. Also at most [PH10_MaxValue_SetpointHot](#ph10) [HB 5.3] |
 | `0x06FA` | 1786 | <a id="ph10"></a><a id="reg-1786"></a>`PH10_MaxValue_SetpointHot` | R/W | ×0.1 | -15…70 °C [²](#range-controller) | Winter setpoint max (caps the unit's own heating, factory 14 °C): upper limit of [SEtH_WinterSetpoint](#seth). Also at least [PH09_MinValue_SetpointHot](#ph09) [HB 5.3] |
 | `0x06ED` | 1773 | <a id="ph11"></a><a id="reg-1773"></a>`PH11_Modbus_Address` | R/W | ×1 | 1…247 [²](#range-controller) | Modbus address |
-| `0x06EE` | 1774 | <a id="reg-1774"></a><a id="ph12"></a>`PH12_Modbus_Baud` | R/W | ×1 | 0…7 [²](#range-controller) | Modbus baud rate code |
-| `0x06EF` | 1775 | <a id="reg-1775"></a><a id="ph13"></a>`PH13_Modbus_Parity` | R/W | ×1 | 0…2 [²](#range-controller) | Modbus parity code |
-| `0x06F0` | 1776 | <a id="reg-1776"></a><a id="ph14"></a>`PH14_Modbus_StopBit` | R/W | ×1 | 0…1 [²](#range-controller) | Modbus stop bits code |
+| `0x06EE` | 1774 | <a id="reg-1774"></a><a id="ph12"></a>`PH12_Modbus_Baud` | R/W | ×1 | 0…7 [²](#range-controller) | Modbus baud rate code, values in [§1](#1-transport-and-framing) |
+| `0x06EF` | 1775 | <a id="reg-1775"></a><a id="ph13"></a>`PH13_Modbus_Parity` | R/W | ×1 | 0…2 [²](#range-controller) | Modbus parity code, values in [§1](#1-transport-and-framing) |
+| `0x06F0` | 1776 | <a id="reg-1776"></a><a id="ph14"></a>`PH14_Modbus_StopBit` | R/W | ×1 | 0…1 [²](#range-controller) | Modbus stop bits code, values in [§1](#1-transport-and-framing) |
 | `0x06FB` | 1787 | <a id="reg-1787"></a><a id="ph15"></a>`PH15_RestoreDefault` | R/W | ×1 | 0…1 [²](#range-controller) | Restore default (restores the factory settings) |
-| `0x06FC` | 1788 | <a id="reg-1788"></a><a id="ph16"></a>`PH16_CAN_1st_BaudRate` | R/W | ×1 | 1…4 [²](#range-controller) | CAN baud rate code |
-| `0x06FD` | 1789 | <a id="ph17"></a><a id="reg-1789"></a>`PH17_CAN_1st_MyNode` | R/W | ×1 | 1…127 [²](#range-controller) | CAN node |
+| `0x06FC` | 1788 | <a id="reg-1788"></a><a id="ph16"></a>`PH16_CAN_1st_BaudRate` | R/W | ×1 | 1…4 [²](#range-controller) | CAN baud rate code: `1` 20, `2` 50, `3` 125, `4` 500 kbit/s. The CAN bus connects the CNU2 display [MB p.4, p.23] |
+| `0x06FD` | 1789 | <a id="ph17"></a><a id="reg-1789"></a>`PH17_CAN_1st_MyNode` | R/W | ×1 | 1…127 [²](#range-controller) | CAN node: address of the controller on the CAN bus, which connects the CNU2 display [HB 5.3, MB p.4] |
 | `0x06FE` | 1790 | <a id="reg-1790"></a><a id="ph18"></a>`PH18_HistoryReset` | R/W | ×1 | 0…1 [²](#range-controller) | History reset (clears the alarm history) |
 | `0x06FF` | 1791 | <a id="reg-1791"></a><a id="ph19"></a>`PH19_MinPPM_AirQuality` | R/W | ×1 | 0…9999 [²](#range-controller) | Air quality probe min. The HRDS+ has no air-quality probe; hej.luft uses the value as a size code (16 = HRDS+ 30, 18 = HRDS+ 50) |
-| `0x074C` | 1868 | <a id="reg-1868"></a><a id="ph26"></a>`PH26_RefrigerationType` | R/W | ×1 | 0…19 [²](#range-controller) | Refrigerant code |
-| `0x074D` | 1869 | <a id="reg-1869"></a><a id="ph27"></a>`PH27_Enable_IntegByBMS` | R/W | — | — | Set `1` to allow the integration (INT) request over Modbus. |
-| `0x074E` | 1870 | <a id="reg-1870"></a><a id="ph28"></a>`PH28_Enable_DehumByBMS` | R/W | — | — | Set `1` to allow the dehumidify request over Modbus. |
-| `0x0764` | 1892 | <a id="reg-1892"></a><a id="ph29"></a>`PH29_Min_Humidity_Setpoint` | R/W | ×1 | 0…100 %RH [²](#range-controller) | Lower clamp for [PU01_Humidity_Setpoint](#pu01), %RH. Also at most [PH30_Max_Humidity_Setpoint](#ph30) [HB 5.3] |
-| `0x0765` | 1893 | <a id="reg-1893"></a><a id="ph30"></a>`PH30_Max_Humidity_Setpoint` | R/W | ×1 | 0…100 %RH [²](#range-controller) | Upper clamp for [PU01_Humidity_Setpoint](#pu01), %RH. Also at least [PH29_Min_Humidity_Setpoint](#ph29) [HB 5.3] |
-| `0x0772` | 1906 | <a id="reg-1906"></a><a id="ph31"></a>`PH31_EpjGraphBacklightMode` | R/W | ×1 | 1…2 [²](#range-controller) | Epj Graph backlight mode (1 on, 2 timed) |
-| `0x0773` | 1907 | <a id="reg-1907"></a><a id="ph32"></a>`PH32_EpjGraphBacklightTimeout` | R/W | ×1 | 0…240 [²](#range-controller) | Epj Graph backlight timeout |
-| `0x0774` | 1908 | <a id="reg-1908"></a><a id="ph33"></a>`PH33_Enable_EpjGraph_OnOff_LED` | R/W | ×1 | 0…1 [²](#range-controller) | Epj Graph on/off LED |
-| `0x0775` | 1909 | <a id="reg-1909"></a><a id="ph34"></a>`PH34_Enable_EpjGraph_Alarm_LED` | R/W | ×1 | 0…1 [²](#range-controller) | Epj Graph alarm LED |
-| `0x077A` | 1914 | <a id="reg-1914"></a><a id="ph35"></a>`PH35_Sun_Icon_Mode` | R/W | ×1 | 0…1 [²](#range-controller) | Summer/winter icon (0 sun = summer, 1 sun = winter) |
+| `0x074C` | 1868 | <a id="reg-1868"></a><a id="ph26"></a>`PH26_RefrigerationType` | R/W | ×1 | 0…19 [²](#range-controller) | Refrigerant code: `6` is R410A, the gas of the HRDS+ [HB 5.3] |
+| `0x074D` | 1869 | <a id="reg-1869"></a><a id="ph27"></a>`PH27_Enable_IntegByBMS` | R/W | — | — | The permission for the integration (INT) request over Modbus: set `1` to allow it. The request itself is [Status_Integ_byBMS](#reg-1139). |
+| `0x074E` | 1870 | <a id="reg-1870"></a><a id="ph28"></a>`PH28_Enable_DehumByBMS` | R/W | — | — | The permission for the dehumidify (DEU) request over Modbus: set `1` to allow it. The request itself is [Status_Dehum_byBMS](#reg-1140). |
+| `0x0764` | 1892 | <a id="reg-1892"></a><a id="ph29"></a>`PH29_Min_Humidity_Setpoint` | R/W | ×1 | 0…100 %RH [²](#range-controller) | Lowest humidity setpoint ([PU01_Humidity_Setpoint](#pu01)) the unit accepts, %RH. Also at most [PH30_Max_Humidity_Setpoint](#ph30) [HB 5.3] |
+| `0x0765` | 1893 | <a id="reg-1893"></a><a id="ph30"></a>`PH30_Max_Humidity_Setpoint` | R/W | ×1 | 0…100 %RH [²](#range-controller) | Highest humidity setpoint ([PU01_Humidity_Setpoint](#pu01)) the unit accepts, %RH. Also at least [PH29_Min_Humidity_Setpoint](#ph29) [HB 5.3] |
+| `0x0772` | 1906 | <a id="reg-1906"></a><a id="ph31"></a>`PH31_EpjGraphBacklightMode` | R/W | ×1 | 1…2 [²](#range-controller) | Epj Graph backlight mode (1 on, 2 timed). Epj Graph is the CNU2 display [HB 5.3] |
+| `0x0773` | 1907 | <a id="reg-1907"></a><a id="ph32"></a>`PH32_EpjGraphBacklightTimeout` | R/W | ×1 | 0…240 [²](#range-controller) | Epj Graph backlight timeout: seconds until the backlight of the CNU2 display goes off [HB 5.3] |
+| `0x0774` | 1908 | <a id="reg-1908"></a><a id="ph33"></a>`PH33_Enable_EpjGraph_OnOff_LED` | R/W | ×1 | 0…1 [²](#range-controller) | Epj Graph on/off LED: `1` uses the on/off light of the CNU2 display [HB 5.3] |
+| `0x0775` | 1909 | <a id="reg-1909"></a><a id="ph34"></a>`PH34_Enable_EpjGraph_Alarm_LED` | R/W | ×1 | 0…1 [²](#range-controller) | Epj Graph alarm LED: `1` uses the alarm light of the CNU2 display [HB 5.3] |
+| `0x077A` | 1914 | <a id="reg-1914"></a><a id="ph35"></a>`PH35_Sun_Icon_Mode` | R/W | ×1 | 0…1 [²](#range-controller) | Summer/winter icon (0 sun = summer, 1 sun = winter): what the sun on the display stands for |
 | `0x0704` | 1796 | <a id="reg-1796"></a><a id="psd3"></a>`PSd3_InstallerPassword` | R/W | — | −999…9999 [²](#range-controller) | Installer password |
 | `0x0753` | 1875 | <a id="reg-1875"></a><a id="psdm"></a>`PSdM_ImportExportPassword` | R/W | — | −999…9999 [²](#range-controller) | Import/export parameters password |
 
@@ -874,7 +877,7 @@ of the reference unit is in
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0705` | 1797 | <a id="reg-1797"></a><a id="pg01"></a>`PG01_MachineType` | R/W | — | — | Fan arrangement: `0=supply fan only`, `1=supply fan + exhaust fan` (handbook PG01: „Entfeuchter nur mit Zuluftventilator“ / „mit Zuluft- und Abluftventilator“). Always `0` on the HRDS+: the handbook greys out the value `1` [HB 5.3], and hej.luft's files hold `0` ([list](VENDOR_PARAMETERS.md)). No entity. **Not** a flag for the recirculation fan: use [outDO_RecircDamper](#reg-1134) for that ([UNIT_BEHAVIOUR §1.2](UNIT_BEHAVIOUR.md#12-variants)). |
-| `0x0706` | 1798 | <a id="reg-1798"></a><a id="pg02"></a>`PG02_EnableIntegration` | R/W | — | — | Enable the active-cooling integration function |
+| `0x0706` | 1798 | <a id="reg-1798"></a><a id="pg02"></a>`PG02_EnableIntegration` | R/W | — | — | The integration (INT) function, **cooling in summer and heating in winter**: `0` switches it off in both seasons, `1` allows it ([UNIT_BEHAVIOUR §1.2](UNIT_BEHAVIOUR.md#12-variants)) |
 | `0x070A` | 1802 | <a id="reg-1802"></a><a id="psd4"></a>`PSd4_CostructorPassword` | R/W | — | −999…9999 [²](#range-controller) | Manufacturer password |
 
 ### 8.2 Analog inputs (HA)

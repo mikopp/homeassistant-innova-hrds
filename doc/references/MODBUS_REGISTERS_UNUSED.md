@@ -100,64 +100,64 @@ Columns, encodings and section numbers are those of
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0646` | 1606 | <a id="reg-1606"></a><a id="pm02"></a>`PM02_ReturnFan_Hours (Low)` | R/W | ×1 | 0…99990 h | Return fan hours |
+| `0x0646` | 1606 | <a id="reg-1606"></a><a id="pm02"></a>`PM02_ReturnFan_Hours (Low)` | R/W | ×1 | 0…99990 h | Return fan hours (running-hours counter) |
 | `0x0647` | 1607 | <a id="reg-1607"></a>`PM02_ReturnFan_Hours (High)` | R/W | — | — | High word of [PM02_ReturnFan_Hours](#pm02) |
 | `0x0648` | 1608 | <a id="pm03"></a><a id="reg-1608"></a>`PM03_Limit_CmpHours (Low)` | R/W | ×1 | 0…99990 h | Compressor hours alarm limit |
 | `0x0649` | 1609 | <a id="reg-1609"></a>`PM03_Limit_CmpHours (High)` | R/W | — | — | High word of [PM03_Limit_CmpHours](#pm03) |
-| `0x0651` | 1617 | <a id="reg-1617"></a><a id="pm81"></a>`PM81_Calibration_OutdoorProbe` | R/W | ×0.1 | -10…10 °C | Outdoor temperature probe offset |
-| `0x0653` | 1619 | <a id="reg-1619"></a><a id="pm83"></a>`PM83_Calibration_ExhaustProbe` | R/W | ×0.1 | -10…10 °C | Exhaust temperature probe offset |
-| `0x0654` | 1620 | <a id="reg-1620"></a><a id="pm84"></a>`PM84_Calibration_DischargeProbe` | R/W | ×0.1 | -10…10 °C | Compressor discharge temperature probe offset |
-| `0x0655` | 1621 | <a id="reg-1621"></a><a id="pm85"></a>`PM85_Calibration_CmpDefrostProbe` | R/W | ×0.1 | -10…10 °C | Defrost probe offset |
-| `0x0657` | 1623 | <a id="reg-1623"></a><a id="pm87"></a>`PM87_Calibration_AirQualityProbe` | R/W | ×1 | -100…100 ppm | Air quality probe offset |
-| `0x0659` | 1625 | <a id="reg-1625"></a><a id="pm89"></a>`PM89_Calibration_HighPressureProbe` | R/W | ×0.1 | -20…20 bar | Pressure probe offset |
-| `0x0742` | 1858 | <a id="reg-1858"></a><a id="pm22"></a>`PM22_ReturnFan_Manual` | R/W | ×0.01 | 0…100 % | Return fan manual setpoint |
-| `0x0748` | 1864 | <a id="reg-1864"></a><a id="pm91"></a>`PM91_Calibration_FreeCoolingProbe` | R/W | ×0.1 | -10…10 °C | Free-cooling probe offset |
+| `0x0651` | 1617 | <a id="reg-1617"></a><a id="pm81"></a>`PM81_Calibration_OutdoorProbe` | R/W | ×0.1 | -10…10 °C | Outdoor temperature probe offset: corrects the reading of [AI_Toutdoor](#reg-500) |
+| `0x0653` | 1619 | <a id="reg-1619"></a><a id="pm83"></a>`PM83_Calibration_ExhaustProbe` | R/W | ×0.1 | -10…10 °C | Exhaust temperature probe offset: corrects the reading of [AI_Texhaust](#reg-502) |
+| `0x0654` | 1620 | <a id="reg-1620"></a><a id="pm84"></a>`PM84_Calibration_DischargeProbe` | R/W | ×0.1 | -10…10 °C | Compressor discharge temperature probe offset: corrects the reading of [AI_Tdischarge](#reg-503) |
+| `0x0655` | 1621 | <a id="reg-1621"></a><a id="pm85"></a>`PM85_Calibration_CmpDefrostProbe` | R/W | ×0.1 | -10…10 °C | Compressor defrost temperature probe offset: corrects the reading of [AI_TcmpDefrost](#reg-504) |
+| `0x0657` | 1623 | <a id="reg-1623"></a><a id="pm87"></a>`PM87_Calibration_AirQualityProbe` | R/W | ×1 | -100…100 ppm | Air quality probe offset: corrects the reading of [AI_AirQuality](#reg-506) |
+| `0x0659` | 1625 | <a id="reg-1625"></a><a id="pm89"></a>`PM89_Calibration_HighPressureProbe` | R/W | ×0.1 | -20…20 bar | Compressor pressure probe offset: corrects the reading of [AI_HighPressure](#reg-508) |
+| `0x0742` | 1858 | <a id="reg-1858"></a><a id="pm22"></a>`PM22_ReturnFan_Manual` | R/W | ×0.01 | 0…100 % | Return-fan speed set at the display [HB 5.3] |
+| `0x0748` | 1864 | <a id="reg-1864"></a><a id="pm91"></a>`PM91_Calibration_FreeCoolingProbe` | R/W | ×0.1 | -10…10 °C | Free-cooling temperature probe offset: corrects the reading of [AI_TfreeCooling](#reg-510) |
 
 ### 7.1 Control (PC)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x065B` | 1627 | <a id="reg-1627"></a><a id="pc01"></a>`PC01_Enable_SniffingMode` | R/W | ×1 | 0…1 | Room temperature sniffing cycles |
-| `0x065C` | 1628 | <a id="reg-1628"></a><a id="pc02"></a>`PC02_WaitTime_Sniffing` | R/W | ×1 | 1…99 min | Sniffing wait time |
-| `0x065D` | 1629 | <a id="reg-1629"></a><a id="pc03"></a>`PC03_ActiveTime_Sniffing` | R/W | ×1 | 1…30 min | Sniffing active time |
-| `0x065E` | 1630 | <a id="reg-1630"></a><a id="pc04"></a>`PC04_EnableBothFans_Sniffing` | R/W | ×1 | 0…1 | Both fans in sniffing cycle |
+| `0x065B` | 1627 | <a id="reg-1627"></a><a id="pc01"></a>`PC01_Enable_SniffingMode` | R/W | ×1 | 0…1 | Room temperature sniffing cycles: `1` switches them on |
+| `0x065C` | 1628 | <a id="reg-1628"></a><a id="pc02"></a>`PC02_WaitTime_Sniffing` | R/W | ×1 | 1…99 min | Room temperature sniffing: wait between two cycles |
+| `0x065D` | 1629 | <a id="reg-1629"></a><a id="pc03"></a>`PC03_ActiveTime_Sniffing` | R/W | ×1 | 1…30 min | Room temperature sniffing: length of a cycle |
+| `0x065E` | 1630 | <a id="reg-1630"></a><a id="pc04"></a>`PC04_EnableBothFans_Sniffing` | R/W | ×1 | 0…1 | Room temperature sniffing: `0` runs only the return fan, `1` both fans [HB 5.3] |
 
 ### 7.2 Fans (PF)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0667` | 1639 | <a id="reg-1639"></a><a id="pf02"></a>`PF02_TonOtherFan` | R/W | ×1 | 0…999 s | Delay between the two fans |
-| `0x0669` | 1641 | <a id="reg-1641"></a><a id="pf04"></a>`PF04_StopSupplyFanOnDefrost` | R/W | ×1 | 0…1 | Stop supply fan during defrost |
-| `0x066A` | 1642 | <a id="reg-1642"></a><a id="pf05"></a>`PF05_SupplyFan_ErrorProbe` | R/W | ×0.01 | 0…100 % | Supply fan speed on air quality probe fault |
+| `0x0667` | 1639 | <a id="reg-1639"></a><a id="pf02"></a>`PF02_TonOtherFan` | R/W | ×1 | 0…999 s | Minimum time between the starts of the two fans |
+| `0x0669` | 1641 | <a id="reg-1641"></a><a id="pf04"></a>`PF04_StopSupplyFanOnDefrost` | R/W | ×1 | 0…1 | `1` stops the supply fan while the compressor defrosts |
+| `0x066A` | 1642 | <a id="reg-1642"></a><a id="pf05"></a>`PF05_SupplyFan_ErrorProbe` | R/W | ×0.01 | 0…100 % | Supply fan speed while the air quality probe is faulty |
 | `0x0674` | 1652 | <a id="reg-1652"></a><a id="pf15"></a>`PF15_minSetpointAQ` | R/W | ×1 | 1…9999 ppm | Air quality setpoint min |
 | `0x0675` | 1653 | <a id="reg-1653"></a><a id="pf16"></a>`PF16_maxSetpointAQ` | R/W | ×1 | 1…9999 ppm | Air quality setpoint max |
 | `0x0676` | 1654 | <a id="reg-1654"></a><a id="pf17"></a>`PF17_SetpointAQ` | R/W | ×1 | 1…9999 ppm | Air quality setpoint |
 | `0x0677` | 1655 | <a id="reg-1655"></a><a id="pf18"></a>`PF18_DeadZoneAQ` | R/W | ×1 | 0…1000 ppm | Air quality dead band |
-| `0x0678` | 1656 | <a id="reg-1656"></a><a id="pf19"></a>`PF19_TimeDZ_AQ` | R/W | ×1 | 1…100 s | Air quality fan step interval |
-| `0x0679` | 1657 | <a id="reg-1657"></a><a id="pf20"></a>`PF20_FanSpeed_PercDefrost` | R/W | ×0.01 | 0…100 % | Defrost fan speed step |
-| `0x067A` | 1658 | <a id="reg-1658"></a><a id="pf21"></a>`PF21_FanSpeed_TimeDefrost` | R/W | ×1 | 1…100 s | Defrost fan step interval |
-| `0x067B` | 1659 | <a id="reg-1659"></a><a id="pf22"></a>`PF22_DeltaReturnFan_Defrost` | R/W | ×0.01 | 0…100 % | Return fan delta in heat-exchanger defrost |
+| `0x0678` | 1656 | <a id="reg-1656"></a><a id="pf19"></a>`PF19_TimeDZ_AQ` | R/W | ×1 | 1…100 s | Air quality control: time between two fan speed steps |
+| `0x0679` | 1657 | <a id="reg-1657"></a><a id="pf20"></a>`PF20_FanSpeed_PercDefrost` | R/W | ×0.01 | 0…100 % | Heat exchanger defrost: size of a fan speed step |
+| `0x067A` | 1658 | <a id="reg-1658"></a><a id="pf21"></a>`PF21_FanSpeed_TimeDefrost` | R/W | ×1 | 1…100 s | Heat exchanger defrost: time between two fan speed steps |
+| `0x067B` | 1659 | <a id="reg-1659"></a><a id="pf22"></a>`PF22_DeltaReturnFan_Defrost` | R/W | ×0.01 | 0…100 % | Heat exchanger defrost: difference of the return-fan speed |
 | `0x073E` | 1854 | <a id="reg-1854"></a><a id="pf29"></a>`PF29_MinSpeedReturnFan` | R/W | ×0.01 | 0…100 % | Return fan min speed |
 | `0x073F` | 1855 | <a id="reg-1855"></a><a id="pf30"></a>`PF30_MaxSpeedReturnFan` | R/W | ×0.01 | 0…100 % | Return fan max speed |
-| `0x0741` | 1857 | <a id="reg-1857"></a><a id="pf32"></a>`PF32_ReturnFan_ForcedByDI` | R/W | ×0.01 | 0…100 % | Return fan speed forced by DI |
-| `0x0746` | 1862 | <a id="reg-1862"></a><a id="pf33"></a>`PF33_ReturnFan_ErrorProbe` | R/W | ×0.01 | 0…100 % | Return fan speed on air quality probe fault |
-| `0x0747` | 1863 | <a id="reg-1863"></a><a id="pf34"></a>`PF34_ReturnFan_PostSpeed` | R/W | ×0.01 | 0…100 % | Return fan post-run speed |
+| `0x0741` | 1857 | <a id="reg-1857"></a><a id="pf32"></a>`PF32_ReturnFan_ForcedByDI` | R/W | ×0.01 | 0…100 % | Return fan speed while a digital input forces the fan |
+| `0x0746` | 1862 | <a id="reg-1862"></a><a id="pf33"></a>`PF33_ReturnFan_ErrorProbe` | R/W | ×0.01 | 0…100 % | Return fan speed while the air quality probe is faulty |
+| `0x0747` | 1863 | <a id="reg-1863"></a><a id="pf34"></a>`PF34_ReturnFan_PostSpeed` | R/W | ×0.01 | 0…100 % | Return fan speed while it runs on after a request |
 
 ### 7.3 Compressor (PE)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0688` | 1672 | <a id="reg-1672"></a><a id="pe10"></a>`PE10_DefrostTimeout` | R/W | ×1 | 1…99 h | Defrost interval |
-| `0x0689` | 1673 | <a id="reg-1673"></a><a id="pe11"></a>`PE11_Setpoint_EndDefrost` | R/W | ×0.1 | 0…20 °C | End of defrost setpoint |
-| `0x068A` | 1674 | <a id="reg-1674"></a><a id="pe12"></a>`PE12_DefrostMaxTime` | R/W | ×1 | 1…99 min | Maximum defrost time |
-| `0x068B` | 1675 | <a id="reg-1675"></a><a id="pe13"></a>`PE13_DrippingTime` | R/W | ×1 | 0…15 min | Dripping time |
-| `0x068C` | 1676 | <a id="reg-1676"></a><a id="pe14"></a>`PE14_DefrostCountingType` | R/W | ×1 | 0…2 | Defrost interval counting |
-| `0x068D` | 1677 | <a id="reg-1677"></a><a id="pe15"></a>`PE15_SetpointDefrostCount` | R/W | ×0.1 | 0…20 °C | Defrost counting setpoint |
-| `0x068E` | 1678 | <a id="reg-1678"></a><a id="pe16"></a>`PE16_SwitchTimeCondValve` | R/W | ×0.1 | 0…99.9 s | Condenser valve switch time; not used on the HRDS+ (the handbook's "msec" is wrong, [V#198]) |
-| `0x068F` | 1679 | <a id="reg-1679"></a><a id="pe17"></a>`PE17_Setpoint_HPprealarm` | R/W | ×0.1 | 16…45 bar | High-pressure pre-alarm setpoint |
-| `0x0690` | 1680 | <a id="reg-1680"></a><a id="pe18"></a>`PE18_Diff_HPprealarm` | R/W | ×0.1 | 0.1…10 bar | High-pressure pre-alarm differential |
-| `0x0691` | 1681 | <a id="reg-1681"></a><a id="pe19"></a>`PE19_IncDecPerc_HPprealarm` | R/W | ×0.01 | 0…100 % | Compressor step at high-pressure pre-alarm |
-| `0x0692` | 1682 | <a id="reg-1682"></a><a id="pe20"></a>`PE20_TimeIncDec_HPprealarm` | R/W | ×1 | 1…999 s | Step interval at high-pressure pre-alarm |
+| `0x0688` | 1672 | <a id="reg-1672"></a><a id="pe10"></a>`PE10_DefrostTimeout` | R/W | ×1 | 1…99 h | Compressor defrost: "interval" in the handbook [HB 5.3], "timeout" in the Modbus manual |
+| `0x0689` | 1673 | <a id="reg-1673"></a><a id="pe11"></a>`PE11_Setpoint_EndDefrost` | R/W | ×0.1 | 0…20 °C | Compressor defrost: temperature at which it ends |
+| `0x068A` | 1674 | <a id="reg-1674"></a><a id="pe12"></a>`PE12_DefrostMaxTime` | R/W | ×1 | 1…99 min | Maximum length of a compressor defrost |
+| `0x068B` | 1675 | <a id="reg-1675"></a><a id="pe13"></a>`PE13_DrippingTime` | R/W | ×1 | 0…15 min | Time for the water to drip off after a defrost |
+| `0x068C` | 1676 | <a id="reg-1676"></a><a id="pe14"></a>`PE14_DefrostCountingType` | R/W | ×1 | 0…2 | Compressor defrost, what the time count is based on: `0` time with the unit on, `1` time with the compressor on, `2` time with the defrost temperature below [PE15_SetpointDefrostCount](#pe15) [HB 5.3] |
+| `0x068D` | 1677 | <a id="reg-1677"></a><a id="pe15"></a>`PE15_SetpointDefrostCount` | R/W | ×0.1 | 0…20 °C | Defrost temperature below which the time count runs, if [PE14_DefrostCountingType](#pe14) = 2 [HB 5.3] |
+| `0x068E` | 1678 | <a id="reg-1678"></a><a id="pe16"></a>`PE16_SwitchTimeCondValve` | R/W | ×0.1 | 0…99.9 s | Time to switch between the water and air condenser valves; not used on the HRDS+ (the handbook's "msec" is wrong, [V#198]) |
+| `0x068F` | 1679 | <a id="reg-1679"></a><a id="pe17"></a>`PE17_Setpoint_HPprealarm` | R/W | ×0.1 | 16…45 bar | High-pressure pre-alarm: pressure at which it comes, before the alarm [PA33_Setpoint_HPalarm](#pa33) |
+| `0x0690` | 1680 | <a id="reg-1680"></a><a id="pe18"></a>`PE18_Diff_HPprealarm` | R/W | ×0.1 | 0.1…10 bar | High-pressure pre-alarm: differential (hysteresis) |
+| `0x0691` | 1681 | <a id="reg-1681"></a><a id="pe19"></a>`PE19_IncDecPerc_HPprealarm` | R/W | ×0.01 | 0…100 % | High-pressure pre-alarm: how much the compressor output changes at a time |
+| `0x0692` | 1682 | <a id="reg-1682"></a><a id="pe20"></a>`PE20_TimeIncDec_HPprealarm` | R/W | ×1 | 1…999 s | High-pressure pre-alarm: time between two changes of the compressor output |
 | `0x0750` | 1872 | <a id="reg-1872"></a><a id="pe23"></a>`PE23_CmpMod_DiffIntegration` | R/W | ×0.1 | 0.1…36.0 | Modulating compressor integration differential. The 36 is probably °F (20 K) [INFERRED] |
 | `0x075E` | 1886 | <a id="pe31"></a><a id="reg-1886"></a>`PE31_Time_Level2` | R/W | ×1 | 0…255 s | Minimum time at step 2; not used on the HRDS+ (see [PE29_Frequency_Level2](MODBUS_REGISTERS.md#pe29)) |
 
@@ -166,77 +166,77 @@ Columns, encodings and section numbers are those of
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0696` | 1686 | <a id="reg-1686"></a><a id="pb04"></a>`Pb04_Setpoint_Preheating` | R/W | ×0.1 | 0…30 °C | Preheating setpoint |
-| `0x0697` | 1687 | <a id="reg-1687"></a><a id="pb05"></a>`Pb05_Diff_Preheating` | R/W | ×0.1 | 0.1…20 °C | Preheating differential |
-| `0x0698` | 1688 | <a id="reg-1688"></a><a id="pb06"></a>`Pb06_MaxTime_Preheating` | R/W | ×1 | 0…60 min | Preheating maximum time |
+| `0x0697` | 1687 | <a id="reg-1687"></a><a id="pb05"></a>`Pb05_Diff_Preheating` | R/W | ×0.1 | 0.1…20 °C | Preheating differential (hysteresis) |
+| `0x0698` | 1688 | <a id="reg-1688"></a><a id="pb06"></a>`Pb06_MaxTime_Preheating` | R/W | ×1 | 0…60 min | Longest time preheating may take |
 
 ### 7.5 Dehumidification (PU)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x069B` | 1691 | <a id="reg-1691"></a><a id="pu04"></a>`PU04_EnableDehumNotFlow` | R/W | ×1 | 0…1 | Dehumidify during water-flow alarm |
+| `0x069B` | 1691 | <a id="reg-1691"></a><a id="pu04"></a>`PU04_EnableDehumNotFlow` | R/W | ×1 | 0…1 | `1` keeps dehumidifying although the water flow switch reports an alarm |
 
 ### 7.6 Dampers (PS)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x06A3` | 1699 | <a id="reg-1699"></a><a id="ps02"></a>`PS02_PreStartTime_ExtDamper` | R/W | ×1 | 0…9999 s | Outdoor damper pre-start time |
-| `0x06A4` | 1700 | <a id="reg-1700"></a><a id="ps03"></a>`PS03_DelayOff_ExtDamper` | R/W | ×1 | 0…9999 s | External damper OFF delay |
-| `0x06A5` | 1701 | <a id="reg-1701"></a><a id="ps04"></a>`PS04_MinExtDamperMod` | R/W | ×0.01 | 0…100 % | External damper min opening |
+| `0x06A3` | 1699 | <a id="reg-1699"></a><a id="ps02"></a>`PS02_PreStartTime_ExtDamper` | R/W | ×1 | 0…9999 s | Outdoor damper pre-start time before the fan starts |
+| `0x06A4` | 1700 | <a id="reg-1700"></a><a id="ps03"></a>`PS03_DelayOff_ExtDamper` | R/W | ×1 | 0…9999 s | Time the external damper stays open after the fans stop [HB 5.3] |
+| `0x06A5` | 1701 | <a id="reg-1701"></a><a id="ps04"></a>`PS04_MinExtDamperMod` | R/W | ×0.01 | 0…100 % | External damper min opening at a high-humidity warning [HB 5.3] |
 | `0x06A6` | 1702 | <a id="reg-1702"></a><a id="ps05"></a>`PS05_MaxExtDamperMod` | R/W | ×0.01 | 0…100 % | External damper max opening |
-| `0x06A7` | 1703 | <a id="reg-1703"></a><a id="ps06"></a>`PS06_SetpointFreeCoolingHeating` | R/W | ×0.1 | 0…20 °C | Free-cooling/heating activation setpoint |
-| `0x06A8` | 1704 | <a id="reg-1704"></a><a id="ps07"></a>`PS07_DiffFreeCoolingHeating` | R/W | ×0.1 | 0…20 °C | Free-cooling/heating differential |
-| `0x06A9` | 1705 | <a id="reg-1705"></a><a id="ps08"></a>`PS08_Perc_ExtDamperHighHum` | R/W | ×0.01 | 1…100 % | External damper step at high humidity |
-| `0x06AA` | 1706 | <a id="reg-1706"></a><a id="ps09"></a>`PS09_Time_ExtDamperHighHumidity` | R/W | ×1 | 1…100 s | External damper step interval |
+| `0x06A7` | 1703 | <a id="reg-1703"></a><a id="ps06"></a>`PS06_SetpointFreeCoolingHeating` | R/W | ×0.1 | 0…20 °C | Free cooling/heating with outdoor air: setpoint at which it starts |
+| `0x06A8` | 1704 | <a id="reg-1704"></a><a id="ps07"></a>`PS07_DiffFreeCoolingHeating` | R/W | ×0.1 | 0…20 °C | Free cooling/heating with outdoor air: differential (hysteresis) |
+| `0x06A9` | 1705 | <a id="reg-1705"></a><a id="ps08"></a>`PS08_Perc_ExtDamperHighHum` | R/W | ×0.01 | 1…100 % | High-humidity warning: how much the external damper moves at a time |
+| `0x06AA` | 1706 | <a id="reg-1706"></a><a id="ps09"></a>`PS09_Time_ExtDamperHighHumidity` | R/W | ×1 | 1…100 s | High-humidity warning: time between two movements of the external damper |
 
 ### 7.7 Heat recovery (Pr)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x06AB` | 1707 | <a id="reg-1707"></a><a id="pr01"></a>`Pr01_SetpointDiff_Recover` | R/W | ×0.1 | 0…20 °C | Rotary exchanger setpoint differential |
-| `0x06AC` | 1708 | <a id="reg-1708"></a><a id="pr02"></a>`Pr02_Diff_Recover` | R/W | ×0.1 | 0…20 °C | Rotary exchanger differential |
-| `0x06AD` | 1709 | <a id="reg-1709"></a><a id="pr03"></a>`Pr03_SetPoint_RecoverDefrost` | R/W | ×0.1 | -15…70 °C | Exchanger defrost setpoint |
-| `0x06AE` | 1710 | <a id="reg-1710"></a><a id="pr04"></a>`Pr04_DeadZone_DefrostRecover` | R/W | ×0.1 | 0…20 °C | Exchanger defrost dead band |
-| `0x06AF` | 1711 | <a id="reg-1711"></a><a id="pr05"></a>`Pr05_TimeByPass_Recover` | R/W | ×1 | 1…99 min | Cross-flow bypass cycle time |
-| `0x06B0` | 1712 | <a id="reg-1712"></a><a id="pr06"></a>`Pr06_Setpoint_RecoverStop` | R/W | ×0.1 | -15…70 °C | Exchanger stop setpoint |
-| `0x06B1` | 1713 | <a id="reg-1713"></a><a id="pr07"></a>`Pr07_Diff_RecoverStop` | R/W | ×0.1 | 0…20 °C | Exchanger stop differential |
-| `0x06B2` | 1714 | <a id="reg-1714"></a><a id="pr08"></a>`Pr08_SpeedDefrost_RotaryHE` | R/W | ×0.01 | 0…100 % | Rotary exchanger defrost step |
-| `0x06B3` | 1715 | <a id="reg-1715"></a><a id="pr09"></a>`Pr09_TimeDefrost_RotaryHE` | R/W | ×1 | 1…100 s | Rotary exchanger defrost interval |
-| `0x06B4` | 1716 | <a id="reg-1716"></a><a id="pr10"></a>`Pr10_PwmDefrost_RotaryHE` | R/W | ×1 | 1…2000 Hz | Rotary exchanger PWM frequency |
+| `0x06AB` | 1707 | <a id="reg-1707"></a><a id="pr01"></a>`Pr01_SetpointDiff_Recover` | R/W | ×0.1 | 0…20 °C | Rotary heat exchanger: setpoint of the differential its control uses |
+| `0x06AC` | 1708 | <a id="reg-1708"></a><a id="pr02"></a>`Pr02_Diff_Recover` | R/W | ×0.1 | 0…20 °C | Rotary heat exchanger: hysteresis of its control |
+| `0x06AD` | 1709 | <a id="reg-1709"></a><a id="pr03"></a>`Pr03_SetPoint_RecoverDefrost` | R/W | ×0.1 | -15…70 °C | Heat exchanger defrost: temperature at which it starts |
+| `0x06AE` | 1710 | <a id="reg-1710"></a><a id="pr04"></a>`Pr04_DeadZone_DefrostRecover` | R/W | ×0.1 | 0…20 °C | Heat exchanger defrost: dead band |
+| `0x06AF` | 1711 | <a id="reg-1711"></a><a id="pr05"></a>`Pr05_TimeByPass_Recover` | R/W | ×1 | 1…99 min | Heat exchanger defrost: cycle time of the bypass (cross-flow exchanger) |
+| `0x06B0` | 1712 | <a id="reg-1712"></a><a id="pr06"></a>`Pr06_Setpoint_RecoverStop` | R/W | ×0.1 | -15…70 °C | Heat exchanger defrost: temperature at which the exchanger stops |
+| `0x06B1` | 1713 | <a id="reg-1713"></a><a id="pr07"></a>`Pr07_Diff_RecoverStop` | R/W | ×0.1 | 0…20 °C | Heat exchanger defrost: hysteresis of that stop |
+| `0x06B2` | 1714 | <a id="reg-1714"></a><a id="pr08"></a>`Pr08_SpeedDefrost_RotaryHE` | R/W | ×0.01 | 0…100 % | Rotary heat exchanger defrost: how much the wheel speed changes at a time |
+| `0x06B3` | 1715 | <a id="reg-1715"></a><a id="pr09"></a>`Pr09_TimeDefrost_RotaryHE` | R/W | ×1 | 1…100 s | Rotary heat exchanger defrost: time between two changes of the wheel speed |
+| `0x06B4` | 1716 | <a id="reg-1716"></a><a id="pr10"></a>`Pr10_PwmDefrost_RotaryHE` | R/W | ×1 | 1…2000 Hz | Rotary heat exchanger defrost: PWM frequency of the wheel [HB 5.3]; the Modbus manual says period |
 
 ### 7.8 Protection and alarm settings (PA)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x06B6` | 1718 | <a id="reg-1718"></a><a id="pa02"></a>`PA02_Enable_CmpHoursAlarm` | R/W | ×1 | 0…1 | Compressor hours alarm |
+| `0x06B6` | 1718 | <a id="reg-1718"></a><a id="pa02"></a>`PA02_Enable_CmpHoursAlarm` | R/W | ×1 | 0…1 | `1` raises an alarm when the compressor hours reach [PM03_Limit_CmpHours](#pm03) |
 | `0x06BA` | 1722 | <a id="reg-1722"></a><a id="pa06"></a>`PA06_StartupDelay_AirFlowAlarm` | R/W | ×1 | 0…999 s | Air-flow alarm delay after reset |
 | `0x06BB` | 1723 | <a id="reg-1723"></a><a id="pa07"></a>`PA07_Delay_AirFlowAlarm` | R/W | ×1 | 0…999 s | Air-flow alarm delay |
-| `0x06BC` | 1724 | <a id="reg-1724"></a><a id="pa08"></a>`PA08_AirFlowAlarm_SignalType` | R/W | ×1 | 0…2 | Air-flow alarm relay |
+| `0x06BC` | 1724 | <a id="reg-1724"></a><a id="pa08"></a>`PA08_AirFlowAlarm_SignalType` | R/W | ×1 | 0…2 | Air-flow switch alarm: which alarm relay it switches, `0` none, `1` light alarm, `2` serious alarm |
 | `0x06BD` | 1725 | <a id="reg-1725"></a><a id="pa09"></a>`PA09_StartupDelay_WaterFlowAlarm` | R/W | ×1 | 0…999 s | Water-flow alarm delay after reset |
 | `0x06BE` | 1726 | <a id="reg-1726"></a><a id="pa10"></a>`PA10_Delay_WaterFlowAlarm` | R/W | ×1 | 0…999 s | Water-flow alarm delay |
 | `0x06BF` | 1727 | <a id="reg-1727"></a><a id="pa11"></a>`PA11_NumberEvents_WaterFlow` | R/W | ×1 | 0…5 | Water-flow alarms per hour before manual reset |
-| `0x06C0` | 1728 | <a id="reg-1728"></a><a id="pa12"></a>`PA12_WaterFlowAlarm_SignalType` | R/W | ×1 | 0…2 | Water-flow alarm relay |
+| `0x06C0` | 1728 | <a id="reg-1728"></a><a id="pa12"></a>`PA12_WaterFlowAlarm_SignalType` | R/W | ×1 | 0…2 | Water-flow switch alarm: which alarm relay it switches, `0` none, `1` light alarm, `2` serious alarm |
 | `0x06C1` | 1729 | <a id="reg-1729"></a><a id="pa13"></a>`PA13_Delay_AirFilterAlarm` | R/W | ×1 | 0…999 s | Filter alarm delay |
-| `0x06C2` | 1730 | <a id="reg-1730"></a><a id="pa14"></a>`PA14_ResetType_AirFilterAlarm` | R/W | ×1 | 0…1 | Filter alarm reset type |
-| `0x06C3` | 1731 | <a id="reg-1731"></a><a id="pa15"></a>`PA15_AirFilterAlarm_SignalType` | R/W | ×1 | 0…2 | Filter alarm relay |
-| `0x06CA` | 1738 | <a id="reg-1738"></a><a id="pa22"></a>`PA22_NumberEvents_HighHum` | R/W | ×1 | 0…5 | High humidity events |
+| `0x06C2` | 1730 | <a id="reg-1730"></a><a id="pa14"></a>`PA14_ResetType_AirFilterAlarm` | R/W | ×1 | 0…1 | Filter pressure switch alarm: ends by itself (`0`) or is reset by hand (`1`) |
+| `0x06C3` | 1731 | <a id="reg-1731"></a><a id="pa15"></a>`PA15_AirFilterAlarm_SignalType` | R/W | ×1 | 0…2 | Filter pressure switch alarm: which alarm relay it switches, `0` none, `1` light alarm, `2` serious alarm |
+| `0x06CA` | 1738 | <a id="reg-1738"></a><a id="pa22"></a>`PA22_NumberEvents_HighHum` | R/W | ×1 | 0…5 | High-humidity warnings per hour before manual reset [MB p.22] |
 | `0x06CB` | 1739 | <a id="pa23"></a><a id="reg-1739"></a>`PA23_StartupDelay_TachoFan` | R/W | ×1 | 0…999 s | Fan speed sensor alarm delay after reset |
 | `0x06CC` | 1740 | <a id="reg-1740"></a><a id="pa24"></a>`PA24_Delay_TachoFan` | R/W | ×1 | 0…999 s | Fan speed sensor alarm delay |
-| `0x06CD` | 1741 | <a id="pa25"></a><a id="reg-1741"></a>`PA25_MaxRPM_TachoFan` | R/W | ×1 | 0…9999 rpm | Fan max speed for speed sensor alarm |
-| `0x06CE` | 1742 | <a id="reg-1742"></a><a id="pa26"></a>`PA26_FansAlarm_SignalType` | R/W | ×1 | 0…2 | Fan alarm relay |
+| `0x06CD` | 1741 | <a id="pa25"></a><a id="reg-1741"></a>`PA25_MaxRPM_TachoFan` | R/W | ×1 | 0…9999 rpm | Highest fan speed for the speed sensor alarm |
+| `0x06CE` | 1742 | <a id="reg-1742"></a><a id="pa26"></a>`PA26_FansAlarm_SignalType` | R/W | ×1 | 0…2 | Fan alarm: which alarm relay it switches, `0` none, `1` light alarm, `2` serious alarm |
 | `0x06CF` | 1743 | <a id="reg-1743"></a><a id="pa27"></a>`PA27_Delay_ThermalCmpAlarm` | R/W | ×1 | 0…999 s | Compressor thermal switch alarm delay |
-| `0x06D0` | 1744 | <a id="reg-1744"></a><a id="pa28"></a>`PA28_ResetType_ThermalCmpAlarm` | R/W | ×1 | 0…1 | Compressor thermal switch reset type |
-| `0x06D1` | 1745 | <a id="reg-1745"></a><a id="pa29"></a>`PA29_ThermalCmpAlarm_SignalType` | R/W | ×1 | 0…2 | Compressor thermal switch relay |
+| `0x06D0` | 1744 | <a id="reg-1744"></a><a id="pa28"></a>`PA28_ResetType_ThermalCmpAlarm` | R/W | ×1 | 0…1 | Compressor thermal switch alarm: ends by itself (`0`) or is reset by hand (`1`) |
+| `0x06D1` | 1745 | <a id="reg-1745"></a><a id="pa29"></a>`PA29_ThermalCmpAlarm_SignalType` | R/W | ×1 | 0…2 | Compressor thermal switch alarm: which alarm relay it switches, `0` none, `1` light alarm, `2` serious alarm |
 | `0x06D5` | 1749 | <a id="reg-1749"></a><a id="pa33"></a>`PA33_Setpoint_HPalarm` | R/W | ×0.1 | 16…45 bar | High-pressure alarm setpoint |
 | `0x06D6` | 1750 | <a id="reg-1750"></a><a id="pa34"></a>`PA34_Diff_HPalarm` | R/W | ×0.1 | 0.1…10 bar | High-pressure alarm differential |
 | `0x06D9` | 1753 | <a id="reg-1753"></a><a id="pa37"></a>`PA37_Delay_DischargeHighTemp` | R/W | ×1 | 0…999 s | Discharge temperature alarm delay |
 | `0x06DA` | 1754 | <a id="reg-1754"></a><a id="pa38"></a>`PA38_Setpoint_DischargeHighTemp` | R/W | ×0.1 | 70…140 °C | Discharge temperature alarm setpoint |
 | `0x06DB` | 1755 | <a id="reg-1755"></a><a id="pa39"></a>`PA39_Diff_DischargeHighTemp` | R/W | ×0.1 | 10…30 °C | Discharge temperature alarm differential |
-| `0x06DC` | 1756 | <a id="reg-1756"></a><a id="pa40"></a>`PA40_NumberEvents_DischargeHighTemp` | R/W | ×1 | 0…5 | Discharge temperature alarms per hour |
-| `0x06DD` | 1757 | <a id="reg-1757"></a><a id="pa41"></a>`PA41_DischHighTemp_SignalType` | R/W | ×1 | 0…2 | Discharge temperature alarm relay |
-| `0x06E2` | 1762 | <a id="reg-1762"></a><a id="pa46"></a>`PA46_Type_FireAlarm` | R/W | ×1 | 0…1 | Fire/smoke alarm type |
-| `0x06E3` | 1763 | <a id="reg-1763"></a><a id="pa47"></a>`PA47_FireSmokeAlarm_SignalType` | R/W | ×1 | 0…2 | Fire/smoke alarm relay |
-| `0x0776` | 1910 | <a id="reg-1910"></a><a id="pa61"></a>`PA61_ExtDamperLimit_Diff` | R/W | ×1 | 0…20 | External damper limitation differential |
-| `0x0777` | 1911 | <a id="reg-1911"></a><a id="pa62"></a>`PA62_MaxTime_DEU_ExtDampLimit` | R/W | ×1 | 0…999 | Maximum dehumidify time from DI/BMS for the external damper limitation |
+| `0x06DC` | 1756 | <a id="reg-1756"></a><a id="pa40"></a>`PA40_NumberEvents_DischargeHighTemp` | R/W | ×1 | 0…5 | Discharge temperature alarms per hour before manual reset |
+| `0x06DD` | 1757 | <a id="reg-1757"></a><a id="pa41"></a>`PA41_DischHighTemp_SignalType` | R/W | ×1 | 0…2 | Compressor discharge temperature alarm: which alarm relay it switches, `0` none, `1` light alarm, `2` serious alarm |
+| `0x06E2` | 1762 | <a id="reg-1762"></a><a id="pa46"></a>`PA46_Type_FireAlarm` | R/W | ×1 | 0…1 | What a fire or smoke alarm does: `0` switches off because of fire, `1` extracts smoke [HB 5.3] |
+| `0x06E3` | 1763 | <a id="reg-1763"></a><a id="pa47"></a>`PA47_FireSmokeAlarm_SignalType` | R/W | ×1 | 0…2 | Fire or smoke alarm: which alarm relay it switches, `0` none, `1` light alarm, `2` serious alarm |
+| `0x0776` | 1910 | <a id="reg-1910"></a><a id="pa61"></a>`PA61_ExtDamperLimit_Diff` | R/W | ×1 | 0…20 | External damper: humidity difference for reducing the outdoor air [HB 5.3] |
+| `0x0777` | 1911 | <a id="reg-1911"></a><a id="pa62"></a>`PA62_MaxTime_DEU_ExtDampLimit` | R/W | ×1 | 0…999 | External damper: a dehumidify request from a contact or Modbus reduces the outdoor air after this many minutes [HB 5.3] |
 
 ### 7.9 Other: Modbus link, enables, limits and display (PH)
 
@@ -245,7 +245,7 @@ Columns, encodings and section numbers are those of
 | `0x0700` | 1792 | <a id="reg-1792"></a><a id="ph20"></a>`PH20_MaxPPM_AirQuality` | R/W | ×1 | 0…9999 | Air quality probe max |
 | `0x0701` | 1793 | <a id="reg-1793"></a><a id="ph21"></a>`PH21_MinValHighPressure` | R/W | ×0.1 | 5…60 bar | Pressure probe min |
 | `0x0702` | 1794 | <a id="reg-1794"></a><a id="ph22"></a>`PH22_MaxValHighPressure` | R/W | ×0.1 | 5…60 bar | Pressure probe max |
-| `0x0703` | 1795 | <a id="reg-1795"></a><a id="ph23"></a>`PH23_Enable_EvcoLed` | R/W | ×1 | 0…1 | EVCO LED |
+| `0x0703` | 1795 | <a id="reg-1795"></a><a id="ph23"></a>`PH23_Enable_EvcoLed` | R/W | ×1 | 0…1 | `1` switches the LED of the EVCO controller on |
 | `0x074A` | 1866 | <a id="reg-1866"></a><a id="ph24"></a>`PH24_MinValEvapPressure` | R/W | ×0.1 | 1…60 bar | Evaporation pressure probe min |
 | `0x074B` | 1867 | <a id="reg-1867"></a><a id="ph25"></a>`PH25_MaxValEvapPressure` | R/W | ×0.1 | 1…60 bar | Evaporation pressure probe max |
 
@@ -254,8 +254,8 @@ Columns, encodings and section numbers are those of
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0707` | 1799 | <a id="reg-1799"></a><a id="pg03"></a>`PG03_EnableFreeCoolingHeating` | R/W | — | `0=No`, `1=Yes` | Enables free cooling/heating with outdoor air |
-| `0x0708` | 1800 | <a id="reg-1800"></a><a id="pg04"></a>`PG04_HeatExchangerType` | R/W | ×1 | 0…2 | Heat exchanger type |
-| `0x0709` | 1801 | <a id="reg-1801"></a><a id="pg05"></a>`PG05_EnableExpansion` | R/W | ×1 | 0…1 | Expansion module |
+| `0x0708` | 1800 | <a id="reg-1800"></a><a id="pg04"></a>`PG04_HeatExchangerType` | R/W | ×1 | 0…2 | Heat exchanger type: `0` none, `1` cross-flow, `2` rotary |
+| `0x0709` | 1801 | <a id="reg-1801"></a><a id="pg05"></a>`PG05_EnableExpansion` | R/W | ×1 | 0…1 | `1` uses an expansion board |
 
 ### 8.2 Analog inputs (HA)
 
@@ -287,9 +287,9 @@ Columns, encodings and section numbers are those of
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0729` | 1833 | <a id="reg-1833"></a><a id="hc05"></a>HC05 (here `HC05_AO1_Expansion_Allocation`) | R/W | ×1 | 0…7 | AO1 expansion allocation |
 | `0x072A` | 1834 | <a id="reg-1834"></a><a id="hc06"></a>HC06 (here `HC06_AO2_Expansion_Allocation`) | R/W | ×1 | 0…7 | AO2 expansion allocation |
-| `0x072B` | 1835 | <a id="reg-1835"></a><a id="hcf1"></a>HCF1 (here `HCF1_SupplyFan_PWM_Frequency`) | R/W | ×1 | 10…2000 Hz | Supply fan PWM frequency |
-| `0x072C` | 1836 | <a id="reg-1836"></a><a id="hcf2"></a>HCF2 (here `HCF2_ReturnFan_PWM_Frequency`) | R/W | ×1 | 10…2000 Hz | Return fan PWM frequency |
-| `0x072D` | 1837 | <a id="reg-1837"></a><a id="hcf3"></a>HCF3 (here `HCF3_Compressor_PWM_Frequency`) | R/W | ×1 | 10…2000 Hz | Compressor PWM frequency |
+| `0x072B` | 1835 | <a id="reg-1835"></a><a id="hcf1"></a>HCF1 (here `HCF1_SupplyFan_PWM_Frequency`) | R/W | ×1 | 10…2000 Hz | Supply fan: frequency of the PWM output |
+| `0x072C` | 1836 | <a id="reg-1836"></a><a id="hcf2"></a>HCF2 (here `HCF2_ReturnFan_PWM_Frequency`) | R/W | ×1 | 10…2000 Hz | Return fan: frequency of the PWM output |
+| `0x072D` | 1837 | <a id="reg-1837"></a><a id="hcf3"></a>HCF3 (here `HCF3_Compressor_PWM_Frequency`) | R/W | ×1 | 10…2000 Hz | Compressor: frequency of the PWM output |
 
 ### 8.5 Digital outputs (HD)
 
