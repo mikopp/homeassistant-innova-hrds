@@ -136,12 +136,13 @@ Entity names start with the name you gave the unit when adding the integration
    [Setup check needs attention](troubleshooting.md#setup-check-needs-attention).
 2. **Probe settings match what is wired.** Without a display and without
    probes, [*T/H probe source (HA00)*](entity-reference.md#t-h-probe-source-ha00) is *None / external probes* (the
-   integration sets it) and both *T/H probe temperature / humidity input*
-   selects are *Unused*. Select a probe type only where a probe is really
+   integration sets it) and both
+   [*T/H probe temperature input (AI2, HA02)*](entity-reference.md#t-h-probe-temperature-input-ai2-ha02) and
+   [*T/H probe humidity input (AI3, HA03)*](entity-reference.md#t-h-probe-humidity-input-ai3-ha03) are *Unused*. Select a probe type only where a probe is really
    wired, otherwise the unit raises alarm AL28 / AL34.
 3. **The unit facts are right:** [*Recirculation damper*](entity-reference.md#recirculation-damper)
    (not *Disabled* on an `R` model), [*Remote on/off input (HB03)*](entity-reference.md#remote-on-off-input-hb03) and
-   *contact closed*, [*Temperature unit (PH05)*](entity-reference.md#temperature-unit-ph05) (°C).
+   [*Remote on/off contact closed*](entity-reference.md#remote-on-off-contact-closed), [*Temperature unit (PH05)*](entity-reference.md#temperature-unit-ph05) (°C).
 4. **Season and water circuit fit your installation:** [*Season*](entity-reference.md#season), and the options
    *Water register connected to* and *Allow winter heating*. On a circuit fed by
    a pump the HRDS+ switches (brine in particular), watch [*Water valve / pump output*](entity-reference.md#water-valve-pump-output) turn *On* with the first request and [*Water circuit check*](entity-reference.md#water-circuit-check) stay

@@ -36,15 +36,21 @@ paths:
   code MUST NOT stand without a link.
 - After the full name, the code alone (linked) MAY be used in the same
   paragraph, list item or table row. A register without a code has no short form.
-- A table whose first column is `Address` keeps the linked address there; the
-  row MUST also give the full name.
-- Exempt: code blocks, entity names (ADR-0047), the register rows and the
-  address map of the register pages, diagrams, ranges of plain addresses, ADRs,
-  `CLAUDE.md`, code comments and released CHANGELOG sections.
+- A range of registers ("X to Y", "X–Y") MUST give both ends by these rules; what
+  lies between is not listed. A list of values (`0=Off`, bits) needs no links.
+- In a register row of the register pages only the cells that define it
+  (address, name, access, scale) are exempt. In the range and the meaning every
+  other register MUST be a link; the row's own register needs none, and the
+  meaning MUST NOT start with its name.
+- In a table whose first column is `Address` (the list of hej.luft's values in
+  `VENDOR_PARAMETERS.md`) the linked address names the register: the row need not
+  give the full name, and a linked code may stand alone.
+- Exempt: code blocks, entity names (ADR-0047), diagrams, ranges of plain
+  addresses, ADRs, `CLAUDE.md`, code comments and released CHANGELOG sections.
 - What is about an entity MUST name the entity, not the register (ADR-0047).
 - `naming_problems` (`tests/wiring_check.py`) MUST fail on a wrong or missing
   name, a name without a link, an address as link text, a link to another
-  anchor, and a plain address of a register the same paragraph names.
+  anchor, and an address that stands for a register.
 
 ## Why
 

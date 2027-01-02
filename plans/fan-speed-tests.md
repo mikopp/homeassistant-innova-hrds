@@ -2,7 +2,7 @@
 
 For an agent (or the owner) with access to the reference unit, HRDS+ 30 `R` `DC`,
 headless. The integration shows the fan with read-only sensors and writes
-only the four band registers ([PF28_MinSpeedFan_Dehum](../doc/references/MODBUS_REGISTERS.md#pf28), [PF10_MaxSpeedFan_Dehum](../doc/references/MODBUS_REGISTERS.md#pf10), [PF27_MinSpeedFan_Integ](../doc/references/MODBUS_REGISTERS.md#pf27), [PF09_MaxSpeedFan_Integ](../doc/references/MODBUS_REGISTERS.md#pf09)) through the *Fan min/max speed*
+only the four band registers ([PF28_MinSpeedFan_Dehum](../doc/references/MODBUS_REGISTERS.md#pf28), [PF10_MaxSpeedFan_Dehum](../doc/references/MODBUS_REGISTERS.md#pf10), [PF27_MinSpeedFan_Integ](../doc/references/MODBUS_REGISTERS.md#pf27), [PF09_MaxSpeedFan_Integ](../doc/references/MODBUS_REGISTERS.md#pf09)) through four
 numbers (ADR-0034, [`doc/entity-reference.md`](../doc/entity-reference.md)). Each
 test below checks one open question from
 [`doc/references/UNIT_BEHAVIOUR.md` §6.1](../doc/references/UNIT_BEHAVIOUR.md#61-fan).
@@ -238,8 +238,7 @@ ventilation band, and HB 6.2 does not list the time bands as a fan source
 during DEU or INT; the HRDS+ has no ventilation-only mode [HB 2.7]. Run it
 only after the others.
 
-No wiring. The unit can switch itself off by schedule ([sm_UnitStatus](../doc/references/MODBUS_REGISTERS.md#reg-1104) 3,
-[sm_UnitStatus](../doc/references/MODBUS_REGISTERS.md#reg-1104)), so keep the owner at hand and the slot short.
+No wiring. The unit can switch itself off by schedule ([sm_UnitStatus](../doc/references/MODBUS_REGISTERS.md#reg-1104) = 3), so keep the owner at hand and the slot short.
 
 The unit's clock is not set: it read 2009-01-01 in October 2026
 ([CLOCK_RTC](../doc/references/MODBUS_REGISTERS.md#reg-1101), T41). Take the weekday and time for the slot

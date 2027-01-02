@@ -62,8 +62,11 @@ entity and the climate has no fan mode; the fan is shown by readings only
 
 <img src="images/fan-settings.png" width="400" alt="Fan settings in the Configuration section: minimum and maximum speeds, minimum runtime and post-run time">
 
-What you can change over Modbus is the speed band: *Fan min speed* and *Fan max
-speed* for dehumidify and for cooling. The fan starts at the band minimum (50 %
+What you can change over Modbus is the speed band:
+[*Fan min speed (dehumidify)*](entity-reference.md#fan-min-speed-dehumidify) and
+[*Fan max speed (dehumidify)*](entity-reference.md#fan-max-speed-dehumidify) while dehumidifying,
+[*Fan min speed (cooling)*](entity-reference.md#fan-min-speed-cooling) and
+[*Fan max speed (cooling)*](entity-reference.md#fan-max-speed-cooling) while cooling. The fan starts at the band minimum (50 %
 as shipped) and the unit keeps its speed within the band. On the reference unit,
 raising the minimum above the running speed raised the fan within a minute;
 lowering it did not slow the fan. Whether the next run then starts at the new

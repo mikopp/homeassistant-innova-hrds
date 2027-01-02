@@ -185,6 +185,7 @@ Read-only values for troubleshooting. Home Assistant shows them in the Diagnosti
 - **Supply fan max airflow**: The maximum fan airflow in m³/h, from the airflow calibration in the integration options. <a id="supply-fan-max-airflow"></a>
 - **Max total airflow**: The same value as [*Supply fan max airflow*](#supply-fan-max-airflow), kept for convenience. <a id="max-total-airflow"></a>
 - **Firmware**: The firmware revision the unit's controller reports when the integration sets up, for example `V01.00.09.02` (Modbus device identification). Unknown when the Modbus gateway does not forward the device identification. After a firmware update, reload the integration to see the new revision. <a id="firmware"></a>
+
 ## HRDS+ setup
 
 **Why it exists.** A headless unit needs a dozen settings reviewed before it is
@@ -255,7 +256,7 @@ so the device is **off by default** and its registers are never part of the
 regular poll. Turn on *Installer device* in the integration options
 (**Settings → Devices & services → HRDS+ → Configure**); turning it off again
 removes the device and its entities. Each parameter's name starts with its
-code, for example *[PC07_SummerCommutationWater](references/MODBUS_REGISTERS.md#pc07) Max water temperature for dehumidify / summer
+code, for example *PC07 Max water temperature for dehumidify / summer
 integration*.
 
 The parameters are read when the option is turned on, at each start of the

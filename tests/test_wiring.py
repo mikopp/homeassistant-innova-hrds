@@ -185,14 +185,54 @@ LINK = "](MODBUS_REGISTERS.md#"
             "1105 is the address of a register named here",
         ),
         (
-            f"| Address | Parameter |\n|---|---|\n| [1778{LINK}reg-1778) | Enable |",
-            "the row of 1778 lacks PH02_Enable_OnOffByBMS",
+            f"| Name | Parameter |\n|---|---|\n| [1778{LINK}reg-1778) | Enable |",
+            "[1778] is not [PH02_Enable_OnOffByBMS]",
+        ),
+        (
+            "| Address | Parameter |\n|---|---|\n"
+            f"| [1778{LINK}reg-1778) | Enable, see PH27 |",
+            "PH27 is not a link",
+        ),
+        (f"[PH27_Enable_IntegByBMS{LINK}ph27)/PH28", "PH28 is not a link"),
+        ("the clock (register 1101)", "1101 names a register by its address"),
+        ("write 0 to `0x0644`", "0x0644 names a register by its address"),
+        ("![limits PU08 and PC07](a.svg)", "PU08 is in the text of a link"),
+        (
+            f"[PH02_Enable_OnOffByBMS{LINK}ph02) ([PH02{LINK}ph02))",
+            "PH02_Enable_OnOffByBMS is named twice in a row",
         ),
     ],
 )
 def test_naming_problems_are_found(text, problem):
     rows = register_doc.parse_registers(PAGE, UNUSED)
     problems = register_doc.naming_problems(text, rows, ENTITIES)
+    assert any(problem in found for found in problems), problems
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "problem"),
+    [
+        ("[sm_UnitStatus](#reg-1104) = `0`", "sm_UnitStatus = `0`", "is not a link"),
+        ("| Set `0` if no wired", "| **PH01** — set `0` if no wired", "its own name"),
+        ("| Set `0` if no wired", "| [PH01](#ph01): `0` if no wired", "its own row"),
+        ("| Set `0` if no wired", "| [HA00](#ha00), `0` if no wired", "[HA00] is not"),
+        (
+            "| Set `0` if no wired",
+            "| (1104) Set `0` if no wired",
+            "1104 is the address",
+        ),
+        # the range cell, and the address map of §9
+        ("| — | Set `0` if no wired", "| up to PF10 | Set `0`", "PF10 is not a link"),
+        ("[Packed_DI](#reg-256) …", "`Packed_DI` …", "Packed_DI is not a link"),
+    ],
+)
+def test_naming_problems_in_a_register_row_are_found(old, new, problem):
+    assert old in PAGE
+    rows = register_doc.parse_registers(PAGE, UNUSED)
+    name = register_doc.REGISTER_DOC.name
+    assert register_doc.naming_problems(PAGE, rows, ENTITIES, name) == []
+    text = PAGE.replace(old, new, 1)
+    problems = register_doc.naming_problems(text, rows, ENTITIES, name)
     assert any(problem in found for found in problems), problems
 
 
@@ -204,9 +244,21 @@ def test_naming_that_follows_the_rule_has_no_problem():
         "*Enable on/off via Modbus (PH02)*. Preheating up to 500 m³/h.\n\n"
         "```\nread PH02\n```\n\n"
         "| Address | Parameter |\n|---|---|\n"
-        f"| [1778{LINK}reg-1778) | [PH02_Enable_OnOffByBMS{LINK}ph02) Enable |\n"
+        f"| [1778{LINK}reg-1778) | [PH02{LINK}ph02) Enable |\n"
+        f"| [1584{LINK}reg-1584) | `SEtC` Summer setpoint |\n"
+        f"| [1497{LINK}reg-1497) | Holiday period days |\n"
     )
     assert register_doc.naming_problems(text, rows, ENTITIES) == []
+
+
+def test_a_shortened_entity_name_is_found():
+    names = ["Fan min speed (dehumidify)", "Fan min speed (cooling)", "Season"]
+    text = (
+        "*Fan min speed*, [*Fan min speed (cooling)*](r.md#fan-min-speed-cooling), "
+        "[*speed*](r.md#fan-min-speed-dehumidify), [the fan](r.md#season), *Brine*"
+    )
+    found = wiring_check.shortened_entities(text, names)
+    assert found == ["Fan min speed", "speed"]
 
 
 def test_an_entity_name_that_is_no_link_is_found():

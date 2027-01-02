@@ -210,7 +210,7 @@ installer or wonder why the unit does something.
 | how the unit behaves: start and stop, summer and winter, fan, compressor, water, alarms, and what was tested on a real unit | [Unit behaviour](doc/references/UNIT_BEHAVIOUR.md) |
 | the airflow, cooling capacity and power draw | [Technical data](doc/references/README.md#technical-data-airflow-capacity-power) |
 | which parameter values hej.luft intends, and how to load them after a firmware update | [Vendor parameters](doc/references/VENDOR_PARAMETERS.md) |
-| what a Modbus register or parameter code (such as [PH02_Enable_OnOffByBMS](doc/references/MODBUS_REGISTERS.md#ph02)) means | [Modbus registers](doc/references/MODBUS_REGISTERS.md) |
+| what a Modbus register such as [PH02_Enable_OnOffByBMS](doc/references/MODBUS_REGISTERS.md#ph02) means, also by its parameter code | [Modbus registers](doc/references/MODBUS_REGISTERS.md) |
 | what the manufacturer says: handbooks, hydraulic plans and Modbus manual (PDF, in German) | [Source documents](doc/references/README.md#source-documents) |
 
 The manuals are © hej.luft / INNOVA S.r.l.

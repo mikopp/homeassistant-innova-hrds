@@ -18,7 +18,7 @@ show it. This page is the **single source of truth** for that.
   `[FW]` the vendor's parameter files, [T12] seen on a real unit, `[INFERRED]` our
   reading, without a source or test. All tags, the tests and the tested units:
   [`UNIT_EVIDENCE.md`](UNIT_EVIDENCE.md).
-* **Settings are named by code, without values,** because a unit can carry other values
+* **Settings are named without values,** because a unit can carry other values
   than intended. Meaning and range: [`MODBUS_REGISTERS.md`](MODBUS_REGISTERS.md);
   intended values: [`VENDOR_PARAMETERS.md`](VENDOR_PARAMETERS.md).
 * **The controller is a general one.** It has registers that answer when read but have no
@@ -827,7 +827,7 @@ Status: Disabled, Alarm, Manual, OFF, Wait ON, Wait OFF, ON [HB 6.3]. Read [CmpS
 
 ### 6.7 Water temperature
 
-![Water temperature scale with the summer and winter thresholds PA43, PU08, PC08 and PC07 and the specified water ranges](../images/unit/water-temperature.svg)
+![Water temperature scale with the antifreeze limit, the limit for water without the compressor, the lowest water temperature in winter, the highest in summer, and the specified water ranges](../images/unit/water-temperature.svg)
 
 *Water temperature limits with the handbook's defaults. Sources: HB 5.3, 6.3, 7.4, 10.*
 

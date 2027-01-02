@@ -525,6 +525,30 @@ def entity_name_pattern(names: list[str]) -> re.Pattern[str]:
     return re.compile(rf"(?<![\[\w*])(\*{{1,2}})({'|'.join(forms)})\1(?![\]\w*(])")
 
 
+def shortened_entities(text: str, names: list[str]) -> list[str]:
+    """Entity names cut short: *Fan min speed*, or [*maximum*](…#summer-setpoint-maximum).
+
+    Two or more words at the start or end of a name count as a cut name.
+    """
+    short = set()
+    for name in names:
+        words = name.lower().split()
+        for cut in range(2, len(words)):
+            short |= {" ".join(words[:cut]), " ".join(words[-cut:])}
+    short -= {name.lower() for name in names}
+    found = [
+        phrase
+        for phrase in re.findall(r"(?<![\[\w*])\*([^*\[\]]+)\*(?![\]\w*(])", text)
+        if " ".join(phrase.lower().split()) in short
+    ]
+    slugs = {entity_slug(name) for name in names}
+    for shown, anchor in re.findall(r"\[\*([^*]+)\*\]\([^)#]*#([\w-]+)\)", text):
+        base = re.sub(rf"-{register_doc.CODE.lower()}$", "", anchor)
+        if anchor in slugs and entity_slug(shown) not in (anchor, base):
+            found.append(shown)
+    return found
+
+
 def check_entity_links(names: list[str]) -> None:
     """Each entity name in italics links to its item in the reference."""
     ref = ROOT / "doc/entity-reference.md"
@@ -551,6 +575,8 @@ def check_entity_links(names: list[str]) -> None:
             text = text.split("\n## ", 2)[1] if "## Unreleased" in text else ""
         text = re.sub(r"```.*?```", "", text, flags=re.S)
         unlinked += [f"{rel}: {name}" for _, name in bare.findall(text)]
+        if rel != "README.de.md":  # the anchors are made of the English names
+            unlinked += [f"{rel}: {name}" for name in shortened_entities(text, names)]
     check(
         not unlinked,
         f"entity names link to their item in the reference ({sorted(set(unlinked))[:8]})",

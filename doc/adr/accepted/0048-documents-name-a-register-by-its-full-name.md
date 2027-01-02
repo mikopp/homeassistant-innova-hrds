@@ -25,11 +25,14 @@ behind it (`T/H Probe Source` (HA00), HB03, HB04). The manual itself names HA02
   the request can no longer be confused.
 - Bad: lines and table cells get longer. A search for an address finds only the
   register pages and `VENDOR_PARAMETERS.md`.
+- Good: the vendor's list stays readable: its second column is the description
+  from his parameter files, and the full name beside it would repeat it.
 - Bad: the check cannot tell whether a sentence is about an entity.
 
 ## Confirmation
 
 - `tests/test_wiring.py::test_naming_problems_are_found`
+- `tests/test_wiring.py::test_naming_problems_in_a_register_row_are_found`
 - `tests/test_wiring.py::test_naming_that_follows_the_rule_has_no_problem`
 - `tests/test_wiring.py::test_wiring_check`
 

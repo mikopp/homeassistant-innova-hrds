@@ -16,13 +16,13 @@ uses them is in [`../adr/`](../adr/README.md) and [`../../README.md`](../../READ
 not here.
 
 **How it is organised.** Like the unit's own menus: first how to talk to the
-unit and how to set it up (§1–§4), then what you read and use every day
-(§5, the user menu and the live values), then the settings behind the
-passwords: maintenance (§6), installer (§7) and manufacturer (§8). Within a
+unit and how to set it up ([§1](#1-transport-and-framing) to [§4](#4-setup)), then what you read and use every day
+([§5](#5-operation-the-user-menu-and-live-values), the user menu and the live values), then the settings behind the
+passwords: maintenance ([§6](#6-maintenance-menu-level-2)), installer ([§7](#7-installer-menu-level-3)) and manufacturer ([§8](#8-manufacturer-menu-level-4)). Within a
 menu the registers are grouped by topic (fans, compressor, alarms, …) as in
 the handbook's parameter list. Every register is in exactly one place; those the HRDS+ does
 **not** use are on their own page, [`MODBUS_REGISTERS_UNUSED.md`](MODBUS_REGISTERS_UNUSED.md), under the same section numbers.
-§9 maps the address ranges to the sections, §10 has recipes. Section 3 explains the
+[§9](#9-address-map) maps the address ranges to the sections, [§10](#10-common-operations) has recipes, and [§3](#3-menus-and-parameter-groups) explains the
 menu levels and the code groups (`PF`, `PE`, `HA`, …).
 
 **Referring to a register.** Every register has one full name, and documents
@@ -43,10 +43,16 @@ away, in its row here.
 * After the full name, the code alone is enough in the same paragraph, list item
   or table row: first `[PH02_Enable_OnOffByBMS](MODBUS_REGISTERS.md#ph02)`, then
   `[PH02](MODBUS_REGISTERS.md#ph02)`.
-* In a table whose first column is the address, that column shows it, and the row
-  gives the full name after it.
-* Only code blocks, commands and the register tables of this page and its sub
-  page hold names without a link. A section is linked as
+* A range gives both ends in full, each as a link; the registers between them are
+  not listed: [PE06_CmpMod_MinPerc](#pe06) to [PE09_TimeIncDec_CmpMod](#pe09).
+* In the register tables of this page and its sub page, the row's own name has no
+  link. Every other register in a row, also in the range, is a link as anywhere
+  else. The meaning does not start by repeating the row's own name.
+* A table whose first column is `Address` has the link on the address, and the row
+  needs no full name; only
+  [the list of hej.luft's values](VENDOR_PARAMETERS.md#every-parameter) is such a
+  table.
+* Code blocks and commands hold names without a link. A section is linked as
   ``[`MODBUS_REGISTERS.md` §7.2](MODBUS_REGISTERS.md#72-fans-pf)``.
 
 ---
@@ -60,10 +66,10 @@ Factory serial defaults:
 
 | Setting       | Default | Register        |
 |---------------|---------|-----------------|
-| Modbus address| `1`     | `0x06ED` ([PH11_Modbus_Address](#ph11)) |
-| Baud rate     | `9600`  | `0x06EE` ([PH12_Modbus_Baud](#ph12)) — `0=1200,1=2400,2=4800,3=9600,4=19200,5=28800,6=38400,7=57600` |
-| Parity        | `None`  | `0x06EF` ([PH13_Modbus_Parity](#ph13)) — `0=None,1=Odd,2=Even` |
-| Stop bits     | `1`     | `0x06F0` ([PH14_Modbus_StopBit](#ph14)) — `0=1 stop bit,1=2 stop bits` |
+| Modbus address| `1`     | [PH11_Modbus_Address](#ph11) |
+| Baud rate     | `9600`  | [PH12_Modbus_Baud](#ph12) — `0=1200,1=2400,2=4800,3=9600,4=19200,5=28800,6=38400,7=57600` |
+| Parity        | `None`  | [PH13_Modbus_Parity](#ph13) — `0=None,1=Odd,2=Even` |
+| Stop bits     | `1`     | [PH14_Modbus_StopBit](#ph14) — `0=1 stop bit,1=2 stop bits` |
 
 > The Modbus manual says that these four can only be changed at the display
 > (Installer menu → MODBUS, password `2`) or with the service software. hej.luft
@@ -83,12 +89,12 @@ Factory serial defaults:
   whole map ([T9](UNIT_EVIDENCE.md#t9)). The cause was not tested.
 * The manual's own list is chapter 6, "FULL MODBUS REGISTER LIST" of
   `HRDS+_Modbus_RTU_RS485_DE.pdf`, in address order; this file holds the same
-  registers, arranged by topic (§9 maps the address ranges).
+  registers, arranged by topic ([§9](#9-address-map) maps the address ranges).
 
 ## 2. Addressing and data types
 
 * **`Addr HEX` / `Addr DEC`** in the tables below are the *direct* protocol
-  addresses. Use them as-is with pymodbus (`address=1105` for `0x0451`); do
+  addresses. Use them as they are with pymodbus (`address=` takes `Addr DEC`); do
   **not** apply a `-1` offset.
 * All registers are **16-bit, big-endian**.
 * **Function codes** (this is how Read/Write is split):
@@ -132,7 +138,7 @@ Factory serial defaults:
     address). The manual gives the range but not the encoding; the clock
     ([CLOCK_RTC](#reg-1101)/[CLOCK_RTC (High)](#reg-1102)) counts seconds since 2000-01-01 00:00
     ([UNIT_EVIDENCE T41](UNIT_EVIDENCE.md#t41)).
-  * The scale of the installer parameters (§6 to §8) was checked against a
+  * The scale of the installer parameters ([§6](#6-maintenance-menu-level-2) to [§8](#8-manufacturer-menu-level-4)) was checked against a
     real unit's raw read-back where it held a value other than 0, except for 21 rows that take the scale of their
     neighbours: [PF22_DeltaReturnFan_Defrost](MODBUS_REGISTERS_UNUSED.md#pf22), [PS03_DelayOff_ExtDamper](MODBUS_REGISTERS_UNUSED.md#ps03), [PA54_RTCalarm_SignalType](#pa54), [PH15_RestoreDefault](#ph15), [PH18_HistoryReset](#ph18),
     [PE23_CmpMod_DiffIntegration](MODBUS_REGISTERS_UNUSED.md#pe23), [PE29_Frequency_Level2](#pe29), [PT05_RecircDamper_RelayStatus_Test](#pt05)–[PT11_Cmp_Perc_Test](#pt11), [PH31_EpjGraphBacklightMode](#ph31)–[PH35_Sun_Icon_Mode](#ph35), [PA61_ExtDamperLimit_Diff](MODBUS_REGISTERS_UNUSED.md#pa61), [PA62_MaxTime_DEU_ExtDampLimit](MODBUS_REGISTERS_UNUSED.md#pa62).
@@ -155,13 +161,14 @@ Factory serial defaults:
 The unit has four menus behind the display, each with its own password
 [HB 5.2.4]. The handbook's parameter list (§5.3) groups the parameters by
 topic inside each menu and names them with a two- or three-letter **code**: the
-first letters are the group (`PF` = fans), then a number ([PF28_MinSpeedFan_Dehum](#pf28)). The Modbus
-manual uses the same codes in its register names ([PF28](#pf28)).
+first letters are the group (`PF` = fans), then comes a number. The Modbus
+manual puts the same code in front of its register names, as in
+[PF28_MinSpeedFan_Dehum](#pf28).
 This page follows that order.
 
 | Level | Menu in the handbook | Password | Contains | Section |
 |-------|----------------------|----------|----------|---------|
-| 1 | User menu (`USEr`) | none | Setpoints `SEtC`, `SEtH`, `PU01`; band setpoints `SCC` … `FRN`; user password [PSd1_UserPassword](#psd1) | [§5.2](#52-setpoints) |
+| 1 | User menu (`USEr`) | none | Setpoints [SEtC_SummerSetpoint](#setc), [SEtH_WinterSetpoint](#seth), [PU01_Humidity_Setpoint](#pu01); band setpoints [SCC_Comfort_SetpointCold](#scc) to [FRN_ReturnFan_Night](MODBUS_REGISTERS_UNUSED.md#frn); user password [PSd1_UserPassword](#psd1) | [§5.2](#52-setpoints) |
 | 2 | Maintenance menu (`MAIn`) | `1` ([PSd2_MaintainPassword](#psd2)) | `PM`: hour counters, manual settings, probe calibration | [§6](#6-maintenance-menu-level-2) |
 | 3 | Installer menu (`InSt`) | `2` ([PSd3_InstallerPassword](#psd3)) | `PC` control, `PF` fans, `PE` compressor, `Pb` water valves, `PU` dehumidification, `PS` dampers, `Pr` heat recovery, `PA` protection, `PH` other, `PT` test | [§7](#7-installer-menu-level-3) |
 | 4 | Manufacturer menu (`COnS`) | `10` ([PSd4_CostructorPassword](#psd4)), only while the unit is OFF | `PG` configuration, `HA`/`HB`/`HC`/`HD` hardware: allocation of analog inputs, digital inputs, analog outputs, digital outputs | [§8](#8-manufacturer-menu-level-4) |
@@ -213,7 +220,7 @@ here although the handbook greys them out:
 In the address space the parameters from [PM00_Limit_FansHours](#pm00) to [HD11_OpenCollector_Expansion_Allocation](MODBUS_REGISTERS_UNUSED.md#hd11) follow this
 menu order; the parameters from [Pb07_ActiveTime_SniffingWaterValve](#pb07) to [PH35_Sun_Icon_Mode](#ph35) were added later and sit in
 mixed groups, which is why, for example, [PF27_MinSpeedFan_Integ](#pf27)/[PF28_MinSpeedFan_Dehum](#pf28) (1852/1853) are far from
-[PF09_MaxSpeedFan_Integ](#pf09)/[PF10_MaxSpeedFan_Dehum](#pf10) (1646/1647). §9 lists the ranges.
+[PF09_MaxSpeedFan_Integ](#pf09)/[PF10_MaxSpeedFan_Dehum](#pf10) (1646/1647). [§9](#9-address-map) lists the ranges.
 
 ## 4. Setup
 
@@ -266,8 +273,8 @@ regulation request", bit "Integration/thermo request"); "by BMS" is the
 manual's word for Modbus [HB 5.3, MB p.5, p.13]. Only DEU can be read back; INT
 cannot ([UNIT_BEHAVIOUR §4.3](UNIT_BEHAVIOUR.md#43-requests-deu-and-int)).
 
-> **Integration (INT)** (`0x0473`) cools in summer and supports heating in
-> winter; **DEU** (`0x0474`) dehumidifies. What each request does in which
+> **Integration (INT)** ([Status_Integ_byBMS](#reg-1139)) cools in summer and supports heating in
+> winter; **DEU** ([Status_Dehum_byBMS](#reg-1140)) dehumidifies. What each request does in which
 > season: [UNIT_BEHAVIOUR §3](UNIT_BEHAVIOUR.md#3-operating-modes).
 
 The enables for these writes are in [§4](#4-setup); the season switch over Modbus
@@ -328,8 +335,8 @@ request, what is known about running without it) is in
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x027F` | 639 | <a id="reg-639"></a>`outAO_SupplyFan` | R/O | ×0.01 | 0–100 % | Actual supply-fan analog output %: the speed the fan is driven at |
 | `0x045F` | 1119 | <a id="reg-1119"></a>`SupplyFan_Status` | R/O | — | — | `0=Disable`, `1=OFF`, `2=Wait ON`, `3=ON`, `4=Wait OFF`, `5=Alarm` |
-| `0x045D` | 1117 | <a id="reg-1117"></a>`actRPMsupplyFan` | R/O | — | 0–65535 rpm | Supply-fan actual RPM. Needs an input allocated to the tachometer (input function 45 or 46, §8.2 and §8.3); 0 without one ([UNIT_BEHAVIOUR §6.1](UNIT_BEHAVIOUR.md#61-fan)) |
-| `0x0458` | 1112 | <a id="reg-1112"></a>`FanIntegration_Request` | R/O | ×0.01 | 0–100 % | "Fans integration request": the fan request of the integration (INT) fan control ([PF31_IntegrationType](#pf31)) [MB p.14]. Not a 0/1 flag and not the INT request ([Status_Integ_byBMS](#reg-1139)), see §5.1. Read 0 while the fan ran during two dehumidify requests ([UNIT_BEHAVIOUR T16, T18](UNIT_EVIDENCE.md#2-test-log)) |
+| `0x045D` | 1117 | <a id="reg-1117"></a>`actRPMsupplyFan` | R/O | — | 0–65535 rpm | Supply-fan actual RPM. Needs an input allocated to the tachometer (input function 45 or 46, [§8.2](#82-analog-inputs-ha) and [§8.3](#83-digital-inputs-hb)); 0 without one ([UNIT_BEHAVIOUR §6.1](UNIT_BEHAVIOUR.md#61-fan)) |
+| `0x0458` | 1112 | <a id="reg-1112"></a>`FanIntegration_Request` | R/O | ×0.01 | 0–100 % | "Fans integration request": the fan request of the integration (INT) fan control ([PF31_IntegrationType](#pf31)) [MB p.14]. Not a 0/1 flag and not the INT request ([Status_Integ_byBMS](#reg-1139)), see [§5.1](#51-unit-status-on-and-off-season-and-requests). Read 0 while the fan ran during two dehumidify requests ([UNIT_BEHAVIOUR T16, T18](UNIT_EVIDENCE.md#2-test-log)) |
 | `0x045A` | 1114 | <a id="reg-1114"></a>`SupplyFan_ManualRequest` | R/O | ×0.01 | 0–100 % | Current manual (display) fan request; reads the same as [PM20_SupplyFan_Manual](#pm20) |
 | `0x045B` | 1115 | <a id="reg-1115"></a>`Supply_TimeBandsRequest` | R/O | ×0.01 | 0–100 % | Supply-fan time-band request [MB p.15] |
 | `0x045C` | 1116 | <a id="reg-1116"></a>`SupplyFan_RemoteRequest` | R/O | ×0.01 | 0–100 % | Current potentiometer (0–10 V) fan request |
@@ -478,7 +485,7 @@ in [§7.8](#78-protection-and-alarm-settings-pa).
 | `0x0319` | 793 | <a id="reg-793"></a>`BMS_AL21` | R/W | — | — | Write `1` to reset AL21 |
 | `0x031A` | 794 | <a id="reg-794"></a>`BMS_AL26` | R/W | — | — | Write `1` to reset AL26 |
 
-**Filter alarm AL22 is reset by writing `0` to `0x0644` ([PM01_SupplyFan_Hours](#pm01)).**
+**Filter alarm AL22 is reset by writing `0` to [PM01_SupplyFan_Hours](#pm01).**
 
 ### 5.7 Time programs, clock and holiday
 
@@ -740,7 +747,7 @@ humidity setpoint [PU01_Humidity_Setpoint](#pu01) is in [§5.2](#52-setpoints).
 | `0x06A0` | 1696 | <a id="pu09"></a><a id="reg-1696"></a>`PU09_EnableCmpSecondStep` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor as second step |
 | `0x06A1` | 1697 | <a id="pu10"></a><a id="reg-1697"></a>`PU10_DehumOutBandTime` | R/W | ×1 | 0…240 min [²](#range-controller) | Delay before compressor second step |
 | `0x0751` | 1873 | <a id="pu11"></a><a id="reg-1873"></a>`PU11_Evaporation_Setpoint` | R/W | ×0.1 | 5…12 °C [¹](#range-hrds); controller 0…68 °C | Evaporator temperature setpoint. The 68 is probably °F (20 °C) [INFERRED] |
-| `0x0752` | 1874 | <a id="pu12"></a><a id="reg-1874"></a>`PU12_Evaporation_DeadZone` | R/W | ×0.1 | 0.1…10 °C [²](#range-controller) | Evaporator dead band. The handbook and the Modbus manual print 18.0, a °F value [INFERRED from PA17 and PA44, where the handbook has 10.0] |
+| `0x0752` | 1874 | <a id="pu12"></a><a id="reg-1874"></a>`PU12_Evaporation_DeadZone` | R/W | ×0.1 | 0.1…10 °C [²](#range-controller) | Evaporator dead band. The handbook and the Modbus manual print 18.0, a °F value [INFERRED from [PA17_Diff_TemperatureAlarm](#pa17) and [PA44_Diff_AntifFreeze](#pa44), where the handbook has 10.0] |
 | `0x0761` | 1889 | <a id="reg-1889"></a><a id="pu13"></a>`PU13_MinTRoom_disableDEU` | R/W | ×0.1 | 0–30.0 °C [²](#range-controller) | Room temperature below which dehumidification (and the compressor) is disabled. |
 | `0x0762` | 1890 | <a id="reg-1890"></a><a id="pu14"></a>`PU14_TRoomDIFF_enableDEU` | R/W | ×0.1 | 0.1–20.0 °C [²](#range-controller) | Differential above [PU13_MinTRoom_disableDEU](#pu13) at which dehumidification is re-enabled. |
 
@@ -799,8 +806,8 @@ Changing the Modbus link ([PH11_Modbus_Address](#ph11)–[PH14_Modbus_StopBit](#
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x06F1` | 1777 | <a id="reg-1777"></a><a id="ph01"></a>`PH01_Enable_OnOffByKey` (also `Enable_OnOffByDisplay`) | R/W | — | — | **PH01** — set `0` if no wired display is present. While `1` with no display the unit stays `sm_UnitStatus` = `0` (OFF by display) permanently, and an OFF from any source beats a Modbus ON. Factory value is `1`. `0` does not stop a fitted display's automatic requests. See [UNIT_BEHAVIOUR §4.1](UNIT_BEHAVIOUR.md#41-on--off). |
-| `0x06F2` | 1778 | <a id="reg-1778"></a><a id="ph02"></a>`PH02_Enable_OnOffByBMS` | R/W | — | — | **PH02** — set `1` to allow On/Off over Modbus (`0=Disabled,1=Enabled`). |
+| `0x06F1` | 1777 | <a id="reg-1777"></a><a id="ph01"></a>`PH01_Enable_OnOffByKey` (also `Enable_OnOffByDisplay`) | R/W | — | — | Set `0` if no wired display is present. While `1` with no display the unit stays off permanently ([sm_UnitStatus](#reg-1104) = `0`, OFF by display), and an OFF from any source beats a Modbus ON. Factory value is `1`. `0` does not stop a fitted display's automatic requests. See [UNIT_BEHAVIOUR §4.1](UNIT_BEHAVIOUR.md#41-on--off). |
+| `0x06F2` | 1778 | <a id="reg-1778"></a><a id="ph02"></a>`PH02_Enable_OnOffByBMS` | R/W | — | — | Set `1` to allow On/Off over Modbus (`0=Disabled,1=Enabled`). |
 | `0x06F3` | 1779 | <a id="reg-1779"></a><a id="ph03"></a>`PH03_Enable_Scheduler` (also `PH03_EnableTimePrograms`) | R/W | — | — | `0=No`, `1=Yes`. Time programs can switch the unit OFF (status `off_by_scheduler`). |
 | `0x06F4` | 1780 | <a id="reg-1780"></a><a id="ph04"></a>`PH04_HolidayType` | R/W | ×1 | 0…1 [²](#range-controller) | Unit state on holiday (0 off, 1 on) |
 | `0x06F5` | 1781 | <a id="reg-1781"></a><a id="ph05"></a>`PH05_TemperatureUM` | R/W | — | — | `0=°C`, `1=°F` |
@@ -819,8 +826,8 @@ Changing the Modbus link ([PH11_Modbus_Address](#ph11)–[PH14_Modbus_StopBit](#
 | `0x06FE` | 1790 | <a id="reg-1790"></a><a id="ph18"></a>`PH18_HistoryReset` | R/W | ×1 | 0…1 [²](#range-controller) | History reset (clears the alarm history) |
 | `0x06FF` | 1791 | <a id="reg-1791"></a><a id="ph19"></a>`PH19_MinPPM_AirQuality` | R/W | ×1 | 0…9999 [²](#range-controller) | Air quality probe min. The HRDS+ has no air-quality probe; hej.luft uses the value as a size code (16 = HRDS+ 30, 18 = HRDS+ 50) |
 | `0x074C` | 1868 | <a id="reg-1868"></a><a id="ph26"></a>`PH26_RefrigerationType` | R/W | ×1 | 0…19 [²](#range-controller) | Refrigerant code |
-| `0x074D` | 1869 | <a id="reg-1869"></a><a id="ph27"></a>`PH27_Enable_IntegByBMS` | R/W | — | — | **PH27** — set `1` to allow the integration (INT) request over Modbus. |
-| `0x074E` | 1870 | <a id="reg-1870"></a><a id="ph28"></a>`PH28_Enable_DehumByBMS` | R/W | — | — | **PH28** — set `1` to allow the dehumidify request over Modbus. |
+| `0x074D` | 1869 | <a id="reg-1869"></a><a id="ph27"></a>`PH27_Enable_IntegByBMS` | R/W | — | — | Set `1` to allow the integration (INT) request over Modbus. |
+| `0x074E` | 1870 | <a id="reg-1870"></a><a id="ph28"></a>`PH28_Enable_DehumByBMS` | R/W | — | — | Set `1` to allow the dehumidify request over Modbus. |
 | `0x0764` | 1892 | <a id="reg-1892"></a><a id="ph29"></a>`PH29_Min_Humidity_Setpoint` | R/W | ×1 | 0…100 %RH [²](#range-controller) | Lower clamp for [PU01_Humidity_Setpoint](#pu01), %RH. Also at most [PH30_Max_Humidity_Setpoint](#ph30) [HB 5.3] |
 | `0x0765` | 1893 | <a id="reg-1893"></a><a id="ph30"></a>`PH30_Max_Humidity_Setpoint` | R/W | ×1 | 0…100 %RH [²](#range-controller) | Upper clamp for [PU01_Humidity_Setpoint](#pu01), %RH. Also at least [PH29_Min_Humidity_Setpoint](#ph29) [HB 5.3] |
 | `0x0772` | 1906 | <a id="reg-1906"></a><a id="ph31"></a>`PH31_EpjGraphBacklightMode` | R/W | ×1 | 1…2 [²](#range-controller) | Epj Graph backlight mode (1 on, 2 timed) |
@@ -866,13 +873,13 @@ of the reference unit is in
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0705` | 1797 | <a id="reg-1797"></a><a id="pg01"></a>`PG01_MachineType` | R/W | — | — | Fan arrangement: `0=supply fan only`, `1=supply fan + exhaust fan` (handbook PG01: „Entfeuchter nur mit Zuluftventilator“ / „mit Zuluft- und Abluftventilator“). Always `0` on the HRDS+: the handbook greys out the value `1` [HB 5.3], and hej.luft's files hold `0` ([list](VENDOR_PARAMETERS.md)). No entity. **Not** a flag for the recirculation fan: use `outDO_RecircDamper` ([outDO_RecircDamper](#reg-1134)) for that ([UNIT_BEHAVIOUR §1.2](UNIT_BEHAVIOUR.md#12-variants)). |
+| `0x0705` | 1797 | <a id="reg-1797"></a><a id="pg01"></a>`PG01_MachineType` | R/W | — | — | Fan arrangement: `0=supply fan only`, `1=supply fan + exhaust fan` (handbook PG01: „Entfeuchter nur mit Zuluftventilator“ / „mit Zuluft- und Abluftventilator“). Always `0` on the HRDS+: the handbook greys out the value `1` [HB 5.3], and hej.luft's files hold `0` ([list](VENDOR_PARAMETERS.md)). No entity. **Not** a flag for the recirculation fan: use [outDO_RecircDamper](#reg-1134) for that ([UNIT_BEHAVIOUR §1.2](UNIT_BEHAVIOUR.md#12-variants)). |
 | `0x0706` | 1798 | <a id="reg-1798"></a><a id="pg02"></a>`PG02_EnableIntegration` | R/W | — | — | Enable the active-cooling integration function |
 | `0x070A` | 1802 | <a id="reg-1802"></a><a id="psd4"></a>`PSd4_CostructorPassword` | R/W | — | −999…9999 [²](#range-controller) | Manufacturer password |
 
 ### 8.2 Analog inputs (HA)
 
-**Probe source: [HA00_TH_Probe_Source](#ha00) (register 1803).** [HA00](#ha00) tells the controller which source
+**Probe source: [HA00_TH_Probe_Source](#ha00).** It tells the controller which source
 to use for room temperature and humidity (handbook §5.3, §6.7).
 
 | [HA00_TH_Probe_Source](#ha00) value | Meaning | Room T source | Room H source |
@@ -1057,64 +1064,64 @@ section.
 
 | Addresses | Section | From … to |
 |-----------|---------|-----------|
-| 256–385 | [§5.5](#55-digital-and-analog-io-status) | Packed_DI … Packed_DO2 |
-| 499–512 | [§5.4](#54-sensors-and-probes) | AI_TreturnRoom … AI_EvaporationPressure |
-| 639–642 | [§5.3](#53-fan-compressor-dampers-and-valves) | outAO_SupplyFan … outAO_ExternalDamper |
-| 768–794 | [§5.6](#56-alarms) | PackedAlarm_1 … BMS_AL26 |
-| 1101–1102 | [§5.7](#57-time-programs-clock-and-holiday) | CLOCK_RTC (Low) … CLOCK_RTC (High) |
-| 1103 | [§5.6](#56-alarms) | OR_Alarms |
-| 1104–1105 | [§5.1](#51-unit-status-on-and-off-season-and-requests) | sm_UnitStatus … Status_OnOff_byBMS |
-| 1106–1109 | [§5.7](#57-time-programs-clock-and-holiday) | ActualBand_TB … Holiday_end (High) |
-| 1110 | [§5.1](#51-unit-status-on-and-off-season-and-requests) | ModeStatus |
-| 1111 | [§5.2](#52-setpoints) | Actual_Setpoint |
-| 1112–1120 | [§5.3](#53-fan-compressor-dampers-and-valves) | FanIntegration_Request … ReturnFan_Status |
-| 1121 | [§5.1](#51-unit-status-on-and-off-season-and-requests) | DehumRequest |
-| 1122–1138 | [§5.3](#53-fan-compressor-dampers-and-valves) | CmpStatus … Return_RemoteRequest |
-| 1139–1140 | [§5.1](#51-unit-status-on-and-off-season-and-requests) | Status_Integ_byBMS … Status_Dehum_byBMS |
-| 1497–1582 | [§5.7](#57-time-programs-clock-and-holiday) | Holiday_Days … F4_Sunday_h4 (High) |
-| 1583 | [§5.1](#51-unit-status-on-and-off-season-and-requests) | Mode_OperatingMode |
-| 1584–1597 | [§5.2](#52-setpoints) | SEtC_SummerSetpoint … FSN_SupplyFan_Night |
-| 1598–1601 | [§5.8](#58-display-language-and-user-password) | BKM_EvjBacklightMode … PSd1_UserPassword |
-| 1602–1626 | [§6](#6-maintenance-menu-level-2) | PM00_Limit_FansHours (Low) … PSd2_MaintainPassword |
-| 1627–1636 | [§7.1](#71-control-pc) | PC01_Enable_SniffingMode … PC10_WinterCommutationAir |
-| 1637–1660 | [§7.2](#72-fans-pf) | PF26_SupplyFan_PostSpeed … PF23_SupplyFan_ForcedByDI |
-| 1663–1682 | [§7.3](#73-compressor-pe) | PE01_TminOffCmp … PE20_TimeIncDec_HPprealarm |
-| 1683–1688 | [§7.4](#74-water-valves-pb) | Pb01_DelayOff_WaterValve … Pb06_MaxTime_Preheating |
-| 1689–1697 | [§7.5](#75-dehumidification-pu) | PU02_EnableWinterDehum … PU10_DehumOutBandTime |
-| 1698–1706 | [§7.6](#76-dampers-ps) | PS01_PreStartTime_RecircDamper … PS09_Time_ExtDamperHighHumidity |
-| 1707–1716 | [§7.7](#77-heat-recovery-pr) | Pr01_SetpointDiff_Recover … Pr10_PwmDefrost_RotaryHE |
-| 1717–1772 | [§7.8](#78-protection-and-alarm-settings-pa) | PA01_Enable_FansHoursAlarm … PA56_ExpansionAlarm_SignalType |
-| 1773–1796 | [§7.9](#79-other-modbus-link-enables-limits-and-display-ph) | PH11_Modbus_Address … PSd3_InstallerPassword |
-| 1797–1802 | [§8.1](#81-configuration-pg) | PG01_MachineType … PSd4_CostructorPassword |
-| 1803–1821 | [§8.2](#82-analog-inputs-ha) | T/H Probe Source (HA00) … HA18 |
-| 1822–1828 | [§8.3](#83-digital-inputs-hb) | HB01 … HB07 |
-| 1829–1837 | [§8.4](#84-analog-outputs-hc) | HC01 … HCF3 |
-| 1838–1848 | [§8.5](#85-digital-outputs-hd) | HD01 … HD11 |
-| 1849–1850 | [§7.4](#74-water-valves-pb) | Pb07_ActiveTime_SniffingWaterValve … Pb08_WaitTime_SniffingWaterValve |
-| 1851 | [§7.3](#73-compressor-pe) | PE21_MinPerc_CmpIntegration |
-| 1852–1857 | [§7.2](#72-fans-pf) | PF27_MinSpeedFan_Integ … PF32_ReturnFan_ForcedByDI |
-| 1858 | [§6](#6-maintenance-menu-level-2) | PM22_ReturnFan_Manual |
-| 1859–1861 | [§5.2](#52-setpoints) | FRC_ReturnFan_Comfort … FRN_ReturnFan_Night |
-| 1862–1863 | [§7.2](#72-fans-pf) | PF33_ReturnFan_ErrorProbe … PF34_ReturnFan_PostSpeed |
-| 1864–1865 | [§6](#6-maintenance-menu-level-2) | PM91_Calibration_FreeCoolingProbe … PM92_Calibration_EvaporationProbe |
-| 1866–1870 | [§7.9](#79-other-modbus-link-enables-limits-and-display-ph) | PH24_MinValEvapPressure … PH28_Enable_DehumByBMS |
-| 1871–1872 | [§7.3](#73-compressor-pe) | PE22_MaxPerc_CmpIntegration … PE23_CmpMod_DiffIntegration |
-| 1873–1874 | [§7.5](#75-dehumidification-pu) | PU11_Evaporation_Setpoint … PU12_Evaporation_DeadZone |
-| 1875 | [§7.9](#79-other-modbus-link-enables-limits-and-display-ph) | PSdM_ImportExportPassword |
-| 1876–1877 | [§7.8](#78-protection-and-alarm-settings-pa) | PA57_Type_HighHumidityAlarm … PA58_MaxTime_DehumByDI |
-| 1878 | [§7.1](#71-control-pc) | PC11_PriorityChangeMode_Display |
-| 1879–1888 | [§7.3](#73-compressor-pe) | PE24_RampSpeed_RPS … PE33_EnableRPSControl |
-| 1889–1890 | [§7.5](#75-dehumidification-pu) | PU13_MinTRoom_disableDEU … PU14_TRoomDIFF_enableDEU |
-| 1891 | [§7.8](#78-protection-and-alarm-settings-pa) | PA59_AlarmRelaySigMode |
-| 1892–1893 | [§7.9](#79-other-modbus-link-enables-limits-and-display-ph) | PH29_Min_Humidity_Setpoint … PH30_Max_Humidity_Setpoint |
-| 1894 | [§7.1](#71-control-pc) | PC12_Enable_OnOFF_by_INT_DEU |
-| 1895 | [§5.8](#58-display-language-and-user-password) | LNG_Language |
-| 1896 | [§7.8](#78-protection-and-alarm-settings-pa) | PA60_AutoReset_Delay_HighHumidity |
-| 1897–1905 | [§7.10](#710-test-mode-pt) | PT01_Testmode_ability … PT09_WaterFlow_RelayStatus_Test |
-| 1906–1909 | [§7.9](#79-other-modbus-link-enables-limits-and-display-ph) | PH31_EpjGraphBacklightMode … PH34_Enable_EpjGraph_Alarm_LED |
-| 1910–1911 | [§7.8](#78-protection-and-alarm-settings-pa) | PA61_ExtDamperLimit_Diff … PA62_MaxTime_DEU_ExtDampLimit |
-| 1912–1913 | [§7.10](#710-test-mode-pt) | PT10_Cmp_RelayStatus_Test … PT11_Cmp_Perc_Test |
-| 1914 | [§7.9](#79-other-modbus-link-enables-limits-and-display-ph) | PH35_Sun_Icon_Mode |
+| 256–385 | [§5.5](#55-digital-and-analog-io-status) | [Packed_DI](#reg-256) … [Packed_DO2](#reg-385) |
+| 499–512 | [§5.4](#54-sensors-and-probes) | [AI_TreturnRoom](#reg-499) … [AI_EvaporationPressure](MODBUS_REGISTERS_UNUSED.md#reg-512) |
+| 639–642 | [§5.3](#53-fan-compressor-dampers-and-valves) | [outAO_SupplyFan](#reg-639) … [outAO_ExternalDamper](MODBUS_REGISTERS_UNUSED.md#reg-642) |
+| 768–794 | [§5.6](#56-alarms) | [PackedAlarm_1](#reg-768) … [BMS_AL26](#reg-794) |
+| 1101–1102 | [§5.7](#57-time-programs-clock-and-holiday) | [CLOCK_RTC](#reg-1101) … [CLOCK_RTC (High)](#reg-1102) |
+| 1103 | [§5.6](#56-alarms) | [OR_Alarms](#reg-1103) |
+| 1104–1105 | [§5.1](#51-unit-status-on-and-off-season-and-requests) | [sm_UnitStatus](#reg-1104) … [Status_OnOff_byBMS](#reg-1105) |
+| 1106–1109 | [§5.7](#57-time-programs-clock-and-holiday) | [ActualBand_TB](#reg-1106) … [Holiday_end (High)](#reg-1109) |
+| 1110 | [§5.1](#51-unit-status-on-and-off-season-and-requests) | [ModeStatus](#reg-1110) |
+| 1111 | [§5.2](#52-setpoints) | [Actual_Setpoint](#reg-1111) |
+| 1112–1120 | [§5.3](#53-fan-compressor-dampers-and-valves) | [FanIntegration_Request](#reg-1112) … [ReturnFan_Status](MODBUS_REGISTERS_UNUSED.md#reg-1120) |
+| 1121 | [§5.1](#51-unit-status-on-and-off-season-and-requests) | [DehumRequest](#reg-1121) |
+| 1122–1138 | [§5.3](#53-fan-compressor-dampers-and-valves) | [CmpStatus](#reg-1122) … [Return_RemoteRequest](MODBUS_REGISTERS_UNUSED.md#reg-1138) |
+| 1139–1140 | [§5.1](#51-unit-status-on-and-off-season-and-requests) | [Status_Integ_byBMS](#reg-1139) … [Status_Dehum_byBMS](#reg-1140) |
+| 1497–1582 | [§5.7](#57-time-programs-clock-and-holiday) | [Holiday_Days](#reg-1497) … [F4_Sunday_h4 (High)](#reg-1582) |
+| 1583 | [§5.1](#51-unit-status-on-and-off-season-and-requests) | [Mode_OperatingMode](#reg-1583) |
+| 1584–1597 | [§5.2](#52-setpoints) | [SEtC_SummerSetpoint](#setc) … [FSN_SupplyFan_Night](#fsn) |
+| 1598–1601 | [§5.8](#58-display-language-and-user-password) | [BKM_EvjBacklightMode](#bkm) … [PSd1_UserPassword](#psd1) |
+| 1602–1626 | [§6](#6-maintenance-menu-level-2) | [PM00_Limit_FansHours](#pm00) … [PSd2_MaintainPassword](#psd2) |
+| 1627–1636 | [§7.1](#71-control-pc) | [PC01_Enable_SniffingMode](MODBUS_REGISTERS_UNUSED.md#pc01) … [PC10_WinterCommutationAir](#pc10) |
+| 1637–1660 | [§7.2](#72-fans-pf) | [PF26_SupplyFan_PostSpeed](#pf26) … [PF23_SupplyFan_ForcedByDI](#pf23) |
+| 1663–1682 | [§7.3](#73-compressor-pe) | [PE01_TminOffCmp](#pe01) … [PE20_TimeIncDec_HPprealarm](MODBUS_REGISTERS_UNUSED.md#pe20) |
+| 1683–1688 | [§7.4](#74-water-valves-pb) | [Pb01_DelayOff_WaterValve](#pb01) … [Pb06_MaxTime_Preheating](MODBUS_REGISTERS_UNUSED.md#pb06) |
+| 1689–1697 | [§7.5](#75-dehumidification-pu) | [PU02_EnableWinterDehum](#pu02) … [PU10_DehumOutBandTime](#pu10) |
+| 1698–1706 | [§7.6](#76-dampers-ps) | [PS01_PreStartTime_RecircDamper](#ps01) … [PS09_Time_ExtDamperHighHumidity](MODBUS_REGISTERS_UNUSED.md#ps09) |
+| 1707–1716 | [§7.7](#77-heat-recovery-pr) | [Pr01_SetpointDiff_Recover](MODBUS_REGISTERS_UNUSED.md#pr01) … [Pr10_PwmDefrost_RotaryHE](MODBUS_REGISTERS_UNUSED.md#pr10) |
+| 1717–1772 | [§7.8](#78-protection-and-alarm-settings-pa) | [PA01_Enable_FansHoursAlarm](#pa01) … [PA56_ExpansionAlarm_SignalType](#pa56) |
+| 1773–1796 | [§7.9](#79-other-modbus-link-enables-limits-and-display-ph) | [PH11_Modbus_Address](#ph11) … [PSd3_InstallerPassword](#psd3) |
+| 1797–1802 | [§8.1](#81-configuration-pg) | [PG01_MachineType](#pg01) … [PSd4_CostructorPassword](#psd4) |
+| 1803–1821 | [§8.2](#82-analog-inputs-ha) | [HA00_TH_Probe_Source](#ha00) … [HA18_AI2_Evj_Allocation](MODBUS_REGISTERS_UNUSED.md#ha18) |
+| 1822–1828 | [§8.3](#83-digital-inputs-hb) | [HB01_DI1_Allocation](#hb01) … [HB07_DI3_Expansion_Allocation](MODBUS_REGISTERS_UNUSED.md#hb07) |
+| 1829–1837 | [§8.4](#84-analog-outputs-hc) | [HC01_AO1_Allocation](#hc01) … [HCF3_Compressor_PWM_Frequency](MODBUS_REGISTERS_UNUSED.md#hcf3) |
+| 1838–1848 | [§8.5](#85-digital-outputs-hd) | [HD01_DO1_Allocation](#hd01) … [HD11_OpenCollector_Expansion_Allocation](MODBUS_REGISTERS_UNUSED.md#hd11) |
+| 1849–1850 | [§7.4](#74-water-valves-pb) | [Pb07_ActiveTime_SniffingWaterValve](#pb07) … [Pb08_WaitTime_SniffingWaterValve](#pb08) |
+| 1851 | [§7.3](#73-compressor-pe) | [PE21_MinPerc_CmpIntegration](#pe21) |
+| 1852–1857 | [§7.2](#72-fans-pf) | [PF27_MinSpeedFan_Integ](#pf27) … [PF32_ReturnFan_ForcedByDI](MODBUS_REGISTERS_UNUSED.md#pf32) |
+| 1858 | [§6](#6-maintenance-menu-level-2) | [PM22_ReturnFan_Manual](MODBUS_REGISTERS_UNUSED.md#pm22) |
+| 1859–1861 | [§5.2](#52-setpoints) | [FRC_ReturnFan_Comfort](MODBUS_REGISTERS_UNUSED.md#frc) … [FRN_ReturnFan_Night](MODBUS_REGISTERS_UNUSED.md#frn) |
+| 1862–1863 | [§7.2](#72-fans-pf) | [PF33_ReturnFan_ErrorProbe](MODBUS_REGISTERS_UNUSED.md#pf33) … [PF34_ReturnFan_PostSpeed](MODBUS_REGISTERS_UNUSED.md#pf34) |
+| 1864–1865 | [§6](#6-maintenance-menu-level-2) | [PM91_Calibration_FreeCoolingProbe](MODBUS_REGISTERS_UNUSED.md#pm91) … [PM92_Calibration_EvaporationProbe](#pm92) |
+| 1866–1870 | [§7.9](#79-other-modbus-link-enables-limits-and-display-ph) | [PH24_MinValEvapPressure](MODBUS_REGISTERS_UNUSED.md#ph24) … [PH28_Enable_DehumByBMS](#ph28) |
+| 1871–1872 | [§7.3](#73-compressor-pe) | [PE22_MaxPerc_CmpIntegration](#pe22) … [PE23_CmpMod_DiffIntegration](MODBUS_REGISTERS_UNUSED.md#pe23) |
+| 1873–1874 | [§7.5](#75-dehumidification-pu) | [PU11_Evaporation_Setpoint](#pu11) … [PU12_Evaporation_DeadZone](#pu12) |
+| 1875 | [§7.9](#79-other-modbus-link-enables-limits-and-display-ph) | [PSdM_ImportExportPassword](#psdm) |
+| 1876–1877 | [§7.8](#78-protection-and-alarm-settings-pa) | [PA57_Type_HighHumidityAlarm](#pa57) … [PA58_MaxTime_DehumByDI](#pa58) |
+| 1878 | [§7.1](#71-control-pc) | [PC11_PriorityChangeMode_Display](#pc11) |
+| 1879–1888 | [§7.3](#73-compressor-pe) | [PE24_RampSpeed_RPS](#pe24) … [PE33_EnableRPSControl](#pe33) |
+| 1889–1890 | [§7.5](#75-dehumidification-pu) | [PU13_MinTRoom_disableDEU](#pu13) … [PU14_TRoomDIFF_enableDEU](#pu14) |
+| 1891 | [§7.8](#78-protection-and-alarm-settings-pa) | [PA59_AlarmRelaySigMode](#pa59) |
+| 1892–1893 | [§7.9](#79-other-modbus-link-enables-limits-and-display-ph) | [PH29_Min_Humidity_Setpoint](#ph29) … [PH30_Max_Humidity_Setpoint](#ph30) |
+| 1894 | [§7.1](#71-control-pc) | [PC12_Enable_OnOFF_by_INT_DEU](#pc12) |
+| 1895 | [§5.8](#58-display-language-and-user-password) | [LNG_Language](#lng) |
+| 1896 | [§7.8](#78-protection-and-alarm-settings-pa) | [PA60_AutoReset_Delay_HighHumidity](#pa60) |
+| 1897–1905 | [§7.10](#710-test-mode-pt) | [PT01_Testmode_ability](#pt01) … [PT09_WaterFlow_RelayStatus_Test](#pt09) |
+| 1906–1909 | [§7.9](#79-other-modbus-link-enables-limits-and-display-ph) | [PH31_EpjGraphBacklightMode](#ph31) … [PH34_Enable_EpjGraph_Alarm_LED](#ph34) |
+| 1910–1911 | [§7.8](#78-protection-and-alarm-settings-pa) | [PA61_ExtDamperLimit_Diff](MODBUS_REGISTERS_UNUSED.md#pa61) … [PA62_MaxTime_DEU_ExtDampLimit](MODBUS_REGISTERS_UNUSED.md#pa62) |
+| 1912–1913 | [§7.10](#710-test-mode-pt) | [PT10_Cmp_RelayStatus_Test](#pt10) … [PT11_Cmp_Perc_Test](#pt11) |
+| 1914 | [§7.9](#79-other-modbus-link-enables-limits-and-display-ph) | [PH35_Sun_Icon_Mode](#ph35) |
 
 ## 10. Common operations
 

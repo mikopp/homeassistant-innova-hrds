@@ -130,8 +130,10 @@ def _enum(text: str) -> dict[int, str]:
 def _enums_elsewhere(text: str) -> dict[str, dict[int, str]]:
     """Enum values the page gives outside the row, by anchor (``f_p``: the modes)."""
     found: dict[str, dict[int, str]] = {}
-    # §1: | Baud rate | `9600` | `0x06EE` ([PH12_…](#ph12)) — `0=1200,…` |
-    for anchor, rest in re.findall(r"^\|.*\(#([\w-]+)\)\) — (.*)\|$", text, re.M):
+    # §1: | Baud rate | `9600` | [PH12_Modbus_Baud](#ph12) — `0=1200,…` |
+    for anchor, rest in re.findall(
+        r"^\|[^|]*\|[^|]*\| \[\w+\]\(#([\w-]+)\) — (.*)\|$", text, re.M
+    ):
         found[anchor] = _enum(rest)
     # §8.2: a table headed | [HA00](#ha00) value | Meaning | …
     # or for several, | [HA01](#ha01), [HA04](#ha04) to [HA07](#ha07) value | …
@@ -316,7 +318,7 @@ def address_map(rows: list[Register]) -> list[tuple[str, str, str, str]]:
         span = str(first.address)
         if first is not last:
             span += f"–{last.address}"
-        result.append((span, first.section, first.name, last.name))
+        result.append((span, first.section, first.full_name, last.full_name))
     return result
 
 
@@ -327,7 +329,7 @@ def address_map_problems(text: str, rows: list[Register]) -> list[str]:
     for span, section, names in re.findall(
         r"^\| ([\d–]+) \| \[§([\d.]+)\]\([^)]*\) \| (.+?) \|$", part, re.M
     ):
-        first, _, last = names.partition(" … ")
+        first, _, last = plain(names).partition(" … ")
         listed.append((span, section, first, last or first))
     expected = address_map(rows)
     return [f"§9 lacks {row}" for row in expected if row not in listed] + [
@@ -423,48 +425,103 @@ def naming_problems(
 
     A link to a register shows its full name; within one paragraph, list item or
     table row, the code alone is enough after that. A name or code is always a link,
-    except in an entity name and in the tables of the register pages (``own_page``).
+    except in an entity name. In a register row of the register pages (``own_page``)
+    the cells that define the register are not looked at, and the others need no link
+    to the row's own register. A row that starts with the linked address needs no full
+    name.
     """
     by_anchor = {anchor: row for row in rows for anchor in row.anchors}
-    names = {name for row in rows for name in (row.full_name, row.short_name) if name}
-    names |= {row.name.split(" (")[0] for row in rows}
-    names = {name for name in names if not re.fullmatch("[A-Z][a-z]+", name)}  # words
-    bare = re.compile(rf"(?<![\w/-])(?:{_any_of(names)})(?!\w)")
-    entities = re.compile(rf"(\*{{1,2}})(?:{_any_of(entity_names)})\1")
+    spellings = {id(row): _spellings(row) for row in rows}
+    names = {name for found in spellings.values() for name in found}
+    bare = re.compile(rf"(?<!\w)(?:{_any_of(names)})(?!\w)")
+    titles = _any_of(entity_names).replace(r"\ ", r"\s+")  # also across a line break
+    entities = re.compile(rf"(\*{{1,2}})(?:{titles})\1")
     problems = []
     for block, addressed in blocks(text):
+        own: set[str] = set()
+        where = ""
+        if own_page and (found := _ROW_START.match(block)):
+            row = by_anchor[f"reg-{found[1]}"]
+            own = spellings[id(row)]
+            where = f"row {row.address}: "
+            block = "|".join(block.split("|")[6:])  # the range and the meaning
+            if re.search(rf"\| (?:\*\*|`)?(?:{_any_of(own)})(?:\*\*|`)? [—:-]", block):
+                problems.append(f"{where}the meaning starts with its own name")
         named = set()
         for number, (shown, page, anchor) in enumerate(_ANY_LINK.findall(block)):
             target = page.rsplit("/", 1)[-1] or own_page
             row = by_anchor.get(anchor)
             if row is None or target not in (REGISTER_DOC.name, UNUSED_DOC.name):
+                problems += [
+                    f"{where}{name} is in the text of a link to another place"
+                    for name in bare.findall(entities.sub("", shown))
+                ]
                 continue
             if addressed and number == 0 and shown == str(row.address):
-                if f"[{row.full_name}](" not in block:
-                    problems.append(f"the row of {shown} lacks {row.full_name}")
+                own = spellings[id(row)]  # the address is the link of the row
                 continue
             if anchor != row.anchor:
-                problems.append(f"[{shown}] links to #{anchor}, not #{row.anchor}")
+                problems.append(
+                    f"{where}[{shown}] links to #{anchor}, not #{row.anchor}"
+                )
+            if where and shown in own:
+                problems.append(f"{where}[{shown}] links to its own row")
             if shown == row.full_name:
                 named.add(shown)
-            elif shown != row.short_name or row.full_name not in named:
-                problems.append(f"[{shown}] is not [{row.full_name}]")
-        # The register pages' own rows, and the address map, are where names live.
-        if not (own_page and re.match(r"\| (?:`0x|\d)", block)):
-            plain = _ANY_LINK.sub("", block)
-            addresses = {
-                str(by_anchor[anchor].address)
-                for _, _, anchor in _ANY_LINK.findall(block)
-                if anchor in by_anchor
-            }
+            elif shown != row.short_name or not (addressed or row.full_name in named):
+                problems.append(f"{where}[{shown}] is not [{row.full_name}]")
+        bare_text = _ANY_LINK.sub("", block)
+        linked = {
+            str(by_anchor[anchor].address)
+            for _, _, anchor in _ANY_LINK.findall(block)
+            if anchor in by_anchor
+        }
+        if not own_page or where:
             problems += [  # a reader could not look it up in the link's text
-                f"{number} is the address of a register named here"
-                for number in re.findall(r"(?<![\w.,:/–-])\d{3,4}(?![\w.:–])", plain)
-                if number in addresses and not own_page
+                f"{where}{number} is the address of a register named here"
+                for number in re.findall(
+                    r"(?<![\w.,:/–-])\d{3,4}(?![\w.:–])", bare_text
+                )
+                if number in linked
             ]
-            rest = entities.sub("", plain)
-            problems += [f"{name} is not a link" for name in bare.findall(rest)]
+        problems += [
+            f"{where}{found[1]} is named twice in a row"
+            for found in _TWICE.finditer(block)
+        ]
+        problems += [
+            f"{where}0x{number} names a register by its address"
+            for number in re.findall(r"`0x([0-9A-F]{4})`", bare_text)
+            if f"reg-{int(number, 16)}" in by_anchor
+        ]
+        problems += [
+            f"{where}{number} names a register by its address"
+            for number in _BY_ADDRESS.findall(bare_text)
+            if f"reg-{number}" in by_anchor
+        ]
+        problems += [
+            f"{where}{name} is not a link"
+            for name in bare.findall(entities.sub("", bare_text))
+            if name not in own
+        ]
     return problems
+
+
+# A register row: its address in the second cell.
+_ROW_START = re.compile(r"\| `0x[0-9A-F]+` \| (\d+) \|")
+_BY_ADDRESS = re.compile(r"\b(?:[Rr]eg(?:ister)?\.?|[Aa]ddress|Adresse) `?(\d{3,4})\b")
+# "[X](#x) 3, [X](#x)" or "[PH02_…](#ph02) ([PH02](#ph02))".
+_TWICE = re.compile(r"\[(\w+)\]\(([^)]*)\)(?: = \w+| \d+)?[\s,(:]*\[\w+\]\(\2\)")
+
+
+def _spellings(row: Register) -> set[str]:
+    """Every way a text may write the register: full name, code, the manual's names."""
+    if row.name.endswith("(High)"):  # its base name is the low word's
+        return {row.full_name}
+    names = {row.full_name, *re.split(r" \(also |\)? \(|\)", row.name)}
+    if row.code:
+        names |= {row.short_name, row.full_name.split("_", 1)[1]}
+    # Plain words ("Preheating", "Language") are no names.
+    return {n for n in names if n and not re.fullmatch("[A-Z][a-z]+", n)}
 
 
 def _any_of(names) -> str:

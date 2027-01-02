@@ -196,9 +196,9 @@ numbers: [*Humidity setpoint*](entity-reference.md#humidity-setpoint), [*Summer 
 The card offers only temperatures within the unit's own limits. If the range is too
 narrow, or a single value, change the limits in the *Configuration* section of the
 HRDS+ device: [*Summer setpoint minimum*](entity-reference.md#summer-setpoint-minimum) and
-[*maximum*](entity-reference.md#summer-setpoint-maximum), and
+[*Summer setpoint maximum*](entity-reference.md#summer-setpoint-maximum), and
 [*Winter setpoint minimum*](entity-reference.md#winter-setpoint-minimum) and
-[*maximum*](entity-reference.md#winter-setpoint-maximum).
+[*Winter setpoint maximum*](entity-reference.md#winter-setpoint-maximum).
 
 ## Evaporator temperature per request
 

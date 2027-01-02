@@ -22,12 +22,12 @@ read-only `diagnose_hrds.py --sweep` may read others, for diagnostics.
 ## 1. Requests, enables and persistence
 
 - [ ] **Enables gate the requests.** For summer, with [*Dehumidify request*](../doc/entity-reference.md#dehumidify-request)
-      ([PH28_Enable_DehumByBMS](../doc/references/MODBUS_REGISTERS.md#ph28)) and *Integration request* ([PH27_Enable_IntegByBMS](../doc/references/MODBUS_REGISTERS.md#ph27)): with the enable off the
+      ([PH28_Enable_DehumByBMS](../doc/references/MODBUS_REGISTERS.md#ph28)) and [*Integration request (cool in summer, heat in winter)*](../doc/entity-reference.md#integration-request-cool-in-summer-heat-in-winter) ([PH27_Enable_IntegByBMS](../doc/references/MODBUS_REGISTERS.md#ph27)): with the enable off the
       unit ignores the request, keeps it, and starts it once the enable is turned on
       (`UNIT_BEHAVIOUR.md` §4.3, [INFERRED]). On/off ([PH02_Enable_OnOffByBMS](../doc/references/MODBUS_REGISTERS.md#ph02)) cannot show it: turning
       that enable off starts the unit (T48).
 - [ ] **Power cycle with a request on.** The on/off state survives a power
-      cycle (T30); do [*Dehumidify request*](../doc/entity-reference.md#dehumidify-request) ([Status_Dehum_byBMS](../doc/references/MODBUS_REGISTERS.md#reg-1140)) and *Integration request*
+      cycle (T30); do [*Dehumidify request*](../doc/entity-reference.md#dehumidify-request) ([Status_Dehum_byBMS](../doc/references/MODBUS_REGISTERS.md#reg-1140)) and [*Integration request (cool in summer, heat in winter)*](../doc/entity-reference.md#integration-request-cool-in-summer-heat-in-winter)
       ([Status_Integ_byBMS](../doc/references/MODBUS_REGISTERS.md#reg-1139)) survive too? Power-cycle once with a dehumidify request on.
 - [ ] **An OFF always wins** over an ON: [`winter-tests.md`](winter-tests.md) step 9.
 - [ ] **Exact read-back lag** of [Status_OnOff_byBMS](../doc/references/MODBUS_REGISTERS.md#reg-1105):
@@ -46,8 +46,8 @@ Data: `tests/devices/runs/` and T11–T22, T32–T38. Log at 5 s with
       T38). Log the compressor stop against [PE02_TminOnCmp](../doc/references/MODBUS_REGISTERS.md#pe02),
       V3V + PM closing against [Pb01_DelayOff_WaterValve](../doc/references/MODBUS_REGISTERS.md#pb01) and the fan run-on against
       [PF03_MinTimePostFan](../doc/references/MODBUS_REGISTERS.md#pf03); the stops logged for [#94](https://github.com/mikopp/homeassistant-innova-hrds/issues/94) (compressor ramps) can serve.
-- [ ] **Supply fan running and the climate action on the next stop.** No run since
-      0.9.5 installed that sensor (`doc/tested-setups.md`). On 0.9.4
+- [ ] **The running fan and the climate action on the next stop.** No run since
+      0.9.5 installed [*Supply fan running*](../doc/entity-reference.md#supply-fan-running) (`doc/tested-setups.md`). On 0.9.4
       `hvac_action` read *Idle* while the fan ran on at 40 % (T19): check
       against ADR-0028.
 - [ ] **Does the fan stand still while the delay runs?** [SupplyFan_Status](../doc/references/MODBUS_REGISTERS.md#reg-1119) read `off` and
@@ -153,8 +153,8 @@ No INT request has been run yet. One summer INT run answers most of these.
 
 ## 5. Water circuit and the passive path (early summer)
 
-- [ ] **Passive path (water below [PU08_SetpointOnlyWaterDehum](../doc/references/MODBUS_REGISTERS.md#pu08)).** With water ([AI_Twater](../doc/references/MODBUS_REGISTERS.md#reg-501)) below [PU08](../doc/references/MODBUS_REGISTERS.md#pu08) (      10 °C) and a DEU or INT request in summer: `compressor_status` ([CmpStatus](../doc/references/MODBUS_REGISTERS.md#reg-1122))
-      stays off, `water_valve_pump` ([outDO_WaterFlow](../doc/references/MODBUS_REGISTERS.md#reg-1126)) is On, supply air colder and drier.
+- [ ] **Passive path (water below [PU08_SetpointOnlyWaterDehum](../doc/references/MODBUS_REGISTERS.md#pu08)).** With water ([AI_Twater](../doc/references/MODBUS_REGISTERS.md#reg-501)) below [PU08](../doc/references/MODBUS_REGISTERS.md#pu08) (10 °C) and a DEU or INT request in summer: [*Compressor status*](../doc/entity-reference.md#compressor-status)
+      stays off, [*Water valve / pump output*](../doc/entity-reference.md#water-valve-pump-output) is On, supply air colder and drier.
       Note which way [outDO_WaterCond](../doc/references/MODBUS_REGISTERS.md#reg-1124) goes.
 - [ ] **[PU09_EnableCmpSecondStep](../doc/references/MODBUS_REGISTERS.md#pu09) second step.** In the same state, does the compressor join after
       [PU10_DehumOutBandTime](../doc/references/MODBUS_REGISTERS.md#pu10) (120 min) while the request is on, and stop when the request
@@ -202,7 +202,7 @@ No INT request has been run yet. One summer INT run answers most of these.
       November 2026. Does its register map match? A diagnostic dump from a
       9.4 unit answers it.
 - [ ] **Firmware 4.7 and lower over Modbus.** Does a 2025 unit accept DEU
-      and INT requests over Modbus ([PH27_Enable_IntegByBMS](../doc/references/MODBUS_REGISTERS.md#ph27)/PH28)?
+      and INT requests over Modbus ([PH27_Enable_IntegByBMS](../doc/references/MODBUS_REGISTERS.md#ph27)/[PH28_Enable_DehumByBMS](../doc/references/MODBUS_REGISTERS.md#ph28))?
 - [ ] **HRDS (on/off)** (asked the vendor 2026-11). Innova's
       declaration of conformity lists HRDS (DHAD…) and HRDS+ (DHAI…). Vortice
       HRDS 30/50 (R) DC and VMC Group MDR K / MDR K R are the on/off HRDS:
