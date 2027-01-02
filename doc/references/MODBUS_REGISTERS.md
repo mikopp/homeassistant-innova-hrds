@@ -397,13 +397,15 @@ wired but broken probe reads is not known yet.
 ### 5.5 Digital and analog I/O status
 
 The device packs digital inputs/outputs into 16-bit registers using **2 bits
-per signal** (`bitN..bitN+1`); a non-zero pair means active. The exception is
+per signal** (`bitN..bitN+1`); a non-zero pair means active, except that an
+input without a function reads 2 in [257](#reg-257) (seen for `DEU` and `INT`,
+[T49](UNIT_EVIDENCE.md#t49)). The exception to the packing is
 `Packed_DI`, one bit per input. The analog outputs are in [§5.3](#53-fan-compressor-dampers-and-valves).
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0100` | 256 | <a id="reg-256"></a>`Packed_DI` | R/O | — | — | bit0=DI01, bit1=DI02, bit2=DI03, bit3=DI04, bit4=DI01 Exp, bit5=DI02 Exp, bit6=DI03 Exp (1 bit per input) |
-| `0x0101` | 257 | <a id="reg-257"></a>`Packed_logicDI1` | R/O | — | — | bit0-1=Remote on/off, bit2-3=Summer/Winter, bit4-5=Dehum request, bit6-7=Integration/thermo request, bit8-9=Water flow switch, bit10-11=Supply fan flow switch, bit12-13=Return fan flow switch, bit14-15=Supply air filter |
+| `0x0101` | 257 | <a id="reg-257"></a>`Packed_logicDI1` | R/O | — | — | bit0-1=Remote on/off, bit2-3=Summer/Winter, bit4-5=Dehum request, bit6-7=Integration/thermo request, bit8-9=Water flow switch, bit10-11=Supply fan flow switch, bit12-13=Return fan flow switch, bit14-15=Supply air filter. Per input: `0`=open, `1`=closed, `2`=no function allocated ([T49](UNIT_EVIDENCE.md#t49)) |
 | `0x0102` | 258 | <a id="reg-258"></a>`Packed_logicDI2` | R/O | — | — | bit0-1=Return air filter, bit2-3=Forced fan, bit4-5=Thermal supply fan, bit6-7=Thermal return fan, bit8-9=Tacho supply fan, bit10-11=Tacho return fan, bit12-13=Low pressure, bit14-15=High pressure |
 | `0x0103` | 259 | <a id="reg-259"></a>`Packed_logicDI3` | R/O | — | — | bit0-1=Thermal compressor, bit2-3=Fire/smoke alarm, bit4-5=Phase sequence, bit6-7=Antifreeze, bit8-9=Generic alarm, bit10-11=Generic warning, bit12-13=Economy, bit14-15=Only ventilation |
 | `0x0180` | 384 | <a id="reg-384"></a>`Packed_DO1` | R/O | — | — | bit0-1=Supply fan, bit2-3=Return fan, bit4-5=Compressor (K6), bit6-7=External damper, bit8-9=Recirculation damper (K1), bit10-11=External water valve or pump (K5), bit12-13=Water condensation valve (K4) (`0=Integration,1=Dehumidify`), bit14-15=Air condensation valve |
