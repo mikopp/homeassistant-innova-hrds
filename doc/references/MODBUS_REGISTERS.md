@@ -613,7 +613,7 @@ the low word, so up to 65535 h
 | `0x0650` | 1616 | <a id="reg-1616"></a><a id="pm80"></a>`PM80_Calibration_ReturnRoomProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Room temperature probe offset |
 | `0x0652` | 1618 | <a id="reg-1618"></a><a id="pm82"></a>`PM82_Calibration_WaterProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Water temperature probe offset |
 | `0x0656` | 1622 | <a id="reg-1622"></a><a id="pm86"></a>`PM86_Calibration_HreturnRoomProbe` | R/W | ×1 | -10…10 % [²](#range-controller) | Room humidity probe offset |
-| `0x0658` | 1624 | <a id="reg-1624"></a><a id="pm88"></a>`PM88_Calibration_RemoteFansProbe` | R/W | ×1 | -10…10 % [²](#range-controller) | Fan potentiometer offset (calibration). **Scale open, probably ×0.01** ([#130](https://github.com/mikopp/homeassistant-innova-hrds/issues/130)) |
+| `0x0658` | 1624 | <a id="reg-1624"></a><a id="pm88"></a>`PM88_Calibration_RemoteFansProbe` | R/W | ×0.01 | -10…10 % [²](#range-controller) | Fan potentiometer offset (calibration) |
 | `0x065A` | 1626 | <a id="reg-1626"></a><a id="psd2"></a>`PSd2_MaintainPassword` | R/W | — | −999…9999 [²](#range-controller) | Maintenance password |
 | `0x0749` | 1865 | <a id="reg-1865"></a><a id="pm92"></a>`PM92_Calibration_EvaporationProbe` | R/W | ×0.1 | -10…10 °C [²](#range-controller) | Evaporator probe offset |
 

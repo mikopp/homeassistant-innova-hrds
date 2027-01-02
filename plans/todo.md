@@ -30,8 +30,8 @@ read-only `diagnose_hrds.py --sweep` may read others, for diagnostics.
       cycle (T30); do [*Dehumidify request*](../doc/entity-reference.md#dehumidify-request) ([1140](../doc/references/MODBUS_REGISTERS.md#reg-1140)) and *Integration request*
       ([1139](../doc/references/MODBUS_REGISTERS.md#reg-1139)) survive too? Power-cycle once with a dehumidify request on.
 - [ ] **An OFF always wins** over an ON: [`winter-tests.md`](winter-tests.md) step 9.
-- [ ] **Exact read-back lag** of [1105](../doc/references/MODBUS_REGISTERS.md#reg-1105):
-      [`winter-tests.md`](winter-tests.md) step 10. [1140](../doc/references/MODBUS_REGISTERS.md#reg-1140) is bracketed (T39).
+- [ ] **Exact read-back lag** of [1105](../doc/references/MODBUS_REGISTERS.md#reg-1105) and the season:
+      [`winter-tests.md`](winter-tests.md) steps 3 and 10. [1140](../doc/references/MODBUS_REGISTERS.md#reg-1140) is bracketed (T39).
 
 ## 2. Start and stop of a dehumidify (DEU) cycle
 
@@ -171,6 +171,7 @@ No INT request has been run yet. One summer INT run answers most of these.
 
 ## 6. Season and winter
 
+- [ ] **Back to summer:** [`winter-tests.md`](winter-tests.md) step 3.
 - [ ] **Does [PU02](../doc/references/MODBUS_REGISTERS.md#pu02) = 0 also block a Modbus or DI dehumidify request in
       winter,** or only the automatic one?
 
@@ -243,6 +244,10 @@ No INT request has been run yet. One summer INT run answers most of these.
 
 ## 9. Integration decisions (no hardware needed)
 
+- [ ] **[*Season*](../doc/entity-reference.md#season) jumps back after a write.** It shows the old season
+      until the next read cycle (T31), because `season` is not in
+      `PENDING_KEYS`. Add it, so it shows the command until confirmed like the
+      requests? Check against ADR-0006 first.
 - [ ] Should the operation gate refuse climate `hvac_mode` writes with a
       friendlier message (it surfaces the `ServiceValidationError` today)?
 - [ ] **`water_below_compressor_limit`** puts the water check on `attention`
