@@ -4,6 +4,7 @@ date: 2026-10-21
 decision-makers: mikopp
 topics: [requests, season]
 paths:
+  - "custom_components/innova_hrds/const.py"
   - "custom_components/innova_hrds/hub_{checks,const,guards,readings,state}.py"
   - "custom_components/innova_hrds/{climate,select,binary_sensor,config_flow}.py"
 ---

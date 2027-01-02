@@ -4,7 +4,7 @@ date: 2027-01-01
 decision-makers: mikopp
 topics: [modbus-writes, config]
 paths:
-  - "custom_components/innova_hrds/hub.py"
+  - "custom_components/innova_hrds/{const,hub}.py"
   - "custom_components/innova_hrds/hub_{checks,const,polling,writes}.py"
   - "custom_components/innova_hrds/config_flow.py"
 ---

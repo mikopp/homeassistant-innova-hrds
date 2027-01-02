@@ -5,7 +5,7 @@ decision-makers: mikopp
 topics: [requests, water, season]
 paths:
   - "custom_components/innova_hrds/__init__.py"
-  - "custom_components/innova_hrds/hub.py"
+  - "custom_components/innova_hrds/{const,hub}.py"
   - "custom_components/innova_hrds/hub_{checks,const,guards,polling,readings,state}.py"
   - "custom_components/innova_hrds/{config_flow,binary_sensor,climate}.py"
 ---

@@ -6,7 +6,7 @@ topics: [state]
 paths:
   - "custom_components/innova_hrds/__init__.py"
   - "custom_components/innova_hrds/hub.py"
-  - "custom_components/innova_hrds/hub_{polling,readings}.py"
+  - "custom_components/innova_hrds/hub_{polling,readings,writes}.py"
   - "custom_components/innova_hrds/entity_common.py"
 ---
 

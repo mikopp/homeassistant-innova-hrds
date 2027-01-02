@@ -5,7 +5,7 @@ decision-makers: mikopp
 topics: [requests, modbus-writes]
 supersedes: [ADR-0003]
 paths:
-  - "custom_components/innova_hrds/hub_{const,guards,state,writes}.py"
+  - "custom_components/innova_hrds/hub_{checks,const,guards,state,writes}.py"
   - "custom_components/innova_hrds/{climate,switch}.py"
 ---
 

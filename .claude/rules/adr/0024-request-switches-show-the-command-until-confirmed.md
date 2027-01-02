@@ -5,7 +5,7 @@ decision-makers: mikopp
 topics: [requests, state]
 paths:
   - "custom_components/innova_hrds/hub.py"
-  - "custom_components/innova_hrds/hub_{const,state,writes}.py"
+  - "custom_components/innova_hrds/hub_{const,polling,state,writes}.py"
   - "custom_components/innova_hrds/switch.py"
 ---
 

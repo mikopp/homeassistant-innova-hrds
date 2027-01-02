@@ -132,14 +132,17 @@ def hub_time(clock: Clock, monkeypatch: pytest.MonkeyPatch) -> None:
     shifted = SimpleNamespace(
         monotonic=lambda: time.monotonic() + clock.offset.total_seconds()
     )
-    readers = [
-        name
+    modules = [
+        module
         for name, module in sys.modules.items()
-        if name.startswith("custom_components.innova_hrds.") and hasattr(module, "time")
+        if f"{name}.".startswith("custom_components.innova_hrds.")
     ]
+    missed = [m.__name__ for m in modules if time.monotonic in vars(m).values()]
+    assert not missed, f"use `import time`, or this cannot shift the clock: {missed}"
+    readers = [module for module in modules if getattr(module, "time", None) is time]
     assert readers, "no module of the integration reads the time"
-    for name in readers:
-        monkeypatch.setattr(f"{name}.time", shifted)
+    for module in readers:
+        monkeypatch.setattr(module, "time", shifted)
 
 
 @pytest.fixture
