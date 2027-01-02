@@ -2,6 +2,7 @@
 ^tests/
 ^doc/references/MODBUS_REGISTERS(_UNUSED)?\.md$
 ^scripts/
+^CLAUDE\.md$
 ^doc/references/parameter-files/
 ^requirements_test\.txt$
 ^pyproject\.toml$

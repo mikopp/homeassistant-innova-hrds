@@ -18,6 +18,8 @@ things that have actually broken before:
   holding register with FC 04 can fail the entire block
 * every key of hej.luft's parameter files names one register, with a
   value it allows (``scripts/hrds_registers.py``, ADR-0039)
+* the code map in ``CLAUDE.md`` lists every module of the integration, and each
+  name it gives is defined in that module: agents pick the file to open by it
 
 Run with:  python3 tests/wiring_check.py
            python3 tests/wiring_check.py --registers   # only the registers
@@ -26,6 +28,7 @@ Run with:  python3 tests/wiring_check.py
 from __future__ import annotations
 
 import argparse
+import ast
 import enum
 import importlib.util
 import json
@@ -913,6 +916,57 @@ def png_size(path: pathlib.Path) -> tuple[int, int]:
     return struct.unpack(">II", data[16:24])
 
 
+def defined_names(source: str) -> set[str]:
+    """Functions, classes, methods and module-level names a module defines."""
+    tree = ast.parse(source)
+    names = {
+        node.name
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+    }
+    for node in tree.body:
+        targets = getattr(node, "targets", [getattr(node, "target", None)])
+        names |= {t.id for t in targets if isinstance(t, ast.Name)}
+    return names
+
+
+def code_map_problems(text: str, modules: dict[str, str]) -> list[str]:
+    """Where the code map differs from the modules, {file name: source}.
+
+    A name in the role column counts when it is alone in its backticks, such as
+    ``PLATFORMS`` or ``init()``; file names and patterns do not.
+    """
+    section = text.partition("\n## Code map\n")[2].partition("\n## ")[0]
+    listed: set[str] = set()
+    problems = []
+    for files, role in re.findall(r"^\| (`.+?) \| (.+) \|$", section, re.M):
+        names = re.findall(r"`([\w/.]+\.py)`", files)
+        listed |= set(names)
+        defined = set().union(*(defined_names(modules.get(n, "")) for n in names))
+        problems += [
+            f"{name} is not defined in {', '.join(names)}"
+            for name in re.findall(r"`(\w+)(?:\(\))?`", role)
+            if name not in defined
+        ]
+    problems += [f"{name} does not exist" for name in sorted(listed - modules.keys())]
+    problems += [f"{name} is not listed" for name in sorted(modules.keys() - listed)]
+    return problems
+
+
+def check_code_map() -> None:
+    print("== the code map in CLAUDE.md matches the code ==")
+    text = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    paths = {path.name: path for path in COMP.glob("*.py")}
+    paths |= {  # listed by path; which of these to list is a choice
+        name: ROOT / name
+        for name in re.findall(r"^\| `((?:scripts|tests)/\w+\.py)`", text, re.M)
+        if (ROOT / name).exists()
+    }
+    modules = {name: path.read_text(encoding="utf-8") for name, path in paths.items()}
+    problems = code_map_problems(text, modules)
+    check(not problems, f"each module is listed with names it defines ({problems})")
+
+
 def build_blocks(addresses, foreign, max_gap, max_block):
     """Mirror of ``_build_blocks`` in hub_polling.py, for the block-span check."""
     addresses = sorted(set(addresses))
@@ -1113,6 +1167,8 @@ def main() -> int:
             (COMP / f"{platform.lower()}.py").exists(),
             f"{platform.lower()}.py exists for Platform.{platform}",
         )
+
+    check_code_map()
 
     print("== translations cover every entity ==")
     for lang in ("en", "de"):

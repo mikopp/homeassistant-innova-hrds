@@ -74,7 +74,7 @@ Do not restate ADR content in this file.
 | `hub_const.py` | Limits, key groups and texts only the hub's rules are about (`OPERATIONAL_KEYS`, `PENDING_KEYS`, `MODBUS_ENABLE_FOR`, `HEADLESS_SETTINGS`, `SETUP_ISSUE_TEXTS`, block sizes); imports from `const.py`, never the reverse |
 | `entity_common.py` | `HubBackedEntity` (availability, hub callback), `setup_platform_from_types`, device infos |
 | `climate.py` | Composite entity (not one register) |
-| `sensor.py` … `button.py` | Generic platforms built from the typed dicts |
+| `sensor.py`, `binary_sensor.py`, `switch.py`, `select.py`, `number.py`, `button.py` | Generic platforms built from the typed dicts |
 | `identity.py` | FC 43 + register fingerprint check |
 | `config_flow.py` | Config and options flows (host, port, unit id, model, options) |
 | `installer_params.py` | Installer-menu rows (`inst_<code>` keys), in the register page's sections |
