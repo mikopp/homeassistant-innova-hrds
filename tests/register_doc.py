@@ -8,6 +8,7 @@ uses ``custom_components/innova_hrds/registers.py``.
 
 from __future__ import annotations
 
+import itertools
 import pathlib
 import re
 from dataclasses import dataclass, field
@@ -438,6 +439,9 @@ def naming_problems(
             in_range = len(_ANY_LINK.findall(block.split("|")[0]))
             if re.search(rf"\| (?:\*\*|`)?(?:{_any_of(own)})(?:\*\*|`)? [—:-]", block):
                 problems.append(f"{where}the meaning starts with its own name")
+        in_map = _MAP_ROW.match(block)
+        ends = set() if in_map else _range_ends(block, by_anchor, _DASH)
+        may_be_ends = _range_ends(block, by_anchor, _TO)
         named = set()
         for number, (shown, page, anchor) in enumerate(_ANY_LINK.findall(block)):
             target = page.rsplit("/", 1)[-1] or own_page
@@ -457,9 +461,11 @@ def naming_problems(
                 )
             if where and shown in own:
                 problems.append(f"{where}[{shown}] links to its own row")
-            if number < in_range and row.short_name:
+            if row.short_name and (number < in_range or number in ends):
                 if shown != row.short_name:
                     problems.append(f"{where}the range has [{shown}], not the code")
+            elif shown == row.short_name and number in may_be_ends:
+                continue
             elif shown == row.full_name:
                 named.add(shown)
             elif shown != row.short_name or not (addressed or row.full_name in named):
@@ -498,6 +504,25 @@ def naming_problems(
             if name not in own
         ]
     return problems
+
+
+# Between the two ends of a range; "to" can also mean "set to".
+_DASH = re.compile(r"\s*(?:–|-|…|\.\.\.?)\s*")
+_TO = re.compile(r"\s+to\s+")
+# The address map of §9 has the full names: | 1602–1626 | [§6](…) | first … last |
+_MAP_ROW = re.compile(r"\| [\d–]+ \| \[§")
+
+
+def _range_ends(block: str, by_anchor: dict, between: re.Pattern) -> set[int]:
+    """Which links of the block are the ends of a range of two parameters."""
+    links = list(_ANY_LINK.finditer(block))
+    return {
+        number
+        for i, (first, last) in enumerate(itertools.pairwise(links))
+        if between.fullmatch(block[first.end() : last.start()])
+        and all((row := by_anchor.get(end[3])) and row.code for end in (first, last))
+        for number in (i, i + 1)
+    }
 
 
 # A register row: its address in the second cell.

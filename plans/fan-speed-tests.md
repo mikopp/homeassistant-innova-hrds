@@ -45,7 +45,7 @@ beyond what `UNIT_BEHAVIOUR.md` §6.1 says.
    this unit ([HA06_AI6_Allocation](../doc/references/MODBUS_REGISTERS.md#ha06) = 6, [HA07_AI7_Allocation](../doc/references/MODBUS_REGISTERS.md#ha07) = 8, T21). [PF23_SupplyFan_ForcedByDI](../doc/references/MODBUS_REGISTERS.md#pf23) is then the fan speed. Test J0.
 4. **Time bands (unlikely).** [FSC_SupplyFan_Comfort](../doc/references/MODBUS_REGISTERS.md#fsc) with time programs on (test I). The
    handbook limits the time-band setpoints to the ventilation band
-   [PF07_MinSpeedSupplyFan_VMC](../doc/references/MODBUS_REGISTERS.md#pf07)..[PF08_MaxSpeedSupplyFan_VMC](../doc/references/MODBUS_REGISTERS.md#pf08) and does not list them as a fan source during DEU or INT
+   [PF07](../doc/references/MODBUS_REGISTERS.md#pf07) – [PF08](../doc/references/MODBUS_REGISTERS.md#pf08) and does not list them as a fan source during DEU or INT
    [HB 5.3, 6.2].
 
 ## Why the manual fan request does not work and what else could
@@ -176,7 +176,7 @@ probe is fitted, with [PF31](../doc/references/MODBUS_REGISTERS.md#pf31) = 2 (an
 2. Log [FanIntegration_Request](../doc/references/MODBUS_REGISTERS.md#reg-1112), [Supply_AirQualityRequest](../doc/references/MODBUS_REGISTERS_UNUSED.md#reg-1113), [SupplyFan_ManualRequest](../doc/references/MODBUS_REGISTERS.md#reg-1114), [Supply_TimeBandsRequest](../doc/references/MODBUS_REGISTERS.md#reg-1115), [SupplyFan_RemoteRequest](../doc/references/MODBUS_REGISTERS.md#reg-1116) and [outAO_SupplyFan](../doc/references/MODBUS_REGISTERS.md#reg-639) for 10 minutes.
 3. Read [PF31_IntegrationType](../doc/references/MODBUS_REGISTERS.md#pf31) (the reference unit ships it at 1), [PF27_MinSpeedFan_Integ](../doc/references/MODBUS_REGISTERS.md#pf27) and [PF09_MaxSpeedFan_Integ](../doc/references/MODBUS_REGISTERS.md#pf09).
 
-Expected [INFERRED]: [FanIntegration_Request](../doc/references/MODBUS_REGISTERS.md#reg-1112) reads a percentage inside [PF27_MinSpeedFan_Integ](../doc/references/MODBUS_REGISTERS.md#pf27)..[PF09_MaxSpeedFan_Integ](../doc/references/MODBUS_REGISTERS.md#pf09), not only 0 or 1.
+Expected [INFERRED]: [FanIntegration_Request](../doc/references/MODBUS_REGISTERS.md#reg-1112) reads a percentage inside [PF27](../doc/references/MODBUS_REGISTERS.md#pf27) – [PF09](../doc/references/MODBUS_REGISTERS.md#pf09), not only 0 or 1.
 
 ### A. A raised minimum: jump or ramp (Q3)
 
@@ -233,7 +233,7 @@ writes (method 1 of *How to scale the fan*), or only a raise (step 10).
 
 ### I. Time-program route (Q7)
 
-Unlikely to act: the handbook limits [FSC_SupplyFan_Comfort](../doc/references/MODBUS_REGISTERS.md#fsc)/[FSE_SupplyFan_Economy](../doc/references/MODBUS_REGISTERS.md#fse)/[FSN_SupplyFan_Night](../doc/references/MODBUS_REGISTERS.md#fsn) to [PF07_MinSpeedSupplyFan_VMC](../doc/references/MODBUS_REGISTERS.md#pf07)..[PF08_MaxSpeedSupplyFan_VMC](../doc/references/MODBUS_REGISTERS.md#pf08), the
+Unlikely to act: the handbook limits [FSC_SupplyFan_Comfort](../doc/references/MODBUS_REGISTERS.md#fsc)/[FSE_SupplyFan_Economy](../doc/references/MODBUS_REGISTERS.md#fse)/[FSN_SupplyFan_Night](../doc/references/MODBUS_REGISTERS.md#fsn) to [PF07](../doc/references/MODBUS_REGISTERS.md#pf07) – [PF08](../doc/references/MODBUS_REGISTERS.md#pf08), the
 ventilation band, and HB 6.2 does not list the time bands as a fan source
 during DEU or INT; the HRDS+ has no ventilation-only mode [HB 2.7]. Run it
 only after the others.
@@ -330,7 +330,7 @@ while an input with function 19 or 20 is active [HB 5.3].
   HV1/HV2 are the pressure switches ([HB01_DI1_Allocation](../doc/references/MODBUS_REGISTERS.md#hb01) = 27, [HB02_DI2_Allocation](../doc/references/MODBUS_REGISTERS.md#hb02) = 26), and M9 is the season
   input ([HB04_DI4_Configuration](../doc/references/MODBUS_REGISTERS.md#hb04) = 4; no contact is wired, the season is switched over Modbus,
   T31, so M9 must not get another function). The expansion inputs
-  ([HB05_DI1_Expansion_Allocation](../doc/references/MODBUS_REGISTERS_UNUSED.md#hb05)–[HB07_DI3_Expansion_Allocation](../doc/references/MODBUS_REGISTERS_UNUSED.md#hb07), [HA08_AI1_Epj_Allocation](../doc/references/MODBUS_REGISTERS_UNUSED.md#ha08)…) belong to an optional expansion board
+  ([HB05](../doc/references/MODBUS_REGISTERS_UNUSED.md#hb05) – [HB07](../doc/references/MODBUS_REGISTERS_UNUSED.md#hb07), [HA08_AI1_Epj_Allocation](../doc/references/MODBUS_REGISTERS_UNUSED.md#ha08)…) belong to an optional expansion board
   ([PG05_EnableExpansion](../doc/references/MODBUS_REGISTERS_UNUSED.md#pg05) "Enable expansion", off) that is not fitted.
 * **Contact:** a potential-free relay contact (a Shelly or similar) between
   the terminal and its common. Check the wiring diagram in the technical

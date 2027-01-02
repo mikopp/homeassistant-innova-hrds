@@ -14,8 +14,8 @@ behind it (`T/H Probe Source` (HA00), HB03, HB04). The manual itself names HA02
 
 - The full name at every mention: a sentence with three PF12 becomes unreadable,
   and the name was given a few words before.
-- Full names in the range column: two of them without a break made the column wider
-  than the screen.
+- Full names in a range: two of them without a break are hard to read and made the
+  range column wider than the screen. What is limited stands beside the range.
 - The full name only once per page: readers arrive by a link in the middle.
 - Name plus address: the address is in the row the link opens.
 - Full names in the diagrams: they ran out of their boxes and hid the plain words.

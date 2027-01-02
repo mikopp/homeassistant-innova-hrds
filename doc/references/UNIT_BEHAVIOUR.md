@@ -315,7 +315,7 @@ stateDiagram-v2
 | **Runs** | Compressor, fan and damper (`R`), V3V + PM; internal valve open |
 | **Air** | Dry and slightly below room temperature; colder with a high flow or cold water [HB 2.6.1, 2.7, 3.8.5] |
 | **Limits** | Water above [PC07_SummerCommutationWater](MODBUS_REGISTERS.md#pc07) blocks it (AL03) unless [PU03_EnableDehumHighTemp](MODBUS_REGISTERS.md#pu03) = 1 ([§6.7](#67-water-temperature)); water below [PU08_SetpointOnlyWaterDehum](MODBUS_REGISTERS.md#pu08): [§3.5](#35-summer-with-cold-water-no-compressor); room temperature below [PU13_MinTRoom_disableDEU](MODBUS_REGISTERS.md#pu13) holds it off [HB 6.1.1, 6.3, 7.4] |
-| **Registers** | Command [Status_Dehum_byBMS](MODBUS_REGISTERS.md#reg-1140) (needs [PH28_Enable_DehumByBMS](MODBUS_REGISTERS.md#ph28) = 1), effective request [DehumRequest](MODBUS_REGISTERS.md#reg-1121), fan limits [PF28_MinSpeedFan_Dehum](MODBUS_REGISTERS.md#pf28)..[PF10_MaxSpeedFan_Dehum](MODBUS_REGISTERS.md#pf10), compressor limits [PE06_CmpMod_MinPerc](MODBUS_REGISTERS.md#pe06)..[PE07_CmpMod_MaxPerc](MODBUS_REGISTERS.md#pe07) |
+| **Registers** | Command [Status_Dehum_byBMS](MODBUS_REGISTERS.md#reg-1140) (needs [PH28_Enable_DehumByBMS](MODBUS_REGISTERS.md#ph28) = 1), effective request [DehumRequest](MODBUS_REGISTERS.md#reg-1121), fan limits [PF28](MODBUS_REGISTERS.md#pf28) – [PF10](MODBUS_REGISTERS.md#pf10), compressor limits [PE06](MODBUS_REGISTERS.md#pe06) – [PE07](MODBUS_REGISTERS.md#pe07) |
 
 Supply air the vendor measured with a dehumidify request on, evaporator at 5.8 °C, fan at
 70 %, damper open; flow rates not given [V#116]:
@@ -337,7 +337,7 @@ With the valve closed it is a few K above the evaporator, whatever the flow [V#1
 | **Runs** | With [PU05_ForceDehumInCooling](MODBUS_REGISTERS.md#pu05) = 1 (default) INT also raises DEU: compressor, fan and damper (`R`), V3V + PM; internal valve **closed** [HB 2.7, 6.1.1, 6.3, 6.4] |
 | **Air** | Dry and cold [HB 2.7] |
 | **Limits** | Water above [PC07_SummerCommutationWater](MODBUS_REGISTERS.md#pc07) blocks it (AL03), water below [PU08_SetpointOnlyWaterDehum](MODBUS_REGISTERS.md#pu08): [§3.5](#35-summer-with-cold-water-no-compressor); [PG02_EnableIntegration](MODBUS_REGISTERS.md#pg02) = 0 switches INT off [HB 6.1.3, 6.3, 7.4] |
-| **Registers** | Command [Status_Integ_byBMS](MODBUS_REGISTERS.md#reg-1139) (needs [PH27_Enable_IntegByBMS](MODBUS_REGISTERS.md#ph27) = 1), fan limits [PF27_MinSpeedFan_Integ](MODBUS_REGISTERS.md#pf27)..[PF09_MaxSpeedFan_Integ](MODBUS_REGISTERS.md#pf09), compressor limits [PE21_MinPerc_CmpIntegration](MODBUS_REGISTERS.md#pe21)..[PE22_MaxPerc_CmpIntegration](MODBUS_REGISTERS.md#pe22) |
+| **Registers** | Command [Status_Integ_byBMS](MODBUS_REGISTERS.md#reg-1139) (needs [PH27_Enable_IntegByBMS](MODBUS_REGISTERS.md#ph27) = 1), fan limits [PF27](MODBUS_REGISTERS.md#pf27) – [PF09](MODBUS_REGISTERS.md#pf09), compressor limits [PE21](MODBUS_REGISTERS.md#pe21) – [PE22](MODBUS_REGISTERS.md#pe22) |
 
 * **It never cools without dehumidifying** while the compressor runs: the evaporator always
   condenses [HB 2.6].
@@ -377,10 +377,10 @@ airflow gives warmer supply air is [INFERRED].
 | **Registers** | [Status_Integ_byBMS](MODBUS_REGISTERS.md#reg-1139) (needs [PH27_Enable_IntegByBMS](MODBUS_REGISTERS.md#ph27) = 1), [PC08_WinterCommutationWater](MODBUS_REGISTERS.md#pc08), [SEtH_WinterSetpoint](MODBUS_REGISTERS.md#seth) |
 
 * **Impossible on brine** ([§2.3](#23-hydraulic-connections)) [HB 3.8.7, 3.8.8].
-* **Automatic heating:** [SEtH_WinterSetpoint](MODBUS_REGISTERS.md#seth) is limited to [PH09_MinValue_SetpointHot](MODBUS_REGISTERS.md#ph09)..[PH10_MaxValue_SetpointHot](MODBUS_REGISTERS.md#ph10), both 14.0 °C by default. The
+* **Automatic heating:** [SEtH_WinterSetpoint](MODBUS_REGISTERS.md#seth) is limited to [PH09](MODBUS_REGISTERS.md#ph09) – [PH10](MODBUS_REGISTERS.md#ph10), both 14.0 °C by default. The
   handbook says this "prevents" automatic heating [HB 5.2.3, 6.1.2]. A unit with a room
   temperature still heats below [SEtH](MODBUS_REGISTERS.md#seth) − [PF12_DeadZone_Integration](MODBUS_REGISTERS.md#pf12) [INFERRED from HB 6.1.2]. To keep it
-  from heating, lower [PH09](MODBUS_REGISTERS.md#ph09) first, then [SEtH](MODBUS_REGISTERS.md#seth) [INFERRED].
+  from heating, lower [PH09_MinValue_SetpointHot](MODBUS_REGISTERS.md#ph09) first, then [SEtH](MODBUS_REGISTERS.md#seth) [INFERRED].
 
 ### 3.7 Dehumidify in winter
 
@@ -505,8 +505,8 @@ Any one source raises a request [HB 6.1]:
 ### 4.4 Room sensors and setpoints
 
 [SEtC_SummerSetpoint](MODBUS_REGISTERS.md#setc), [SEtH_WinterSetpoint](MODBUS_REGISTERS.md#seth) and [PU01_Humidity_Setpoint](MODBUS_REGISTERS.md#pu01) only act when a display or an external probe gives a room
-temperature or humidity [MB p.6]. They are limited to [PH07_MinValue_SetpointCold](MODBUS_REGISTERS.md#ph07)..[PH08_MaxValue_SetpointCold](MODBUS_REGISTERS.md#ph08), [PH09_MinValue_SetpointHot](MODBUS_REGISTERS.md#ph09)..[PH10_MaxValue_SetpointHot](MODBUS_REGISTERS.md#ph10) and
-[PH29_Min_Humidity_Setpoint](MODBUS_REGISTERS.md#ph29)..[PH30_Max_Humidity_Setpoint](MODBUS_REGISTERS.md#ph30) [HB 5.3]; a unit can be delivered with limits that leave one value only
+temperature or humidity [MB p.6]. They are limited to [PH07](MODBUS_REGISTERS.md#ph07) – [PH08](MODBUS_REGISTERS.md#ph08), [PH09](MODBUS_REGISTERS.md#ph09) – [PH10](MODBUS_REGISTERS.md#ph10) and
+[PH29](MODBUS_REGISTERS.md#ph29) – [PH30](MODBUS_REGISTERS.md#ph30) [HB 5.3]; a unit can be delivered with limits that leave one value only
 [T2].
 
 | Equipment | Settings | Room values | Automatic requests | Season owner | Source |
@@ -559,14 +559,14 @@ Addresses and write recipes:
 | Change season | User menu [HB 5.2.4] | `E/I` contact [HB 4.5] | Write [HB04_DI4_Configuration](MODBUS_REGISTERS.md#hb04) 4 / 3 [MB p.6] | Who owns it: [§4.2](#42-season) |
 | Dehumidify | Automatic from the humidity target [HB 5.2.3] | `DEU` contact [HB 4.5] | Request [Status_Dehum_byBMS](MODBUS_REGISTERS.md#reg-1140), enable [PH28_Enable_DehumByBMS](MODBUS_REGISTERS.md#ph28) = 1 | [§3.3](#33-dehumidify-deu), [§3.7](#37-dehumidify-in-winter) |
 | Cool / heat | Automatic from the temperature target [HB 5.2.3] | `INT` contact [HB 4.5] | Request [Status_Integ_byBMS](MODBUS_REGISTERS.md#reg-1139), enable [PH27_Enable_IntegByBMS](MODBUS_REGISTERS.md#ph27) = 1, and [PG02_EnableIntegration](MODBUS_REGISTERS.md#pg02) = 1 | [§3.4](#34-cool-in-summer-int), [§3.6](#36-heat-in-winter-int) |
-| Target humidity | Humidity screen [HB 5.2.3] | — | [PU01_Humidity_Setpoint](MODBUS_REGISTERS.md#pu01) | Limited to [PH29_Min_Humidity_Setpoint](MODBUS_REGISTERS.md#ph29)..[PH30_Max_Humidity_Setpoint](MODBUS_REGISTERS.md#ph30) ([§4.4](#44-room-sensors-and-setpoints)) |
-| Target temperature | Temperature screen [HB 5.2.3] | — | [SEtC_SummerSetpoint](MODBUS_REGISTERS.md#setc) / [SEtH_WinterSetpoint](MODBUS_REGISTERS.md#seth) | Limited to [PH07_MinValue_SetpointCold](MODBUS_REGISTERS.md#ph07)..[PH08_MaxValue_SetpointCold](MODBUS_REGISTERS.md#ph08) / [PH09_MinValue_SetpointHot](MODBUS_REGISTERS.md#ph09)..[PH10_MaxValue_SetpointHot](MODBUS_REGISTERS.md#ph10) ([§4.4](#44-room-sensors-and-setpoints)) |
+| Target humidity | Humidity screen [HB 5.2.3] | — | [PU01_Humidity_Setpoint](MODBUS_REGISTERS.md#pu01) | Limited to [PH29](MODBUS_REGISTERS.md#ph29) – [PH30](MODBUS_REGISTERS.md#ph30) ([§4.4](#44-room-sensors-and-setpoints)) |
+| Target temperature | Temperature screen [HB 5.2.3] | — | [SEtC_SummerSetpoint](MODBUS_REGISTERS.md#setc) / [SEtH_WinterSetpoint](MODBUS_REGISTERS.md#seth) | Limited to [PH07](MODBUS_REGISTERS.md#ph07) – [PH08](MODBUS_REGISTERS.md#ph08) / [PH09](MODBUS_REGISTERS.md#ph09) – [PH10](MODBUS_REGISTERS.md#ph10) ([§4.4](#44-room-sensors-and-setpoints)) |
 | Fan speed | Fan screen, hold ↑/↓ 2 s while the fan runs [HB 5.2.3] | `FAN` 0–10 V [HB 4.5] | Not possible; only the limits can be changed | [§6.1](#61-fan) |
 | Reset an alarm | Alarm menu, hold OK 3 s [HB 5.2.4] | — | Reset registers (AL11, AL12, AL18) [MB p.10] | Only once the cause is gone [HB 5.2.4] |
 | Reset the filter alarm AL22 | Alarm menu, or fan hours to 0 [HB 7.4] | — | Write 0 to [PM01_SupplyFan_Hours](MODBUS_REGISTERS.md#pm01) [MB p.9] | The registers count whole hours; the display shows them ÷ 10 as "Hours x10" [[T29]; HB 5.3] |
 | Time programs | Time program menu; off as delivered [HB 5.2.4] | — | [PH03_Enable_Scheduler](MODBUS_REGISTERS.md#ph03) | Can hold the unit OFF and block the compressor |
 | Clock | `CLOCK` line [HB 5.2.4] | — | — | |
-| Modbus address, baud, parity, stop bits | Installer menu → MODBUS [MB p.11] | — | [PH11_Modbus_Address](MODBUS_REGISTERS.md#ph11)–[PH14_Modbus_StopBit](MODBUS_REGISTERS.md#ph14), writable [V#202], against "only at the display or service software" [MB p.5]; not tested | The connection is lost until the gateway follows [V#202]; power-cycle after a change [MB p.11] |
+| Modbus address, baud, parity, stop bits | Installer menu → MODBUS [MB p.11] | — | [PH11](MODBUS_REGISTERS.md#ph11) – [PH14](MODBUS_REGISTERS.md#ph14), writable [V#202], against "only at the display or service software" [MB p.5]; not tested | The connection is lost until the gateway follows [V#202]; power-cycle after a change [MB p.11] |
 | Other parameters | Service to manufacturer menus (passwords; manufacturer only while OFF) [HB 5.2.4] | — | Most are holding registers ([§6 to §8](MODBUS_REGISTERS.md#6-maintenance-menu-level-2)) | Changes can void the warranty [HB 5.2.4] |
 
 **A refused write can still change the value:** [PM88_Calibration_RemoteFansProbe](MODBUS_REGISTERS.md#pm88) written above its maximum answered
@@ -672,7 +672,7 @@ for DEU); [PF27_MinSpeedFan_Integ](MODBUS_REGISTERS.md#pf27), [PF09_MaxSpeedFan_
 
 * **The fan runs with a request and never without one.** No command starts it alone
   [HB 2.7, 6.2; MB p.5, p.14–15].
-* **Its speed lies between a minimum and a maximum**: [PF28_MinSpeedFan_Dehum](MODBUS_REGISTERS.md#pf28)..[PF10_MaxSpeedFan_Dehum](MODBUS_REGISTERS.md#pf10) for DEU, [PF27_MinSpeedFan_Integ](MODBUS_REGISTERS.md#pf27)..[PF09_MaxSpeedFan_Integ](MODBUS_REGISTERS.md#pf09) for
+* **Its speed lies between a minimum and a maximum**: [PF28](MODBUS_REGISTERS.md#pf28) – [PF10](MODBUS_REGISTERS.md#pf10) for DEU, [PF27](MODBUS_REGISTERS.md#pf27) – [PF09](MODBUS_REGISTERS.md#pf09) for
   INT [HB 6.2; MB p.7]. They are set at commissioning [HB 5.2]; hej.luft has used a minimum of
   30 % without problems [VC].
 * **Two sources choose the speed in between:** the display's fan screen and the 0–10 V input.
@@ -693,7 +693,7 @@ for DEU); [PF27_MinSpeedFan_Integ](MODBUS_REGISTERS.md#pf27), [PF09_MaxSpeedFan_
   temperature [FanIntegration_Request](MODBUS_REGISTERS.md#reg-1112), display [SupplyFan_ManualRequest](MODBUS_REGISTERS.md#reg-1114), time programs [Supply_TimeBandsRequest](MODBUS_REGISTERS.md#reg-1115), 0–10 V
   [SupplyFan_RemoteRequest](MODBUS_REGISTERS.md#reg-1116) [MB p.14–15]; the 0–10 V request does not change the fan
   screen [HB 6.2].
-* After the request the fan runs on at [PF26_SupplyFan_PostSpeed](MODBUS_REGISTERS.md#pf26) ([§5.2](#52-stop)). [PF07_MinSpeedSupplyFan_VMC](MODBUS_REGISTERS.md#pf07)..[PF08_MaxSpeedSupplyFan_VMC](MODBUS_REGISTERS.md#pf08) limit that speed, and the
+* After the request the fan runs on at [PF26_SupplyFan_PostSpeed](MODBUS_REGISTERS.md#pf26) ([§5.2](#52-stop)). [PF07](MODBUS_REGISTERS.md#pf07) – [PF08](MODBUS_REGISTERS.md#pf08) limit that speed, and the
   setpoints of the time programs [FSC_SupplyFan_Comfort](MODBUS_REGISTERS.md#fsc), [FSE_SupplyFan_Economy](MODBUS_REGISTERS.md#fse) and [FSN_SupplyFan_Night](MODBUS_REGISTERS.md#fsn) [HB 5.3]. How a time
   program's speed combines with the other requests is not documented [HB 6.2].
 * AL16 (water frost protection) stops the fan [HB 7.3].
@@ -768,7 +768,7 @@ INT); [PE07_CmpMod_MaxPerc](MODBUS_REGISTERS.md#pe07), [PE22_MaxPerc_CmpIntegrat
 
 * It holds the evaporator at [PU11_Evaporation_Setpoint](MODBUS_REGISTERS.md#pu11): above [PU11](MODBUS_REGISTERS.md#pu11) + [PU12_Evaporation_DeadZone](MODBUS_REGISTERS.md#pu12) the output rises by [PE08_PercIncDec_CmpMod](MODBUS_REGISTERS.md#pe08) every [PE09_TimeIncDec_CmpMod](MODBUS_REGISTERS.md#pe09), below
   [PU11](MODBUS_REGISTERS.md#pu11) − [PU12](MODBUS_REGISTERS.md#pu12) it falls [HB 6.3].
-* Limits: [PE06_CmpMod_MinPerc](MODBUS_REGISTERS.md#pe06)..[PE07_CmpMod_MaxPerc](MODBUS_REGISTERS.md#pe07) for DEU, [PE21_MinPerc_CmpIntegration](MODBUS_REGISTERS.md#pe21)..[PE22_MaxPerc_CmpIntegration](MODBUS_REGISTERS.md#pe22) for INT [HB 6.3]. 100 % stands for [PE27_MaxRPS_Cmp](MODBUS_REGISTERS.md#pe27) = 115 rps
+* Limits: [PE06](MODBUS_REGISTERS.md#pe06) – [PE07](MODBUS_REGISTERS.md#pe07) for DEU, [PE21](MODBUS_REGISTERS.md#pe21) – [PE22](MODBUS_REGISTERS.md#pe22) for INT [HB 6.3]. 100 % stands for [PE27_MaxRPS_Cmp](MODBUS_REGISTERS.md#pe27) = 115 rps
   [HB 6.3; [V#91]]:
 
   | Output | Speed | What | Parameter |
@@ -975,12 +975,12 @@ A unit can come with values that differ from the handbook and from those hej.luf
 | [PC05_ChangeMode_Type](MODBUS_REGISTERS.md#pc05), [PC06_ChangeoverProbe](MODBUS_REGISTERS.md#pc06), [PC09_SummerCommutationAir](MODBUS_REGISTERS.md#pc09), [PC10_WinterCommutationAir](MODBUS_REGISTERS.md#pc10), [PC11_PriorityChangeMode_Display](MODBUS_REGISTERS.md#pc11), [HB04_DI4_Configuration](MODBUS_REGISTERS.md#hb04) | Season | [§4.2](#42-season) |
 | [PG02_EnableIntegration](MODBUS_REGISTERS.md#pg02) | INT (cooling and heating) at all | [§1.2](#12-variants), [§3.4](#34-cool-in-summer-int) |
 | [PU01_Humidity_Setpoint](MODBUS_REGISTERS.md#pu01), [PU07_Dehumidity_Diff](MODBUS_REGISTERS.md#pu07), [PU13_MinTRoom_disableDEU](MODBUS_REGISTERS.md#pu13), [PU14_TRoomDIFF_enableDEU](MODBUS_REGISTERS.md#pu14), [SEtC_SummerSetpoint](MODBUS_REGISTERS.md#setc), [SEtH_WinterSetpoint](MODBUS_REGISTERS.md#seth), [PF12_DeadZone_Integration](MODBUS_REGISTERS.md#pf12) | When automatic requests start and stop | [§4.3](#43-requests-deu-and-int) |
-| [PH07_MinValue_SetpointCold](MODBUS_REGISTERS.md#ph07)–[PH10_MaxValue_SetpointHot](MODBUS_REGISTERS.md#ph10), [PH29_Min_Humidity_Setpoint](MODBUS_REGISTERS.md#ph29), [PH30_Max_Humidity_Setpoint](MODBUS_REGISTERS.md#ph30) | Limits of the setpoints | [§4.4](#44-room-sensors-and-setpoints) |
+| [PH07](MODBUS_REGISTERS.md#ph07) – [PH10](MODBUS_REGISTERS.md#ph10), [PH29_Min_Humidity_Setpoint](MODBUS_REGISTERS.md#ph29), [PH30_Max_Humidity_Setpoint](MODBUS_REGISTERS.md#ph30) | Limits of the setpoints | [§4.4](#44-room-sensors-and-setpoints) |
 | [PU02_EnableWinterDehum](MODBUS_REGISTERS.md#pu02), [PU03_EnableDehumHighTemp](MODBUS_REGISTERS.md#pu03), [PU05_ForceDehumInCooling](MODBUS_REGISTERS.md#pu05) | DEU in winter, DEU during AL03, INT raises DEU | [§3.7](#37-dehumidify-in-winter), [§6.7](#67-water-temperature), [§3.4](#34-cool-in-summer-int) |
 | [PU08_SetpointOnlyWaterDehum](MODBUS_REGISTERS.md#pu08), [PU09_EnableCmpSecondStep](MODBUS_REGISTERS.md#pu09), [PU10_DehumOutBandTime](MODBUS_REGISTERS.md#pu10) | Cold water without compressor | [§3.5](#35-summer-with-cold-water-no-compressor) |
-| [PC07_SummerCommutationWater](MODBUS_REGISTERS.md#pc07), [PC08_WinterCommutationWater](MODBUS_REGISTERS.md#pc08), [PA16_Delay_TemperatureAlarm](MODBUS_REGISTERS.md#pa16), [PA17_Diff_TemperatureAlarm](MODBUS_REGISTERS.md#pa17), [PA42_Delay_AntifreezeAlarm](MODBUS_REGISTERS.md#pa42)–[PA44_Diff_AntifFreeze](MODBUS_REGISTERS.md#pa44) | Water temperature limits | [§6.7](#67-water-temperature) |
+| [PC07_SummerCommutationWater](MODBUS_REGISTERS.md#pc07), [PC08_WinterCommutationWater](MODBUS_REGISTERS.md#pc08), [PA16_Delay_TemperatureAlarm](MODBUS_REGISTERS.md#pa16), [PA17_Diff_TemperatureAlarm](MODBUS_REGISTERS.md#pa17), [PA42](MODBUS_REGISTERS.md#pa42) – [PA44](MODBUS_REGISTERS.md#pa44) | Water temperature limits | [§6.7](#67-water-temperature) |
 | [PF27_MinSpeedFan_Integ](MODBUS_REGISTERS.md#pf27), [PF28_MinSpeedFan_Dehum](MODBUS_REGISTERS.md#pf28), [PF09_MaxSpeedFan_Integ](MODBUS_REGISTERS.md#pf09), [PF10_MaxSpeedFan_Dehum](MODBUS_REGISTERS.md#pf10), [PF31_IntegrationType](MODBUS_REGISTERS.md#pf31), [PF01_MinTimeOnFan](MODBUS_REGISTERS.md#pf01), [PF03_MinTimePostFan](MODBUS_REGISTERS.md#pf03), [PF26_SupplyFan_PostSpeed](MODBUS_REGISTERS.md#pf26), [PS01_PreStartTime_RecircDamper](MODBUS_REGISTERS.md#ps01) | Fan speed and timing | [§6.1](#61-fan), [§5](#5-start-and-stop) |
-| [PU11_Evaporation_Setpoint](MODBUS_REGISTERS.md#pu11), [PU12_Evaporation_DeadZone](MODBUS_REGISTERS.md#pu12), [PE01_TminOffCmp](MODBUS_REGISTERS.md#pe01)–[PE33_EnableRPSControl](MODBUS_REGISTERS.md#pe33) | Compressor | [§6.3](#63-compressor) |
+| [PU11_Evaporation_Setpoint](MODBUS_REGISTERS.md#pu11), [PU12_Evaporation_DeadZone](MODBUS_REGISTERS.md#pu12), [PE01](MODBUS_REGISTERS.md#pe01) – [PE33](MODBUS_REGISTERS.md#pe33) | Compressor | [§6.3](#63-compressor) |
 | [Pb01_DelayOff_WaterValve](MODBUS_REGISTERS.md#pb01), [Pb02_ActiveTime_SniffingValve](MODBUS_REGISTERS.md#pb02), [Pb03_WaitTime_SniffingValve](MODBUS_REGISTERS.md#pb03), [Pb07_ActiveTime_SniffingWaterValve](MODBUS_REGISTERS.md#pb07), [Pb08_WaitTime_SniffingWaterValve](MODBUS_REGISTERS.md#pb08) | Valve run-on, sniffing, anti-stagnation | [§5.2](#52-stop), [§6.6](#66-anti-stagnation-and-sniffing) |
 | [HC03_AO3_Allocation](MODBUS_REGISTERS.md#hc03), [HC04_AO4_Allocation](MODBUS_REGISTERS.md#hc04), [HD01_DO1_Allocation](MODBUS_REGISTERS.md#hd01), [HD05_DO5_Allocation](MODBUS_REGISTERS.md#hd05) | Which output drives fan, damper, water valve | [§6.2](#62-recirculation), [§6.5](#65-external-valve-and-pump) |
 

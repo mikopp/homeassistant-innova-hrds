@@ -195,6 +195,14 @@ LINK = "](MODBUS_REGISTERS.md#"
         ),
         (f"[PH27_Enable_IntegByBMS{LINK}ph27)/PH28", "PH28 is not a link"),
         ("the clock (register 1101)", "1101 names a register by its address"),
+        (
+            f"[PF28_MinSpeedFan_Dehum{LINK}pf28)..[PF10_MaxSpeedFan_Dehum{LINK}pf10)",
+            "the range has [PF28_MinSpeedFan_Dehum], not the code",
+        ),
+        (
+            f"[PF28{LINK}pf28) – [PF10{LINK}pf10), and [PF28{LINK}pf28) is 50 %",
+            "[PF28] is not [PF28_MinSpeedFan_Dehum]",
+        ),
         ("write 0 to `0x0644`", "0x0644 names a register by its address"),
         ("![limits PU08 and PC07](a.svg)", "PU08 is in the text of a link"),
         (
@@ -242,6 +250,7 @@ def test_naming_that_follows_the_rule_has_no_problem():
     text = (
         f"[PH02_Enable_OnOffByBMS{LINK}ph02) = 1, and [PH02{LINK}ph02) stays;\n"
         f"the request is [Status_OnOff_byBMS{LINK}reg-1105), not\n"
+        f"[PF28{LINK}pf28) – [PF10{LINK}pf10) or [PE01{LINK}pe01) to [PE04{LINK}pe04).\n"
         "*Enable on/off via Modbus (PH02)*. Preheating up to 500 m³/h.\n\n"
         "```\nread PH02\n```\n\n"
         "| Address | Parameter |\n|---|---|\n"

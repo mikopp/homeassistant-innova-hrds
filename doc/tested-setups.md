@@ -56,7 +56,7 @@ as the HRDS+. How they differ from the hej.luft HRDS+:
 * **On/off compressor instead of an inverter.** It runs at one speed and
   switches on and off to hold the humidity instead of modulating, so the
   capacity is lower (about 22–40 L/day against 56 / 89 L/day), and the
-  inverter settings (compressor speed and ramps, [PE24_RampSpeed_RPS](references/MODBUS_REGISTERS.md#pe24) to [PE33_EnableRPSControl](references/MODBUS_REGISTERS.md#pe33)) do not apply.
+  inverter settings (compressor speed and ramps, [PE24](references/MODBUS_REGISTERS.md#pe24) to [PE33](references/MODBUS_REGISTERS.md#pe33)) do not apply.
 * Refrigerant R134a instead of R410A.
 * The older CNU display panel instead of the CNU2.
 

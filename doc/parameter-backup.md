@@ -118,8 +118,8 @@ It refuses the whole file, and writes nothing, if
   temperature and humidity setpoints, schedule and holiday, the on/off and request enables,
   season selection, hardware setup (inputs and outputs, machine type, CAN,
   pressure ranges, refrigerant), and the compressor speeds
-  hej.luft fixed ([PE27_MaxRPS_Cmp](references/MODBUS_REGISTERS.md#pe27) to
-  [PE29_Frequency_Level2](references/MODBUS_REGISTERS.md#pe29));
+  hej.luft fixed ([PE27](references/MODBUS_REGISTERS.md#pe27) to
+  [PE29](references/MODBUS_REGISTERS.md#pe29));
 * a value is outside the range the vendor advises;
 * the file is for another firmware than the unit runs, or names none;
 * a register number does not belong to its parameter. hej.luft's lists count
@@ -144,9 +144,9 @@ change `raw`: the value as the unit holds it (55 % is `5500`, 1.0 °C is `10`).
 
 | What | Backup and restore |
 |---|---|
-| Commands: factory reset ([PH15_RestoreDefault](references/MODBUS_REGISTERS.md#ph15)), history reset ([PH18_HistoryReset](references/MODBUS_REGISTERS.md#ph18)), holiday start, test mode ([PT01_Testmode_ability](references/MODBUS_REGISTERS.md#pt01) to [PT11_Cmp_Perc_Test](references/MODBUS_REGISTERS.md#pt11)) | Never saved or written |
-| Menu passwords ([PSd1_UserPassword](references/MODBUS_REGISTERS.md#psd1) to [PSd4_CostructorPassword](references/MODBUS_REGISTERS.md#psd4), [PSdM_ImportExportPassword](references/MODBUS_REGISTERS.md#psdm)) | Only with `--include-passwords`, on backup and on restore |
-| Modbus address, baud rate, parity, stop bits ([PH11_Modbus_Address](references/MODBUS_REGISTERS.md#ph11) to [PH14_Modbus_StopBit](references/MODBUS_REGISTERS.md#ph14)) | Always in the backup; written only with `restore --include-serial`, last |
+| Commands: factory reset ([PH15_RestoreDefault](references/MODBUS_REGISTERS.md#ph15)), history reset ([PH18_HistoryReset](references/MODBUS_REGISTERS.md#ph18)), holiday start, test mode ([PT01](references/MODBUS_REGISTERS.md#pt01) to [PT11](references/MODBUS_REGISTERS.md#pt11)) | Never saved or written |
+| Menu passwords ([PSd1](references/MODBUS_REGISTERS.md#psd1) to [PSd4](references/MODBUS_REGISTERS.md#psd4), [PSdM_ImportExportPassword](references/MODBUS_REGISTERS.md#psdm)) | Only with `--include-passwords`, on backup and on restore |
+| Modbus address, baud rate, parity, stop bits ([PH11](references/MODBUS_REGISTERS.md#ph11) to [PH14](references/MODBUS_REGISTERS.md#ph14)) | Always in the backup; written only with `restore --include-serial`, last |
 | The season in effect ([Mode_OperatingMode](references/MODBUS_REGISTERS.md#reg-1583), read-only) | Saved, never written; a difference is reported |
 
 If your gateway does not use port 502 and Modbus address 1, add `--port N` and

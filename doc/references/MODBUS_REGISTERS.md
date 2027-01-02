@@ -42,11 +42,14 @@ away, in its row here.
 * After the full name, the code alone is enough in the same paragraph, list item
   or table row: first `[PH02_Enable_OnOffByBMS](MODBUS_REGISTERS.md#ph02)`, then
   `[PH02](MODBUS_REGISTERS.md#ph02)`.
-* A range gives both ends in full, each as a link; the registers between them are
-  not listed: [PE06_CmpMod_MinPerc](#pe06) to [PE09_TimeIncDec_CmpMod](#pe09).
+* A range of parameters gives only the linked codes of both ends; the registers
+  between them are not listed: [PE06](#pe06) – [PE09](#pe09). Registers without a
+  code keep their names. This is not the full name for what follows in the same
+  paragraph, list item or table row. Only the address map ([§9](#9-address-map)) has
+  both names in full.
 * In the register tables of this page and its sub page, the row's own name has no
-  link. In the column *Range / values* a parameter is only its code, as a link,
-  so that the column stays narrow. In the meaning every other register is a link as
+  link. In the column *Range / values* a parameter is only its linked code, so that
+  the column stays narrow. In the meaning every other register is a link as
   anywhere else, and the meaning does not start by repeating the row's own name.
 * A table whose first column is `Address` has the link on the address, and the row
   needs no full name; only
@@ -131,7 +134,7 @@ Factory serial defaults:
   * **Fan speeds / analog-out percentages: value ×0.01 %** — *write two implied
     decimals*. e.g. `40 %` is the raw value `4000`; `85 %` is `8500`.
   * Humidity ([PU01_Humidity_Setpoint](#pu01), [AI_HretRoom](#reg-505), warning setpoint): integer **%RH**, no scale.
-  * Working hours ([PM00_Limit_FansHours](#pm00)…[PM04_Cmp_Hours](#pm04)): raw = whole hours in two words, low word first
+  * Working hours ([PM00](#pm00) – [PM04](#pm04)): raw = whole hours in two words, low word first
     ([UNIT_EVIDENCE T29](UNIT_EVIDENCE.md#t29)). The display's "Hours x10" shows raw ÷ 10, so
     the shipped limit raw `20000` ("2000.0") is 20000 h.
   * A date or time is a 32-bit value in two words (low word at the lower
@@ -141,13 +144,13 @@ Factory serial defaults:
   * The scale of the installer parameters ([§6](#6-maintenance-menu-level-2) to [§8](#8-manufacturer-menu-level-4)) was checked against a
     real unit's raw read-back where it held a value other than 0, except for 21 rows that take the scale of their
     neighbours: [PF22_DeltaReturnFan_Defrost](MODBUS_REGISTERS_UNUSED.md#pf22), [PS03_DelayOff_ExtDamper](MODBUS_REGISTERS_UNUSED.md#ps03), [PA54_RTCalarm_SignalType](#pa54), [PH15_RestoreDefault](#ph15), [PH18_HistoryReset](#ph18),
-    [PE23_CmpMod_DiffIntegration](MODBUS_REGISTERS_UNUSED.md#pe23), [PE29_Frequency_Level2](#pe29), [PT05_RecircDamper_RelayStatus_Test](#pt05)–[PT11_Cmp_Perc_Test](#pt11), [PH31_EpjGraphBacklightMode](#ph31)–[PH35_Sun_Icon_Mode](#ph35), [PA61_ExtDamperLimit_Diff](MODBUS_REGISTERS_UNUSED.md#pa61), [PA62_MaxTime_DEU_ExtDampLimit](MODBUS_REGISTERS_UNUSED.md#pa62).
+    [PE23_CmpMod_DiffIntegration](MODBUS_REGISTERS_UNUSED.md#pe23), [PE29_Frequency_Level2](#pe29), [PT05](#pt05) – [PT11](#pt11), [PH31](#ph31) – [PH35](#ph35), [PA61_ExtDamperLimit_Diff](MODBUS_REGISTERS_UNUSED.md#pa61), [PA62_MaxTime_DEU_ExtDampLimit](MODBUS_REGISTERS_UNUSED.md#pa62).
     [PA20_Diff_HighHumWarning](#pa20) is ×1: hej.luft's [parameter files](VENDOR_PARAMETERS.md) hold it as a whole 5 %.
-  * **[PE24_RampSpeed_RPS](#pe24)–[PE26_RampSpeedMinStep_RPS](#pe26) scale.** The Modbus manual gives raw 0…200 for the
+  * **[PE24](#pe24) – [PE26](#pe26) scale.** The Modbus manual gives raw 0…200 for the
     handbook's 0…20 rps range, which fits ×0.1 (the reference unit's raw
     2 / 12 / 8 = 0.2 / 1.2 / 0.8 rps). The technical handbook (Dec. 2026)
     and the EVCO parameter driver show the raw values as rps without a
-    decimal. The vendor gives the real ramps of [PE24](#pe24) and [PE26](#pe26) as 0.2 and
+    decimal. The vendor gives the real ramps of [PE24_RampSpeed_RPS](#pe24) and [PE26_RampSpeedMinStep_RPS](#pe26) as 0.2 and
     0.8 per second, which fits ×0.1; for [PE25_RampSpeedAlarmOFF_RPS](#pe25) he is not sure (1.2 or 12).
     The rows below use ×0.1 ([#94](https://github.com/mikopp/homeassistant-innova-hrds/issues/94)).
   * [PE23_CmpMod_DiffIntegration](MODBUS_REGISTERS_UNUSED.md#pe23) and [PA22_NumberEvents_HighHum](MODBUS_REGISTERS_UNUSED.md#pa22) are not in hej.luft's parameter definitions `AA09`
@@ -168,7 +171,7 @@ This page follows that order.
 
 | Level | Menu in the handbook | Password | Contains | Section |
 |-------|----------------------|----------|----------|---------|
-| 1 | User menu (`USEr`) | none | Setpoints [SEtC_SummerSetpoint](#setc), [SEtH_WinterSetpoint](#seth), [PU01_Humidity_Setpoint](#pu01); band setpoints [SCC_Comfort_SetpointCold](#scc) to [FRN_ReturnFan_Night](MODBUS_REGISTERS_UNUSED.md#frn); user password [PSd1_UserPassword](#psd1) | [§5.2](#52-setpoints) |
+| 1 | User menu (`USEr`) | none | Setpoints [SEtC_SummerSetpoint](#setc), [SEtH_WinterSetpoint](#seth), [PU01_Humidity_Setpoint](#pu01); band setpoints [SCC](#scc) to [FRN](MODBUS_REGISTERS_UNUSED.md#frn); user password [PSd1_UserPassword](#psd1) | [§5.2](#52-setpoints) |
 | 2 | Maintenance menu (`MAIn`) | `1` ([PSd2_MaintainPassword](#psd2)) | `PM`: hour counters, manual settings, probe calibration | [§6](#6-maintenance-menu-level-2) |
 | 3 | Installer menu (`InSt`) | `2` ([PSd3_InstallerPassword](#psd3)) | `PC` control, `PF` fans, `PE` compressor, `Pb` water valves, `PU` dehumidification, `PS` dampers, `Pr` heat recovery, `PA` protection, `PH` other, `PT` test | [§7](#7-installer-menu-level-3) |
 | 4 | Manufacturer menu (`COnS`) | `10` ([PSd4_CostructorPassword](#psd4)), only while the unit is OFF | `PG` configuration, `HA`/`HB`/`HC`/`HD` hardware: allocation of analog inputs, digital inputs, analog outputs, digital outputs | [§8](#8-manufacturer-menu-level-4) |
@@ -197,13 +200,13 @@ here although the handbook greys them out:
 | [PF23_SupplyFan_ForcedByDI](#pf23) | Fan speed forced by an added contact |
 | [PA04_Delay_ProbeAlarm](#pa04), [PA05_ProbeAlarm_SignalType](#pa05) | Alarms of the probes that are fitted |
 | [PH19_MinPPM_AirQuality](#ph19) | hej.luft's size code |
-| [SCC_Comfort_SetpointCold](#scc) to [ONH_Night_OffsetHot](#onh), [FSC_SupplyFan_Comfort](#fsc) to [FSN_SupplyFan_Night](#fsn) | Setpoints of the time programs, which are off as shipped ([PH03_Enable_Scheduler](#ph03)) |
+| [SCC](#scc) to [ONH](#onh), [FSC](#fsc) to [FSN](#fsn) | Setpoints of the time programs, which are off as shipped ([PH03_Enable_Scheduler](#ph03)) |
 
 | Code group | Handbook menu name | Registers |
 |------------|--------------------|-----------|
-| [PM00_Limit_FansHours](#pm00)–[PM04_Cmp_Hours](#pm04), [PM90_LastMaintainDate](#pm90) | `Cntr`, COUNTERS (Zähler) | hour counters and limits, date of the last maintenance |
-| [PM20_SupplyFan_Manual](#pm20)–[PM22_ReturnFan_Manual](MODBUS_REGISTERS_UNUSED.md#pm22) | `MAnU`, MANUAL | manual settings: supply-fan speed of the display, forced compressor, return fan |
-| [PM80_Calibration_ReturnRoomProbe](#pm80)–[PM92_Calibration_EvaporationProbe](#pm92) | `CAL`, CALIBRATION | probe offsets |
+| [PM00](#pm00) – [PM04](#pm04), [PM90_LastMaintainDate](#pm90) | `Cntr`, COUNTERS (Zähler) | hour counters and limits, date of the last maintenance |
+| [PM20](#pm20) – [PM22](MODBUS_REGISTERS_UNUSED.md#pm22) | `MAnU`, MANUAL | manual settings: supply-fan speed of the display, forced compressor, return fan |
+| [PM80](#pm80) – [PM92](#pm92) | `CAL`, CALIBRATION | probe offsets |
 | `PC` | `rEG`, CONTROL (Regelungen) | sniffing cycles, season change, water temperature limits |
 | `PF` | `FAnS`, FANS (Ventilatoren) | fan speeds, bands, timing |
 | `PE` | `CMP`, COMPRESSORS | compressor times, output, speed, pressure pre-alarm |
@@ -217,8 +220,8 @@ here although the handbook greys them out:
 | `PG` | `COnF`, CONFIGURATION | machine type, options |
 | `HA`, `HB`, `HC`, `HD` | `Hard-AI`, `Hard-DI`, `Hard-AO`, `Hard-DO` | hardware allocation of analog inputs, digital inputs, analog outputs, digital outputs |
 
-In the address space the parameters from [PM00_Limit_FansHours](#pm00) to [HD11_OpenCollector_Expansion_Allocation](MODBUS_REGISTERS_UNUSED.md#hd11) follow this
-menu order; the parameters from [Pb07_ActiveTime_SniffingWaterValve](#pb07) to [PH35_Sun_Icon_Mode](#ph35) were added later and sit in
+In the address space the parameters from [PM00](#pm00) to [HD11](MODBUS_REGISTERS_UNUSED.md#hd11) follow this
+menu order; the parameters from [Pb07](#pb07) to [PH35](#ph35) were added later and sit in
 mixed groups, which is why, for example, [PF27_MinSpeedFan_Integ](#pf27)/[PF28_MinSpeedFan_Dehum](#pf28) (1852/1853) are far from
 [PF09_MaxSpeedFan_Integ](#pf09)/[PF10_MaxSpeedFan_Dehum](#pf10) (1646/1647). [§9](#9-address-map) lists the ranges.
 
@@ -231,7 +234,7 @@ works, and where the register is:
 
 | Step | Register | Set | Why |
 |------|----------|-----|-----|
-| Modbus link | [PH11_Modbus_Address](#ph11)–[PH14_Modbus_StopBit](#ph14) | at the display | Address, baud rate, parity, stop bits; see [§1](#1-transport-and-framing) |
+| Modbus link | [PH11](#ph11) – [PH14](#ph14) | at the display | Address, baud rate, parity, stop bits; see [§1](#1-transport-and-framing) |
 | No display | [PH01_Enable_OnOffByKey](#ph01) and [HA00_TH_Probe_Source](#ha00) | both `0` | While [PH01](#ph01) is `1` with no display the unit stays OFF by display and an OFF from any source beats a Modbus ON; [HA00](#ha00) names the source of the room temperature and humidity ([§8.2](#82-analog-inputs-ha)) |
 | On and off | [PH02_Enable_OnOffByBMS](#ph02) | `1` | Allows the On/Off request [Status_OnOff_byBMS](#reg-1105) |
 | Dehumidify request | [PH28_Enable_DehumByBMS](#ph28) | `1` | Allows the DEU request [Status_Dehum_byBMS](#reg-1140) |
@@ -311,7 +314,7 @@ fan ran for a dehumidify request ([UNIT_EVIDENCE T16](UNIT_EVIDENCE.md#t16)).
 > [UNIT_BEHAVIOUR §4.3 and §4.4](UNIT_BEHAVIOUR.md#43-requests-deu-and-int).
 
 [PU01_Humidity_Setpoint](#pu01) is clamped by [PH29_Min_Humidity_Setpoint](#ph29)/[PH30_Max_Humidity_Setpoint](#ph30) ([§7.9](#79-other-modbus-link-enables-limits-and-display-ph)); the room-temperature
-limits of the setpoints are [PH07_MinValue_SetpointCold](#ph07)–[PH10_MaxValue_SetpointHot](#ph10) (same section); the
+limits of the setpoints are [PH07](#ph07) – [PH10](#ph10) (same section); the
 high-humidity warning setpoint [PA19_Setpoint_HighHumWarning](#pa19) is in [§7.8](#78-protection-and-alarm-settings-pa). The band
 setpoints are those of the time programs ([§5.7](#57-time-programs-clock-and-holiday)): the comfort, economy and
 night bands, with the supply-fan setpoint of each band. The offsets have the
@@ -346,7 +349,7 @@ request, what is known about running without it) is in
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0281` | 641 | <a id="reg-641"></a>`outAO_Cmp` | R/O | ×0.01 | 0–100 % | Compressor output; 100 % stands for the speed in [PE27_MaxRPS_Cmp](#pe27) |
-| `0x0462` | 1122 | <a id="reg-1122"></a>`CmpStatus` | R/O | — | — | What the compressor does: `0=Disable`, `1=Alarm`, `2=Manual`, `3=Wait ON`, `4=ON`, `5=Wait OFF`, `6=OFF`. Wait ON and Wait OFF: a protection time ([PE01_TminOffCmp](#pe01) to [PE04_TminFanCmp](#pe04)) must pass first [HB 6.3] |
+| `0x0462` | 1122 | <a id="reg-1122"></a>`CmpStatus` | R/O | — | — | What the compressor does: `0=Disable`, `1=Alarm`, `2=Manual`, `3=Wait ON`, `4=ON`, `5=Wait OFF`, `6=OFF`. Wait ON and Wait OFF: a protection time ([PE01](#pe01) to [PE04](#pe04)) must pass first [HB 6.3] |
 
 **Dampers**
 
@@ -611,7 +614,7 @@ day takes two words (low word first). The time programs are enabled with
 
 Level 2, password `1` ([PSd2_MaintainPassword](#psd2)). The hour counters, the manual settings
 (the display's supply-fan speed [PM20_SupplyFan_Manual](#pm20), the forced compressor [PM21_Enable_CmpManual](#pm21)) and the probe calibration. The manual lists every hour counter
-([PM00_Limit_FansHours](#pm00)–[PM04_Cmp_Hours](#pm04)) as a 32-bit value in two words with the unit "hours ×10"; on
+([PM00](#pm00) – [PM04](#pm04)) as a 32-bit value in two words with the unit "hours ×10"; on
 the reference unit the low word holds whole hours and the high words read 0, as they must
 below 65536 h. The range is the manual's 9999.0 in whole hours; the integration uses only
 the low word, so up to 65535 h
@@ -703,7 +706,7 @@ function 19 or 20) [MB p.20], [PF26_SupplyFan_PostSpeed](#pf26) (run-on). Behavi
 | `0x0680` | 1664 | <a id="pe02"></a><a id="reg-1664"></a>`PE02_TminOnCmp` | R/W | ×1 | 0…999 s [²](#range-controller) | Compressor minimum on time: once started, the compressor runs at least this long [HB 6.3] |
 | `0x0681` | 1665 | <a id="pe03"></a><a id="reg-1665"></a>`PE03_TonOnCmp` | R/W | ×1 | 0…999 s [²](#range-controller) | Minimum time between compressor starts, from one start to the next [HB 6.3] |
 | `0x0682` | 1666 | <a id="pe04"></a><a id="reg-1666"></a>`PE04_TminFanCmp` | R/W | ×1 | 0…999 s [²](#range-controller) | Delay fan start to compressor start, when dehumidifying [HB 6.3] |
-| `0x0683` | 1667 | <a id="pe05"></a><a id="reg-1667"></a>`PE05_Enable_SecuBypass` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor safety-time bypass: `1` ignores the protection times [PE01_TminOffCmp](#pe01) to [PE04_TminFanCmp](#pe04) [HB 5.3, 6.3] |
+| `0x0683` | 1667 | <a id="pe05"></a><a id="reg-1667"></a>`PE05_Enable_SecuBypass` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor safety-time bypass: `1` ignores the protection times [PE01](#pe01) to [PE04](#pe04) [HB 5.3, 6.3] |
 | `0x0684` | 1668 | <a id="pe06"></a><a id="reg-1668"></a>`PE06_CmpMod_MinPerc` | R/W | ×0.01 | 20…40 % [¹](#range-hrds); controller 0…100 % | Compressor min output (dehumidify). Also at most [PE07_CmpMod_MaxPerc](#pe07) [HB 5.3] |
 | `0x0685` | 1669 | <a id="pe07"></a><a id="reg-1669"></a>`PE07_CmpMod_MaxPerc` | R/W | ×0.01 | 46…69.5 % [¹](#range-hrds); controller 0…100 % | Compressor max output (dehumidify). Also at least [PE06_CmpMod_MinPerc](#pe06) [HB 5.3] |
 | `0x0686` | 1670 | <a id="pe08"></a><a id="reg-1670"></a>`PE08_PercIncDec_CmpMod` | R/W | ×0.01 | 1…100 % [²](#range-controller) | Compressor output step: how much the output changes at a time to hold [PU11_Evaporation_Setpoint](#pu11) [HB 6.3] |
@@ -718,7 +721,7 @@ function 19 or 20) [MB p.20], [PF26_SupplyFan_PostSpeed](#pf26) (run-on). Behavi
 | `0x075C` | 1884 | <a id="reg-1884"></a><a id="pe29"></a>`PE29_Frequency_Level2` | R/W | ×1 | 80 rps, fixed [¹](#range-hrds); controller 0…200 rps | Compressor step 2 speed; step 2 is not used on the HRDS+ [V#200]. 80 rps is also the most the compressor's data sheet allows ([UNIT_BEHAVIOUR §6.3](UNIT_BEHAVIOUR.md#63-compressor)); never change it |
 | `0x075D` | 1885 | <a id="pe30"></a><a id="reg-1885"></a>`PE30_Time_Level1` | R/W | ×1 | 0…255 s [²](#range-controller) | Minimum time at step 1: how long the compressor is held at [PE28_Frequency_Level1](#pe28) at a start, and when it rises past that speed [HB 6.3] |
 | `0x075F` | 1887 | <a id="pe32"></a><a id="reg-1887"></a>`PE32_MaxTime_UnderLevel1` | R/W | ×1 | 0…255 min [²](#range-controller) | Maximum time below step 1: after this long below [PE28_Frequency_Level1](#pe28) the compressor stops and restarts after its protection times, so that its oil returns [HB 6.3] |
-| `0x0760` | 1888 | <a id="pe33"></a><a id="reg-1888"></a>`PE33_EnableRPSControl` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor speed (rps) control: `1` switches on the three speed ramps [PE24_RampSpeed_RPS](#pe24) to [PE26_RampSpeedMinStep_RPS](#pe26) [HB 6.3] |
+| `0x0760` | 1888 | <a id="pe33"></a><a id="reg-1888"></a>`PE33_EnableRPSControl` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor speed (rps) control: `1` switches on the three speed ramps [PE24](#pe24) to [PE26](#pe26) [HB 6.3] |
 
 ### 7.4 Water valves (Pb)
 
@@ -759,7 +762,7 @@ humidity setpoint [PU01_Humidity_Setpoint](#pu01) is in [§5.2](#52-setpoints).
 
 ### 7.7 Heat recovery (Pr)
 
-The HRDS+ has no heat exchanger: [Pr01_SetpointDiff_Recover](MODBUS_REGISTERS_UNUSED.md#pr01) to [Pr10_PwmDefrost_RotaryHE](MODBUS_REGISTERS_UNUSED.md#pr10) are in
+The HRDS+ has no heat exchanger: [Pr01](MODBUS_REGISTERS_UNUSED.md#pr01) to [Pr10](MODBUS_REGISTERS_UNUSED.md#pr10) are in
 [`MODBUS_REGISTERS_UNUSED.md` §7.7](MODBUS_REGISTERS_UNUSED.md#77-heat-recovery-pr).
 
 ### 7.8 Protection and alarm settings (PA)
@@ -804,7 +807,7 @@ relay: K2 ([HD02_DO2_Allocation](#hd02)) [HB 5.3].
 
 ### 7.9 Other: Modbus link, enables, limits and display (PH)
 
-Changing the Modbus link ([PH11_Modbus_Address](#ph11)–[PH14_Modbus_StopBit](#ph14)) cuts the connection ([§1](#1-transport-and-framing)). The enables
+Changing the Modbus link ([PH11](#ph11) – [PH14](#ph14)) cuts the connection ([§1](#1-transport-and-framing)). The enables
 [PH01_Enable_OnOffByKey](#ph01), [PH02_Enable_OnOffByBMS](#ph02), [PH27_Enable_IntegByBMS](#ph27) and [PH28_Enable_DehumByBMS](#ph28) are explained in [§4](#4-setup).
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
@@ -914,7 +917,7 @@ Functions of the analog and digital inputs [HB 5.3]; NC = normally closed, NO = 
 [HA02_AI2_Allocation](#ha02), [HA03_AI3_Allocation](#ha03), [HB03_DI3_Configuration](#hb03) and [HB04_DI4_Configuration](#hb04) use the same codes; the values that
 make sense there are in their rows. Each row's range limits which codes it takes.
 
-| [HA01_AI1_Allocation](#ha01), [HA04_AI4_Allocation](#ha04) to [HA07_AI7_Allocation](#ha07), [HB01_DI1_Allocation](#hb01), [HB02_DI2_Allocation](#hb02) value | Meaning |
+| [HA01_AI1_Allocation](#ha01), [HA04](#ha04) to [HA07](#ha07), [HB01_DI1_Allocation](#hb01), [HB02_DI2_Allocation](#hb02) value | Meaning |
 |---|---|
 | `0` | Disabled |
 | `1` | Remote ON/OFF NC |
@@ -1000,7 +1003,7 @@ make sense there are in their rows. Each row's range limits which codes it takes
 
 Functions of the analog outputs [HB 5.3]:
 
-| [HC01_AO1_Allocation](#hc01) to [HC04_AO4_Allocation](#hc04) value | Meaning |
+| [HC01](#hc01) to [HC04](#hc04) value | Meaning |
 |---|---|
 | `0` | Disabled |
 | `1` | 0-10 V supply fan |
@@ -1024,7 +1027,7 @@ Functions of the analog outputs [HB 5.3]:
 
 Functions of the relay outputs [HB 5.3]; NC = normally closed, NO = normally open:
 
-| [HD01_DO1_Allocation](#hd01) to [HD06_DO6_Allocation](#hd06) value | Meaning |
+| [HD01](#hd01) to [HD06](#hd06) value | Meaning |
 |---|---|
 | `0` | Disabled |
 | `1` | Supply fan NC |

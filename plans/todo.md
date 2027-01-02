@@ -181,7 +181,7 @@ No INT request has been run yet. One summer INT run answers most of these.
       ([T43](../doc/references/UNIT_EVIDENCE.md#t43)). Open: a full restore, at the next
       firmware update, because it also writes what loading refuses (time slots of two
       registers, setpoints and their limits, enables), and `--include-serial` (the vendor says
-      [PH11_Modbus_Address](../doc/references/MODBUS_REGISTERS.md#ph11) to [PH14_Modbus_StopBit](../doc/references/MODBUS_REGISTERS.md#ph14) can be written, [V#202]).
+      [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) can be written, [V#202]).
 - [ ] **Our `.map` in the Parameters Manager.** Does it load a file that lacks
       items (commands, passwords)?
 - [ ] **Digital inputs in [Packed_logicDI1](../doc/references/MODBUS_REGISTERS.md#reg-257).** The OFF/OFF contact:
