@@ -16,6 +16,7 @@ behind it (`T/H Probe Source` (HA00), HB03, HB04). The manual itself names HA02
   and the name was given a few words before.
 - The full name only once per page: readers arrive by a link in the middle.
 - Name plus address: the address is in the row the link opens.
+- Full names in the diagrams: they ran out of their boxes and hid the plain words.
 - Our names in `registers.py`: its names are the manual's, and backups and
   `.map` keys are resolved with them.
 
@@ -34,6 +35,7 @@ behind it (`T/H Probe Source` (HA00), HB03, HB04). The manual itself names HA02
 - `tests/test_wiring.py::test_naming_problems_are_found`
 - `tests/test_wiring.py::test_naming_problems_in_a_register_row_are_found`
 - `tests/test_wiring.py::test_naming_that_follows_the_rule_has_no_problem`
+- `tests/test_wiring.py::test_diagram_problems_are_found`
 - `tests/test_wiring.py::test_wiring_check`
 
 ## More information

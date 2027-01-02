@@ -886,15 +886,15 @@ ENTITY_HINTS: Dict[str, tuple[str, str]] = {
     C_ENABLE_ONOFF_BMS: (
         "Lets Home Assistant switch the unit on and off (PH02_Enable_OnOffByBMS). "
         "This is the permission, not the on/off command, which is 'Unit on/off "
-        "request'. Without the permission the unit ignores that request, so a unit "
-        "that only its 'off' keeps off starts. Yours to set; the integration never "
+        "request'. Without the permission the unit ignores that request: if its 'off' "
+        "is all that keeps the unit off, the unit starts. Yours to set; the integration never "
         "changes it. Turn it on to use 'Off', 'turn on' and 'turn off' of the climate"
         " entity and 'Unit on/off request'. While it is off, Home Assistant only "
         "shows whether the unit runs; the unit's own controls switch it.",
         "Erlaubt Home Assistant, das Gerät ein- und auszuschalten "
         "(PH02_Enable_OnOffByBMS). Dies ist die Freigabe, nicht der Ein/Aus-Befehl; "
         "der ist 'Gerät Ein/Aus-Anforderung'. Ohne die Freigabe beachtet das Gerät "
-        "diese Anforderung nicht; hält nur deren 'Aus' das Gerät aus, startet es. "
+        "diese Anforderung nicht: Hält nur deren 'Aus' das Gerät aus, läuft es an. "
         "Ihre Entscheidung; die Integration ändert es nie. Einschalten, um 'Aus', "
         "'Einschalten' und 'Ausschalten' der Klima-Entität und 'Gerät "
         "Ein/Aus-Anforderung' zu nutzen. Solange es aus ist, zeigt Home Assistant nur"

@@ -45,12 +45,19 @@ paths:
 - In a table whose first column is `Address` (the list of hej.luft's values in
   `VENDOR_PARAMETERS.md`) the linked address names the register: the row need not
   give the full name, and a linked code may stand alone.
-- Exempt: code blocks, entity names (ADR-0047), diagrams, ranges of plain
-  addresses, ADRs, `CLAUDE.md`, code comments and released CHANGELOG sections.
+- Exempt: code blocks, entity names (ADR-0047), ranges of plain addresses,
+  ADRs, `CLAUDE.md`, code comments and released CHANGELOG sections.
+- A diagram cannot link: it MUST say in plain words what each thing is, with the
+  code second ("start speed PE28"), and what a condition does ("ignored while
+  PH02 = 0"). It MUST NOT show an address, and a register without a code goes by its
+  name. Text MUST fit its box in a wide font too (check with Verdana).
+- Below a diagram with registers a paragraph "In the picture: …" MUST link each of
+  them by its full name and say what it is.
 - What is about an entity MUST name the entity, not the register (ADR-0047).
 - `naming_problems` (`tests/wiring_check.py`) MUST fail on a wrong or missing
   name, a name without a link, an address as link text, a link to another
-  anchor, and an address that stands for a register.
+  anchor, and an address that stands for a register; `diagram_problems` on a register
+  in a diagram that the paragraph below it does not link, or the reverse.
 
 ## Why
 

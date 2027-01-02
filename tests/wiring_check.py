@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import ast
 import enum
+import html
 import importlib.util
 import json
 import pathlib
@@ -503,6 +504,35 @@ def check_unit_pages() -> None:
         if not re.search(r"<title.*<desc", p.read_text("utf-8"), re.S)
     ]
     check(not bare, f"every diagram has a title and a description {bare or ''}")
+    rows = register_doc.load_registers()
+    problems = [
+        problem
+        for p in sorted((ROOT / "doc/images/unit").glob("*.svg"))
+        for problem in diagram_problems(
+            pages["UNIT_BEHAVIOUR.md"], p.name, p.read_text("utf-8"), rows
+        )
+    ]
+    check(not problems, f"registers of a diagram are linked below it {problems or ''}")
+
+
+def diagram_problems(behaviour: str, name: str, svg: str, rows: list) -> list[str]:
+    """Registers a diagram shows and the paragraph below it links (ADR-0048)."""
+    shown = html.unescape(
+        re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(title|desc|style)\b.*?</\1>", "", svg))
+    )
+    below = behaviour.partition(f"images/unit/{name})")[2].partition("![")[0]
+    found = re.search(r"^In the picture: (.+?)(?=\n\n|\Z)", below, re.S | re.M)
+    linked = set(re.findall(r"\[([^\]]+)\]\([^)]*#", found[1])) if found else set()
+    problems = []
+    for row in rows:
+        words = [w for w in (row.full_name, row.short_name) if w]
+        drawn = any(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", shown) for w in words)
+        if drawn != (row.full_name in linked):
+            what = "is not linked below it" if drawn else "is linked but not shown"
+            problems.append(f"{name}: {row.full_name} {what}")
+        if row.address > 999 and re.search(rf"(?<!\w){row.address}(?!\w)", shown):
+            problems.append(f"{name}: shows the address {row.address}")
+    return problems
 
 
 def entity_slug(name: str) -> str:
@@ -638,8 +668,6 @@ def hint_problems(hints: dict, reference: str, rows: list) -> list[str]:
 # --------------------------------------------------------------------------
 # Registers: every place that names one agrees with MODBUS_REGISTERS.md
 # --------------------------------------------------------------------------
-# Converted when its open PR is merged; then this goes.
-NAMING_LATER = {"plans/winter-tests.md"}
 SECTION_COMMENT = re.compile(r"^    # --- §([\d.]+) (.+?)(?:; .*)? ---$")
 
 
@@ -820,7 +848,6 @@ def named_documents() -> dict[str, str]:
     texts = {
         path.relative_to(ROOT).as_posix(): path.read_text("utf-8")
         for path in sorted(paths)
-        if path.relative_to(ROOT).as_posix() not in NAMING_LATER
     }
     changelog = (ROOT / "CHANGELOG.md").read_text("utf-8")
     unreleased = re.search(r"^## Unreleased\n(.*?)(?=^## )", changelog, re.S | re.M)

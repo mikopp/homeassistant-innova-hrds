@@ -309,3 +309,27 @@ def test_a_hint_that_differs_from_the_reference_is_found(english, german, proble
     rows = register_doc.parse_registers(PAGE, UNUSED)
     problems = wiring_check.hint_problems(hints, reference, rows)
     assert any(problem in found for found in problems), problems
+
+
+@pytest.mark.parametrize(
+    ("drawn", "below", "problem"),
+    [
+        ("start speed PE28", "[PE28_Frequency_Level1](x#pe28) (start speed).", None),
+        ("start speed PE28", "", "PE28_Frequency_Level1 is not linked below it"),
+        (
+            "start speed",
+            "[PE28_Frequency_Level1](x#pe28) (start speed).",
+            "PE28_Frequency_Level1 is linked but not shown",
+        ),
+        ("command 1105", "", "shows the address 1105"),
+    ],
+)
+def test_diagram_problems_are_found(drawn, below, problem):
+    page = (
+        f"![a picture](../images/unit/a.svg)\n\n*Caption.*\n\nIn the picture: {below}\n"
+    )
+    svg = f"<svg><title>PE29</title><text>{drawn}</text></svg>"
+    problems = wiring_check.diagram_problems(
+        page, "a.svg", svg, register_doc.load_registers()
+    )
+    assert problems == ([f"a.svg: {problem}"] if problem else [])
