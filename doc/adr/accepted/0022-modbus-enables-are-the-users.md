@@ -21,6 +21,7 @@ monitor.
 ## Confirmation
 
 - `tests/ha/test_headless.py::test_modbus_enable_switched_off_stays_off`
+- `tests/ha/test_headless.py::test_turning_ph02_off_is_a_start_while_modbus_holds_the_unit_off`
 - `tests/ha/test_headless.py::test_dehumidify_enable_off_refuses_dry_and_observes`
 - `tests/ha/test_headless.py::test_request_latched_while_disabled_does_not_count`
 - `tests/ha/test_headless.py::test_on_off_enable_off_keeps_the_side_the_unit_is_on`
@@ -28,4 +29,4 @@ monitor.
 
 ## More information
 
-PR #31 (PH27 is INT's enable, PG02 read-only), PR #41.
+Issue #169 (turning PH02 off started the reference unit). PR #31 (PH27 is INT's enable, PG02 read-only), PR #41.

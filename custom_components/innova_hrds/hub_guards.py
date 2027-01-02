@@ -21,16 +21,19 @@ from .const import (
     C_BRINE_GUARD,
     C_DEHUM_REQUEST,
     C_DEHUMIDIFY,
+    C_ENABLE_ONOFF_BMS,
     C_INTEGRATION_AVAILABLE,
     C_INTEGRATION_REQUEST,
     C_SEASON,
     C_UNIT_ON_OFF,
+    C_UNIT_STATUS,
 )
 from .hub_const import (
     BMS_ENABLE_KEYS,
     BRINE_GUARD_MAX_AGE_HOURS,
     MODBUS_DISABLED_MESSAGES,
     MODBUS_ENABLE_FOR,
+    OFF_BY_OTHER_SOURCE,
     OPERATIONAL_KEYS,
 )
 
@@ -247,7 +250,33 @@ class GuardsMixin:
                         f"soon as this is enabled: {err}"
                     ) from err
             return
+        if entity_key == C_ENABLE_ONOFF_BMS and self._only_modbus_holds_off():
+            # The unit obeys the request (1105) only while its enable PH02 is
+            # on, so turning the enable off starts the unit: check it as a
+            # start (#169).
+            try:
+                self._check_operation(C_UNIT_ON_OFF, 1)
+            except ServiceValidationError as err:
+                raise ServiceValidationError(
+                    "Only the 'Unit on/off request' (off) keeps the unit off. Without "
+                    "'Enable on/off via Modbus (PH02)' the unit ignores that "
+                    "request, so this would switch the unit on: "
+                    f"{err}"
+                ) from err
+            return
         self._check_operation(entity_key, raw)
+
+    def _only_modbus_holds_off(self) -> bool:
+        """Is the Modbus OFF in force, with no other source holding the unit off?
+
+        Judged by the request, not by the status alone: right after an OFF the
+        status still reads on for a while. Unknown counts as no other source.
+        """
+        return (
+            self.modbus_enabled(C_UNIT_ON_OFF)
+            and self.data.get(C_UNIT_ON_OFF) == "off"
+            and self.data.get(C_UNIT_STATUS) not in OFF_BY_OTHER_SOURCE
+        )
 
     def _check_operation(self, entity_key: str, raw: int) -> None:
         """The request guards and the operation gate."""

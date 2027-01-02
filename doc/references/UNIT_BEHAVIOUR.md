@@ -396,31 +396,55 @@ Set by [PU02](MODBUS_REGISTERS.md#pu02):
 
 ## 4. Who controls it
 
-![Automatic, contact and Modbus sources raise INT or DEU, any one is enough, and both pass an on/off gate that any OFF closes](../images/unit/request-sources.svg)
+![Automatic, contact and Modbus sources raise INT or DEU, any one is enough, and both pass an on/off gate that any OFF closes; a command over Modbus is ignored while the setting that permits it is 0](../images/unit/request-sources.svg)
 
-*Any source raises a request; any OFF closes the gate. Sources: HB 4.5, 5.1, 6.1; MB p.5.*
+*Any source raises a request; any OFF closes the gate. Modbus is
+ignored where its permission (PH02, PH27, PH28) is 0. Sources: HB 4.5, 5.1, 6.1; MB p.5.*
 
 The controller takes commands from the CNU2 display, the terminals and Modbus at the same
 time [HB 2.2, 5.1].
 
 ### 4.1 On / off
 
-* **An OFF from any source beats every ON** [MB p.5]. `sm_UnitStatus` [1104](MODBUS_REGISTERS.md#reg-1104) names the
-  source that holds it off [MB p.9].
-* Sources: display `ESC` key (only with [PH01](MODBUS_REGISTERS.md#ph01) = 1), `OFF/OFF` contact, Modbus
-  `Status_OnOff_byBMS` (only with [PH02](MODBUS_REGISTERS.md#ph02) = 1), time programs ([PH03](MODBUS_REGISTERS.md#ph03)), clock
-  [HB 4.5, 5.2.1; MB p.5].
-* **Turning [PH02](MODBUS_REGISTERS.md#ph02) off can start the unit:** the Modbus OFF holds it only while
-  [PH02](MODBUS_REGISTERS.md#ph02) is 1. With nothing else holding it off, it was on within 30 s [T48].
-* [PC12](MODBUS_REGISTERS.md#pc12) = 1: a `DEU` or `INT` **contact** starts the unit even with the `OFF/OFF` contact
-  open [HB 4.5].
+The unit can be switched off from several places, here called **sources**. The unit is off
+while any active source says OFF: **an OFF from any source beats every ON** [MB p.5].
+
+Over Modbus two different registers are involved. Do not mix them up:
+
+* The **request** [Status_OnOff_byBMS](MODBUS_REGISTERS.md#reg-1105) is the command itself: `0` = off, `1` = on.
+* The **enable** [PH02_Enable_OnOffByBMS](MODBUS_REGISTERS.md#ph02) is only a permission: may Modbus switch the
+  unit on and off? It is not an on/off switch. The request counts only while the enable is `1`.
+
+[sm_UnitStatus](MODBUS_REGISTERS.md#reg-1104) names the source that holds the unit off, `5` means ON [MB p.9].
+The sources [HB 4.5, 5.2.1; MB p.5]:
+
+| Source | Says OFF when | Counts only if | [sm_UnitStatus](MODBUS_REGISTERS.md#reg-1104) |
+|--------|---------------|----------------|------|
+| Display | switched off with the `ESC` key | [PH01_Enable_OnOffByKey](MODBUS_REGISTERS.md#ph01) = 1 | `0` |
+| `OFF/OFF` contact | the contact is open | always; exception: PC12, below | `1` |
+| Modbus | the request [Status_OnOff_byBMS](MODBUS_REGISTERS.md#reg-1105) is `0` | the enable [PH02_Enable_OnOffByBMS](MODBUS_REGISTERS.md#ph02) = 1 | `2` |
+| Time program | a program says OFF | [PH03_Enable_Scheduler](MODBUS_REGISTERS.md#ph03) = 1 | `3` |
+| Clock | the clock rules it off [INFERRED] | — | `4` |
+
+* **Disabling Modbus on/off can switch the unit on, although nobody sent an ON.** Take this
+  unit: the display is not in use ([PH01_Enable_OnOffByKey](MODBUS_REGISTERS.md#ph01) = 0), the `OFF/OFF`
+  contact is closed (the factory bridge), no time program runs, the enable
+  [PH02_Enable_OnOffByBMS](MODBUS_REGISTERS.md#ph02) is 1 and the request
+  [Status_OnOff_byBMS](MODBUS_REGISTERS.md#reg-1105) is 0. Only the Modbus request holds it off.
+  * Set the **enable** [PH02_Enable_OnOffByBMS](MODBUS_REGISTERS.md#ph02) to 0: the unit ignores the request.
+    Nothing says OFF now, so the unit switches ON; it was on within 30 s [T48]. With no
+    DEU or INT request it is in standby.
+  * To stop it again over Modbus, set the enable to 1 and the request to 0 [T48].
+* [PC12_Enable_OnOFF_by_INT_DEU](MODBUS_REGISTERS.md#pc12) = 1: a `DEU` or `INT` **contact** starts the unit even
+  with the `OFF/OFF` contact open [HB 4.5].
 * Time programs: the handbook calls them switched off on the HRDS+ [HB 5.2.4].
-* **Without a display:** with [PH01](MODBUS_REGISTERS.md#ph01) = 1 the unit stays OFF ("OFF by display")
-  [HB 5.1; [T2]]. [PH01](MODBUS_REGISTERS.md#ph01) = 0 alone does not end that; the first ON over Modbus does, at once
-  [T7]. From then on a Modbus OFF reads `off_by_bms` [T14].
-* [PH01](MODBUS_REGISTERS.md#ph01) = 0 only stops the display from switching the unit off. A fitted display still
-  raises its automatic requests. Stopping those takes setpoints that raise none, or
-  [HA00](MODBUS_REGISTERS.md#ha00) = 0, which switches its sensors off [V#136].
+* **Without a display:** with [PH01_Enable_OnOffByKey](MODBUS_REGISTERS.md#ph01) = 1 the unit stays OFF
+  ("OFF by display") [HB 5.1; [T2]]. Setting it to 0 alone does not end that; the first ON
+  request over Modbus ([Status_OnOff_byBMS](MODBUS_REGISTERS.md#reg-1105) = 1) does, at once [T7]. From then
+  on a Modbus OFF reads `off_by_bms` in [sm_UnitStatus](MODBUS_REGISTERS.md#reg-1104) [T14].
+* [PH01_Enable_OnOffByKey](MODBUS_REGISTERS.md#ph01) = 0 only stops the display from switching the unit off. A
+  fitted display still raises its automatic requests. Stopping those takes setpoints that
+  raise none, or [HA00](MODBUS_REGISTERS.md#ha00) = 0, which switches its sensors off [V#136].
 
 ### 4.2 Season
 
@@ -448,8 +472,8 @@ Any one source raises a request [HB 6.1]:
 
 | Request | Automatic (display or room probe) | Contact | Modbus | Coupling |
 |---------|-----------------------------------|---------|--------|----------|
-| DEU | On above room humidity [PU01](MODBUS_REGISTERS.md#pu01) + [PU07](MODBUS_REGISTERS.md#pu07), off below [PU01](MODBUS_REGISTERS.md#pu01); held off while the room is below [PU13](MODBUS_REGISTERS.md#pu13), back on above [PU13](MODBUS_REGISTERS.md#pu13) + [PU14](MODBUS_REGISTERS.md#pu14) [HB 6.1.1] | `DEU` [HB 6.1.1] | `Status_Dehum_byBMS` with [PH28](MODBUS_REGISTERS.md#ph28) = 1 [HB 6.1.1] | INT in summer with [PU05](MODBUS_REGISTERS.md#pu05) = 1 also raises DEU [HB 6.1.1] |
-| INT | Summer: on above [SEtC](MODBUS_REGISTERS.md#setc) + [PF12](MODBUS_REGISTERS.md#pf12), off below [SEtC](MODBUS_REGISTERS.md#setc) − [PF12](MODBUS_REGISTERS.md#pf12). Winter: on below [SEtH](MODBUS_REGISTERS.md#seth) − [PF12](MODBUS_REGISTERS.md#pf12), off above [SEtH](MODBUS_REGISTERS.md#seth) + [PF12](MODBUS_REGISTERS.md#pf12) [HB 6.1.2] | `INT` [HB 6.1.2] | `Status_Integ_byBMS` with [PH27](MODBUS_REGISTERS.md#ph27) = 1 [HB 6.1.2] | — |
+| DEU | On above room humidity [PU01](MODBUS_REGISTERS.md#pu01) + [PU07](MODBUS_REGISTERS.md#pu07), off below [PU01](MODBUS_REGISTERS.md#pu01); held off while the room is below [PU13](MODBUS_REGISTERS.md#pu13), back on above [PU13](MODBUS_REGISTERS.md#pu13) + [PU14](MODBUS_REGISTERS.md#pu14) [HB 6.1.1] | `DEU` [HB 6.1.1] | Request [Status_Dehum_byBMS](MODBUS_REGISTERS.md#reg-1140) = 1, enable [PH28_Enable_DehumByBMS](MODBUS_REGISTERS.md#ph28) = 1 [HB 6.1.1] | INT in summer with [PU05](MODBUS_REGISTERS.md#pu05) = 1 also raises DEU [HB 6.1.1] |
+| INT | Summer: on above [SEtC](MODBUS_REGISTERS.md#setc) + [PF12](MODBUS_REGISTERS.md#pf12), off below [SEtC](MODBUS_REGISTERS.md#setc) − [PF12](MODBUS_REGISTERS.md#pf12). Winter: on below [SEtH](MODBUS_REGISTERS.md#seth) − [PF12](MODBUS_REGISTERS.md#pf12), off above [SEtH](MODBUS_REGISTERS.md#seth) + [PF12](MODBUS_REGISTERS.md#pf12) [HB 6.1.2] | `INT` [HB 6.1.2] | Request [Status_Integ_byBMS](MODBUS_REGISTERS.md#reg-1139) = 1, enable [PH27_Enable_IntegByBMS](MODBUS_REGISTERS.md#ph27) = 1 [HB 6.1.2] | — |
 
 * **Modbus can add a request but not clear one of another source.** An automatic request
   ends with the unit off, with setpoints that raise none, or with [HA00](MODBUS_REGISTERS.md#ha00) = 0
@@ -459,10 +483,13 @@ Any one source raises a request [HB 6.1]:
   (`Packed_logicDI1`) [MB p.6, p.8; INFERRED that nothing else shows it].
 * **Commands show late:** a written request or OFF reads back up to about 30 s later
   [[T8], [T11], [T39]].
-* A command is ignored while its enable ([PH02](MODBUS_REGISTERS.md#ph02), [PH27](MODBUS_REGISTERS.md#ph27), [PH28](MODBUS_REGISTERS.md#ph28)) is 0 [MB p.5]. For
-  on/off that includes the OFF ([§4.1](#41-on--off)). A command written meanwhile is kept, seen on
-  [1105](MODBUS_REGISTERS.md#reg-1105) [T48]; it probably starts once the enable is turned on [INFERRED; untested,
-  [`plans/todo.md`](../../plans/todo.md)].
+* A Modbus request is ignored while its enable is 0 [MB p.5]: the request
+  [Status_OnOff_byBMS](MODBUS_REGISTERS.md#reg-1105) has the enable [PH02_Enable_OnOffByBMS](MODBUS_REGISTERS.md#ph02),
+  [Status_Integ_byBMS](MODBUS_REGISTERS.md#reg-1139) has [PH27_Enable_IntegByBMS](MODBUS_REGISTERS.md#ph27) and
+  [Status_Dehum_byBMS](MODBUS_REGISTERS.md#reg-1140) has [PH28_Enable_DehumByBMS](MODBUS_REGISTERS.md#ph28). For on/off that
+  includes the OFF ([§4.1](#41-on--off)). A request written meanwhile is kept, seen on
+  [Status_OnOff_byBMS](MODBUS_REGISTERS.md#reg-1105) [T48]; it probably starts once the enable is turned on
+  [INFERRED; untested, [`plans/todo.md`](../../plans/todo.md)].
 
 ### 4.4 Room sensors and setpoints
 
@@ -517,10 +544,10 @@ Addresses and write recipes:
 
 | Action | CNU2 display | Terminals | Modbus | Notes |
 |--------|--------------|-----------|--------|-------|
-| Switch on / off | Hold `ESC` 2 s (needs [PH01](MODBUS_REGISTERS.md#ph01) = 1) [HB 5.2.1] | `OFF/OFF` contact [HB 4.5] | `Status_OnOff_byBMS`, needs [PH02](MODBUS_REGISTERS.md#ph02) = 1 [MB p.5] | Any OFF wins ([§4.1](#41-on--off)) |
+| Switch on / off | Hold `ESC` 2 s (needs [PH01](MODBUS_REGISTERS.md#ph01) = 1) [HB 5.2.1] | `OFF/OFF` contact [HB 4.5] | Request [Status_OnOff_byBMS](MODBUS_REGISTERS.md#reg-1105), enable [PH02_Enable_OnOffByBMS](MODBUS_REGISTERS.md#ph02) = 1 [MB p.5] | Any OFF wins ([§4.1](#41-on--off)) |
 | Change season | User menu [HB 5.2.4] | `E/I` contact [HB 4.5] | Write [HB04](MODBUS_REGISTERS.md#hb04) 4 / 3 [MB p.6] | Who owns it: [§4.2](#42-season) |
-| Dehumidify | Automatic from the humidity target [HB 5.2.3] | `DEU` contact [HB 4.5] | `Status_Dehum_byBMS`, needs [PH28](MODBUS_REGISTERS.md#ph28) = 1 | [§3.3](#33-dehumidify-deu), [§3.7](#37-dehumidify-in-winter) |
-| Cool / heat | Automatic from the temperature target [HB 5.2.3] | `INT` contact [HB 4.5] | `Status_Integ_byBMS`, needs [PH27](MODBUS_REGISTERS.md#ph27) = 1 and [PG02](MODBUS_REGISTERS.md#pg02) = 1 | [§3.4](#34-cool-in-summer-int), [§3.6](#36-heat-in-winter-int) |
+| Dehumidify | Automatic from the humidity target [HB 5.2.3] | `DEU` contact [HB 4.5] | Request [Status_Dehum_byBMS](MODBUS_REGISTERS.md#reg-1140), enable [PH28_Enable_DehumByBMS](MODBUS_REGISTERS.md#ph28) = 1 | [§3.3](#33-dehumidify-deu), [§3.7](#37-dehumidify-in-winter) |
+| Cool / heat | Automatic from the temperature target [HB 5.2.3] | `INT` contact [HB 4.5] | Request [Status_Integ_byBMS](MODBUS_REGISTERS.md#reg-1139), enable [PH27_Enable_IntegByBMS](MODBUS_REGISTERS.md#ph27) = 1, and [PG02](MODBUS_REGISTERS.md#pg02) = 1 | [§3.4](#34-cool-in-summer-int), [§3.6](#36-heat-in-winter-int) |
 | Target humidity | Humidity screen [HB 5.2.3] | — | [PU01](MODBUS_REGISTERS.md#pu01) | Limited to [PH29](MODBUS_REGISTERS.md#ph29)..[PH30](MODBUS_REGISTERS.md#ph30) ([§4.4](#44-room-sensors-and-setpoints)) |
 | Target temperature | Temperature screen [HB 5.2.3] | — | [SEtC](MODBUS_REGISTERS.md#setc) / [SEtH](MODBUS_REGISTERS.md#seth) | Limited to [PH07](MODBUS_REGISTERS.md#ph07)..[PH08](MODBUS_REGISTERS.md#ph08) / [PH09](MODBUS_REGISTERS.md#ph09)..[PH10](MODBUS_REGISTERS.md#ph10) ([§4.4](#44-room-sensors-and-setpoints)) |
 | Fan speed | Fan screen, hold ↑/↓ 2 s while the fan runs [HB 5.2.3] | `FAN` 0–10 V [HB 4.5] | Not possible; only the limits can be changed | [§6.1](#61-fan) |

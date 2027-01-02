@@ -878,10 +878,15 @@ ENTITY_HINTS: Dict[str, tuple[str, str]] = {
     C_ENABLE_ONOFF_BMS: (
         "Turn ON to switch the unit on and off from Home Assistant (climate Off, "
         "turn on/off, 'Unit on/off request'). OFF: Home Assistant only shows "
-        "whether the unit runs; its own controls switch it.",
+        "whether the unit runs; its own controls switch it. This is the permission, "
+        "not the on/off command. Without it the unit ignores 'Unit on/off request', "
+        "so a unit that only this request keeps off starts.",
         "AN, um das Gerät aus Home Assistant ein- und auszuschalten (Klima Aus, "
         "Ein/Aus, 'Gerät Ein/Aus-Anforderung'). AUS: Home Assistant zeigt nur an, "
-        "ob das Gerät läuft; es wird über seine eigenen Bedienelemente geschaltet.",
+        "ob das Gerät läuft; es wird über seine eigenen Bedienelemente geschaltet. "
+        "Dies ist die Freigabe, nicht der Ein/Aus-Befehl. Ohne sie beachtet das "
+        "Gerät die 'Gerät Ein/Aus-Anforderung' nicht mehr. Hält nur diese es aus, "
+        "startet es.",
     ),
     C_ENABLE_DEHUM_BMS: (
         "Turn ON to request dehumidifying from Home Assistant (climate Dry, "
