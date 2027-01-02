@@ -251,14 +251,16 @@ class GuardsMixin:
                     ) from err
             return
         if entity_key == C_ENABLE_ONOFF_BMS and self._only_modbus_holds_off():
-            # The unit obeys the Modbus OFF only while PH02 is on, so turning
-            # PH02 off switches it on: it must pass as a start (#169).
+            # The unit obeys the request (1105) only while its enable PH02 is
+            # on, so turning the enable off starts the unit: check it as a
+            # start (#169).
             try:
                 self._check_operation(C_UNIT_ON_OFF, 1)
             except ServiceValidationError as err:
                 raise ServiceValidationError(
-                    "Only the 'Unit on/off request' keeps the unit off; turning "
-                    "this switch off would switch the unit on: "
+                    "Only the 'Unit on/off request' (off) keeps the unit off. Without "
+                    "'Enable on/off via Modbus (PH02)' the unit ignores that "
+                    "request, so this would switch the unit on: "
                     f"{err}"
                 ) from err
             return

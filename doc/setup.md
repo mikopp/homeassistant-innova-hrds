@@ -188,13 +188,42 @@ Good to know:
   ([UNIT_BEHAVIOUR §4.3](references/UNIT_BEHAVIOUR.md#43-requests-deu-and-int)).
   The integration therefore checks that like a start (the gate, the brine guard,
   the season).
-* Turning **off** *Enable on/off via Modbus ([PH02](references/MODBUS_REGISTERS.md#ph02))* can start the unit: its
-  Modbus OFF counts only while the enable is on. If nothing else holds the unit off
-  (a display, the remote on/off contact), the integration checks that like a start too.
+* Turning [*Enable on/off via Modbus (PH02)*](entity-reference.md#enable-on-off-via-modbus-ph02) off can start the unit
+  ([see below](#taking-back-the-onoff-permission-can-start-the-unit)).
 * The unit keeps its settings across a power cycle, so the enables stay as you
   left them ([UNIT_BEHAVIOUR §4.5](references/UNIT_BEHAVIOUR.md#45-after-a-power-cut)).
 * Fan speed bands and every other setting (setpoints, selects, setup entities)
   need no enable.
+
+### Taking back the on/off permission can start the unit
+
+Two switches with similar names do different things:
+
+| Switch | What it is | Register |
+|---|---|---|
+| [*Enable on/off via Modbus (PH02)*](entity-reference.md#enable-on-off-via-modbus-ph02) | The **permission**: may Home Assistant switch the unit on and off? | [PH02_Enable_OnOffByBMS](references/MODBUS_REGISTERS.md#ph02) |
+| [*Unit on/off request*](entity-reference.md#unit-on-off-request) | The **command**: on or off. The unit follows it only while the permission is on. | [Status_OnOff_byBMS](references/MODBUS_REGISTERS.md#reg-1105) |
+
+The unit runs unless something says *off*. So this happens on a typical unit without
+a display:
+
+1. The remote on/off contact is closed (the factory bridge), so it does not say *off*.
+   No display or time program does either.
+2. The permission is on and you switch the command off. The unit is off, and your
+   command is the only thing that keeps it off.
+3. You turn the **permission** off. The unit now ignores your command, nothing says
+   *off* any more, and **the unit starts**, although nobody switched it on.
+
+Without a dehumidify or integration request it then only stands by, with short pulses
+of the water pump. With a request it starts to work.
+
+The integration therefore treats step 3 like switching the unit on: it refuses it
+while [*Allow operational requests*](entity-reference.md#allow-operational-requests) is off or the brine temperature guard blocks a
+start. If both allow it, the permission goes off and the unit starts. To keep such a
+unit off, leave the permission on and the command off.
+
+If [*Unit status*](entity-reference.md#unit-status) names something else as what keeps the unit off (the display,
+the open contact, a time program), the permission can be turned off without this check.
 
 ### Allow operational requests
 
