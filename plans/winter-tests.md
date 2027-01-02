@@ -13,7 +13,8 @@ needs a request (it stays in [`todo.md`](todo.md), [`fan-speed-tests.md`](fan-sp
 ## Status
 
 2027-01-02: steps 1 and 3 to 7 done. Step 2 looked at in the history, not settled: the branch's
-shut-off valve is closed. Next: step 2's open points, then step 8.
+shut-off valve is closed. Next: step 2's open points, then step 9. There is no
+step 8: loading parameters already proved what it would have tested (T43).
 
 The commands were tried against the simulated unit only.
 
@@ -21,7 +22,7 @@ The commands were tried against the simulated unit only.
 
 * **Never write 1139 or 1140** (the requests), and never close the `DEU` or
   `INT` contact.
-* **No commands from two sides.** Steps 4 to 8 use a Modbus tool, which bypasses
+* **No commands from two sides.** Steps 4 to 7 use a Modbus tool, which bypasses
   every guard of the integration. Disable the integration for them (*Settings →
   Devices & services → hej.luft HRDS+ Dehumidifier → ⋮ → Disable*) and enable it afterwards.
 * **If [1104](../doc/references/MODBUS_REGISTERS.md#reg-1104) reads 5 (ON) where the step expects OFF:** `w 1778 1`, then `w 1105 0`,
@@ -32,7 +33,7 @@ The commands were tried against the simulated unit only.
 
 ## Commands
 
-Needs `mbpoll` (Debian/Ubuntu: `apt install mbpoll`) and, for steps 1, 8 and 10,
+Needs `mbpoll` (Debian/Ubuntu: `apt install mbpoll`) and, for steps 1 and 10,
 the setup of [`parameter-backup.md`](../doc/parameter-backup.md#what-you-need). In the repository folder:
 
 ```
@@ -53,7 +54,8 @@ after every refusal and restore it if needed.
 ### 1. [DONE] Prepare
 
 2027-01-02: unit OFF (1104 = 2), no request, [*Allow operational requests*](../doc/entity-reference.md#allow-operational-requests) off; 353
-parameters saved to `before.json` in the repository folder (not committed), which step 8 needs.
+parameters saved to `before.json` in the repository folder (not committed). Keep it until the plan is done: it
+is the way back if a step leaves a setting changed.
 
 ### 2. [IN_PROGRESS] Does brine flow through the idle unit? ([#122](https://github.com/mikopp/homeassistant-innova-hrds/issues/122))
 
@@ -110,25 +112,6 @@ cannot be seen this way, because the unit is on already.
 [HA07](../doc/references/MODBUS_REGISTERS.md#ha07) are restored to 6 and 8. The integration took 2 as "not read":
 [#173](https://github.com/mikopp/homeassistant-innova-hrds/issues/173).
 
-### 8. [TODO] `hrds_parameters.py restore --apply` (`todo.md` §7)
-
-Integration disabled, unit OFF. Changes the evaporator dead band ([PU12](../doc/references/MODBUS_REGISTERS.md#pu12)) from 1.0 to
-1.1 °C and back.
-
-```
-sed '/PU12/,/}/s/"raw": [0-9]*/"raw": 11/' before.json > changed.json
-python3 scripts/hrds_parameters.py $HOST --port $PORT restore changed.json           # dry run
-python3 scripts/hrds_parameters.py $HOST --port $PORT restore changed.json --apply
-python3 scripts/hrds_parameters.py $HOST --port $PORT restore before.json --apply
-python3 scripts/hrds_parameters.py $HOST --port $PORT restore before.json
-```
-
-The dry run must list **only** PU12; otherwise stop, an earlier step was not
-restored. The last line must say "Nothing to write". Do not use `--include-serial`.
-
-*Use:* the program is released and its restore never wrote to a real unit. A full
-restore of every parameter stays open until a firmware update.
-
 ### 9. [TODO] OFF/OFF contact, and OFF beats ON (`todo.md` §1, §7)
 
 Integration on. **230 V is on the same terminal strip: switch the unit's supply off at the
@@ -176,7 +159,6 @@ A `T` row per test in `UNIT_EVIDENCE.md` §2, from T50; then:
 |---|---|
 | 2, 10.3 | the issue; `UNIT_BEHAVIOUR.md` §2.3 and §6.6 |
 | 9 | `UNIT_BEHAVIOUR.md` §4.1; `MODBUS_REGISTERS.md` (257); `entity-reference.md` |
-| 8 | `parameter-backup.md`, both places that say a restore is untested |
 
 Code changes follow in their own PRs: ADR-0037 for a bug, [#163](https://github.com/mikopp/homeassistant-innova-hrds/issues/163) for
 the season, ADR-0015 for the water check.

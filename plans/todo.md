@@ -177,8 +177,11 @@ No INT request has been run yet. One summer INT run answers most of these.
 ## 7. Registers, transport and setup checks
 
 - [ ] **`hrds_parameters.py restore --apply` on a real unit** (ADR-0039,
-      [user page](../doc/parameter-backup.md)). One value: [`winter-tests.md`](winter-tests.md) step 8. Open here: a
-      full restore, at the next firmware update, and `--include-serial` (the vendor says
+      [user page](../doc/parameter-backup.md)). The code that
+      writes is shared with `hrds_load.py` and works
+      ([T43](../doc/references/UNIT_EVIDENCE.md#t43)). Open: a full restore, at the next
+      firmware update, because it also writes what loading refuses (time slots of two
+      registers, setpoints and their limits, enables), and `--include-serial` (the vendor says
       [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) can be written, [V#202]).
 - [ ] **Our `.map` in the Parameters Manager.** Does it load a file that lacks
       items (commands, passwords)?
