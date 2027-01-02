@@ -234,6 +234,18 @@ def test_power_cycle_keeps_every_setting():
     assert dev.holding == before
 
 
+def test_modbus_off_holds_the_unit_only_while_ph02_is_on():
+    """Seen on a real unit without a display (#169)."""
+    dev = HrdsDevice()
+    _enable_and_wake(dev)
+    dev.write(R.BMS_ON, 0)
+    assert dev.input[R.UNIT_STATUS] == 2
+    dev.write(R.PH02_ONOFF_BMS, 0)
+    assert dev.input[R.UNIT_STATUS] == 5
+    dev.write(R.PH02_ONOFF_BMS, 1)
+    assert dev.input[R.UNIT_STATUS] == 2
+
+
 def test_display_switched_off_beats_modbus_on():
     dev = HrdsDevice(overlays=("display_with_probes",))
     dev.write(R.PH02_ONOFF_BMS, 1)

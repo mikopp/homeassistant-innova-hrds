@@ -30,6 +30,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 - **Clearing the brine temperature sensor in the options now also removes its guard entity.** It used to stay behind without a value ([#154](https://github.com/mikopp/homeassistant-innova-hrds/issues/154)).
 - **The fan potentiometer offset now sets the value you enter.** The number *PM88 Fan potentiometer offset* on the installer device wrote a hundredth of it: 5 % became 0.05 % ([#130](https://github.com/mikopp/homeassistant-innova-hrds/issues/130)).
   - If you have set it, check the value after updating. It now shows what the unit really uses.
+- **Turning off *Enable on/off via Modbus* no longer starts the unit unnoticed.** If only Home Assistant was keeping the unit off, turning off [*Enable on/off via Modbus (PH02)*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#enable-on-off-via-modbus-ph02) switched it on. That now needs [*Allow operational requests*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#allow-operational-requests) and passes the brine temperature guard like any other start ([#169](https://github.com/mikopp/homeassistant-innova-hrds/issues/169)).
 
 ### 📚 Documentation
 

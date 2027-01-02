@@ -188,6 +188,9 @@ Good to know:
   ([UNIT_BEHAVIOUR §4.3](references/UNIT_BEHAVIOUR.md#43-requests-deu-and-int)).
   The integration therefore checks that like a start (the gate, the brine guard,
   the season).
+* Turning **off** *Enable on/off via Modbus ([PH02](references/MODBUS_REGISTERS.md#ph02))* can start the unit: its
+  Modbus OFF counts only while the enable is on. If nothing else holds the unit off
+  (a display, the remote on/off contact), the integration checks that like a start too.
 * The unit keeps its settings across a power cycle, so the enables stay as you
   left them ([UNIT_BEHAVIOUR §4.5](references/UNIT_BEHAVIOUR.md#45-after-a-power-cut)).
 * Fan speed bands and every other setting (setpoints, selects, setup entities)

@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-10-21
+date: 2027-01-02
 decision-makers: mikopp
 topics: [requests, modbus-writes]
 supersedes: [ADR-0003]
@@ -23,6 +23,9 @@ paths:
   off, with the message in `MODBUS_DISABLED_MESSAGES` naming the switch.
 - Turning on an enable while its request is latched MUST pass the same
   checks as starting that request (gate, brine guard, season).
+- Turning PH02 off while only the Modbus OFF holds the unit off
+  (`_only_modbus_holds_off`) MUST pass the same checks as switching the unit
+  on: the unit then starts.
 - The enables are `PENDING_KEYS` (ADR-0024), so modes and checks follow a
   toggle at once.
 - PG02 (1798) says whether the unit has INT at all; it MUST be shown
