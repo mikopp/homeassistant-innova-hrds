@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="712" viewBox="0 0 1000 712" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="732" viewBox="0 0 1000 732" role="img" aria-labelledby="title desc">
   <title id="title">Start and stop sequence</title>
-  <desc id="desc">Timeline with the lanes request, V3V and pump, damper and VMC contact, fan, and compressor. Not to scale. Start: when a request (DEU or INT) is raised, V3V and the pump switch on, the damper opens and the VMC contact closes. The fan starts PS01 after the damper. The compressor starts after PE04 counted from the fan, and only when the safety times PE01 (since its last stop) and PE03 (since its last start) have passed; from the request to the compressor start it takes at least 7 minutes. It first holds the start speed PE28 for PE30, then modulates. Stop: when the last request ends, the compressor ramps down and switches off. V3V and the pump stay on for Pb01 after the request ends. The fan runs on for PF03 at speed PF26, and in any case until V3V is closed. Firmware 9.2 and lower close the damper and open the VMC contact when the request ends; firmware 9.3 and newer do so only when the compressor is off and the valve is closed.</desc>
+  <desc id="desc">Timeline with the lanes request, water valve (V3V) and pump (PM), damper and VMC contact, fan, and compressor. Not to scale. Start: when a request (DEU or INT) is raised, the valve and the pump switch on, the damper opens and the VMC contact closes. The fan waits for PS01 after the damper. The compressor waits until three times have passed: PE01 since its last stop, PE03 since its last start and PE04 since the fan start; from the request to the compressor start it takes at least 7 minutes. It first holds the start speed PE28 for PE30, then its speed varies. Stop: when the last request ends, the compressor slows down and switches off. The valve and the pump stay on for the valve closing delay Pb01 after the request ends. The fan runs on for PF03 at the run-on speed PF26, and in any case until the valve is closed. Firmware 9.2 and lower close the damper and open the VMC contact when the request ends; firmware 9.3 and newer do so only when the compressor is off and the valve is closed.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1f2933; }
     .h { font-size: 20px; font-weight: 600; }
@@ -26,7 +26,7 @@
     <pattern id="stop" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fdebd8"/><path d="M0 0V8" stroke="#a8480a" stroke-width="2.5"/></pattern>
     <pattern id="wait" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#ffffff"/><path d="M0 0V8" stroke="#8a949e" stroke-width="2"/></pattern>
   </defs>
-  <rect x="0.5" y="0.5" width="999" height="711" rx="12" fill="#ffffff" stroke="#c9d1d9"/>
+  <rect x="0.5" y="0.5" width="999" height="731" rx="12" fill="#ffffff" stroke="#c9d1d9"/>
   <text x="28" y="38" class="h">Start and stop sequence</text>
   <text x="972" y="38" class="b e">not to scale</text>
   <text x="403.0" y="56" class="b m">START</text>
@@ -35,14 +35,14 @@
   <text x="36" y="116" class="b">Request</text>
   <text x="36" y="134" class="s">DEU or INT</text>
   <rect x="24" y="158" width="952" height="56" rx="6" class="card"/>
-  <text x="36" y="180" class="b">V3V + pump</text>
-  <text x="36" y="198" class="s">outside the unit</text>
+  <text x="36" y="180" class="b">Water valve + pump</text>
+  <text x="36" y="198" class="s">V3V, PM outside the unit</text>
   <rect x="24" y="222" width="952" height="56" rx="6" class="card"/>
   <text x="36" y="240" class="b">Damper + VMC</text>
-  <text x="36" y="257" class="s">FW 9.3 and newer</text>
+  <text x="36" y="257" class="s">firmware 9.3 and newer</text>
   <rect x="24" y="286" width="952" height="56" rx="6" class="card"/>
   <text x="36" y="304" class="b">Damper + VMC</text>
-  <text x="36" y="321" class="s">FW 9.2 and lower</text>
+  <text x="36" y="321" class="s">firmware 9.2 and lower</text>
   <rect x="24" y="350" width="952" height="56" rx="6" class="card"/>
   <text x="36" y="385" class="b">Fan</text>
   <rect x="24" y="426" width="952" height="176" rx="6" class="card"/>
@@ -60,7 +60,7 @@
   <path d="M650 170H916V204H650Z" class="on"/>
   <text x="413.0" y="192" class="m">open / on</text>
   <path d="M701 190H915" class="line" marker-end="url(#a)" marker-start="url(#a)"/>
-  <text x="808.0" y="184" class="s m">Pb01</text>
+  <text x="808" y="184" class="s m">valve closing delay Pb01</text>
   <path d="M216 234H610V268H216Z" class="on"/>
   <path d="M650 234H916V268H650Z" class="on"/>
   <text x="413.0" y="256" class="m">damper open, VMC contact closed</text>
@@ -68,38 +68,45 @@
   <path d="M650 298H700V332H650Z" class="on"/>
   <text x="413.0" y="320" class="m">damper open, VMC contact closed</text>
   <rect x="708" y="303" width="196" height="22" rx="4" fill="#f6f8fa"/>
-  <text x="712" y="319" class="s">closes when the request ends</text>
-  <text x="783" y="256" class="m">until compressor off and V3V closed</text>
+  <text x="712" y="319" class="s">close when the request ends</text>
+  <text x="783" y="256" class="s m">until compressor off and valve closed</text>
   <path d="M310 362H610V396H310Z" class="on"/>
   <path d="M650 362H916V396H650Z" class="on"/>
-  <text x="460.0" y="384" class="m">on, in the band</text>
+  <text x="460.0" y="384" class="m">on, minimum to maximum speed</text>
   <path d="M217 382H309" class="line" marker-end="url(#a)" marker-start="url(#a)"/>
-  <text x="263.0" y="376" class="s m">PS01</text>
+  <text x="263" y="376" class="s m">fan waits</text>
+  <text x="263" y="399" class="s m">PS01</text>
   <path d="M797 388H855" class="line" marker-end="url(#a)" marker-start="url(#a)"/>
-  <text x="826.0" y="382" class="s m">PF03 at PF26</text>
+  <text x="804" y="380" class="s">run-on PF03</text>
   <path d="M474 570V520H552C566 548 590 545 610 540V570Z" class="on"/>
   <path d="M650 570V540H700L782 556 796 570Z" class="on"/>
   <path d="M475 508H551" class="line" marker-end="url(#a)" marker-start="url(#a)"/>
-  <text x="513.0" y="502" class="s m">PE30</text>
-  <text x="513.0" y="543" class="m">PE28</text>
+  <text x="480" y="502" class="s">held for PE30</text>
+  <text x="516" y="542" class="s m">start speed</text>
+  <text x="516" y="560" class="s m">PE28</text>
   <rect x="216" y="536" width="258" height="34" rx="0" fill="url(#wait)" stroke="#6b7782"/>
   <rect x="250" y="542" width="190" height="22" rx="4" fill="#ffffff"/>
-  <text x="345.0" y="558" class="s m">wait: PE04, PE01, PE03</text>
+  <text x="345.0" y="558" class="s m">compressor waits</text>
+  <rect x="222" y="436" width="246" height="76" fill="#f6f8fa"/>
+  <text x="226" y="450" class="s">waits until all have passed:</text>
+  <text x="226" y="469" class="s">time since its last stop  PE01</text>
+  <text x="226" y="488" class="s">time since its last start  PE03</text>
   <path d="M311 520H399" class="line" marker-end="url(#a)" marker-start="url(#a)"/>
-  <text x="355.0" y="514" class="s m">PE04</text>
+  <text x="226" y="507" class="s">time since the fan start  PE04</text>
   <path d="M217 590H473" class="line" marker-end="url(#a)" marker-start="url(#a)"/>
   <rect x="286" y="580" width="118" height="20" rx="0" fill="#f6f8fa"/>
   <text x="345" y="595" class="b m">at least 7 min</text>
-  <text x="556" y="595" class="s">modulates</text>
-  <text x="748.0" y="592" class="s m">ramps down</text>
+  <text x="556" y="595" class="s">then varies</text>
+  <text x="748.0" y="592" class="s m">slows down</text>
   <text x="216" y="80" class="s m">request</text>
   <text x="310" y="80" class="s m">fan starts</text>
   <text x="474" y="80" class="s m">compressor starts</text>
-  <text x="700" y="80" class="s m">request ends</text>
-  <text x="796" y="80" class="s m">compr. off</text>
-  <text x="916" y="80" class="s m">V3V closes</text>
-  <text x="28" y="634" class="s">PE04 counts from the fan start, PE01 from the last compressor stop, PE03 from the last compressor start; all must have passed.</text>
-  <text x="28" y="654" class="s">PE28 is the start speed, held for PE30. After a start the compressor stays on for at least PE02.</text>
-  <text x="28" y="674" class="s">Fan run-on: PF03 at speed PF26, and in any case until V3V is closed. Drawn with Pb01 as the longest time; with a short Pb01 the</text>
-  <text x="28" y="694" class="s">valve can close before the compressor is off, with a long PF03 the fan stops after the valve. Damper and fan: R variant only.</text>
+  <text x="690" y="80" class="s m">request ends</text>
+  <text x="799" y="80" class="s m">compressor off</text>
+  <text x="916" y="80" class="s m">valve closes</text>
+  <text x="28" y="634" class="s">After the start speed, the speed follows the evaporator temperature. The compressor stays on for at least its minimum time PE02.</text>
+  <text x="28" y="654" class="s">After the compressor has stopped, the fan runs on for PF03 at the run-on speed PF26, and in any case until the valve is closed.</text>
+  <text x="28" y="674" class="s">Drawn with the valve closing delay as the longest time. If it is short, the valve can close before the compressor is off.</text>
+  <text x="28" y="694" class="s">If the fan run-on is long, the fan stops after the valve.</text>
+  <text x="28" y="714" class="s">Damper and fan: R variant only. VMC: contact for the ventilation system (MVHR) or the heat pump.</text>
 </svg>

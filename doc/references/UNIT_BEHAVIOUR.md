@@ -129,6 +129,9 @@ Telling them apart over Modbus:
 
 *Air and water in the three modes. Dashed: off or without flow. Sources: HB 2.1, 2.6, 2.7, 3.7.1, 6.4.*
 
+In the picture: [PU05_ForceDehumInCooling](MODBUS_REGISTERS.md#pu05) (INT also raises DEU in summer);
+[PU08_SetpointOnlyWaterDehum](MODBUS_REGISTERS.md#pu08) (lowest water temperature for the compressor).
+
 ### 2.1 Air path
 
 1. MVHR supply air, on `R` mixed with room air, passes the **evaporator**, which cools it
@@ -398,8 +401,16 @@ Set by [PU02_EnableWinterDehum](MODBUS_REGISTERS.md#pu02):
 
 ![Automatic, contact and Modbus sources raise INT or DEU, any one is enough, and both pass an on/off gate that any OFF closes; a command over Modbus is ignored while the setting that permits it is 0](../images/unit/request-sources.svg)
 
-*Any source raises a request; any OFF closes the gate. Modbus is
-ignored where its permission ([PH02_Enable_OnOffByBMS](MODBUS_REGISTERS.md#ph02), [PH27_Enable_IntegByBMS](MODBUS_REGISTERS.md#ph27), [PH28_Enable_DehumByBMS](MODBUS_REGISTERS.md#ph28)) is 0. Sources: HB 4.5, 5.1, 6.1; MB p.5.*
+*Any source raises a request; any OFF closes the gate. Modbus is ignored where its permission
+is 0. Sources: HB 4.5, 5.1, 6.1; MB p.5.*
+
+In the picture: [Status_OnOff_byBMS](MODBUS_REGISTERS.md#reg-1105), [Status_Integ_byBMS](MODBUS_REGISTERS.md#reg-1139), [Status_Dehum_byBMS](MODBUS_REGISTERS.md#reg-1140) (commands over
+Modbus: on/off, INT, DEU); [PH02_Enable_OnOffByBMS](MODBUS_REGISTERS.md#ph02), [PH27_Enable_IntegByBMS](MODBUS_REGISTERS.md#ph27),
+[PH28_Enable_DehumByBMS](MODBUS_REGISTERS.md#ph28) (permit these commands, in the same order); [PH01_Enable_OnOffByKey](MODBUS_REGISTERS.md#ph01)
+(whether an OFF at the display counts); [PH03_Enable_Scheduler](MODBUS_REGISTERS.md#ph03) (whether an OFF from a time
+program counts); [PG02_EnableIntegration](MODBUS_REGISTERS.md#pg02) (INT function on or off); [PU05_ForceDehumInCooling](MODBUS_REGISTERS.md#pu05)
+(INT also raises DEU in summer); [PC12_Enable_OnOFF_by_INT_DEU](MODBUS_REGISTERS.md#pc12) (`DEU` and `INT` contacts start
+the unit despite an open `OFF/OFF`).
 
 The controller takes commands from the CNU2 display, the terminals and Modbus at the same
 time [HB 2.2, 5.1].
@@ -566,9 +577,16 @@ parameters do the same is not known.
 
 ## 5. Start and stop
 
-![Timeline of request, valve and pump, damper and VMC contact, fan and compressor at start and stop, with the two damper behaviours by firmware](../images/unit/start-stop.svg)
+![Timeline of request, water valve and pump, damper and VMC contact, fan and compressor at start and stop, with the two damper behaviours by firmware](../images/unit/start-stop.svg)
 
 *Start and stop, not to scale. Sources: HB 4.5, 6.2 to 6.5, 8.2; damper by firmware: hej.luft's update guide.*
+
+In the picture: [PS01_PreStartTime_RecircDamper](MODBUS_REGISTERS.md#ps01) (the fan waits for the damper);
+[PE01_TminOffCmp](MODBUS_REGISTERS.md#pe01), [PE03_TonOnCmp](MODBUS_REGISTERS.md#pe03), [PE04_TminFanCmp](MODBUS_REGISTERS.md#pe04) (the compressor waits: since its last
+stop, its last start, the fan start); [PE28_Frequency_Level1](MODBUS_REGISTERS.md#pe28), [PE30_Time_Level1](MODBUS_REGISTERS.md#pe30) (start speed,
+and how long it is held); [PE02_TminOnCmp](MODBUS_REGISTERS.md#pe02) (minimum time on for the compressor);
+[Pb01_DelayOff_WaterValve](MODBUS_REGISTERS.md#pb01) (valve closing delay); [PF03_MinTimePostFan](MODBUS_REGISTERS.md#pf03),
+[PF26_SupplyFan_PostSpeed](MODBUS_REGISTERS.md#pf26) (fan run-on: time and speed).
 
 ### 5.1 Start
 
@@ -644,9 +662,13 @@ room is colder than [PU13_MinTRoom_disableDEU](MODBUS_REGISTERS.md#pu13), or in 
 
 `R` variant; a non-`R` unit has no fan.
 
-![A fan request of 0 to 100 % or 0 to 10 V is scaled linearly between minimum and maximum, and the higher request wins](../images/unit/fan-band.svg)
+![A fan request of 0 to 100 % or 0 to 10 V is scaled linearly between the minimum and maximum speed, and the higher request wins](../images/unit/fan-band.svg)
 
 *From request to fan speed, with the handbook's default limits. Sources: HB 4.5, 5.3, 6.2; MB p.7.*
+
+In the picture: [PF28_MinSpeedFan_Dehum](MODBUS_REGISTERS.md#pf28), [PF10_MaxSpeedFan_Dehum](MODBUS_REGISTERS.md#pf10) (minimum and maximum speed
+for DEU); [PF27_MinSpeedFan_Integ](MODBUS_REGISTERS.md#pf27), [PF09_MaxSpeedFan_Integ](MODBUS_REGISTERS.md#pf09) (the same for INT);
+[PF31_IntegrationType](MODBUS_REGISTERS.md#pf31) (whether the display and the FAN input count during INT).
 
 * **The fan runs with a request and never without one.** No command starts it alone
   [HB 2.7, 6.2; MB p.5, p.14–15].
@@ -720,9 +742,14 @@ controller reports for fan and damper is not known; no such unit has been read.
 
 ### 6.3 Compressor
 
-![Compressor output scale: the HRDS+ 30 works at 20 to 55 %, the HRDS+ 50 at 20 to 68 %, every start goes to 45.2 %, and 69.5 % is never exceeded](../images/unit/compressor-range.svg)
+![Compressor output scale: the HRDS+ 30 works at 20 to 55 %, the HRDS+ 50 at 20 to 68 %, every start goes to 45.2 %, and the compressor must never go above 69.5 %](../images/unit/compressor-range.svg)
 
 *Range of the compressor for both sizes. Sources: the vendor's table below; HB 6.3.*
+
+In the picture: [PE06_CmpMod_MinPerc](MODBUS_REGISTERS.md#pe06), [PE21_MinPerc_CmpIntegration](MODBUS_REGISTERS.md#pe21) (minimum for DEU and for
+INT); [PE07_CmpMod_MaxPerc](MODBUS_REGISTERS.md#pe07), [PE22_MaxPerc_CmpIntegration](MODBUS_REGISTERS.md#pe22) (maximum for DEU and for INT);
+[PE28_Frequency_Level1](MODBUS_REGISTERS.md#pe28) (start speed); [PE29_Frequency_Level2](MODBUS_REGISTERS.md#pe29) (upper design limit);
+[PE27_MaxRPS_Cmp](MODBUS_REGISTERS.md#pe27) (reference value).
 
 **When it runs**
 
@@ -827,9 +854,18 @@ Status: Disabled, Alarm, Manual, OFF, Wait ON, Wait OFF, ON [HB 6.3]. Read [CmpS
 
 ### 6.7 Water temperature
 
-![Water temperature scale with the antifreeze limit, the limit for water without the compressor, the lowest water temperature in winter, the highest in summer, and the specified water ranges](../images/unit/water-temperature.svg)
+![Water temperature scale with the frost limit, the lowest temperature for the compressor and for heating, the highest for summer, and the specified water ranges](../images/unit/water-temperature.svg)
 
 *Water temperature limits with the handbook's defaults. Sources: HB 5.3, 6.3, 7.4, 10.*
+
+In the picture: [PA43_Setpoint_AntiFreezeAlarm](MODBUS_REGISTERS.md#pa43), [PA42_Delay_AntifreezeAlarm](MODBUS_REGISTERS.md#pa42),
+[PA44_Diff_AntifFreeze](MODBUS_REGISTERS.md#pa44) (frost limit, its delay and its margin); [PU08_SetpointOnlyWaterDehum](MODBUS_REGISTERS.md#pu08)
+(lowest temperature for the compressor); [PU09_EnableCmpSecondStep](MODBUS_REGISTERS.md#pu09), [PU10_DehumOutBandTime](MODBUS_REGISTERS.md#pu10)
+(whether the compressor joins with colder water, and after which time);
+[PC07_SummerCommutationWater](MODBUS_REGISTERS.md#pc07) (highest temperature for summer); [PU03_EnableDehumHighTemp](MODBUS_REGISTERS.md#pu03)
+(whether DEU stays allowed during AL03); [PC08_WinterCommutationWater](MODBUS_REGISTERS.md#pc08) (lowest temperature for
+heating); [PA16_Delay_TemperatureAlarm](MODBUS_REGISTERS.md#pa16), [PA17_Diff_TemperatureAlarm](MODBUS_REGISTERS.md#pa17) (delay and margin of AL03
+and AL04).
 
 | Threshold | Season | Effect | Source |
 |-----------|--------|--------|--------|
