@@ -8,7 +8,7 @@ Only parameters have a code, so the old rule (code, else address, name in code
 font) gave three styles on one page. The owner asked for one on PR #170. Of 496
 registers 44 had no usable name: 41 with a bare code (HA01), three with the code
 behind it (`T/H Probe Source` (HA00), HB03, HB04). The manual itself names HA02
-`HA02_AI2_Allocation`; the names after "here" follow that pattern.
+`HA02_AI2_Allocation`; our names follow that pattern.
 
 ## Considered options
 
@@ -17,6 +17,7 @@ behind it (`T/H Probe Source` (HA00), HB03, HB04). The manual itself names HA02
 - The full name only once per page: readers arrive by a link in the middle.
 - Name plus address: the address is in the row the link opens.
 - Full names in the diagrams: they ran out of their boxes and hid the plain words.
+- A mark at each of our names ("here"): noise in 44 rows, and nobody needs it there.
 - Our names in `registers.py`: its names are the manual's, and backups and
   `.map` keys are resolved with them.
 

@@ -35,11 +35,10 @@ away, in its row here.
 | no code | `[Status_OnOff_byBMS](MODBUS_REGISTERS.md#reg-1105)` | `reg-` and the decimal address |
 | a 32-bit value in two words | `[PM04_Cmp_Hours](MODBUS_REGISTERS.md#pm04)`, without "(Low)" | that of the low word |
 
-* The full name is the Modbus manual's, as in the column *Name / code*. Where the
-  manual gives a parameter only a code ([HA01_AI1_Allocation](#ha01)), or a name without its code at the
-  front, the row adds "here" and the name this project gives it, made from the
-  code and what the handbook calls the parameter. **A name after "here" is not the
-  manufacturer's**; do not search for it in his documents.
+* The full name is the Modbus manual's, as in the column *Name / code*. For the input
+  and output settings (codes `HA`, `HB`, `HC`, `HD`) the manual mostly gives only the
+  code; their names follow its own [HA02_AI2_Allocation](#ha02). In the
+  manufacturer's documents, search for the code.
 * After the full name, the code alone is enough in the same paragraph, list item
   or table row: first `[PH02_Enable_OnOffByBMS](MODBUS_REGISTERS.md#ph02)`, then
   `[PH02](MODBUS_REGISTERS.md#ph02)`.
@@ -901,14 +900,14 @@ CNU2 [PH01](#ph01) = 0, [HA00](#ha00) = 0. A real unit without a display shipped
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x070B` | 1803 | <a id="reg-1803"></a><a id="ha00"></a>`T/H Probe Source` (HA00) (here `HA00_TH_Probe_Source`) | R/W | — | — | Source for temp/humidity probes: `0=None`, `6=CNU2 display` (factory default; a unit seen in the field read `2`). Set `0` if no display. With a display, `0` ends its automatic requests, and its room temperature and humidity are lost. All values: §8.2. |
-| `0x070C` | 1804 | <a id="ha01"></a><a id="reg-1804"></a>HA01 (here `HA01_AI1_Allocation`) | R/W | ×1 | 0…60 [²](#range-controller) | AI1 allocation (fan potentiometer) |
+| `0x070B` | 1803 | <a id="reg-1803"></a><a id="ha00"></a>`HA00_TH_Probe_Source` | R/W | — | — | Source for temp/humidity probes: `0=None`, `6=CNU2 display` (factory default; a unit seen in the field read `2`). Set `0` if no display. With a display, `0` ends its automatic requests, and its room temperature and humidity are lost. All values: §8.2. |
+| `0x070C` | 1804 | <a id="ha01"></a><a id="reg-1804"></a>`HA01_AI1_Allocation` | R/W | ×1 | 0…60 [²](#range-controller) | AI1 allocation (fan potentiometer) |
 | `0x070D` | 1805 | <a id="reg-1805"></a><a id="ha02"></a>`HA02_AI2_Allocation` | R/W | — | — | Analog input 2 allocation. `0`=unused, `45`=room temperature probe. A probe code with nothing wired raises AL28. |
 | `0x070E` | 1806 | <a id="reg-1806"></a><a id="ha03"></a>`HA03_AI3_Allocation` | R/W | — | — | Analog input 3 allocation. `0`=unused, `53`/`54`=room humidity probe. A probe code with nothing wired raises AL34. |
-| `0x070F` | 1807 | <a id="ha04"></a><a id="reg-1807"></a>HA04 (here `HA04_AI4_Allocation`) | R/W | ×1 | 0…52 [²](#range-controller) | AI4 allocation (evaporator temperature) |
-| `0x0710` | 1808 | <a id="ha05"></a><a id="reg-1808"></a>HA05 (here `HA05_AI5_Allocation`) | R/W | ×1 | 0…52 [²](#range-controller) | AI5 allocation (water temperature) |
-| `0x0711` | 1809 | <a id="ha06"></a><a id="reg-1809"></a>HA06 (here `HA06_AI6_Allocation`) | R/W | ×1 | 0…52 [²](#range-controller) | AI6 allocation (dehumidify request DI) |
-| `0x0712` | 1810 | <a id="ha07"></a><a id="reg-1810"></a>HA07 (here `HA07_AI7_Allocation`) | R/W | ×1 | 0…52 [²](#range-controller) | AI7 allocation (integration request DI) |
+| `0x070F` | 1807 | <a id="ha04"></a><a id="reg-1807"></a>`HA04_AI4_Allocation` | R/W | ×1 | 0…52 [²](#range-controller) | AI4 allocation (evaporator temperature) |
+| `0x0710` | 1808 | <a id="ha05"></a><a id="reg-1808"></a>`HA05_AI5_Allocation` | R/W | ×1 | 0…52 [²](#range-controller) | AI5 allocation (water temperature) |
+| `0x0711` | 1809 | <a id="ha06"></a><a id="reg-1809"></a>`HA06_AI6_Allocation` | R/W | ×1 | 0…52 [²](#range-controller) | AI6 allocation (dehumidify request DI) |
+| `0x0712` | 1810 | <a id="ha07"></a><a id="reg-1810"></a>`HA07_AI7_Allocation` | R/W | ×1 | 0…52 [²](#range-controller) | AI7 allocation (integration request DI) |
 
 Functions of the analog and digital inputs [HB 5.3]; NC = normally closed, NO = normally open.
 [HA02_AI2_Allocation](#ha02), [HA03_AI3_Allocation](#ha03), [HB03_DI3_Configuration](#hb03) and [HB04_DI4_Configuration](#hb04) use the same codes; the values that
@@ -984,19 +983,19 @@ make sense there are in their rows. Each row's range limits which codes it takes
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x071E` | 1822 | <a id="hb01"></a><a id="reg-1822"></a>HB01 (here `HB01_DI1_Allocation`) | R/W | ×1 | 0…46 [²](#range-controller) | DI1 allocation (high pressure) |
-| `0x071F` | 1823 | <a id="hb02"></a><a id="reg-1823"></a>HB02 (here `HB02_DI2_Allocation`) | R/W | ×1 | 0…46 [²](#range-controller) | DI2 allocation (low pressure) |
-| `0x0720` | 1824 | <a id="reg-1824"></a><a id="hb03"></a>`DI3_Configuration` (HB03) (here `HB03_DI3_Configuration`) | R/W | — | — | Remote ON/OFF contact (OFF/OFF terminals): `0=unused`, `1=normally closed`, `2=normally open`. With the contact open the unit is forced OFF (`off_by_di`). |
-| `0x0721` | 1825 | <a id="reg-1825"></a><a id="hb04"></a>`DI4_Configuration`(HB04) (here `HB04_DI4_Configuration`) | R/W | — | — | Season change w/o display: `4=Summer (DI4 N/O)`, `3=Winter (DI4 N/C)`. **Only 3 or 4 are valid — other values raise alarm AL25.** |
+| `0x071E` | 1822 | <a id="hb01"></a><a id="reg-1822"></a>`HB01_DI1_Allocation` | R/W | ×1 | 0…46 [²](#range-controller) | DI1 allocation (high pressure) |
+| `0x071F` | 1823 | <a id="hb02"></a><a id="reg-1823"></a>`HB02_DI2_Allocation` | R/W | ×1 | 0…46 [²](#range-controller) | DI2 allocation (low pressure) |
+| `0x0720` | 1824 | <a id="reg-1824"></a><a id="hb03"></a>`HB03_DI3_Configuration` | R/W | — | — | Remote ON/OFF contact (OFF/OFF terminals): `0=unused`, `1=normally closed`, `2=normally open`. With the contact open the unit is forced OFF (`off_by_di`). |
+| `0x0721` | 1825 | <a id="reg-1825"></a><a id="hb04"></a>`HB04_DI4_Configuration` | R/W | — | — | Season change w/o display: `4=Summer (DI4 N/O)`, `3=Winter (DI4 N/C)`. **Only 3 or 4 are valid — other values raise alarm AL25.** |
 
 ### 8.4 Analog outputs (HC)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0725` | 1829 | <a id="reg-1829"></a><a id="hc01"></a>HC01 (here `HC01_AO1_Allocation`) | R/W | ×1 | 0…7 [²](#range-controller) | AO1 allocation (compressor) |
-| `0x0726` | 1830 | <a id="reg-1830"></a><a id="hc02"></a>HC02 (here `HC02_AO2_Allocation`) | R/W | ×1 | 0…7 [²](#range-controller) | AO2 allocation. Free as shipped (0). It takes a function of the controller, never a value: Modbus cannot set the output ([UNIT_BEHAVIOUR §2.4](UNIT_BEHAVIOUR.md#24-terminals)) |
-| `0x0727` | 1831 | <a id="hc03"></a><a id="reg-1831"></a>HC03 (here `HC03_AO3_Allocation`) | R/W | ×1 | 0…7 [²](#range-controller) | AO3 allocation. Free as shipped (0). It takes a function of the controller, never a value: Modbus cannot set the output ([UNIT_BEHAVIOUR §2.4](UNIT_BEHAVIOUR.md#24-terminals)) |
-| `0x0728` | 1832 | <a id="reg-1832"></a><a id="hc04"></a>HC04 (here `HC04_AO4_Allocation`) | R/W | ×1 | 0…7 [²](#range-controller) | AO4 allocation (supply fan). Shipped with `1` |
+| `0x0725` | 1829 | <a id="reg-1829"></a><a id="hc01"></a>`HC01_AO1_Allocation` | R/W | ×1 | 0…7 [²](#range-controller) | AO1 allocation (compressor) |
+| `0x0726` | 1830 | <a id="reg-1830"></a><a id="hc02"></a>`HC02_AO2_Allocation` | R/W | ×1 | 0…7 [²](#range-controller) | AO2 allocation. Free as shipped (0). It takes a function of the controller, never a value: Modbus cannot set the output ([UNIT_BEHAVIOUR §2.4](UNIT_BEHAVIOUR.md#24-terminals)) |
+| `0x0727` | 1831 | <a id="hc03"></a><a id="reg-1831"></a>`HC03_AO3_Allocation` | R/W | ×1 | 0…7 [²](#range-controller) | AO3 allocation. Free as shipped (0). It takes a function of the controller, never a value: Modbus cannot set the output ([UNIT_BEHAVIOUR §2.4](UNIT_BEHAVIOUR.md#24-terminals)) |
+| `0x0728` | 1832 | <a id="reg-1832"></a><a id="hc04"></a>`HC04_AO4_Allocation` | R/W | ×1 | 0…7 [²](#range-controller) | AO4 allocation (supply fan). Shipped with `1` |
 
 Functions of the analog outputs [HB 5.3]:
 
@@ -1015,12 +1014,12 @@ Functions of the analog outputs [HB 5.3]:
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x072E` | 1838 | <a id="reg-1838"></a><a id="hd01"></a>HD01 (here `HD01_DO1_Allocation`) | R/W | ×1 | 0…30 [²](#range-controller) | DO1 allocation (recirculation damper). Shipped with `10` |
-| `0x072F` | 1839 | <a id="reg-1839"></a><a id="hd02"></a>HD02 (here `HD02_DO2_Allocation`) | R/W | ×1 | 0…30 [²](#range-controller) | DO2 allocation (serious alarm) |
-| `0x0730` | 1840 | <a id="reg-1840"></a><a id="hd03"></a>HD03 (here `HD03_DO3_Allocation`) | R/W | ×1 | 0…30 [²](#range-controller) | DO3 allocation (VMC contact, switches with the recirculation damper). Shipped with the same function as [HD01_DO1_Allocation](#hd01), recirculation damper NO |
-| `0x0731` | 1841 | <a id="reg-1841"></a><a id="hd04"></a>HD04 (here `HD04_DO4_Allocation`) | R/W | ×1 | 0…30 [²](#range-controller) | DO4 allocation (water condensation valve) |
-| `0x0732` | 1842 | <a id="hd05"></a><a id="reg-1842"></a>HD05 (here `HD05_DO5_Allocation`) | R/W | ×1 | 0…30 [²](#range-controller) | DO5 allocation (external water valve / pump) |
-| `0x0733` | 1843 | <a id="reg-1843"></a><a id="hd06"></a>HD06 (here `HD06_DO6_Allocation`) | R/W | ×1 | 0…30 [²](#range-controller) | DO6 allocation (compressor) |
+| `0x072E` | 1838 | <a id="reg-1838"></a><a id="hd01"></a>`HD01_DO1_Allocation` | R/W | ×1 | 0…30 [²](#range-controller) | DO1 allocation (recirculation damper). Shipped with `10` |
+| `0x072F` | 1839 | <a id="reg-1839"></a><a id="hd02"></a>`HD02_DO2_Allocation` | R/W | ×1 | 0…30 [²](#range-controller) | DO2 allocation (serious alarm) |
+| `0x0730` | 1840 | <a id="reg-1840"></a><a id="hd03"></a>`HD03_DO3_Allocation` | R/W | ×1 | 0…30 [²](#range-controller) | DO3 allocation (VMC contact, switches with the recirculation damper). Shipped with the same function as [HD01_DO1_Allocation](#hd01), recirculation damper NO |
+| `0x0731` | 1841 | <a id="reg-1841"></a><a id="hd04"></a>`HD04_DO4_Allocation` | R/W | ×1 | 0…30 [²](#range-controller) | DO4 allocation (water condensation valve) |
+| `0x0732` | 1842 | <a id="hd05"></a><a id="reg-1842"></a>`HD05_DO5_Allocation` | R/W | ×1 | 0…30 [²](#range-controller) | DO5 allocation (external water valve / pump) |
+| `0x0733` | 1843 | <a id="reg-1843"></a><a id="hd06"></a>`HD06_DO6_Allocation` | R/W | ×1 | 0…30 [²](#range-controller) | DO6 allocation (compressor) |
 
 Functions of the relay outputs [HB 5.3]; NC = normally closed, NO = normally open:
 

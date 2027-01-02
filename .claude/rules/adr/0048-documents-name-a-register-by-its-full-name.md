@@ -24,10 +24,10 @@ paths:
   ("(also …)"). For a parameter it MUST start with the code:
   `PH02_Enable_OnOffByBMS`. The low word of a 32-bit value stands for the value
   and loses "(Low)".
-- Where the manual gives only a code, or a name without the code in front, the
-  row MUST add `` (here `HA01_AI1_Allocation`) ``: the code, then the manual's
-  name or the handbook's term. "here" marks a name that is not the
-  manufacturer's; such a name MUST NOT be presented as his.
+- Where the manual gives only a code, or a name without the code in front (inputs
+  and outputs), the row MUST have our name: the code, then the manual's name or the
+  handbook's term (`HA01_AI1_Allocation`). Rows do not mark it; the start of
+  `MODBUS_REGISTERS.md` MUST say which codes have such names.
 - `registers.py`, entity keys, unique ids, parameter files and scripts MUST keep
   the manual's names; the full name is for documents and texts.
 - A document MUST name a register as a link with the full name as its text, to

@@ -39,7 +39,7 @@ UNUSED = register_doc.UNUSED_DOC.read_text(encoding="utf-8")
         ("| 1637–1660 |", "| 1637–1661 |", "§9 lists ('1637–1661'"),
         ("PE24](#pe24)", "PE24](#pe26)", "[PE24] links to #pe26"),
         ("PH02_Enable_OnOffByBMS](#ph02)", "Pr01](#pr01)", "is on MODBUS_REGISTERS_U"),
-        ("(here `HA01_AI1_Allocation`)", "", "HA01 is no full name"),
+        ("`HA01_AI1_Allocation`", "HA01", "HA01 is no full name"),
         ("`HA01_AI1_Allocation`", "`HA04_AI4_Allocation`", "is no full name"),
         ("0…999 s [²](#range-controller)", "0…999 s", "range footnote is None"),
         ("[¹](#range-hrds)", "[²](#range-controller)", "range footnote is ²"),

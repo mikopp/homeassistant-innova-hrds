@@ -683,7 +683,7 @@ def register_table_problems(source: str, shared, rows: list) -> list[str]:
         limits = row.limits or (None, None)
         page = {
             "address": row.address,
-            "name": register_name(row),
+            "name": manual_name(row, have.name),
             "access": {"R/O": "r", "R/W": "rw"}[row.access],
             "factor": row.factor or 1,
             "signed": row.signed or row.unit == "°C",
@@ -716,7 +716,22 @@ def register_table_problems(source: str, shared, rows: list) -> list[str]:
 
 def register_name(row) -> str:
     """The name of a page row without spelling variants."""
-    return re.sub(r"(\w)\(H", r"\1 (H", row.name.split(" (also ")[0])
+    return row.name.split(" (also ")[0]
+
+
+def manual_name(row, named: str) -> str:
+    """``named`` if it is the manual's name for the page row, else the page's name.
+
+    For inputs and outputs the manual has only the code ("HA01"), or the code behind
+    the name ("DI3_Configuration (HB03)"); the page puts both in one (ADR-0048).
+    """
+    full = register_name(row)
+    if (row.code or "").startswith("h"):
+        words = re.fullmatch(r"(.+) \((\w+)\)", named)
+        joined = re.sub(r"[^\w ]", "", words[1]).replace(" ", "_") if words else ""
+        if named == row.short_name or (words and f"{words[2]}_{joined}" == full):
+            return named
+    return full
 
 
 def section_problems(source: str, item: str, rows: list, by: str) -> list[str]:
@@ -784,15 +799,17 @@ def installer_row_problems(params: tuple, vendor_limits: dict, row, name: str) -
 
 def simulator_problems(source: str, rows: list) -> list[str]:
     """Addresses of the simulator that do not carry the page's register name."""
-    names = {row.address: register_name(row) for row in rows}
+    by_address = {row.address: row for row in rows}
     problems = []
     for line in source.splitlines():
         if not (number := re.match(r"(?:\w+ = |    )(\d{3,4})\b(.*)", line)):
             continue
         address, rest = int(number.group(1)), number.group(2)
         named = rest.partition("  # ")[2].partition("; ")[0]
-        if named != names.get(address):
-            problems.append(f"{address} is {names.get(address)}, not '{named}'")
+        row = by_address.get(address)
+        name = row and manual_name(row, named)
+        if named != name:
+            problems.append(f"{address} is {name}, not '{named}'")
         alarm = re.match(r': "(AL\d\d)"', rest)
         if alarm and named != f"BMS_{alarm.group(1)}":
             problems.append(f"{address} resets {named}, not {alarm.group(1)}")

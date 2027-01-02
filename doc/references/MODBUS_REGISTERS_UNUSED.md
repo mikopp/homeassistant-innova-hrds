@@ -261,45 +261,45 @@ Columns, encodings and section numbers are those of
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0713` | 1811 | <a id="ha08"></a><a id="reg-1811"></a>HA08 (here `HA08_AI1_Epj_Allocation`) | R/W | ×1 | 0…52 | AI1 Epj allocation |
-| `0x0714` | 1812 | <a id="reg-1812"></a><a id="ha09"></a>HA09 (here `HA09_AI2_Epj_Allocation`) | R/W | ×1 | 0…52 | AI2 Epj allocation |
-| `0x0715` | 1813 | <a id="reg-1813"></a><a id="ha10"></a>HA10 (here `HA10_AI1_Expansion_Allocation`) | R/W | ×1 | 0…60 | AI1 expansion allocation |
-| `0x0716` | 1814 | <a id="reg-1814"></a><a id="ha11"></a>HA11 (here `HA11_AI2_Expansion_Allocation`) | R/W | ×1 | 0…60 | AI2 expansion allocation |
-| `0x0717` | 1815 | <a id="reg-1815"></a><a id="ha12"></a>HA12 (here `HA12_AI3_Expansion_Allocation`) | R/W | ×1 | 0…52 | AI3 expansion allocation |
-| `0x0718` | 1816 | <a id="reg-1816"></a><a id="ha13"></a>HA13 (here `HA13_AI4_Expansion_Allocation`) | R/W | ×1 | 0…52 | AI4 expansion allocation |
-| `0x0719` | 1817 | <a id="reg-1817"></a><a id="ha14"></a>HA14 (here `HA14_AI5_Expansion_Allocation`) | R/W | ×1 | 0…52 | AI5 expansion allocation |
-| `0x071A` | 1818 | <a id="reg-1818"></a><a id="ha15"></a>HA15 (here `HA15_AI6_Expansion_Allocation`) | R/W | ×1 | 0…52 | AI6 expansion allocation |
-| `0x071B` | 1819 | <a id="reg-1819"></a><a id="ha16"></a>HA16 (here `HA16_AI7_Expansion_Allocation`) | R/W | ×1 | 0…52 | AI7 expansion allocation |
-| `0x071C` | 1820 | <a id="reg-1820"></a><a id="ha17"></a>HA17 (here `HA17_AI1_Evj_Allocation`) | R/W | ×1 | 0…52 | AI1 Evj allocation |
-| `0x071D` | 1821 | <a id="ha18"></a><a id="reg-1821"></a>HA18 (here `HA18_AI2_Evj_Allocation`) | R/W | ×1 | 0…52 | AI2 Evj allocation |
+| `0x0713` | 1811 | <a id="ha08"></a><a id="reg-1811"></a>`HA08_AI1_Epj_Allocation` | R/W | ×1 | 0…52 | AI1 Epj allocation |
+| `0x0714` | 1812 | <a id="reg-1812"></a><a id="ha09"></a>`HA09_AI2_Epj_Allocation` | R/W | ×1 | 0…52 | AI2 Epj allocation |
+| `0x0715` | 1813 | <a id="reg-1813"></a><a id="ha10"></a>`HA10_AI1_Expansion_Allocation` | R/W | ×1 | 0…60 | AI1 expansion allocation |
+| `0x0716` | 1814 | <a id="reg-1814"></a><a id="ha11"></a>`HA11_AI2_Expansion_Allocation` | R/W | ×1 | 0…60 | AI2 expansion allocation |
+| `0x0717` | 1815 | <a id="reg-1815"></a><a id="ha12"></a>`HA12_AI3_Expansion_Allocation` | R/W | ×1 | 0…52 | AI3 expansion allocation |
+| `0x0718` | 1816 | <a id="reg-1816"></a><a id="ha13"></a>`HA13_AI4_Expansion_Allocation` | R/W | ×1 | 0…52 | AI4 expansion allocation |
+| `0x0719` | 1817 | <a id="reg-1817"></a><a id="ha14"></a>`HA14_AI5_Expansion_Allocation` | R/W | ×1 | 0…52 | AI5 expansion allocation |
+| `0x071A` | 1818 | <a id="reg-1818"></a><a id="ha15"></a>`HA15_AI6_Expansion_Allocation` | R/W | ×1 | 0…52 | AI6 expansion allocation |
+| `0x071B` | 1819 | <a id="reg-1819"></a><a id="ha16"></a>`HA16_AI7_Expansion_Allocation` | R/W | ×1 | 0…52 | AI7 expansion allocation |
+| `0x071C` | 1820 | <a id="reg-1820"></a><a id="ha17"></a>`HA17_AI1_Evj_Allocation` | R/W | ×1 | 0…52 | AI1 Evj allocation |
+| `0x071D` | 1821 | <a id="ha18"></a><a id="reg-1821"></a>`HA18_AI2_Evj_Allocation` | R/W | ×1 | 0…52 | AI2 Evj allocation |
 
 ### 8.3 Digital inputs (HB)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0722` | 1826 | <a id="hb05"></a><a id="reg-1826"></a>HB05 (here `HB05_DI1_Expansion_Allocation`) | R/W | ×1 | 0…46 | DI1 expansion allocation |
-| `0x0723` | 1827 | <a id="reg-1827"></a><a id="hb06"></a>HB06 (here `HB06_DI2_Expansion_Allocation`) | R/W | ×1 | 0…46 | DI2 expansion allocation |
-| `0x0724` | 1828 | <a id="hb07"></a><a id="reg-1828"></a>HB07 (here `HB07_DI3_Expansion_Allocation`) | R/W | ×1 | 0…46 | DI3 expansion allocation |
+| `0x0722` | 1826 | <a id="hb05"></a><a id="reg-1826"></a>`HB05_DI1_Expansion_Allocation` | R/W | ×1 | 0…46 | DI1 expansion allocation |
+| `0x0723` | 1827 | <a id="reg-1827"></a><a id="hb06"></a>`HB06_DI2_Expansion_Allocation` | R/W | ×1 | 0…46 | DI2 expansion allocation |
+| `0x0724` | 1828 | <a id="hb07"></a><a id="reg-1828"></a>`HB07_DI3_Expansion_Allocation` | R/W | ×1 | 0…46 | DI3 expansion allocation |
 
 ### 8.4 Analog outputs (HC)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0729` | 1833 | <a id="reg-1833"></a><a id="hc05"></a>HC05 (here `HC05_AO1_Expansion_Allocation`) | R/W | ×1 | 0…7 | AO1 expansion allocation |
-| `0x072A` | 1834 | <a id="reg-1834"></a><a id="hc06"></a>HC06 (here `HC06_AO2_Expansion_Allocation`) | R/W | ×1 | 0…7 | AO2 expansion allocation |
-| `0x072B` | 1835 | <a id="reg-1835"></a><a id="hcf1"></a>HCF1 (here `HCF1_SupplyFan_PWM_Frequency`) | R/W | ×1 | 10…2000 Hz | Supply fan: frequency of the PWM output |
-| `0x072C` | 1836 | <a id="reg-1836"></a><a id="hcf2"></a>HCF2 (here `HCF2_ReturnFan_PWM_Frequency`) | R/W | ×1 | 10…2000 Hz | Return fan: frequency of the PWM output |
-| `0x072D` | 1837 | <a id="reg-1837"></a><a id="hcf3"></a>HCF3 (here `HCF3_Compressor_PWM_Frequency`) | R/W | ×1 | 10…2000 Hz | Compressor: frequency of the PWM output |
+| `0x0729` | 1833 | <a id="reg-1833"></a><a id="hc05"></a>`HC05_AO1_Expansion_Allocation` | R/W | ×1 | 0…7 | AO1 expansion allocation |
+| `0x072A` | 1834 | <a id="reg-1834"></a><a id="hc06"></a>`HC06_AO2_Expansion_Allocation` | R/W | ×1 | 0…7 | AO2 expansion allocation |
+| `0x072B` | 1835 | <a id="reg-1835"></a><a id="hcf1"></a>`HCF1_SupplyFan_PWM_Frequency` | R/W | ×1 | 10…2000 Hz | Supply fan: frequency of the PWM output |
+| `0x072C` | 1836 | <a id="reg-1836"></a><a id="hcf2"></a>`HCF2_ReturnFan_PWM_Frequency` | R/W | ×1 | 10…2000 Hz | Return fan: frequency of the PWM output |
+| `0x072D` | 1837 | <a id="reg-1837"></a><a id="hcf3"></a>`HCF3_Compressor_PWM_Frequency` | R/W | ×1 | 10…2000 Hz | Compressor: frequency of the PWM output |
 
 ### 8.5 Digital outputs (HD)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0734` | 1844 | <a id="reg-1844"></a><a id="hd07"></a>HD07 (here `HD07_DO1_Expansion_Allocation`) | R/W | ×1 | 0…30 | DO1 expansion allocation |
-| `0x0735` | 1845 | <a id="reg-1845"></a><a id="hd08"></a>HD08 (here `HD08_DO2_Expansion_Allocation`) | R/W | ×1 | 0…30 | DO2 expansion allocation |
-| `0x0736` | 1846 | <a id="reg-1846"></a><a id="hd09"></a>HD09 (here `HD09_DO3_Expansion_Allocation`) | R/W | ×1 | 0…30 | DO3 expansion allocation |
-| `0x0737` | 1847 | <a id="reg-1847"></a><a id="hd10"></a>HD10 (here `HD10_DO4_Expansion_Allocation`) | R/W | ×1 | 0…30 | DO4 expansion allocation |
-| `0x0738` | 1848 | <a id="reg-1848"></a><a id="hd11"></a>HD11 (here `HD11_OpenCollector_Expansion_Allocation`) | R/W | ×1 | 0…30 | Open-collector expansion allocation |
+| `0x0734` | 1844 | <a id="reg-1844"></a><a id="hd07"></a>`HD07_DO1_Expansion_Allocation` | R/W | ×1 | 0…30 | DO1 expansion allocation |
+| `0x0735` | 1845 | <a id="reg-1845"></a><a id="hd08"></a>`HD08_DO2_Expansion_Allocation` | R/W | ×1 | 0…30 | DO2 expansion allocation |
+| `0x0736` | 1846 | <a id="reg-1846"></a><a id="hd09"></a>`HD09_DO3_Expansion_Allocation` | R/W | ×1 | 0…30 | DO3 expansion allocation |
+| `0x0737` | 1847 | <a id="reg-1847"></a><a id="hd10"></a>`HD10_DO4_Expansion_Allocation` | R/W | ×1 | 0…30 | DO4 expansion allocation |
+| `0x0738` | 1848 | <a id="reg-1848"></a><a id="hd11"></a>`HD11_OpenCollector_Expansion_Allocation` | R/W | ×1 | 0…30 | Open-collector expansion allocation |
 
 [V#198]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#947511
 [V#200]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#947520
