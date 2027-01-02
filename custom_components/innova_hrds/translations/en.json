@@ -950,15 +950,6 @@
       "inst_pt01": {
         "name": "PT01 Test mode enabled"
       },
-      "inst_pt02": {
-        "name": "PT02 Supply fan speed in test mode"
-      },
-      "inst_pt03": {
-        "name": "PT03 Return fan speed in test mode"
-      },
-      "inst_pt04": {
-        "name": "PT04 External damper in test mode"
-      },
       "installer_last_read": {
         "name": "Installer parameters last read"
       }

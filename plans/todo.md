@@ -21,24 +21,17 @@ read-only `diagnose_hrds.py --sweep` may read others, for diagnostics.
 
 ## 1. Requests, enables and persistence
 
-- [ ] **Enables gate the requests.** Confirm that with an enable off the unit
-      ignores the matching request, that it keeps a request written while the
-      enable was off, and starts it once the enable is turned on
-      (`UNIT_BEHAVIOUR.md` §4.3, [INFERRED]). Entities (setup device):
-      *Enable on/off via Modbus ([PH02](../doc/references/MODBUS_REGISTERS.md#ph02))* gates [*Unit on/off request*](../doc/entity-reference.md#unit-on-off-request);
-      *Enable dehumidify (DEU) via Modbus ([PH28](../doc/references/MODBUS_REGISTERS.md#ph28))* gates [*Dehumidify request*](../doc/entity-reference.md#dehumidify-request);
-      *Enable integration (INT) via Modbus ([PH27](../doc/references/MODBUS_REGISTERS.md#ph27))* gates *Integration request*.
+- [ ] **Enables gate the requests.** On/off ([PH02](../doc/references/MODBUS_REGISTERS.md#ph02)):
+      [`winter-tests.md`](winter-tests.md) steps 6 and 10. Open here, for summer: the same
+      for [*Dehumidify request*](../doc/entity-reference.md#dehumidify-request) ([PH28](../doc/references/MODBUS_REGISTERS.md#ph28)) and *Integration request*
+      ([PH27](../doc/references/MODBUS_REGISTERS.md#ph27)): with the enable off the unit ignores the request, keeps it, and
+      starts it once the enable is turned on (`UNIT_BEHAVIOUR.md` §4.3, [INFERRED]).
 - [ ] **Power cycle with a request on.** The on/off state survives a power
       cycle (T30); do [*Dehumidify request*](../doc/entity-reference.md#dehumidify-request) ([1140](../doc/references/MODBUS_REGISTERS.md#reg-1140)) and *Integration request*
       ([1139](../doc/references/MODBUS_REGISTERS.md#reg-1139)) survive too? Power-cycle once with a dehumidify request on.
-- [ ] **An OFF always wins** over an ON from any source (display/DI/Modbus),
-      per the manual [MB p.5].
-- [ ] **Exact read-back lag per register.** ON and OFF are bracketed for [1140](../doc/references/MODBUS_REGISTERS.md#reg-1140)
-      and the OFF of [1105](../doc/references/MODBUS_REGISTERS.md#reg-1105) (T39): the 25 s re-read of `PENDING_RECHECK_SECONDS`
-      caught every ON, OFF once at 12 s. Debug logging for
-      `custom_components.innova_hrds` ("HRDS+ confirmed <key>=<value> after
-      N s") would give the rest: ON of [1105](../doc/references/MODBUS_REGISTERS.md#reg-1105), and the season (T31; its write
-      time is not in the history).
+- [ ] **An OFF always wins** over an ON: [`winter-tests.md`](winter-tests.md) step 9.
+- [ ] **Exact read-back lag** of [1105](../doc/references/MODBUS_REGISTERS.md#reg-1105) and the season:
+      [`winter-tests.md`](winter-tests.md) steps 3 and 10. [1140](../doc/references/MODBUS_REGISTERS.md#reg-1140) is bracketed (T39).
 
 ## 2. Start and stop of a dehumidify (DEU) cycle
 
@@ -178,34 +171,23 @@ No INT request has been run yet. One summer INT run answers most of these.
 
 ## 6. Season and winter
 
-- [ ] **Back to summer.** Only [HB04](../doc/references/MODBUS_REGISTERS.md#hb04) 4 → 3 has been written (T31), and the
-      unit stands in winter since 2026-10-30. Write 3 → 4 with [*Season*](../doc/entity-reference.md#season)
-      and check the read-back follows at the next read cycle.
+- [ ] **Back to summer:** [`winter-tests.md`](winter-tests.md) step 3.
 - [ ] **Does [PU02](../doc/references/MODBUS_REGISTERS.md#pu02) = 0 also block a Modbus or DI dehumidify request in
       winter,** or only the automatic one?
 
 ## 7. Registers, transport and setup checks
 
-- [ ] **Block-read chunking** (`C_MAX_BLOCK=10`, `C_MAX_GAP=8` in
-      `hub_const.py`). 120 got no reply through the gateway (T9); 10 covers the
-      map. The hub halves a block that is not answered and falls back to
-      per-register reads on an error. Find the real limit (gateway or
-      controller) and raise the cap if it is safe.
+- [ ] **Block-read chunking** (`C_MAX_BLOCK`): [`winter-tests.md`](winter-tests.md) step 4.
 - [ ] **`hrds_parameters.py restore --apply` on a real unit** (ADR-0039,
-      [user page](../doc/parameter-backup.md)). Backup and dry run work (T42).
-      `hrds_load.py --apply` too, through the same write code (T43). Open: a full
-      `restore --apply`, and `--include-serial` (the vendor says [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to
-      [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) can be written, [V#202]). More urgent since 0.10.3
-      ships the program to users.
+      [user page](../doc/parameter-backup.md)). One value: [`winter-tests.md`](winter-tests.md) step 8. Open here: a
+      full restore, at the next firmware update, and `--include-serial` (the vendor says
+      [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) can be written, [V#202]).
 - [ ] **Our `.map` in the Parameters Manager.** Does it load a file that lacks
       items (commands, passwords)?
-- [ ] **Digital inputs in `Packed_logicDI1` (257).** Confirm `remote_contact_closed`
-      (bit 0) by opening the OFF/OFF contact (factory bridge) once. Close the
-      `DEU` and `INT` contacts once: bits 4-5 and 6-7 are taken to read 1
+- [ ] **Digital inputs in `Packed_logicDI1` (257).** The OFF/OFF contact and unused
+      inputs: [`winter-tests.md`](winter-tests.md) steps 7 and 9. Open here, for summer: close the
+      `DEU` and `INT` contacts once; bits 4-5 and 6-7 are taken to read 1
       (`sources` of [*Dehumidify request active*](../doc/entity-reference.md#dehumidify-request-active)), also with [HA06](../doc/references/MODBUS_REGISTERS.md#ha06) inverted.
-      The unit's other fields there read 2: if an unallocated `DEU` or `INT`
-      input does too, `sources` stays unknown on such a unit. More urgent since
-      0.10.3 ships `sources` to users.
 
 ## 8. Needs another unit, a display, a probe or extra wiring
 
