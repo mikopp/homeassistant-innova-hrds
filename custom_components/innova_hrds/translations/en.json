@@ -248,7 +248,7 @@
         "name": "PE27 Compressor max speed"
       },
       "inst_pe28": {
-        "name": "PE28 Compressor step 1 speed"
+        "name": "PE28 Compressor start speed"
       },
       "inst_ph11": {
         "name": "PH11 Modbus address"
@@ -1259,10 +1259,10 @@
         "name": "PE26 Ramp to and from minimum step"
       },
       "inst_pe30": {
-        "name": "PE30 Minimum time at step 1"
+        "name": "PE30 Minimum time at start speed"
       },
       "inst_pe32": {
-        "name": "PE32 Maximum time below step 1"
+        "name": "PE32 Maximum time below start speed"
       },
       "inst_pb01": {
         "name": "Pb01 Water valve close delay"
@@ -1292,13 +1292,13 @@
         "name": "PU12 Evaporator dead band"
       },
       "inst_pa03": {
-        "name": "PA03 Hours alarm relay (0 none, 1 light, 2 serious)"
+        "name": "PA03 Hours alarm signal (0 none, 1 light, 2 serious)"
       },
       "inst_pa04": {
         "name": "PA04 Probe alarm delay"
       },
       "inst_pa05": {
-        "name": "PA05 Probe alarm relay"
+        "name": "PA05 Probe alarm signal"
       },
       "inst_pa16": {
         "name": "PA16 High/low water temperature alarm delay"
@@ -1307,7 +1307,7 @@
         "name": "PA17 High/low water temperature alarm differential"
       },
       "inst_pa18": {
-        "name": "PA18 High/low water temperature alarm relay"
+        "name": "PA18 High/low water temperature alarm signal"
       },
       "inst_pa19": {
         "name": "PA19 High humidity warning setpoint"
@@ -1328,7 +1328,7 @@
         "name": "PA35 High-pressure alarms per hour before manual reset"
       },
       "inst_pa36": {
-        "name": "PA36 Pressure alarm relay"
+        "name": "PA36 Pressure alarm signal"
       },
       "inst_pa42": {
         "name": "PA42 Antifreeze alarm delay"
@@ -1340,7 +1340,7 @@
         "name": "PA44 Antifreeze differential"
       },
       "inst_pa45": {
-        "name": "PA45 Antifreeze alarm relay"
+        "name": "PA45 Antifreeze alarm signal"
       },
       "inst_pa48": {
         "name": "PA48 Generic warning delay"
@@ -1358,16 +1358,16 @@
         "name": "PA53 Clock alarm reset type"
       },
       "inst_pa55": {
-        "name": "PA55 Phase sequence alarm relay"
+        "name": "PA55 Phase sequence alarm signal"
       },
       "inst_pa56": {
-        "name": "PA56 Expansion alarm relay"
+        "name": "PA56 Expansion alarm signal"
       },
       "inst_pa57": {
         "name": "PA57 High humidity alarm type (0 display, 1 blocking)"
       },
       "inst_pa58": {
-        "name": "PA58 Max dehumidify time forced by DI"
+        "name": "PA58 Dehumidify contact time before humidity warning"
       },
       "inst_pa59": {
         "name": "PA59 Alarm relay (0 always, 1 summer only)"

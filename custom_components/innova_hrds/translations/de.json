@@ -248,7 +248,7 @@
         "name": "PE27 Max. Drehzahl Kompressor"
       },
       "inst_pe28": {
-        "name": "PE28 Drehzahl Kompressorstufe 1"
+        "name": "PE28 Startdrehzahl Kompressor"
       },
       "inst_ph11": {
         "name": "PH11 Modbus-Adresse"
@@ -1259,10 +1259,10 @@
         "name": "PE26 Rampe bis zur Mindeststufe"
       },
       "inst_pe30": {
-        "name": "PE30 Mindestlaufzeit Stufe 1"
+        "name": "PE30 Mindestzeit auf Startdrehzahl"
       },
       "inst_pe32": {
-        "name": "PE32 Max. Zeit unter Stufe 1"
+        "name": "PE32 Max. Zeit unter Startdrehzahl"
       },
       "inst_pb01": {
         "name": "Pb01 Verzögerung Schließung Wasserventil"
@@ -1292,13 +1292,13 @@
         "name": "PU12 Totband Verdampfertemperatur"
       },
       "inst_pa03": {
-        "name": "PA03 Relais Betriebsstundenalarm (0 kein, 1 leicht, 2 schwer)"
+        "name": "PA03 Meldung Betriebsstundenalarm (0 keine, 1 leicht, 2 schwer)"
       },
       "inst_pa04": {
         "name": "PA04 Verzögerung Fühleralarm"
       },
       "inst_pa05": {
-        "name": "PA05 Relais Fühleralarm"
+        "name": "PA05 Meldung Fühleralarm"
       },
       "inst_pa16": {
         "name": "PA16 Verzögerung Hoch-/Niedrigtemperaturalarm"
@@ -1307,7 +1307,7 @@
         "name": "PA17 Differenz Hoch-/Niedrigtemperaturalarm"
       },
       "inst_pa18": {
-        "name": "PA18 Relais Hoch-/Niedrigtemperaturalarm"
+        "name": "PA18 Meldung Hoch-/Niedrigtemperaturalarm"
       },
       "inst_pa19": {
         "name": "PA19 Sollwert Warnung hohe Luftfeuchte"
@@ -1328,7 +1328,7 @@
         "name": "PA35 Hochdruckalarme/Stunde bis manuelles Rücksetzen"
       },
       "inst_pa36": {
-        "name": "PA36 Relais Druckalarm"
+        "name": "PA36 Meldung Druckalarm"
       },
       "inst_pa42": {
         "name": "PA42 Verzögerung Frostschutzalarm"
@@ -1340,7 +1340,7 @@
         "name": "PA44 Differenz Frostschutz"
       },
       "inst_pa45": {
-        "name": "PA45 Relais Frostschutzalarm"
+        "name": "PA45 Meldung Frostschutzalarm"
       },
       "inst_pa48": {
         "name": "PA48 Verzögerung allgemeine Warnung"
@@ -1358,16 +1358,16 @@
         "name": "PA53 Rücksetzart Uhr-Alarm"
       },
       "inst_pa55": {
-        "name": "PA55 Relais Phasenfolgealarm"
+        "name": "PA55 Meldung Phasenfolgealarm"
       },
       "inst_pa56": {
-        "name": "PA56 Relais Erweiterungsalarm"
+        "name": "PA56 Meldung Erweiterungsalarm"
       },
       "inst_pa57": {
         "name": "PA57 Art Alarm hohe Luftfeuchte (0 Anzeige, 1 Sperre)"
       },
       "inst_pa58": {
-        "name": "PA58 Max. Laufzeit Entfeuchtung durch DI"
+        "name": "PA58 Entfeuchtung per Kontakt: Zeit bis Feuchtewarnung"
       },
       "inst_pa59": {
         "name": "PA59 Alarmrelais (0 immer, 1 nur Sommer)"
