@@ -43,11 +43,11 @@ EXPECTED_PRODUCT_PREFIX = "EPB9"
 # Reading (ADR-0011, ADR-0018)
 # ------------------------------------------------------------------
 # Maximum registers per Modbus request and the largest gap we will bridge when
-# grouping scattered addresses into a single block read. Modbus allows 125, but
-# a real HRDS+ behind an RS-485 gateway did not answer a 120-register read at
-# all, while 10-register reads covered the whole map (tests/devices dump). The
-# hub halves this further if a block goes unanswered but a single register
-# does (``_shrink_blocks``).
+# grouping scattered addresses into a single block read. Modbus allows 125, and
+# a real HRDS+ answered 120, but an earlier 120-register read through a gateway
+# got no reply at all, while 10-register reads covered the whole map. A higher
+# cap saves only about 3 of 30 requests per poll. The hub halves this further
+# if a block goes unanswered but a single register does (``_shrink_blocks``).
 C_MAX_BLOCK = 10
 C_MAX_GAP = 8
 # An unwired or failed analog input reads as a value in this raw (unsigned)

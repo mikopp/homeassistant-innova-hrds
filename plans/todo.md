@@ -176,7 +176,6 @@ No INT request has been run yet. One summer INT run answers most of these.
 
 ## 7. Registers, transport and setup checks
 
-- [ ] **Block-read chunking** (`C_MAX_BLOCK`): [`winter-tests.md`](winter-tests.md) step 4.
 - [ ] **`hrds_parameters.py restore --apply` on a real unit** (ADR-0039,
       [user page](../doc/parameter-backup.md)). One value: [`winter-tests.md`](winter-tests.md) step 8. Open here: a
       full restore, at the next firmware update, and `--include-serial` (the vendor says
