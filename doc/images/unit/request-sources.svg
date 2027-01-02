@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="660" viewBox="0 0 980 660" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="710" viewBox="0 0 980 710" role="img" aria-labelledby="title desc">
   <title id="title">What raises a request, and what holds the unit off</title>
-  <desc id="desc">Sources of the two requests, each combined with OR: any one source is enough. INT (cool in summer, heat in winter): room temperature from the display or an external probe, the INT contact, or Modbus with PH27 = 1. PG02 = 0 switches INT off altogether. DEU (dehumidify): room humidity from the display or an external probe, the DEU contact, or Modbus with PH28 = 1. In summer, an INT request with PU05 = 1 also raises DEU. Both requests then pass the on/off gate. Any OFF beats every ON. OFF can come from the display (with PH01 = 1), the OFF/OFF contact when it is open, Modbus (with PH02 = 1), or a time program (with PH03 = 1). Only when none of them says OFF does the unit act on DEU or INT. Exception: with PC12 = 1 a request at the DEU or INT contact starts the unit even with the OFF/OFF contact open.</desc>
+  <desc id="desc">Sources of the two requests, each combined with OR: any one source is enough. INT (cool in summer, heat in winter): room temperature from the display or an external probe, the INT contact, or Modbus with Status_Integ_byBMS = 1, ignored while PH27 = 0. PG02 = 0 switches INT off altogether. DEU (dehumidify): room humidity from the display or an external probe, the DEU contact, or Modbus with Status_Dehum_byBMS = 1, ignored while PH28 = 0. In summer, an INT request with PU05 = 1 also raises DEU. Both requests then pass the on/off gate. Any OFF beats every ON. OFF can come from the display (with PH01 = 1), the OFF/OFF contact when it is open, Modbus with Status_OnOff_byBMS = 0, ignored while PH02 = 0, or a time program (with PH03 = 1). Only when none of them says OFF does the unit act on DEU or INT. Exception: with PC12 = 1 a request at the DEU or INT contact starts the unit even with the OFF/OFF contact open. PH02, PH27 and PH28 only permit control over Modbus: at 0 the unit ignores what Modbus says, even an OFF.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1f2933; }
     .h { font-size: 20px; font-weight: 600; }
@@ -26,9 +26,9 @@
     <pattern id="stop" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fdebd8"/><path d="M0 0V8" stroke="#a8480a" stroke-width="2.5"/></pattern>
     <pattern id="wait" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#ffffff"/><path d="M0 0V8" stroke="#8a949e" stroke-width="2"/></pattern>
   </defs>
-  <rect x="0.5" y="0.5" width="979" height="659" rx="12" fill="#ffffff" stroke="#c9d1d9"/>
+  <rect x="0.5" y="0.5" width="979" height="709" rx="12" fill="#ffffff" stroke="#c9d1d9"/>
   <text x="28" y="38" class="h">What raises a request, and what holds the unit off</text>
-  <rect x="24" y="62" width="392" height="182" rx="8" class="card"/>
+  <rect x="24" y="62" width="392" height="192" rx="8" class="card"/>
   <text x="40" y="88" class="b">INT</text>
   <text x="84" y="88" class="s">cool in summer, heat in winter</text>
   <rect x="40" y="102" width="330" height="38" rx="6" class="box"/>
@@ -39,74 +39,81 @@
   <text x="52" y="172" class="b">Contact</text>
   <text x="150" y="172" class="s">INT</text>
   <path d="M370 167H394" class="line"/>
-  <rect x="40" y="194" width="330" height="38" rx="6" class="box"/>
-  <text x="52" y="218" class="b">Modbus</text>
-  <text x="150" y="218" class="s">with PH27 = 1</text>
-  <path d="M370 213H394" class="line"/>
-  <path d="M394 121V213" class="line"/>
-  <rect x="24" y="262" width="392" height="182" rx="8" class="card"/>
-  <text x="40" y="288" class="b">DEU</text>
-  <text x="84" y="288" class="s">dehumidify</text>
-  <rect x="40" y="302" width="330" height="38" rx="6" class="box"/>
-  <text x="52" y="326" class="b">Automatic</text>
-  <text x="150" y="326" class="s">room humidity *</text>
-  <path d="M370 321H394" class="line"/>
-  <rect x="40" y="348" width="330" height="38" rx="6" class="box"/>
-  <text x="52" y="372" class="b">Contact</text>
-  <text x="150" y="372" class="s">DEU</text>
-  <path d="M370 367H394" class="line"/>
-  <rect x="40" y="394" width="330" height="38" rx="6" class="box"/>
-  <text x="52" y="418" class="b">Modbus</text>
-  <text x="150" y="418" class="s">with PH28 = 1</text>
-  <path d="M370 413H394" class="line"/>
-  <path d="M394 321V413" class="line"/>
+  <rect x="40" y="194" width="330" height="48" rx="6" class="box"/>
+  <text x="52" y="223" class="b">Modbus</text>
+  <text x="150" y="214" class="s">Status_Integ_byBMS = 1</text>
+  <text x="150" y="233" class="s">ignored while PH27 = 0</text>
+  <path d="M370 218H394" class="line"/>
+  <path d="M394 121V218" class="line"/>
+  <rect x="24" y="266" width="392" height="192" rx="8" class="card"/>
+  <text x="40" y="292" class="b">DEU</text>
+  <text x="84" y="292" class="s">dehumidify</text>
+  <rect x="40" y="306" width="330" height="38" rx="6" class="box"/>
+  <text x="52" y="330" class="b">Automatic</text>
+  <text x="150" y="330" class="s">room humidity *</text>
+  <path d="M370 325H394" class="line"/>
+  <rect x="40" y="352" width="330" height="38" rx="6" class="box"/>
+  <text x="52" y="376" class="b">Contact</text>
+  <text x="150" y="376" class="s">DEU</text>
+  <path d="M370 371H394" class="line"/>
+  <rect x="40" y="398" width="330" height="48" rx="6" class="box"/>
+  <text x="52" y="427" class="b">Modbus</text>
+  <text x="150" y="418" class="s">Status_Dehum_byBMS = 1</text>
+  <text x="150" y="437" class="s">ignored while PH28 = 0</text>
+  <path d="M370 422H394" class="line"/>
+  <path d="M394 325V422" class="line"/>
   <path d="M394 167H444" class="line" marker-end="url(#a)"/>
-  <path d="M394 367H560" class="line" marker-end="url(#a)"/>
+  <path d="M394 371H560" class="line" marker-end="url(#a)"/>
   <circle cx="468" cy="167" r="23" class="on"/>
   <text x="468" y="172" class="b m">OR</text>
   <path d="M491 167H530" class="line" marker-end="url(#a)"/>
   <rect x="531" y="133" width="104" height="68" rx="6" class="box"/>
   <text x="583.0" y="163.0" class="m b">PG02 = 1</text>
   <text x="583.0" y="181.0" class="m">(0: INT is off)</text>
-  <circle cx="583" cy="367" r="23" class="on"/>
-  <text x="583" y="372" class="b m">OR</text>
-  <path d="M583 201V343" class="line" marker-end="url(#a)"/>
+  <circle cx="583" cy="371" r="23" class="on"/>
+  <text x="583" y="376" class="b m">OR</text>
+  <path d="M583 201V347" class="line" marker-end="url(#a)"/>
   <text x="594" y="262" class="s">in summer,</text>
   <text x="594" y="280" class="s">with PU05 = 1</text>
   <path d="M635 167H707" class="line" marker-end="url(#a)"/>
-  <path d="M606 367H707" class="line" marker-end="url(#a)"/>
+  <path d="M606 371H707" class="line" marker-end="url(#a)"/>
   <text x="671" y="158" class="b m">INT</text>
-  <text x="660" y="358" class="b m">DEU</text>
-  <rect x="708" y="62" width="92" height="382" rx="6" class="gate"/>
+  <text x="660" y="362" class="b m">DEU</text>
+  <rect x="708" y="62" width="92" height="396" rx="6" class="gate"/>
   <text x="754" y="222" class="b m">On / off</text>
   <text x="754" y="240" class="b m">gate</text>
   <text x="754" y="266" class="s m">any OFF</text>
   <text x="754" y="284" class="s m">beats</text>
   <text x="754" y="302" class="s m">every ON</text>
   <path d="M800 167H843" class="line" marker-end="url(#a)"/>
-  <path d="M800 367H843" class="line" marker-end="url(#a)"/>
+  <path d="M800 371H843" class="line" marker-end="url(#a)"/>
   <rect x="844" y="137" width="112" height="60" rx="6" class="on"/>
   <text x="900.0" y="163.0" class="m b">Unit acts</text>
   <text x="900.0" y="181.0" class="m">on INT</text>
-  <rect x="844" y="337" width="112" height="60" rx="6" class="on"/>
-  <text x="900.0" y="363.0" class="m b">Unit acts</text>
-  <text x="900.0" y="381.0" class="m">on DEU</text>
-  <rect x="24" y="478" width="932" height="96" rx="8" class="card"/>
-  <text x="40" y="503" class="b">OFF from any one of these closes the gate:</text>
-  <rect x="40" y="516" width="210" height="44" rx="6" class="box"/>
-  <text x="52" y="543" class="b">Display</text>
-  <text x="238" y="543" class="s e">with PH01 = 1</text>
-  <rect x="262" y="516" width="218" height="44" rx="6" class="box"/>
-  <text x="274" y="543" class="b">OFF/OFF contact</text>
-  <text x="468" y="543" class="s e">open **</text>
-  <rect x="492" y="516" width="190" height="44" rx="6" class="box"/>
-  <text x="504" y="543" class="b">Modbus</text>
-  <text x="670" y="543" class="s e">with PH02 = 1</text>
-  <rect x="694" y="516" width="246" height="44" rx="6" class="box"/>
-  <text x="706" y="543" class="b">Time program</text>
-  <text x="928" y="543" class="s e">with PH03 = 1</text>
-  <path d="M754 478V445" class="line" marker-end="url(#a)"/>
-  <text x="28" y="600" class="s">*  Measured by the display or an external room probe; without either there is no automatic request.</text>
-  <text x="28" y="620" class="s">** With PC12 = 1 a request at the DEU or INT contact starts the unit even with this contact open.</text>
-  <text x="28" y="640" class="s">With PH01 = 1 and no display connected the unit stays off.</text>
+  <rect x="844" y="341" width="112" height="60" rx="6" class="on"/>
+  <text x="900.0" y="367.0" class="m b">Unit acts</text>
+  <text x="900.0" y="385.0" class="m">on DEU</text>
+  <rect x="24" y="490" width="932" height="116" rx="8" class="card"/>
+  <text x="40" y="515" class="b">OFF from any one of these closes the gate:</text>
+  <rect x="40" y="528" width="214" height="66" rx="6" class="box"/>
+  <text x="52" y="548" class="b">Display</text>
+  <text x="52" y="567" class="s">switched off with ESC</text>
+  <text x="52" y="585" class="s">ignored while PH01 = 0</text>
+  <rect x="266" y="528" width="214" height="66" rx="6" class="box"/>
+  <text x="278" y="548" class="b">OFF/OFF contact</text>
+  <text x="278" y="567" class="s">open</text>
+  <text x="278" y="585" class="s">always counts **</text>
+  <rect x="492" y="528" width="214" height="66" rx="6" class="box"/>
+  <text x="504" y="548" class="b">Modbus</text>
+  <text x="504" y="567" class="s">Status_OnOff_byBMS = 0</text>
+  <text x="504" y="585" class="s">ignored while PH02 = 0</text>
+  <rect x="718" y="528" width="222" height="66" rx="6" class="box"/>
+  <text x="730" y="548" class="b">Time program</text>
+  <text x="730" y="567" class="s">a program says OFF</text>
+  <text x="730" y="585" class="s">ignored while PH03 = 0</text>
+  <path d="M754 490V459" class="line" marker-end="url(#a)"/>
+  <text x="28" y="632" class="s">*  Measured by the display or an external room probe; without either there is no automatic request.</text>
+  <text x="28" y="652" class="s">** With PC12 = 1 a request at the DEU or INT contact starts the unit even with this contact open.</text>
+  <text x="28" y="672" class="s">With PH01 = 1 and no display connected the unit stays off.</text>
+  <text x="28" y="692" class="s">PH02, PH27 and PH28 only permit control over Modbus. At 0 the unit ignores what Modbus says, even an OFF.</text>
 </svg>

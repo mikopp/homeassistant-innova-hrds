@@ -135,6 +135,70 @@ async def test_modbus_enable_switched_off_stays_off(setup, clock):
     assert s.state("switch", "enable_onoff_bms").state == "off"
 
 
+async def test_turning_ph02_off_is_a_start_while_modbus_holds_the_unit_off(
+    setup, clock
+):
+    """Only the Modbus OFF holds the unit, and it counts only with PH02 on (#169)."""
+    s = setup
+    await enable_modbus_control(s)
+    await clock.settle()
+    assert s.state("sensor", "unit_status").state == "off_by_bms"
+    with pytest.raises(ServiceValidationError, match="would switch the unit on"):
+        await s.service("switch", "turn_off", "enable_onoff_bms")
+    assert s.device.holding[R.PH02_ONOFF_BMS] == 1
+    assert s.device.input[R.UNIT_STATUS] == 2
+
+    await s.service("switch", "turn_on", "operation_allowed")
+    await s.service("switch", "turn_off", "enable_onoff_bms")
+    await clock.settle()
+    assert s.device.holding[R.PH02_ONOFF_BMS] == 0
+    assert s.state("sensor", "unit_status").state == "on"
+
+
+async def test_turning_ph02_off_right_after_an_off_is_a_start(setup, clock):
+    """The status still reads on then, but the unit is about to be off (#169)."""
+    s = setup
+    await allow_operation(s)
+    await s.service("switch", "turn_on", "unit_on_off")
+    await clock.settle()
+    s.device.force_input(R.UNIT_STATUS, 5)
+    await s.service("switch", "turn_off", "unit_on_off")
+    await s.service("switch", "turn_off", "operation_allowed")
+    assert s.state("sensor", "unit_status").state == "on"
+    with pytest.raises(ServiceValidationError, match="would switch the unit on"):
+        await s.service("switch", "turn_off", "enable_onoff_bms")
+
+
+@pytest.mark.parametrize(("status", "on_off"), [(5, 1), (0, 0), (1, 0), (3, 0), (4, 0)])
+async def test_ph02_turns_off_freely_when_that_starts_nothing(
+    setup, clock, status, on_off
+):
+    """The unit is on already, or something else holds it off."""
+    s = setup
+    await enable_modbus_control(s)
+    s.device.set_holding(R.BMS_ON, on_off)
+    s.device.force_input(R.UNIT_STATUS, status)
+    await clock.poll()
+    await s.service("switch", "turn_off", "enable_onoff_bms")
+    assert s.device.holding[R.PH02_ONOFF_BMS] == 0
+
+
+@pytest.mark.parametrize(
+    "entry_options",
+    [{"water_circuit": "brine", "brine_temperature_entity": "sensor.brine_supply"}],
+)
+async def test_turning_ph02_off_asks_the_brine_guard(hass, setup, clock):
+    """With a request latched the unit would start it at once (#169)."""
+    s = setup
+    await allow_operation(s)
+    hass.states.async_set("sensor.brine_supply", "5.0", {"unit_of_measurement": "°C"})
+    s.device.set_holding(R.DEU_REQUEST, 1)
+    await clock.poll()
+    with pytest.raises(ServiceValidationError, match="Brine temperature guard"):
+        await s.service("switch", "turn_off", "enable_onoff_bms")
+    assert s.device.holding[R.PH02_ONOFF_BMS] == 1
+
+
 async def test_headless_setting_the_unit_does_not_keep(hass, sim, clock):
     sim.device.ignore_writes = {R.PH01_ONOFF_DISPLAY}
     s = await add_entry(hass, sim)

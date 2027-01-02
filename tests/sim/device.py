@@ -106,6 +106,7 @@ class HrdsDevice:
             self.has_display = bool(self._seed.meta.get("display", False))
             self.display_on = self.has_display
             self._latched_display_off = False
+            self._bms_controlled = False  # PH02 has been 1
             # R variant = has a damper output (1134 not "disabled").
             self.r_variant = self.input.get(R.DAMPER, 2) != 2
             self.pump_configured = self.input.get(R.WATER_VALVE_PUMP, 0) != 2
@@ -321,10 +322,13 @@ class HrdsDevice:
             else:
                 return 0  # stored display OFF, cleared by the first Modbus ON
         if h.get(R.PH02_ONOFF_BMS) == 1:
+            self._bms_controlled = True
             return 5 if h.get(R.BMS_ON) == 1 else 2  # on / off_by_bms
         if h.get(R.PH01_ONOFF_DISPLAY) == 1:
             return 5  # display alone controls it, and it is on
-        return 2
+        # PH02 back at 0: the Modbus OFF no longer holds the unit, so it is on
+        # (seen on a real unit, #169). Before PH02 was ever 1 it stays off.
+        return 5 if self._bms_controlled else 2
 
     def _probe_alarms(self, status: int) -> set[str]:
         """AL28/AL34: a probe is allocated but reads the unwired sentinel.

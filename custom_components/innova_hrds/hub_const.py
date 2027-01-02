@@ -97,6 +97,13 @@ MODBUS_DISABLED_MESSAGES: Dict[str, str] = {
 # turns on "Allow operational requests"; switching things OFF and all
 # configuration writes always go through.
 OPERATIONAL_KEYS = (C_UNIT_ON_OFF, C_DEHUMIDIFY, C_INTEGRATION_REQUEST)
+# Unit status while something other than the Modbus OFF holds the unit off.
+OFF_BY_OTHER_SOURCE = (
+    "off_by_display",
+    "off_by_di",
+    "off_by_scheduler",
+    "off_by_rtc",
+)
 # The request switches among them mean "what was commanded". The unit mirrors a
 # request into its register late (seen: OFF read back as ON for several polls),
 # so after a write the hub shows the command until the read-back agrees, and
