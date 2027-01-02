@@ -426,8 +426,8 @@ time [HB 2.2, 5.1].
   contact does [HB 4.5, 5.2.4; MB p.6].
 * **Without a display** the `E/I` contact decides, read through [HB04](MODBUS_REGISTERS.md#hb04): `4` = open contact is
   summer, `3` = open contact is winter. Modbus changes the season by writing [HB04](MODBUS_REGISTERS.md#hb04) [MB p.6];
-  seen from summer to winter with no contact wired [T31], the way back is untested
-  ([`plans/todo.md`](../../plans/todo.md)). With a contact wired, `3` inverts its meaning
+  seen both ways with no contact wired [T31, T45]. `ModeStatus` then names the digital input as
+  the source [T45]. With a contact wired, `3` inverts its meaning
   [INFERRED from MB p.6].
 * Any other value in [HB04](MODBUS_REGISTERS.md#hb04) raises **AL25** and switches everything off [MB p.6].
 * Season in force: `ModeStatus` [1110](MODBUS_REGISTERS.md#reg-1110) (with its source) and `Mode_OperatingMode` [1583](MODBUS_REGISTERS.md#reg-1583)
@@ -527,6 +527,10 @@ Addresses and write recipes:
 | Clock | `CLOCK` line [HB 5.2.4] | — | — | |
 | Modbus address, baud, parity, stop bits | Installer menu → MODBUS [MB p.11] | — | [PH11](MODBUS_REGISTERS.md#ph11)–[PH14](MODBUS_REGISTERS.md#ph14), writable [V#202], against "only at the display or service software" [MB p.5]; not tested | The connection is lost until the gateway follows [V#202]; power-cycle after a change [MB p.11] |
 | Other parameters | Service to manufacturer menus (passwords; manufacturer only while OFF) [HB 5.2.4] | — | Most are holding registers ([§6 to §8](MODBUS_REGISTERS.md#6-maintenance-menu-level-2)) | Changes can void the warranty [HB 5.2.4] |
+
+**A refused write can still change the value:** [PM88](MODBUS_REGISTERS.md#pm88) written above its maximum answered
+with exception 04, but then held the maximum instead of the old value [T46]. Whether other
+parameters do the same is not known.
 
 ---
 
@@ -883,6 +887,7 @@ A normal dehumidify run raises none of them, also not during the cold start of t
 | The water temperature shows standing water until the pump has run | all | [§6.7](#67-water-temperature) |
 | Valve and pump switch on at intervals without a request | all, while ON | [§6.6](#66-anti-stagnation-and-sniffing) |
 | Commands read back up to about 30 s late | seen on firmware 9.2 | [§4.3](#43-requests-deu-and-int) |
+| A parameter write above the maximum is refused, yet the unit stores the maximum | seen once, on [PM88](MODBUS_REGISTERS.md#pm88) with firmware 9.2 [T46] | [§4.6](#46-how-to-do-it-display-terminals-modbus) |
 | Writes to [PM20](MODBUS_REGISTERS.md#pm20) are accepted but have no effect | all | [§6.1](#61-fan) |
 | A unit can carry other values than the handbook's | all | [§9.1](#91-settings-that-decide-the-behaviour) |
 
@@ -1038,3 +1043,5 @@ winter INT, valve on, water_T < PC08 for PA16 -> AL04                      # HB 
 [T38]: UNIT_EVIDENCE.md#t38
 [T39]: UNIT_EVIDENCE.md#t39
 [T40]: UNIT_EVIDENCE.md#t40
+[T45]: UNIT_EVIDENCE.md#t45
+[T46]: UNIT_EVIDENCE.md#t46
