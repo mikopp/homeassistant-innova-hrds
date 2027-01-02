@@ -45,8 +45,9 @@ away, in its row here.
 * A range gives both ends in full, each as a link; the registers between them are
   not listed: [PE06_CmpMod_MinPerc](#pe06) to [PE09_TimeIncDec_CmpMod](#pe09).
 * In the register tables of this page and its sub page, the row's own name has no
-  link. Every other register in a row, also in the range, is a link as anywhere
-  else. The meaning does not start by repeating the row's own name.
+  link. In the column *Range / values* a parameter is only its code, as a link,
+  so that the column stays narrow. In the meaning every other register is a link as
+  anywhere else, and the meaning does not start by repeating the row's own name.
 * A table whose first column is `Address` has the link on the address, and the row
   needs no full name; only
   [the list of hej.luft's values](VENDOR_PARAMETERS.md#every-parameter) is such a
@@ -291,19 +292,19 @@ fan ran for a dehumidify request ([UNIT_EVIDENCE T16](UNIT_EVIDENCE.md#t16)).
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0630` | 1584 | <a id="reg-1584"></a><a id="setc"></a>`SEtC_SummerSetpoint` | R/W | INT16 ×0.1 °C | [PH07_MinValue_SetpointCold](#ph07)…[PH08_MaxValue_SetpointCold](#ph08) | Summer (cooling) room setpoint. Default 24.0 °C. The Modbus manual's maximum of 158.0 is in °F (70 °C) [V#202]. |
-| `0x0631` | 1585 | <a id="reg-1585"></a><a id="seth"></a>`SEtH_WinterSetpoint` | R/W | INT16 ×0.1 °C | [PH09_MinValue_SetpointHot](#ph09)…[PH10_MaxValue_SetpointHot](#ph10) | Winter (heating) room setpoint. Default 14.0 °C. The Modbus manual's default of 20.0 °C does not fit the HRDS+, and its maximum of 158.0 is °F (70 °C) [V#202] ([UNIT_BEHAVIOUR §4.4](UNIT_BEHAVIOUR.md#44-room-sensors-and-setpoints)). |
+| `0x0630` | 1584 | <a id="reg-1584"></a><a id="setc"></a>`SEtC_SummerSetpoint` | R/W | INT16 ×0.1 °C | [PH07](#ph07) – [PH08](#ph08) | Summer (cooling) room setpoint. Default 24.0 °C. The Modbus manual's maximum of 158.0 is in °F (70 °C) [V#202]. |
+| `0x0631` | 1585 | <a id="reg-1585"></a><a id="seth"></a>`SEtH_WinterSetpoint` | R/W | INT16 ×0.1 °C | [PH09](#ph09) – [PH10](#ph10) | Winter (heating) room setpoint. Default 14.0 °C. The Modbus manual's default of 20.0 °C does not fit the HRDS+, and its maximum of 158.0 is °F (70 °C) [V#202] ([UNIT_BEHAVIOUR §4.4](UNIT_BEHAVIOUR.md#44-room-sensors-and-setpoints)). |
 | `0x0632` | 1586 | <a id="reg-1586"></a><a id="pu01"></a>`PU01_Humidity_Setpoint` | R/W | ×1 | 0…100 %RH [²](#range-controller) | Humidity setpoint of the unit's own dehumidifying. Default 55 %RH. |
 | `0x0457` | 1111 | <a id="reg-1111"></a>`Actual_Setpoint` | R/O | INT16 ×0.1 °C | — | Active room setpoint in use |
-| `0x0633` | 1587 | <a id="reg-1587"></a><a id="scc"></a>`SCC_Comfort_SetpointCold` | R/W | INT16 ×0.1 °C | [PH07_MinValue_SetpointCold](#ph07)…[PH08_MaxValue_SetpointCold](#ph08) | Comfort band: room temperature setpoint in summer |
-| `0x0634` | 1588 | <a id="reg-1588"></a><a id="sch"></a>`SCH_Comfort_SetpointHot` | R/W | INT16 ×0.1 °C | [PH09_MinValue_SetpointHot](#ph09)…[PH10_MaxValue_SetpointHot](#ph10) | Comfort band: room temperature setpoint in winter |
+| `0x0633` | 1587 | <a id="reg-1587"></a><a id="scc"></a>`SCC_Comfort_SetpointCold` | R/W | INT16 ×0.1 °C | [PH07](#ph07) – [PH08](#ph08) | Comfort band: room temperature setpoint in summer |
+| `0x0634` | 1588 | <a id="reg-1588"></a><a id="sch"></a>`SCH_Comfort_SetpointHot` | R/W | INT16 ×0.1 °C | [PH09](#ph09) – [PH10](#ph10) | Comfort band: room temperature setpoint in winter |
 | `0x0635` | 1589 | <a id="reg-1589"></a><a id="oec"></a>`OEC_Economy_OffsetCold` | R/W | ×0.1 | −20.0…20.0 K [²](#range-controller) | Economy band: offset of the summer setpoint (handbook default 1.0) |
 | `0x0636` | 1590 | <a id="reg-1590"></a><a id="oeh"></a>`OEH_Economy_OffsetHot` | R/W | ×0.1 | −20.0…20.0 K [²](#range-controller) | Economy band: offset of the winter setpoint (handbook default −1.0) |
 | `0x0637` | 1591 | <a id="reg-1591"></a><a id="onc"></a>`ONC_Night_OffsetCold` | R/W | ×0.1 | −20.0…20.0 K [²](#range-controller) | Night band: offset of the summer setpoint (handbook default 2.0) |
 | `0x0638` | 1592 | <a id="reg-1592"></a><a id="onh"></a>`ONH_Night_OffsetHot` | R/W | ×0.1 | −20.0…20.0 K [²](#range-controller) | Night band: offset of the winter setpoint (handbook default −2.0) |
-| `0x063B` | 1595 | <a id="reg-1595"></a><a id="fsc"></a>`FSC_SupplyFan_Comfort` | R/W | ×0.01 | 0–100 % [²](#range-controller); handbook [PF07_MinSpeedSupplyFan_VMC](#pf07)..[PF08_MaxSpeedSupplyFan_VMC](#pf08) | Comfort band: supply-fan speed |
-| `0x063C` | 1596 | <a id="reg-1596"></a><a id="fse"></a>`FSE_SupplyFan_Economy` | R/W | ×0.01 | 0–100 % [²](#range-controller); handbook [PF07_MinSpeedSupplyFan_VMC](#pf07)..[PF08_MaxSpeedSupplyFan_VMC](#pf08) | Economy band: supply-fan speed |
-| `0x063D` | 1597 | <a id="reg-1597"></a><a id="fsn"></a>`FSN_SupplyFan_Night` | R/W | ×0.01 | 0–100 % [²](#range-controller); handbook [PF07_MinSpeedSupplyFan_VMC](#pf07)..[PF08_MaxSpeedSupplyFan_VMC](#pf08) | Night band: supply-fan speed |
+| `0x063B` | 1595 | <a id="reg-1595"></a><a id="fsc"></a>`FSC_SupplyFan_Comfort` | R/W | ×0.01 | 0–100 % [²](#range-controller); handbook [PF07](#pf07) – [PF08](#pf08) | Comfort band: supply-fan speed |
+| `0x063C` | 1596 | <a id="reg-1596"></a><a id="fse"></a>`FSE_SupplyFan_Economy` | R/W | ×0.01 | 0–100 % [²](#range-controller); handbook [PF07](#pf07) – [PF08](#pf08) | Economy band: supply-fan speed |
+| `0x063D` | 1597 | <a id="reg-1597"></a><a id="fsn"></a>`FSN_SupplyFan_Night` | R/W | ×0.01 | 0–100 % [²](#range-controller); handbook [PF07](#pf07) – [PF08](#pf08) | Night band: supply-fan speed |
 
 > Setpoints only take effect when a display is present **or** external probes
 > are connected [MB p.6]. Clamps and automatic thresholds:

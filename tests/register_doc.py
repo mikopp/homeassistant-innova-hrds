@@ -23,7 +23,7 @@ _HEADING = re.compile(r"^(#{2,3}) (\d+(?:\.\d+)?)\.? (.+?)\s*$")
 _ANCHOR = re.compile(r'<a id="([^"]+)"></a>')
 _NUMBER = r"(-?\d+(?:\.\d+)?)(?![\d.])"
 _RANGE = re.compile(rf"^{_NUMBER}\s*[…–-]\s*{_NUMBER}(?:\s+([^\s(]+))?")
-_REF_RANGE = re.compile(r"^\[\w+\]\([^)#]*#(\w+)\)…\[\w+\]\([^)#]*#(\w+)\)")
+_REF_RANGE = re.compile(r"^\[\w+\]\([^)#]*#(\w+)\) – \[\w+\]\([^)#]*#(\w+)\)")
 _TIME_RANGE = "0:00:00–23:59:59"
 # Footnotes of the range column: hej.luft's HRDS+ range, or only the controller's.
 _FOOTNOTE = re.compile(r"\s*\[([¹²])\]\(#range-(?:hrds|controller)\)")
@@ -416,7 +416,7 @@ def naming_problems(
     table row, the code alone is enough after that. A name or code is always a link,
     except in an entity name. In a register row of the register pages (``own_page``)
     the cells that define the register are not looked at, and the others need no link
-    to the row's own register. A row that starts with the linked address needs no full
+    to the row's own register; its range cell has the code alone. A row that starts with the linked address needs no full
     name.
     """
     by_anchor = {anchor: row for row in rows for anchor in row.anchors}
@@ -429,11 +429,13 @@ def naming_problems(
     for block, addressed in blocks(text):
         own: set[str] = set()
         where = ""
+        in_range = 0  # links of the range cell, which come first
         if own_page and (found := _ROW_START.match(block)):
             row = by_anchor[f"reg-{found[1]}"]
             own = spellings[id(row)]
             where = f"row {row.address}: "
             block = "|".join(block.split("|")[6:])  # the range and the meaning
+            in_range = len(_ANY_LINK.findall(block.split("|")[0]))
             if re.search(rf"\| (?:\*\*|`)?(?:{_any_of(own)})(?:\*\*|`)? [—:-]", block):
                 problems.append(f"{where}the meaning starts with its own name")
         named = set()
@@ -455,7 +457,10 @@ def naming_problems(
                 )
             if where and shown in own:
                 problems.append(f"{where}[{shown}] links to its own row")
-            if shown == row.full_name:
+            if number < in_range and row.short_name:
+                if shown != row.short_name:
+                    problems.append(f"{where}the range has [{shown}], not the code")
+            elif shown == row.full_name:
                 named.add(shown)
             elif shown != row.short_name or not (addressed or row.full_name in named):
                 problems.append(f"{where}[{shown}] is not [{row.full_name}]")

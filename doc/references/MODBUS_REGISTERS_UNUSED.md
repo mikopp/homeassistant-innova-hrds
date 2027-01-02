@@ -53,8 +53,8 @@ Columns, encodings and section numbers are those of
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0639` | 1593 | <a id="reg-1593"></a><a id="sdc"></a>`SDC_SetpointCold_DI` | R/W | INT16 ×0.1 °C | [PH07_MinValue_SetpointCold](MODBUS_REGISTERS.md#ph07)…[PH08_MaxValue_SetpointCold](MODBUS_REGISTERS.md#ph08) | Cooling setpoint forced by a digital input |
-| `0x063A` | 1594 | <a id="reg-1594"></a><a id="sdh"></a>`SDH_SetpointHot_DI` | R/W | INT16 ×0.1 °C | [PH09_MinValue_SetpointHot](MODBUS_REGISTERS.md#ph09)…[PH10_MaxValue_SetpointHot](MODBUS_REGISTERS.md#ph10) | Heating setpoint forced by a digital input |
+| `0x0639` | 1593 | <a id="reg-1593"></a><a id="sdc"></a>`SDC_SetpointCold_DI` | R/W | INT16 ×0.1 °C | [PH07](MODBUS_REGISTERS.md#ph07) – [PH08](MODBUS_REGISTERS.md#ph08) | Cooling setpoint forced by a digital input |
+| `0x063A` | 1594 | <a id="reg-1594"></a><a id="sdh"></a>`SDH_SetpointHot_DI` | R/W | INT16 ×0.1 °C | [PH09](MODBUS_REGISTERS.md#ph09) – [PH10](MODBUS_REGISTERS.md#ph10) | Heating setpoint forced by a digital input |
 | `0x0743` | 1859 | <a id="reg-1859"></a><a id="frc"></a>`FRC_ReturnFan_Comfort` | R/W | ×0.01 | 0–100 % | Comfort band return-fan setpoint |
 | `0x0744` | 1860 | <a id="reg-1860"></a><a id="fre"></a>`FRE_ReturnFan_Economy` | R/W | ×0.01 | 0–100 % | Economy band return-fan setpoint |
 | `0x0745` | 1861 | <a id="reg-1861"></a><a id="frn"></a>`FRN_ReturnFan_Night` | R/W | ×0.01 | 0–100 % | Night band return-fan setpoint |

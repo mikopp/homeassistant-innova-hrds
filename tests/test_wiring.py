@@ -223,6 +223,7 @@ def test_naming_problems_are_found(text, problem):
         ),
         # the range cell, and the address map of §9
         ("| — | Set `0` if no wired", "| up to PF10 | Set `0`", "PF10 is not a link"),
+        ("[PH07](#ph07) – ", "[PH07_MinValue_SetpointCold](#ph07) – ", "not the code"),
         ("[Packed_DI](#reg-256) …", "`Packed_DI` …", "Packed_DI is not a link"),
     ],
 )

@@ -39,9 +39,11 @@ paths:
 - A range of registers ("X to Y", "X–Y") MUST give both ends by these rules; what
   lies between is not listed. A list of values (`0=Off`, bits) needs no links.
 - In a register row of the register pages only the cells that define it
-  (address, name, access, scale) are exempt. In the range and the meaning every
-  other register MUST be a link; the row's own register needs none, and the
-  meaning MUST NOT start with its name.
+  (address, name, access, scale) are exempt. In the meaning every other register
+  MUST be a link; the row's own needs none and MUST NOT start the meaning.
+- In the range column of a register row a parameter MUST be its linked code alone,
+  a range as `[PH07](#ph07) – [PH08](#ph08)`, with spaces so that it can wrap. This
+  does not count as the full name for the meaning.
 - In a table whose first column is `Address` (the list of hej.luft's values in
   `VENDOR_PARAMETERS.md`) the linked address names the register: the row need not
   give the full name, and a linked code may stand alone.
