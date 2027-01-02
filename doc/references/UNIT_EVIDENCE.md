@@ -99,6 +99,7 @@ reason is not known, it goes into an *Observed, not yet explained* box with both
 | <a id="t42"></a>T42 | 2026-12-27 | U1 | Firmware 9.2: `hrds_parameters.py backup` read every parameter of hej.luft's files except the commands and passwords (353 of 372 keys), with no Modbus exception and no value outside the ranges of `MODBUS_REGISTERS.md`. Among them the time slots [1499](MODBUS_REGISTERS.md#reg-1499) to [1582](MODBUS_REGISTERS.md#reg-1582). A dry-run `restore` of that backup found all 347 writable registers equal. Against hej.luft's `HRDS+30_noDisplay_FW9.2.map` 36 differ; of the 33 of them in the factory dump, 31 still hold the value the unit shipped with. Nothing was written | owner; dump |
 | <a id="t43"></a>T43 | 2026-12-28 | U1 | Firmware 9.2: `hrds_load.py --apply` wrote hej.luft's values of 2026-02-25 for the HRDS+ 30, all but [PE04](MODBUS_REGISTERS.md#pe04) and [PS01](MODBUS_REGISTERS.md#ps01): [PF01](MODBUS_REGISTERS.md#pf01) 10 s, [PF03](MODBUS_REGISTERS.md#pf03) 0 s, [PE07](MODBUS_REGISTERS.md#pe07) and [PE22](MODBUS_REGISTERS.md#pe22) 55 %, [Pb01](MODBUS_REGISTERS.md#pb01) 30 s, [Pb02](MODBUS_REGISTERS.md#pb02) 60 s, [Pb08](MODBUS_REGISTERS.md#pb08) 99 min, [PA11](MODBUS_REGISTERS_UNUSED.md#pa11) 3, [PA16](MODBUS_REGISTERS.md#pa16) 600 s, [PH19](MODBUS_REGISTERS.md#ph19) 16, [PU12](MODBUS_REGISTERS.md#pu12) 1.0 °C, [PE32](MODBUS_REGISTERS.md#pe32) 255 min. Runs before this date used the shipped values ([§6](#6-factory-values-of-unit-u1)). A dry run with the same file afterwards found nothing to write: the unit holds all of them | owner |
 | <a id="t44"></a>T44 | 2027-01-01 | U1 | [PU11](MODBUS_REGISTERS.md#pu11) set to 7.0 °C with the installer number, no request on: the single read right after the write already returned 7.0 °C, and it stayed. One press of [*Refresh installer parameters*](../entity-reference.md#refresh-installer-parameters) (30 reads) took about 30 s, including any wait for a running poll; with *Modbus Polling* off on the Waveshare gateway, 5 to 10 s | owner, seen in Home Assistant |
+| <a id="t45"></a>T45 | 2027-01-02 | U1 | Unit OFF, [HB04](MODBUS_REGISTERS.md#hb04) ([1825](MODBUS_REGISTERS.md#reg-1825)) written from Home Assistant to summer (4), then back to winter (3), no contact on DI4. [HB04](MODBUS_REGISTERS.md#hb04), [1583](MODBUS_REGISTERS.md#reg-1583) and [1110](MODBUS_REGISTERS.md#reg-1110) changed together each time (11:27:54 and 11:28:12), a few seconds after the command, whose time was not noted; [1110](MODBUS_REGISTERS.md#reg-1110) read "summer by digital input", then "winter by digital input" | owner; HA activity log |
 
 ## 3. Details behind the log
 
@@ -128,13 +129,13 @@ Readings of several tests together, for whoever repeats or continues them. All o
   parameters were not observed directly [INFERRED].
 * Neither a DEU nor an INT request was on at the power cycle of T30.
 
-**How late commands show** [T8, T11, T31, T39, T44]
+**How late commands show** [T8, T11, T31, T39, T44, T45]
 
 * OFF over Modbus: the register read ON for several polls, then it and `sm_UnitStatus` changed together
   [T8]; `sm_UnitStatus` within 26 s [T39].
 * `Status_Dehum_byBMS` on: in `DehumRequest` after more than 12 s and within 30 s, three times out of
   three; off: more than 6 s and within 12 s once, within 29 s once [T11, T39].
-* [HB04](MODBUS_REGISTERS.md#hb04): the new season at the next read cycle [T31].
+* [HB04](MODBUS_REGISTERS.md#hb04): the new season at the next read cycle [T31], within a few seconds both ways [T45].
 * [PU11](MODBUS_REGISTERS.md#pu11): the new value at the first read after the write, once [T44].
 
 **Start** [T11, T18, T32, T35]
