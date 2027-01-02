@@ -21,11 +21,11 @@ read-only `diagnose_hrds.py --sweep` may read others, for diagnostics.
 
 ## 1. Requests, enables and persistence
 
-- [ ] **Enables gate the requests.** On/off ([PH02](../doc/references/MODBUS_REGISTERS.md#ph02)):
-      [`winter-tests.md`](winter-tests.md) steps 6 and 10. Open here, for summer: the same
-      for [*Dehumidify request*](../doc/entity-reference.md#dehumidify-request) ([PH28](../doc/references/MODBUS_REGISTERS.md#ph28)) and *Integration request*
-      ([PH27](../doc/references/MODBUS_REGISTERS.md#ph27)): with the enable off the unit ignores the request, keeps it, and
-      starts it once the enable is turned on (`UNIT_BEHAVIOUR.md` §4.3, [INFERRED]).
+- [ ] **Enables gate the requests.** For summer, with [*Dehumidify request*](../doc/entity-reference.md#dehumidify-request)
+      ([PH28](../doc/references/MODBUS_REGISTERS.md#ph28)) and *Integration request* ([PH27](../doc/references/MODBUS_REGISTERS.md#ph27)): with the enable off the
+      unit ignores the request, keeps it, and starts it once the enable is turned on
+      (`UNIT_BEHAVIOUR.md` §4.3, [INFERRED]). On/off ([PH02](../doc/references/MODBUS_REGISTERS.md#ph02)) cannot show it: turning
+      that enable off starts the unit (T48).
 - [ ] **Power cycle with a request on.** The on/off state survives a power
       cycle (T30); do [*Dehumidify request*](../doc/entity-reference.md#dehumidify-request) ([1140](../doc/references/MODBUS_REGISTERS.md#reg-1140)) and *Integration request*
       ([1139](../doc/references/MODBUS_REGISTERS.md#reg-1139)) survive too? Power-cycle once with a dehumidify request on.
@@ -182,8 +182,8 @@ No INT request has been run yet. One summer INT run answers most of these.
       [PH11](../doc/references/MODBUS_REGISTERS.md#ph11) to [PH14](../doc/references/MODBUS_REGISTERS.md#ph14) can be written, [V#202]).
 - [ ] **Our `.map` in the Parameters Manager.** Does it load a file that lacks
       items (commands, passwords)?
-- [ ] **Digital inputs in `Packed_logicDI1` (257).** The OFF/OFF contact and unused
-      inputs: [`winter-tests.md`](winter-tests.md) steps 7 and 9. Open here, for summer: close the
+- [ ] **Digital inputs in `Packed_logicDI1` (257).** The OFF/OFF contact:
+      [`winter-tests.md`](winter-tests.md) step 9. Open here, for summer: close the
       `DEU` and `INT` contacts once; bits 4-5 and 6-7 are taken to read 1
       (`sources` of [*Dehumidify request active*](../doc/entity-reference.md#dehumidify-request-active)), also with [HA06](../doc/references/MODBUS_REGISTERS.md#ha06) inverted.
 

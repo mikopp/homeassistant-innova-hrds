@@ -410,6 +410,8 @@ time [HB 2.2, 5.1].
 * Sources: display `ESC` key (only with [PH01](MODBUS_REGISTERS.md#ph01) = 1), `OFF/OFF` contact, Modbus
   `Status_OnOff_byBMS` (only with [PH02](MODBUS_REGISTERS.md#ph02) = 1), time programs ([PH03](MODBUS_REGISTERS.md#ph03)), clock
   [HB 4.5, 5.2.1; MB p.5].
+* **Turning [PH02](MODBUS_REGISTERS.md#ph02) off can start the unit:** the Modbus OFF holds it only while
+  [PH02](MODBUS_REGISTERS.md#ph02) is 1. With nothing else holding it off, it was on within 30 s [T48].
 * [PC12](MODBUS_REGISTERS.md#pc12) = 1: a `DEU` or `INT` **contact** starts the unit even with the `OFF/OFF` contact
   open [HB 4.5].
 * Time programs: the handbook calls them switched off on the HRDS+ [HB 5.2.4].
@@ -457,8 +459,9 @@ Any one source raises a request [HB 6.1]:
   (`Packed_logicDI1`) [MB p.6, p.8; INFERRED that nothing else shows it].
 * **Commands show late:** a written request or OFF reads back up to about 30 s later
   [[T8], [T11], [T39]].
-* A command is ignored while its enable ([PH02](MODBUS_REGISTERS.md#ph02), [PH27](MODBUS_REGISTERS.md#ph27), [PH28](MODBUS_REGISTERS.md#ph28)) is 0 [MB p.5]. It is
-  probably kept and starts once the enable is turned on [INFERRED; untested,
+* A command is ignored while its enable ([PH02](MODBUS_REGISTERS.md#ph02), [PH27](MODBUS_REGISTERS.md#ph27), [PH28](MODBUS_REGISTERS.md#ph28)) is 0 [MB p.5]. For
+  on/off that includes the OFF ([§4.1](#41-on--off)). A command written meanwhile is kept, seen on
+  [1105](MODBUS_REGISTERS.md#reg-1105) [T48]; it probably starts once the enable is turned on [INFERRED; untested,
   [`plans/todo.md`](../../plans/todo.md)].
 
 ### 4.4 Room sensors and setpoints
@@ -928,7 +931,7 @@ codes or register names from [`MODBUS_REGISTERS.md`](MODBUS_REGISTERS.md).
 held_off_by =
     display    if PH01 == 1 and (display says OFF or no display present)   # HB 5.1, MB p.5; T2
     DI         if OFF/OFF contact open (per HB03) and not (PC12 == 1 and DEU/INT DI active)  # HB 4.5
-    BMS        if PH02 == 1 and Status_OnOff_byBMS == 0                    # MB p.5
+    BMS        if PH02 == 1 and Status_OnOff_byBMS == 0                    # MB p.5; T48
     scheduler  if PH03 == 1 and a time program says OFF                    # MB p.9; HB 5.2.4: off on the HRDS+
     RTC        clock fault / clock rule                                    # MB p.9 (meaning of "OFF by RTC" INFERRED)
 unit_on = no source holds it off                                           # MB p.5: OFF beats ON
@@ -1045,3 +1048,4 @@ winter INT, valve on, water_T < PC08 for PA16 -> AL04                      # HB 
 [T40]: UNIT_EVIDENCE.md#t40
 [T45]: UNIT_EVIDENCE.md#t45
 [T46]: UNIT_EVIDENCE.md#t46
+[T48]: UNIT_EVIDENCE.md#t48

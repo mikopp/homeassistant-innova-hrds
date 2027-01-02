@@ -217,10 +217,10 @@ class StateMixin:
         return any(self._auto_sources())
 
     def _contact_closed(self, shift: int) -> Optional[bool]:
-        """A 2-bit digital input of 257: 0 open, 1 closed, else unknown."""
+        """A 2-bit digital input of 257: 1 closed, 0 open, 2 not allocated (T49)."""
         if self._packed_di1 is None:
             return None
-        return {0: False, 1: True}.get((self._packed_di1 >> shift) & 0b11)
+        return {0: False, 1: True, 2: False}.get((self._packed_di1 >> shift) & 0b11)
 
     def _modbus_request_seen(self, key: str) -> Optional[bool]:
         """Whether the unit reports a Modbus request it uses; None if not read."""
