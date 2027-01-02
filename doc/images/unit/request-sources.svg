@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="980" height="710" viewBox="0 0 980 710" role="img" aria-labelledby="title desc">
   <title id="title">What raises a request, and what holds the unit off</title>
-  <desc id="desc">Sources of the two requests, each combined with OR: any one source is enough. INT (cool in summer, heat in winter): room temperature from the display or an external probe, the INT contact, or Modbus with Status_Integ_byBMS = 1, ignored while PH27 = 0. PG02 = 0 switches INT off altogether. DEU (dehumidify): room humidity from the display or an external probe, the DEU contact, or Modbus with Status_Dehum_byBMS = 1, ignored while PH28 = 0. In summer, an INT request with PU05 = 1 also raises DEU. Both requests then pass the on/off gate. Any OFF beats every ON. OFF can come from the display (with PH01 = 1), the OFF/OFF contact when it is open, Modbus with Status_OnOff_byBMS = 0, ignored while PH02 = 0, or a time program (with PH03 = 1). Only when none of them says OFF does the unit act on DEU or INT. Exception: with PC12 = 1 a request at the DEU or INT contact starts the unit even with the OFF/OFF contact open. PH02, PH27 and PH28 only permit control over Modbus: at 0 the unit ignores what Modbus says, even an OFF.</desc>
+  <desc id="desc">Sources of the two requests, each combined with OR: any one source is enough. INT (cool in summer, heat in winter): room temperature from the display or an external probe, the INT contact, or Modbus with Status_Integ_byBMS = 1, ignored while PH27 = 0. The INT function as a whole is switched off while PG02 = 0. DEU (dehumidify): room humidity from the display or an external probe, the DEU contact, or Modbus with Status_Dehum_byBMS = 1, ignored while PH28 = 0. In summer, an INT request also raises DEU if PU05 = 1. Both requests then pass the on/off gate. Any OFF beats every ON. OFF can come from the display, ignored while PH01 = 0; the OFF/OFF contact when it is open; Modbus with Status_OnOff_byBMS = 0, ignored while PH02 = 0; or a time program, ignored while PH03 = 0. Only when none of them says OFF does the unit act on DEU or INT. Exception: with PC12 = 1 a request at the DEU or INT contact starts the unit even with the OFF/OFF contact open. With PH01 = 1 and no display connected the unit stays off. PH02, PH27 and PH28 only permit control over Modbus: at 0 the unit ignores what Modbus says, even an OFF.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1f2933; }
     .h { font-size: 20px; font-weight: 600; }
@@ -66,18 +66,20 @@
   <path d="M394 371H560" class="line" marker-end="url(#a)"/>
   <circle cx="468" cy="167" r="23" class="on"/>
   <text x="468" y="172" class="b m">OR</text>
-  <path d="M491 167H530" class="line" marker-end="url(#a)"/>
-  <rect x="531" y="133" width="104" height="68" rx="6" class="box"/>
-  <text x="583.0" y="163.0" class="m b">PG02 = 1</text>
-  <text x="583.0" y="181.0" class="m">(0: INT is off)</text>
+  <path d="M491 167H522" class="line" marker-end="url(#a)"/>
+  <rect x="523" y="131" width="120" height="72" rx="6" class="box"/>
+  <text x="583" y="153" class="b m">INT function</text>
+  <text x="583" y="172" class="s m">switched off</text>
+  <text x="583" y="190" class="s m">while PG02 = 0</text>
   <circle cx="583" cy="371" r="23" class="on"/>
   <text x="583" y="376" class="b m">OR</text>
-  <path d="M583 201V347" class="line" marker-end="url(#a)"/>
-  <text x="594" y="262" class="s">in summer,</text>
-  <text x="594" y="280" class="s">with PU05 = 1</text>
-  <path d="M635 167H707" class="line" marker-end="url(#a)"/>
+  <path d="M583 203V347" class="line" marker-end="url(#a)"/>
+  <text x="594" y="250" class="s">in summer INT</text>
+  <text x="594" y="268" class="s">also raises DEU,</text>
+  <text x="594" y="286" class="s">if PU05 = 1</text>
+  <path d="M643 167H707" class="line" marker-end="url(#a)"/>
   <path d="M606 371H707" class="line" marker-end="url(#a)"/>
-  <text x="671" y="158" class="b m">INT</text>
+  <text x="674" y="158" class="b m">INT</text>
   <text x="660" y="362" class="b m">DEU</text>
   <rect x="708" y="62" width="92" height="396" rx="6" class="gate"/>
   <text x="754" y="222" class="b m">On / off</text>
