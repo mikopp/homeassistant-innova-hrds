@@ -26,7 +26,7 @@ from .conftest import Setup, add_entry, allow_operation, set_hvac_mode
 
 INSTALLER_ADDRS = {ENTITIES_DICT[k]["REG"] for k in INSTALLER_KEYS}
 LOGIC_ADDRS = {ENTITIES_DICT[k]["REG"] for k in INSTALLER_LOGIC_KEYS}
-PA03 = 1719  # hours alarm relay, a plain writable installer number
+PA03 = 1719  # hours alarm signal, a plain writable installer number
 
 
 def holding_addresses_read(s: Setup) -> set[int]:
