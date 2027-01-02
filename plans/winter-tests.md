@@ -12,8 +12,8 @@ needs a request (it stays in [`todo.md`](todo.md), [`fan-speed-tests.md`](fan-sp
 
 ## Status
 
-2027-01-02: steps 1 and 3 to 5 done. Step 2 looked at in the history, not settled: the branch's
-shut-off valve is closed. Next: step 2's open points, then step 6.
+2027-01-02: steps 1 and 3 to 6 done. Step 2 looked at in the history, not settled: the branch's
+shut-off valve is closed. Next: step 2's open points, then step 7.
 
 The commands were tried against the simulated unit only.
 
@@ -25,7 +25,7 @@ The commands were tried against the simulated unit only.
   every guard of the integration. Disable the integration for them (*Settings →
   Devices & services → hej.luft HRDS+ Dehumidifier → ⋮ → Disable*) and enable it afterwards.
 * **If [1104](../doc/references/MODBUS_REGISTERS.md#reg-1104) reads 5 (ON) where the step expects OFF:** `w 1778 1`, then `w 1105 0`,
-  and stop. The OFF alone is ignored while [PH02](../doc/references/MODBUS_REGISTERS.md#ph02) is 0.
+  and stop. An OFF holds the unit only while [PH02](../doc/references/MODBUS_REGISTERS.md#ph02) is 1.
 * Note each value before you write it, and restore **that** value. The values
   below are the last known ones. Run each step once: most writes go to
   permanent memory (ADR-0023).
@@ -95,23 +95,14 @@ requests per poll, and other gateways may allow less.
 2027-01-02: ×0.01, so the entity was wrong by a factor of 100 (T46). Fixed in
 [#165](https://github.com/mikopp/homeassistant-innova-hrds/pull/165). [PM88](../doc/references/MODBUS_REGISTERS.md#pm88) is back at 0.
 
-### 6. [TODO] Is a command ignored while its enable is off? (`todo.md` §1)
+### 6. [DONE] Is a command ignored while its enable is off?
 
-Integration disabled, unit OFF. Uses on/off, because it is the one command that runs
-no compressor. Settles the first half of the `[INFERRED]` in `UNIT_BEHAVIOUR.md`
-§4.3.
+2027-01-02: **turning [PH02](../doc/references/MODBUS_REGISTERS.md#ph02) off switches the unit on** (T48), because the Modbus OFF
+holds it only while PH02 is 1. Do not repeat it in winter. The integration allowed it
+without a check: [#169](https://github.com/mikopp/homeassistant-innova-hrds/issues/169).
 
-1. `rh 1778` (expected 1), then `w 1778 0`.
-2. `w 1105 1`. Wait 60 s. `ri 1104` and `rh 1105`.
-3. **First** `w 1105 0` and check `rh 1105` reads 0, **then** `w 1778 1`.
-4. After 60 s `ri 1104` must still read OFF.
-
-Expected: 1104 stays OFF. Note what 1105 read in step 2: 1 means that the command is
-kept, which step 10 then tests; 0 or a refusal means that it is not.
-If 1105 does not go back to 0 in step 3, leave PH02 at 0 and stop.
-
-*Use:* the guard that refuses an enable while a command is latched
-(`check_write_allowed`) rests on it.
+[1105](../doc/references/MODBUS_REGISTERS.md#reg-1105) keeps what is written while PH02 is 0. Whether such an ON is ignored
+cannot be seen this way, because the unit is on already.
 
 ### 7. [TODO] What does an unused DEU or INT input read? (`todo.md` §7)
 
@@ -166,15 +157,14 @@ Modbus OFF against a closed contact is already seen ([T14](../doc/references/UNI
 
 ### 10. [TODO] Short time in standby (`todo.md` §1, [#124](https://github.com/mikopp/homeassistant-innova-hrds/issues/124))
 
-**Optional.** Needs steps 2 and 6. Skip it while the branch's shut-off valve is closed. Each switch-on pumps brine through the unit for about
+**Optional.** Needs step 2. Skip it while the branch's shut-off valve is closed. Each switch-on pumps brine through the unit for about
 1.5 minutes ([T13](../doc/references/UNIT_EVIDENCE.md#t13)); the handbook advises OFF in winter on brine. Only with the
 brine supply at 5 °C or more (a margin chosen here, not from a source) and the MVHR
 running. **Switch off at once** if the water (501) falls below 3 °C or AL16 appears.
 
 1. Integration disabled. `rh 1139 2` must read 0 and 0. In a second terminal:
    `python3 scripts/diagnose_hrds.py $HOST --port $PORT --no-snapshot --watch 900 --interval 2`
-2. Only if 1105 read 1 in step 6: `w 1778 0`, `w 1105 1`, wait 60 s, `w 1778 1`. Does 1104 go to 5
-   within 60 s? Then the command was kept. If not: `w 1105 0`.
+2. `w 1105 1`. 1104 goes to 5 within 60 s.
 3. When the unit is on, the watch shows the pulse: 1126 on, then off. Note whether the
    fan (1119, 639), the damper (1134) or the compressor (1122) moves. Expected: none.
 4. After the pulse `w 1105 0`. 1104 must read 2 within 60 s. End the watch.
@@ -183,17 +173,17 @@ running. **Switch off at once** if the water (501) falls below 3 °C or AL16 app
    "HRDS+ confirmed … after N s" lines.
 6. Turn [*Allow operational requests*](../doc/entity-reference.md#allow-operational-requests) off. 1104 reads 2.
 
-*Use:* 2 is the second half of step 6; 3 tells whether option 1 of #124 is pump only;
+*Use:* 3 tells whether option 1 of #124 is pump only;
 5 checks `PENDING_RECHECK_SECONDS`.
 
 ### 11. [TODO] Record the results
 
-A `T` row per test in `UNIT_EVIDENCE.md` §2, from T48; then:
+A `T` row per test in `UNIT_EVIDENCE.md` §2, from T49; then:
 
 | Step | Homes |
 |---|---|
 | 2, 10.3 | the issue; `UNIT_BEHAVIOUR.md` §2.3 and §6.6 |
-| 6, 9, 10.2 | `UNIT_BEHAVIOUR.md` §4.1 and §4.3 |
+| 9 | `UNIT_BEHAVIOUR.md` §4.1 |
 | 7, 9 | `MODBUS_REGISTERS.md` (257), `entity-reference.md` |
 | 8 | `parameter-backup.md`, both places that say a restore is untested |
 
