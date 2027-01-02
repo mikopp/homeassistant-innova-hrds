@@ -124,11 +124,26 @@ No INT request has been run yet. One summer INT run answers most of these.
       feedback.
 - [ ] **`hvac_action` while cooling.** *Drying* shows during DEU; confirm
       *Cooling* during an INT run and *Idle*/*Off* after it.
-- [ ] **Evaporator setpoint with the request** (ADR-0045). Turn on
-      [*Set evaporator temperature with requests (PU11)*](../doc/entity-reference.md#set-evaporator-temperature-with-requests-pu11),
-      run *Cool*, then *Dry*: [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) should read 11.0 °C before the
-      compressor starts and 6.0 °C after *Dry*, and the evaporator should settle
-      on each.
+- [ ] **Evaporator setpoint with the request** (ADR-0045, tested only against
+      the simulator). Turn on
+      [*Set evaporator temperature with requests (PU11)*](../doc/entity-reference.md#set-evaporator-temperature-with-requests-pu11)
+      and the installer device, and log at debug level
+      (`custom_components.innova_hrds`). Run *Cool*, then *Dry*, then *Dry* again:
+      * [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) reads 11.0 °C before the compressor starts and 6.0 °C after
+        *Dry*; the evaporator settles on each.
+      * One [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) write per change, none for the second *Dry* (the log
+        says "already holds").
+      * The unit keeps the value: read [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) again after an hour and after a
+        power cycle.
+      * No false `evaporator_above_target` in the
+        [*Water circuit check*](../doc/entity-reference.md#water-circuit-check).
+- [ ] **[PU11](../doc/references/MODBUS_REGISTERS.md#pu11) changed while the compressor runs.** With no request
+      on it read back at once (T44). In the run above check that it does so here
+      too, from "HRDS+ confirmed inst_pu11=… after N s" in the log ("did not
+      confirm" means later than 25 s or not kept), and:
+      1. Choose *Cool* and *Dry* within a few seconds: [PU11](../doc/references/MODBUS_REGISTERS.md#pu11) must end at
+         6.0 °C, with one write each.
+      2. Does the compressor follow the new value at once?
 - [ ] **Supply air and ducts when cooling.** In the same run log the supply air
       after the unit, and temperature and humidity around the duct, at 11 °C and,
       if the duct stays dry, at a lower setting. This checks the estimate in
