@@ -78,7 +78,7 @@ with the diagnostic output, see [Add your setup](#add-your-setup).
 | Scenario | Status | Notes |
 |----------|--------|-------|
 | Headless ([PH01](references/MODBUS_REGISTERS.md#ph01) = 0, [HA00](references/MODBUS_REGISTERS.md#ha00) = 0), no display, no probes | **Works** | Home Assistant is the controller: requests over Modbus. First Modbus ON takes the unit out of *off by display* [T7]. Every setup-check issue cleared once the settings were made |
-| Modbus RTU (RS-485) to TCP gateway | **Works** | Reads must be small: a 120-register read got no reply, 10-register reads cover the map [T9]. Waveshare *RS232/485 TO WIFI ETH*: turn its *Modbus Polling* off, or reading is slow [T44]. Modbus unit id 1, the default |
+| Modbus RTU (RS-485) to TCP gateway | **Works** | 10-register reads, as the integration uses, cover the map. A 120-register read once got no reply [T9]; a later one, with *Modbus Polling* off, was answered [T47]. Waveshare *RS232/485 TO WIFI ETH*: turn its *Modbus Polling* off, or reading is slow [T44]. Modbus unit id 1, the default |
 | Installed behind a Zehnder ComfoAir Q350 (MVHR) | Context | Where the reference unit is installed. Nothing about coupling to the MVHR is recorded |
 
 ### Water circuit

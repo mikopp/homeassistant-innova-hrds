@@ -67,10 +67,10 @@ Factory serial defaults:
 * **Wide, sparse address space (≈0x0100–0x077A).** A single block read of the
   whole range exceeds Modbus' 125-register-per-request limit, so read in
   contiguous chunks per function code.
-* **Keep the chunks small.** On a real unit behind an RS-485→TCP gateway a
-  120-register read got no reply at all, while 10-register reads covered the
-  whole map ([UNIT_EVIDENCE T9](UNIT_EVIDENCE.md#t9)).
-  Whether the limit is the gateway's or the controller's is open.
+* **Keep the chunks small.** The controller answers 120 holding registers at once
+  ([UNIT_EVIDENCE T47](UNIT_EVIDENCE.md#t47)), but a gateway in between may not: an
+  earlier 120-register read got no reply at all, while 10-register reads covered the
+  whole map ([T9](UNIT_EVIDENCE.md#t9)). The cause was not tested.
 * The manual's own list is chapter 6, "FULL MODBUS REGISTER LIST" of
   `HRDS+_Modbus_RTU_RS485_DE.pdf`, in address order; this file holds the same
   registers, arranged by topic (§9 maps the address ranges).

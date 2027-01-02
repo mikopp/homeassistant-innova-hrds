@@ -14,8 +14,10 @@ replies were decoded against the wrong blocks.
 
 - Good: works through the weakest gateway seen; never shows another
   register's value.
-- Bad: about 34 requests per poll; the real limit is unknown
-  (`plans/todo.md`).
+- Bad: about 30 requests per poll. On the reference unit 120 registers were
+  answered later, with the gateway's *Modbus Polling* off (`UNIT_EVIDENCE.md`
+  T47). The cap stayed at 10: 32 or more would save about 3 requests per poll,
+  and other gateways may allow less.
 
 ## Confirmation
 

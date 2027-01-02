@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-12-27
+date: 2027-01-02
 decision-makers: mikopp
 topics: [modbus-reads]
 paths:
@@ -34,8 +34,9 @@ paths:
 
 ## Why
 
-The gateway never answered a 120-register read, while 10 at a time covered the
-whole map. Late replies decoded against the wrong block made a running unit
+A gateway may not answer a large read: one 120-register read got no reply at
+all, while 10 at a time covered the whole map. The registers are scattered, so a
+higher cap saves only about 3 of 30 requests per poll. Late replies decoded against the wrong block made a running unit
 read off.
 
 Background, before changing or contradicting this: `doc/adr/accepted/0018-read-in-small-blocks-and-fail-fast.md`
