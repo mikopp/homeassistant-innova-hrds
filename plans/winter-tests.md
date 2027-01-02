@@ -100,8 +100,8 @@ cap relies on the hub halving a block that is not answered.
 
 ### 5. [DONE] Scale of PM88
 
-2027-01-02: ×0.01, the entity is wrong by a factor of 100 (T46). The fix is a PR of its own
-for [#130](https://github.com/mikopp/homeassistant-innova-hrds/issues/130). [PM88](../doc/references/MODBUS_REGISTERS.md#pm88) is back at 0.
+2027-01-02: ×0.01, so the entity was wrong by a factor of 100 (T46). Fixed in
+[#165](https://github.com/mikopp/homeassistant-innova-hrds/pull/165). [PM88](../doc/references/MODBUS_REGISTERS.md#pm88) is back at 0.
 
 ### 6. [TODO] Is a command ignored while its enable is off? (`todo.md` §1)
 
