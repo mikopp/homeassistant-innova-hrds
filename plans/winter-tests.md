@@ -12,7 +12,7 @@ needs a request (it stays in [`todo.md`](todo.md), [`fan-speed-tests.md`](fan-sp
 
 ## Status
 
-2027-01-02: steps 1 and 3 done. Step 2 looked at in the history, not settled: the branch's
+2027-01-02: steps 1, 3 and 5 done. Step 2 looked at in the history, not settled: the branch's
 shut-off valve is closed. Next: step 2's open points, then step 4.
 
 The commands were tried against the simulated unit only.
@@ -44,7 +44,9 @@ w()  { mbpoll -m tcp -p $PORT -a 1 -0 -1 -o 3 -t 4 -r $1 $HOST $2; }           #
 ```
 
 "Written 1 references" means accepted; "Illegal data value" or "Slave device or
-server failure" means refused. Both are results, a time-out is not: try again.
+server failure" means refused. Both are results, a time-out is not: read the register,
+then try again. **A refused write can still change the value** (T46): read the register
+after every refusal and restore it if needed.
 
 ## Steps
 
@@ -96,23 +98,10 @@ the gateway ([T44](../doc/references/UNIT_EVIDENCE.md#t44)). Hypothesis: that wa
 *Use:* `C_MAX_BLOCK` in `hub_const.py`. Other gateways may allow less, so a higher
 cap relies on the hub halving a block that is not answered.
 
-### 5. [TODO] Scale of PM88 ([#130](https://github.com/mikopp/homeassistant-innova-hrds/issues/130))
+### 5. [DONE] Scale of PM88
 
-Integration disabled. No potentiometer is connected, so the value has no effect. Needs no
-display, unlike the test in the issue. Hypothesis: the unit refuses values outside ±10 %, as it
-did for [PM20](../doc/references/MODBUS_REGISTERS.md#pm20) ([T27](../doc/references/UNIT_EVIDENCE.md#t27)).
-
-1. `rh 1624` (expected 0).
-2. `w 1624 11`, `rh 1624`. If it was accepted: `w 1624 1001`, `rh 1624`.
-3. `w 1624 0`, `rh 1624`.
-
-| 11 | 1001 | Result |
-|---|---|---|
-| refused, or reads 10 | not tried | ×1, the entity is right |
-| accepted | refused, or reads 1000 | ×0.01, the entity is wrong by a factor of 100 |
-| accepted | accepted | no range check, still open |
-
-*Use:* the entity *PM88 Fan potentiometer offset* and the range in `registers.py`.
+2027-01-02: ×0.01, the entity is wrong by a factor of 100 (T46). The fix is a PR of its own
+for [#130](https://github.com/mikopp/homeassistant-innova-hrds/issues/130). [PM88](../doc/references/MODBUS_REGISTERS.md#pm88) is back at 0.
 
 ### 6. [TODO] Is a command ignored while its enable is off? (`todo.md` §1)
 
@@ -207,13 +196,12 @@ running. **Switch off at once** if the water (501) falls below 3 °C or AL16 app
 
 ### 11. [TODO] Record the results
 
-A `T` row per test in `UNIT_EVIDENCE.md` §2, from T46; then:
+A `T` row per test in `UNIT_EVIDENCE.md` §2, from T47; then:
 
 | Step | Homes |
 |---|---|
-| 2, 5, 10.3 | the issue; `UNIT_BEHAVIOUR.md` §2.3 and §6.6 |
+| 2, 10.3 | the issue; `UNIT_BEHAVIOUR.md` §2.3 and §6.6 |
 | 4 | `tested-setups.md` (gateway), `todo.md` |
-| 5 | `MODBUS_REGISTERS.md` and `registers.py`, with the fix of #130 |
 | 6, 9, 10.2 | `UNIT_BEHAVIOUR.md` §4.1 and §4.3 |
 | 7, 9 | `MODBUS_REGISTERS.md` (257), `entity-reference.md` |
 | 8 | `parameter-backup.md`, both places that say a restore is untested |
