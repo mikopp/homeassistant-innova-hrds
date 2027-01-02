@@ -72,7 +72,7 @@ one for your size, firmware and display there.
 
 **1. Dry run.** This writes nothing and prints what differs. It counts fewer
 registers than the backup has entries: the left-out and read-only ones are not
-written, and holiday type ([PH04](references/MODBUS_REGISTERS.md#ph04)) is in the file twice.
+written, and holiday type ([PH04_HolidayType](references/MODBUS_REGISTERS.md#ph04)) is in the file twice.
 
 ```
 python3 scripts/hrds_parameters.py <gateway-ip> restore before_update.json
@@ -144,10 +144,10 @@ change `raw`: the value as the unit holds it (55 % is `5500`, 1.0 °C is `10`).
 
 | What | Backup and restore |
 |---|---|
-| Commands: factory reset ([PH15](references/MODBUS_REGISTERS.md#ph15)), history reset ([PH18](references/MODBUS_REGISTERS.md#ph18)), holiday start, test mode ([PT01](references/MODBUS_REGISTERS.md#pt01) to [PT11](references/MODBUS_REGISTERS.md#pt11)) | Never saved or written |
-| Menu passwords (PSd1 to PSd4, PSdM) | Only with `--include-passwords`, on backup and on restore |
+| Commands: factory reset ([PH15_RestoreDefault](references/MODBUS_REGISTERS.md#ph15)), history reset ([PH18_HistoryReset](references/MODBUS_REGISTERS.md#ph18)), holiday start, test mode ([PT01](references/MODBUS_REGISTERS.md#pt01) to [PT11](references/MODBUS_REGISTERS.md#pt11)) | Never saved or written |
+| Menu passwords ([PSd1](references/MODBUS_REGISTERS.md#psd1) to [PSd4](references/MODBUS_REGISTERS.md#psd4), [PSdM_ImportExportPassword](references/MODBUS_REGISTERS.md#psdm)) | Only with `--include-passwords`, on backup and on restore |
 | Modbus address, baud rate, parity, stop bits ([PH11](references/MODBUS_REGISTERS.md#ph11) to [PH14](references/MODBUS_REGISTERS.md#ph14)) | Always in the backup; written only with `restore --include-serial`, last |
-| The season in effect ([register 1583](references/MODBUS_REGISTERS.md#reg-1583), read-only) | Saved, never written; a difference is reported |
+| The season in effect ([Mode_OperatingMode](references/MODBUS_REGISTERS.md#reg-1583), read-only) | Saved, never written; a difference is reported |
 
 If your gateway does not use port 502 and Modbus address 1, add `--port N` and
 `--unit N`.
@@ -160,14 +160,14 @@ power-cycle the unit and compare again with a dry run.
 
 * **Disable the integration** in Home Assistant (*Settings → Devices &
   services*, the integration's entry, menu *Disable*) and enable it afterwards.
-  Without a display it keeps [PH01](references/MODBUS_REGISTERS.md#ph01) and
-  [HA00](references/MODBUS_REGISTERS.md#ha00) at 0 by itself
+  Without a display it keeps [PH01_Enable_OnOffByKey](references/MODBUS_REGISTERS.md#ph01) and
+  [HA00_TH_Probe_Source](references/MODBUS_REGISTERS.md#ha00) at 0 by itself
   ([Without a display](setup.md#without-a-display)), and a gateway may allow
   only one connection.
 * **Switch the unit off before `--apply`.** The restored settings include the
   input and output assignments. This is a precaution, not something tested.
 * **The enables come from the file.** hej.luft's files turn off
-  *Enable on/off via Modbus ([PH02](references/MODBUS_REGISTERS.md#ph02))*: turn it
+  [*Enable on/off via Modbus (PH02)*](entity-reference.md#enable-on-off-via-modbus-ph02): turn it
   on again as described under
   [Firmware updates](references/VENDOR_PARAMETERS.md#firmware-updates). Your own
   backup brings back the enables you had.

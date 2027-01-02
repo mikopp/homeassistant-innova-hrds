@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import ast
 import enum
+import html
 import importlib.util
 import json
 import pathlib
@@ -279,7 +280,7 @@ REFERENCE_PLATFORMS = {
     "SETTING_NUMBER_TYPES": "number",
 }
 # The reference follows Home Assistant's "Supported functionality" pattern
-# (ADR-0036): `## <device>`, `### <platform>` or `### Diagnostic`, then
+# (ADR-0047): `## <device>`, `### <platform>` or `### Diagnostic`, then
 # `- **<English name>**: <description>` with indented `**Available for**` /
 # `**Options**` / `**Remarks**` items. A configuration entity says
 # "Configuration entity" in its remarks; the diagnostic ones are the sensors
@@ -503,6 +504,35 @@ def check_unit_pages() -> None:
         if not re.search(r"<title.*<desc", p.read_text("utf-8"), re.S)
     ]
     check(not bare, f"every diagram has a title and a description {bare or ''}")
+    rows = register_doc.load_registers()
+    problems = [
+        problem
+        for p in sorted((ROOT / "doc/images/unit").glob("*.svg"))
+        for problem in diagram_problems(
+            pages["UNIT_BEHAVIOUR.md"], p.name, p.read_text("utf-8"), rows
+        )
+    ]
+    check(not problems, f"registers of a diagram are linked below it {problems or ''}")
+
+
+def diagram_problems(behaviour: str, name: str, svg: str, rows: list) -> list[str]:
+    """Registers a diagram shows and the paragraph below it links (ADR-0048)."""
+    shown = html.unescape(
+        re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(title|desc|style)\b.*?</\1>", "", svg))
+    )
+    below = behaviour.partition(f"images/unit/{name})")[2].partition("![")[0]
+    found = re.search(r"^In the picture: (.+?)(?=\n\n|\Z)", below, re.S | re.M)
+    linked = set(re.findall(r"\[([^\]]+)\]\([^)]*#", found[1])) if found else set()
+    problems = []
+    for row in rows:
+        words = [w for w in (row.full_name, row.short_name) if w]
+        drawn = any(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", shown) for w in words)
+        if drawn != (row.full_name in linked):
+            what = "is not linked below it" if drawn else "is linked but not shown"
+            problems.append(f"{name}: {row.full_name} {what}")
+        if row.address > 999 and re.search(rf"(?<!\w){row.address}(?!\w)", shown):
+            problems.append(f"{name}: shows the address {row.address}")
+    return problems
 
 
 def entity_slug(name: str) -> str:
@@ -510,8 +540,47 @@ def entity_slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
+def entity_name_pattern(names: list[str]) -> re.Pattern[str]:
+    """An entity name in italics or bold that is not a link.
+
+    Also across a line break, and without the code at its end or with a link
+    there: *Enable on/off via Modbus ([PH02_…](…))*.
+    """
+    code = rf"(?:{register_doc.CODE}|\[[^\]]*\]\([^)]*\))"
+    forms = []
+    for name in sorted(names, key=len, reverse=True):
+        base = re.sub(rf" \({register_doc.CODE}\)$", "", name)
+        form = r"\s+".join(map(re.escape, base.split()))
+        forms.append(form if base == name else rf"{form}(?:\s+\({code}\))?")
+    return re.compile(rf"(?<![\[\w*])(\*{{1,2}})({'|'.join(forms)})\1(?![\]\w*(])")
+
+
+def shortened_entities(text: str, names: list[str]) -> list[str]:
+    """Entity names cut short: *Fan min speed*, or [*maximum*](…#summer-setpoint-maximum).
+
+    Two or more words at the start or end of a name count as a cut name.
+    """
+    short = set()
+    for name in names:
+        words = name.lower().split()
+        for cut in range(2, len(words)):
+            short |= {" ".join(words[:cut]), " ".join(words[-cut:])}
+    short -= {name.lower() for name in names}
+    found = [
+        phrase
+        for phrase in re.findall(r"(?<![\[\w*])\*([^*\[\]]+)\*(?![\]\w*(])", text)
+        if " ".join(phrase.lower().split()) in short
+    ]
+    slugs = {entity_slug(name) for name in names}
+    for shown, anchor in re.findall(r"\[\*([^*]+)\*\]\([^)#]*#([\w-]+)\)", text):
+        base = re.sub(rf"-{register_doc.CODE.lower()}$", "", anchor)
+        if anchor in slugs and entity_slug(shown) not in (anchor, base):
+            found.append(shown)
+    return found
+
+
 def check_entity_links(names: list[str]) -> None:
-    """Each entity name in italics outside the reference links to its anchor."""
+    """Each entity name in italics links to its item in the reference."""
     ref = ROOT / "doc/entity-reference.md"
     items = {
         m.group(1): m.group(0)
@@ -522,23 +591,78 @@ def check_entity_links(names: list[str]) -> None:
             f'<a id="{entity_slug(name)}"></a>' in items.get(name, ""),
             f"entity '{name}' ends its item with an anchor in the reference",
         )
-    alt = "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True))
-    bare = re.compile(r"(?<![\[\w*])\*{1,2}(" + alt + r")\*{1,2}(?![\]\w(])")
+    bare = entity_name_pattern(names)
     skip = ("node_modules", ".git", ".claude", "doc/adr")
     unlinked: list[str] = []
     for path in ROOT.rglob("*.md"):
         rel = path.relative_to(ROOT).as_posix()
-        if path == ref or path.name == "CLAUDE.md" or rel.startswith(skip):
+        if path.name == "CLAUDE.md" or rel.startswith(skip):
             continue
         text = path.read_text(encoding="utf-8")
+        if path == ref:  # the names in bold that start the items
+            text = re.sub(r"^- \*\*.+?\*\*:", "", text, flags=re.M)
         if rel == "CHANGELOG.md":  # released sections keep the names of their day
             text = text.split("\n## ", 2)[1] if "## Unreleased" in text else ""
         text = re.sub(r"```.*?```", "", text, flags=re.S)
-        unlinked += [f"{rel}: {m}" for m in bare.findall(text)]
+        unlinked += [f"{rel}: {name}" for _, name in bare.findall(text)]
+        if rel != "README.de.md":  # the anchors are made of the English names
+            unlinked += [f"{rel}: {name}" for name in shortened_entities(text, names)]
     check(
         not unlinked,
-        f"entity names outside the reference link to it ({sorted(set(unlinked))[:8]})",
+        f"entity names link to their item in the reference ({sorted(set(unlinked))[:8]})",
     )
+
+
+def shown_text(markdown: str) -> str:
+    """A description of the reference as Home Assistant shows it: without markup.
+
+    What only points to another page goes: "See [x](y)." and "([x](y))". A link to
+    a register leaves the register's name.
+    """
+    text = re.sub(r'\s*<a id="[^"]*"></a>', "", markdown)
+    text = re.sub(r" ?See \[[^\]]*\]\([^)]*\)\.", "", text)
+    text = re.sub(r" \(\[[^\]]*\]\((?!references/MODBUS_REGISTERS)[^)]*\)\)", "", text)
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text).replace("**", "")
+    return re.sub(r"\*([^*]+)\*", r"'\1'", text).strip()
+
+
+def reference_text(reference: str, name: str) -> str:
+    """Description and remarks of an entity item, in Markdown."""
+    item = re.search(
+        rf"^- \*\*{re.escape(name)}\*\*: (.*)\n((?:  .*\n?)*)", reference, re.M
+    )
+    if item is None:
+        return ""
+    remarks = re.search(r"^  - \*\*Remarks\*\*: (.*)$", item[2], re.M)
+    return f"{item[1]} {remarks[1] if remarks else ''}"
+
+
+def hint_problems(hints: dict, reference: str, rows: list) -> list[str]:
+    """Entity descriptions in Home Assistant that differ from the reference (ADR-0047).
+
+    English is the reference's text; German names the same registers and entities.
+    """
+    names = {lang: {} for lang in ("en", "de")}
+    for lang, by_key in names.items():
+        for platform in translations(lang)["entity"].values():
+            by_key |= {key: item["name"] for key, item in platform.items()}
+    slugs = {entity_slug(name): key for key, name in names["en"].items()}
+    registers = {row.full_name for row in rows}
+    problems = []
+    for key, (english, german) in hints.items():
+        name = names["en"][key]
+        markdown = reference_text(reference, name)
+        if english != shown_text(markdown):
+            problems.append(f"{name}: the reference says '{shown_text(markdown)}'")
+        wanted = set(re.findall(r"\w+", english)) & registers
+        if set(re.findall(r"\w+", german)) & registers != wanted:
+            problems.append(f"{name}: the German text does not name {sorted(wanted)}")
+        problems += [
+            f"{name}: the German text does not name '{names['de'][slugs[slug]]}'"
+            for slug in re.findall(r"\]\(#([\w-]+)\)", markdown)
+            if f"'{names['de'][slugs[slug]]}'" not in german
+        ]
+    return problems
 
 
 # --------------------------------------------------------------------------
@@ -559,7 +683,7 @@ def register_table_problems(source: str, shared, rows: list) -> list[str]:
         limits = row.limits or (None, None)
         page = {
             "address": row.address,
-            "name": register_name(row),
+            "name": manual_name(row, have.name),
             "access": {"R/O": "r", "R/W": "rw"}[row.access],
             "factor": row.factor or 1,
             "signed": row.signed or row.unit == "°C",
@@ -592,7 +716,22 @@ def register_table_problems(source: str, shared, rows: list) -> list[str]:
 
 def register_name(row) -> str:
     """The name of a page row without spelling variants."""
-    return re.sub(r"(\w)\(H", r"\1 (H", row.name.split(" (also ")[0])
+    return row.name.split(" (also ")[0]
+
+
+def manual_name(row, named: str) -> str:
+    """``named`` if it is the manual's name for the page row, else the page's name.
+
+    For inputs and outputs the manual has only the code ("HA01"), or the code behind
+    the name ("DI3_Configuration (HB03)"); the page puts both in one (ADR-0048).
+    """
+    full = register_name(row)
+    if (row.code or "").startswith("h"):
+        words = re.fullmatch(r"(.+) \((\w+)\)", named)
+        joined = re.sub(r"[^\w ]", "", words[1]).replace(" ", "_") if words else ""
+        if named == row.short_name or (words and f"{words[2]}_{joined}" == full):
+            return named
+    return full
 
 
 def section_problems(source: str, item: str, rows: list, by: str) -> list[str]:
@@ -660,15 +799,17 @@ def installer_row_problems(params: tuple, vendor_limits: dict, row, name: str) -
 
 def simulator_problems(source: str, rows: list) -> list[str]:
     """Addresses of the simulator that do not carry the page's register name."""
-    names = {row.address: register_name(row) for row in rows}
+    by_address = {row.address: row for row in rows}
     problems = []
     for line in source.splitlines():
         if not (number := re.match(r"(?:\w+ = |    )(\d{3,4})\b(.*)", line)):
             continue
         address, rest = int(number.group(1)), number.group(2)
         named = rest.partition("  # ")[2].partition("; ")[0]
-        if named != names.get(address):
-            problems.append(f"{address} is {names.get(address)}, not '{named}'")
+        row = by_address.get(address)
+        name = row and manual_name(row, named)
+        if named != name:
+            problems.append(f"{address} is {name}, not '{named}'")
         alarm = re.match(r': "(AL\d\d)"', rest)
         if alarm and named != f"BMS_{alarm.group(1)}":
             problems.append(f"{address} resets {named}, not {alarm.group(1)}")
@@ -688,13 +829,14 @@ def reference_register_problems(const, text: str, rows: list) -> list[str]:
                 continue
             name = names[platform][key]["name"]
             item = items.get(name, "")
-            if f"MODBUS_REGISTERS.md#reg-{props['REG']})" not in item:
-                problems.append(f"{name}: does not cite {props['REG']}")
+            row = by_address[props["REG"]]
+            link = f"[{row.full_name}](references/MODBUS_REGISTERS.md#{row.anchor})"
+            if link not in item:
+                problems.append(f"{name}: does not cite {row.full_name}")
             if "BITMASK" in props and f"bit {props['BITMASK']})" not in item:
                 problems.append(f"{name}: is bit {props['BITMASK']}")
-            row = by_address.get(props["REG"])
             for code in re.findall(register_doc.CODE, name):
-                if row and row.code != code.lower():
+                if row.code != code.lower():
                     problems.append(f"{name}: {props['REG']} is {row.code}")
     return problems
 
@@ -710,6 +852,26 @@ def reference_section_problems(const, text: str, rows: list) -> list[str]:
     if listed != expected:
         return [f"sections are {listed}, expected {expected}"]
     return []
+
+
+def named_documents() -> dict[str, str]:
+    """The documents that name registers as ADR-0048 says, {path: text}."""
+    paths = [
+        *ROOT.glob("doc/*.md"),
+        *ROOT.glob("doc/references/*.md"),
+        *ROOT.glob("plans/*.md"),
+        *ROOT.glob("README*.md"),
+    ]
+    texts = {
+        path.relative_to(ROOT).as_posix(): path.read_text("utf-8")
+        for path in sorted(paths)
+    }
+    changelog = (ROOT / "CHANGELOG.md").read_text("utf-8")
+    unreleased = re.search(r"^## Unreleased\n(.*?)(?=^## )", changelog, re.S | re.M)
+    # It also names entities that are gone: *PT02 Supply fan speed in test mode*.
+    gone = rf"\*{register_doc.CODE} [^*\n]+\*"
+    texts["CHANGELOG.md"] = re.sub(gone, "", unreleased[1]) if unreleased else ""
+    return texts
 
 
 def text_files() -> list[str]:
@@ -821,6 +983,26 @@ def check_registers(const) -> None:
         page.relative_to(ROOT).as_posix(): page.name
         for page in (register_doc.REGISTER_DOC, register_doc.UNUSED_DOC)
     }
+    entity_names = [
+        item["name"]
+        for lang in ("en", "de")
+        for platform in translations(lang)["entity"].values()
+        for item in platform.values()
+    ]
+    report(
+        "documents: full register names, linked (ADR-0048)",
+        [
+            f"{name}: {problem}"
+            for name, document in named_documents().items()
+            for problem in register_doc.naming_problems(
+                document, rows, entity_names, pages.get(name, "")
+            )
+        ],
+    )
+    report(
+        "entity descriptions in Home Assistant are the reference's (ADR-0047)",
+        hint_problems(const.ENTITY_HINTS, reference, rows),
+    )
     report(
         "documents and comments: links, codes and addresses",
         [

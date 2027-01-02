@@ -88,9 +88,9 @@ Without a display, the integration keeps two registers at the values the unit
 needs to run under Modbus control. They are the only registers it writes without
 being asked:
 
-* **[PH01](references/MODBUS_REGISTERS.md#ph01) = 0**: no on/off from a display. With [PH01](references/MODBUS_REGISTERS.md#ph01) = 1 and no display
+* **[PH01_Enable_OnOffByKey](references/MODBUS_REGISTERS.md#ph01) = 0**: no on/off from a display. With [PH01](references/MODBUS_REGISTERS.md#ph01) = 1 and no display
   the unit stays *Off (display)* and ignores Modbus.
-* **[HA00](references/MODBUS_REGISTERS.md#ha00) = 0**: no display sensors.
+* **[HA00_TH_Probe_Source](references/MODBUS_REGISTERS.md#ha00) = 0**: no display sensors.
 
 It reads both with every poll and writes one only when it reads back a wrong
 value, for example after a factory reset or a manual change. While both hold 0
@@ -104,7 +104,7 @@ written on connection: the Modbus enables are yours
 switch
 [*Set evaporator temperature with requests (PU11)*](entity-reference.md#set-evaporator-temperature-with-requests-pu11)
 on, a request also
-sets PU11, see
+sets [PU11_Evaporation_Setpoint](references/MODBUS_REGISTERS.md#pu11), see
 [Evaporator temperature per request](using.md#evaporator-temperature-per-request).
 
 ## The devices
@@ -135,26 +135,26 @@ Entity names start with the name you gave the unit when adding the integration
 1. [*Setup check*](entity-reference.md#setup-check) reads `ok`. If not, see
    [Setup check needs attention](troubleshooting.md#setup-check-needs-attention).
 2. **Probe settings match what is wired.** Without a display and without
-   probes, *T/H probe source ([HA00](references/MODBUS_REGISTERS.md#ha00))* is *None / external probes* (the
-   integration sets it) and both *T/H probe temperature / humidity input*
-   selects are *Unused*. Select a probe type only where a probe is really
+   probes, [*T/H probe source (HA00)*](entity-reference.md#t-h-probe-source-ha00) is *None / external probes* (the
+   integration sets it) and both
+   [*T/H probe temperature input (AI2, HA02)*](entity-reference.md#t-h-probe-temperature-input-ai2-ha02) and
+   [*T/H probe humidity input (AI3, HA03)*](entity-reference.md#t-h-probe-humidity-input-ai3-ha03) are *Unused*. Select a probe type only where a probe is really
    wired, otherwise the unit raises alarm AL28 / AL34.
 3. **The unit facts are right:** [*Recirculation damper*](entity-reference.md#recirculation-damper)
-   (not *Disabled* on an `R` model), *Remote on/off input* and
-   *contact closed*, *Temperature unit* (°C).
+   (not *Disabled* on an `R` model), [*Remote on/off input (HB03)*](entity-reference.md#remote-on-off-input-hb03) and
+   [*Remote on/off contact closed*](entity-reference.md#remote-on-off-contact-closed), [*Temperature unit (PH05)*](entity-reference.md#temperature-unit-ph05) (°C).
 4. **Season and water circuit fit your installation:** [*Season*](entity-reference.md#season), and the options
    *Water register connected to* and *Allow winter heating*. On a circuit fed by
-   a pump the HRDS+ switches (brine in particular), watch *Water valve / pump
-   output* turn *On* with the first request and [*Water circuit check*](entity-reference.md#water-circuit-check) stay
+   a pump the HRDS+ switches (brine in particular), watch [*Water valve / pump output*](entity-reference.md#water-valve-pump-output) turn *On* with the first request and [*Water circuit check*](entity-reference.md#water-circuit-check) stay
    `ok` ([Water circuit and brine](water-and-brine.md#water-circuit-and-brine)).
-5. **Minimum room temperature ([PU13](references/MODBUS_REGISTERS.md#pu13))** in the Configuration section: the unit
+5. [*Min room temp for dehumidify*](entity-reference.md#min-room-temp-for-dehumidify) in the Configuration section: the unit
    refuses to dehumidify below it. With no room temperature probe, a Modbus
    dehumidify request started the compressor at the shipped 10 °C
    ([T15](references/UNIT_EVIDENCE.md#t15));
    a higher value is untested.
-6. Each setup switch carries a `hint` attribute that says when to leave it on or
-   off. One matters most: leave *Enable on/off via display*
-   ([PH01](references/MODBUS_REGISTERS.md#ph01)) **off** without a CNU2 display. The Modbus enables are your choice
+6. The Modbus enables and the evaporator settings carry their description as
+   the attribute `hint`, which says when to turn them on. One matters most: leave [*Enable on/off via display (PH01)*](entity-reference.md#enable-on-off-via-display-ph01)
+   **off** without a CNU2 display. The Modbus enables are your choice
    ([What Home Assistant may control](#what-home-assistant-may-control)).
 
 ## What Home Assistant may control
@@ -176,14 +176,13 @@ reading, status, alarm and setting works, and nothing can make the unit act.
 
 | To do this from Home Assistant | Turn on (setup device) | Register | While it is off |
 |---|---|---|---|
-| Switch the unit **on and off**: climate *Off*, climate *turn on/off*, switching from *Off* to any mode, [*Unit on/off request*](entity-reference.md#unit-on-off-request) | **Enable on/off via Modbus ([PH02](references/MODBUS_REGISTERS.md#ph02))** | [1778](references/MODBUS_REGISTERS.md#reg-1778) | The unit's own controls switch it. The climate offers only the modes on the side the unit is on: no *Off* while it runs, only *Off* while it is off. |
-| **Dehumidify**: climate *Dry*, [*Dehumidify request*](entity-reference.md#dehumidify-request) | **Enable dehumidify (DEU) via Modbus ([PH28](references/MODBUS_REGISTERS.md#ph28))** | [1870](references/MODBUS_REGISTERS.md#reg-1870) | No *Dry*. A dehumidify request from the unit's own humidity logic or the DEU input still shows as *Dry*. *Cool* then needs [*Force dehumidify when cooling*](entity-reference.md#force-dehumidify-when-cooling) on, or it is refused. |
-| **Cool in summer, heat in winter**: climate *Cool* / *Heat*, [*Integration request (cool in summer, heat in winter)*](entity-reference.md#integration-request-cool-in-summer-heat-in-winter) | **Enable integration (INT) via Modbus ([PH27](references/MODBUS_REGISTERS.md#ph27))**; the unit also needs the integration function ([PG02](references/MODBUS_REGISTERS.md#pg02), `DC` models) | [1869](references/MODBUS_REGISTERS.md#reg-1869) | No *Cool* / *Heat*. The unit's own integration (its room temperature logic, the INT input) still shows. |
+| Switch the unit **on and off**: climate *Off*, climate *turn on/off*, switching from *Off* to any mode, [*Unit on/off request*](entity-reference.md#unit-on-off-request) | **[*Enable on/off via Modbus (PH02)*](entity-reference.md#enable-on-off-via-modbus-ph02)** | [PH02_Enable_OnOffByBMS](references/MODBUS_REGISTERS.md#ph02) | The unit's own controls switch it. The climate offers only the modes on the side the unit is on: no *Off* while it runs, only *Off* while it is off. |
+| **Dehumidify**: climate *Dry*, [*Dehumidify request*](entity-reference.md#dehumidify-request) | **[*Enable dehumidify (DEU) via Modbus (PH28)*](entity-reference.md#enable-dehumidify-deu-via-modbus-ph28)** | [PH28_Enable_DehumByBMS](references/MODBUS_REGISTERS.md#ph28) | No *Dry*. A dehumidify request from the unit's own humidity logic or the DEU input still shows as *Dry*. *Cool* then needs [*Force dehumidify when cooling*](entity-reference.md#force-dehumidify-when-cooling) on, or it is refused. |
+| **Cool in summer, heat in winter**: climate *Cool* / *Heat*, [*Integration request (cool in summer, heat in winter)*](entity-reference.md#integration-request-cool-in-summer-heat-in-winter) | **[*Enable integration (INT) via Modbus (PH27)*](entity-reference.md#enable-integration-int-via-modbus-ph27)**; the unit also needs the integration function ([*Unit has integration function (PG02)*](entity-reference.md#unit-has-integration-function-pg02), `DC` models) | [PH27_Enable_IntegByBMS](references/MODBUS_REGISTERS.md#ph27) | No *Cool* / *Heat*. The unit's own integration (its room temperature logic, the INT input) still shows. |
 
 Good to know:
 
-* **Full control** of a unit without a display: turn on all three, then *Allow
-  operational requests*.
+* **Full control** of a unit without a display: turn on all three, then [*Allow operational requests*](entity-reference.md#allow-operational-requests).
 * A request that is still on when you turn its enable on starts at once
   ([UNIT_BEHAVIOUR §4.3](references/UNIT_BEHAVIOUR.md#43-requests-deu-and-int)).
   The integration therefore checks that like a start (the gate, the brine guard,
@@ -240,8 +239,7 @@ A blocked request fails with *"Operational requests are not allowed yet. Review
 the setup entities, then turn on 'Allow operational requests'."* That message
 means this switch is still off.
 
-To turn it on, open the **HRDS+ setup** device and toggle **Allow operational
-requests**, or call the service (the entity ID of a unit named *HRDS+*):
+To turn it on, open the **HRDS+ setup** device and toggle **[*Allow operational requests*](entity-reference.md#allow-operational-requests)**, or call the service (the entity ID of a unit named *HRDS+*):
 
 ```yaml
 action: switch.turn_on
@@ -255,7 +253,7 @@ target:
   across restarts and reloads.
 * Turning it off again does not stop a running unit; it only refuses new
   requests. To stop the unit, set the climate to *Off*: that clears both
-  requests and switches the unit off (with [PH02](references/MODBUS_REGISTERS.md#ph02) on).
+  requests and switches the unit off (with [*Enable on/off via Modbus (PH02)*](entity-reference.md#enable-on-off-via-modbus-ph02) on).
 
 ## Probe requirements
 
@@ -268,7 +266,7 @@ probes must be **installed by the installer**; they do not come built in.
 | Room humidity | 0–10 V or 4–20 mA humidity transmitter **or** CNU2 display | For automatic dehumidify |
 
 **With no display and no external probes** (the default, with *A wired CNU2
-display is connected* left off) the integration sets [HA00](references/MODBUS_REGISTERS.md#ha00) = 0 and [PH01](references/MODBUS_REGISTERS.md#ph01) = 0
+display is connected* left off) the integration sets [HA00_TH_Probe_Source](references/MODBUS_REGISTERS.md#ha00) = 0 and [PH01_Enable_OnOffByKey](references/MODBUS_REGISTERS.md#ph01) = 0
 for you. The unit then responds only to explicit Modbus commands: dehumidify and
 cooling work the same way (cooling has not been tried on a unit yet); only the automatic setpoint-based triggers are inactive.
 Probe readings that are not wired (room temperature and humidity, the
@@ -276,15 +274,15 @@ probe-OK flags) show **unknown**, and the
 climate entity shows no current temperature or humidity. That is expected, not
 an error. The factory-wired water and evaporator temperatures keep working.
 
-**With a display**, turning *Enable on/off via display* ([PH01](references/MODBUS_REGISTERS.md#ph01)) off only stops the
+**With a display**, turning [*Enable on/off via display (PH01)*](entity-reference.md#enable-on-off-via-display-ph01) off only stops the
 display from switching the unit off. It still raises dehumidify and cooling
 requests from its own sensors. To stop those, choose setpoints that raise none, or
-set *T/H probe source* ([HA00](references/MODBUS_REGISTERS.md#ha00)) to *None / external probes*; the display's room
+set [*T/H probe source (HA00)*](entity-reference.md#t-h-probe-source-ha00) to *None / external probes*; the display's room
 temperature and humidity are then missing in Home Assistant too.
 
 What each display and probe configuration does:
 [UNIT_BEHAVIOUR §4.4](references/UNIT_BEHAVIOUR.md#44-room-sensors-and-setpoints).
-The inputs, probe types and [HA00](references/MODBUS_REGISTERS.md#ha00) values:
+The inputs, probe types and values of [HA00_TH_Probe_Source](references/MODBUS_REGISTERS.md#ha00):
 [MODBUS_REGISTERS §5.4](references/MODBUS_REGISTERS.md#54-sensors-and-probes).
 
 ## Updating

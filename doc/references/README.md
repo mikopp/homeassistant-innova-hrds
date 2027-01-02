@@ -112,7 +112,7 @@ shows about 31 Pa at 300 m³/h and 38 Pa at 500 m³/h, so the unit is Pa.
 
 The 130–300 / 190–500 m³/h recirculation band is the **tested operating
 range** from the performance spec, not a firmware floor: the fan minimum during
-dehumidification and integration is [PF28](MODBUS_REGISTERS.md#pf28) / [PF27](MODBUS_REGISTERS.md#pf27), factory 50 %, settable
+dehumidification and integration is [PF28_MinSpeedFan_Dehum](MODBUS_REGISTERS.md#pf28) / [PF27_MinSpeedFan_Integ](MODBUS_REGISTERS.md#pf27), factory 50 %, settable
 down to 0 % (HB 5.3, §6.2). The total flow (supply + recirc) should not exceed
 the nominal 300 / 500 m³/h; above it efficiency drops, noise rises and the
 supply ducts must be sized for it (HB 3.7.1, p.24).
@@ -161,8 +161,8 @@ The vendor's measurements, dated 2025-06-08 [V#74]. Standby: 3.5–4.0 W.
 ## Translating fan speed to airflow
 
 The unit has **no airflow register**; it cannot measure its own m³/h. It
-reports the fan's analog output `outAO_SupplyFan` ([639](MODBUS_REGISTERS.md#reg-639), %) and its speed
-`actRPMsupplyFan` ([1117](MODBUS_REGISTERS.md#reg-1117), rpm) [MB p.8, p.15].
+reports the fan's analog output [outAO_SupplyFan](MODBUS_REGISTERS.md#reg-639) (%) and its speed
+[actRPMsupplyFan](MODBUS_REGISTERS.md#reg-1117) (rpm) [MB p.8, p.15].
 
 The handbook's performance curves (§10.3, p.83–84) are pressure-vs-flow system
 curves, not an RPM-vs-flow table, so there is no published conversion. An
@@ -176,7 +176,7 @@ m³/h  ≈  (RPM / RPM_max) × Q_max  ≈  (output% / 100) × Q_max
 
 * `Q_max` = the variant's recirculation maximum, 300 (HRDS+ 30) / 500 (HRDS+ 50).
 * `RPM_max` = the speed at 100 % output; not published, calibrate once.
-* When the fan is off (`SupplyFan_Status` reads OFF), its share is 0 m³/h;
+* When the fan is off ([SupplyFan_Status](MODBUS_REGISTERS.md#reg-1119) reads OFF), its share is 0 m³/h;
   only the MVHR's passive flow passes, which the unit cannot see.
 
 Accuracy: the affinity law only holds at constant duct resistance. A loaded

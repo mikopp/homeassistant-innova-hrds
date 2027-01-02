@@ -26,7 +26,7 @@ ended:
 
 * **Firmware 9.2 and older:** it opens when the request ends.
 * **Firmware 9.3:** it opens after the water has run on, up to about 4 minutes later
-  with hej.luft's settings ([Pb01](references/MODBUS_REGISTERS.md#pb01)).
+  with hej.luft's settings ([Pb01_DelayOff_WaterValve](references/MODBUS_REGISTERS.md#pb01)).
 
 A blocking alarm opens it at once. These times follow from hej.luft's description
 and are not measured. There is no entity for the contact; on an `R` unit
@@ -55,16 +55,18 @@ calibration recipe are in
 **The fan is the unit's; Home Assistant shows it but cannot switch it or set a
 speed directly.** The unit runs the fan with every dehumidify or integration
 request and stops it after a run-on. It has no register for a fan-speed request
-from Modbus: [PM20](references/MODBUS_REGISTERS.md#pm20) ("manual fan speed") holds the **display's** manual request,
+from Modbus: [PM20_SupplyFan_Manual](references/MODBUS_REGISTERS.md#pm20) ("manual fan speed") holds the **display's** manual request,
 the unit sets it itself, and a value written to it has no effect. So there is no fan
 entity and the climate has no fan mode; the fan is shown by readings only
-([*Supply fan running*](entity-reference.md#supply-fan-running), [*Supply fan status*](entity-reference.md#supply-fan-status), [*Supply fan output*](entity-reference.md#supply-fan-output), *Manual fan
-speed*).
+([*Supply fan running*](entity-reference.md#supply-fan-running), [*Supply fan status*](entity-reference.md#supply-fan-status), [*Supply fan output*](entity-reference.md#supply-fan-output), [*Manual fan speed*](entity-reference.md#manual-fan-speed)).
 
 <img src="images/fan-settings.png" width="400" alt="Fan settings in the Configuration section: minimum and maximum speeds, minimum runtime and post-run time">
 
-What you can change over Modbus is the speed band: *Fan min speed* and *Fan max
-speed* for dehumidify and for cooling. The fan starts at the band minimum (50 %
+What you can change over Modbus is the speed band:
+[*Fan min speed (dehumidify)*](entity-reference.md#fan-min-speed-dehumidify) and
+[*Fan max speed (dehumidify)*](entity-reference.md#fan-max-speed-dehumidify) while dehumidifying,
+[*Fan min speed (cooling)*](entity-reference.md#fan-min-speed-cooling) and
+[*Fan max speed (cooling)*](entity-reference.md#fan-max-speed-cooling) while cooling. The fan starts at the band minimum (50 %
 as shipped) and the unit keeps its speed within the band. On the reference unit,
 raising the minimum above the running speed raised the fan within a minute;
 lowering it did not slow the fan. Whether the next run then starts at the new

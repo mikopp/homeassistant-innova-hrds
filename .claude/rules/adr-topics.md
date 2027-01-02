@@ -19,7 +19,7 @@ topic's ADRs that have not: ADR-NNNN is `.claude/rules/adr/NNNN-*.md`; run
 - **modbus-writes** (any write to the unit, the write paths, EEPROM wear): ADR-0006, ADR-0009, ADR-0010, ADR-0022, ADR-0023, ADR-0034, ADR-0039, ADR-0041, ADR-0045
 - **requests** (switching the unit on/off, the DEU and INT requests, their guards): ADR-0012, ADR-0013, ADR-0014, ADR-0022, ADR-0024, ADR-0025, ADR-0045
 - **state** (what an entity shows: read-back, unknown, unavailable, pending): ADR-0005, ADR-0006, ADR-0011, ADR-0024, ADR-0028, ADR-0033, ADR-0034
-- **entities** (adding, grouping and renaming entities and devices): ADR-0002, ADR-0016, ADR-0017, ADR-0026, ADR-0033, ADR-0036, ADR-0040, ADR-0042
+- **entities** (adding, grouping and renaming entities and devices): ADR-0002, ADR-0016, ADR-0017, ADR-0026, ADR-0033, ADR-0040, ADR-0042, ADR-0047, ADR-0048
 - **config** (config and options flows, options, device identity, installer menu): ADR-0009, ADR-0010, ADR-0016, ADR-0017, ADR-0034, ADR-0042
 - **climate** (the climate entity): ADR-0011, ADR-0025, ADR-0034
 - **fan** (the recirculation fan and the airflow estimate): ADR-0025, ADR-0028, ADR-0033, ADR-0034
@@ -28,4 +28,4 @@ topic's ADRs that have not: ADR-NNNN is `.claude/rules/adr/NNNN-*.md`; run
 - **dependencies** (Home Assistant and pymodbus versions): ADR-0004
 - **tests** (where a test goes, the simulator): ADR-0019, ADR-0035, ADR-0040
 - **ci** (workflows, releases, repository rules): ADR-0020, ADR-0031, ADR-0032, ADR-0035, ADR-0037
-- **docs** (documentation and the ADRs themselves): ADR-0027, ADR-0029, ADR-0032, ADR-0036, ADR-0037, ADR-0038, ADR-0040, ADR-0042, ADR-0043, ADR-0044, ADR-0046
+- **docs** (documentation and the ADRs themselves): ADR-0027, ADR-0029, ADR-0032, ADR-0037, ADR-0038, ADR-0040, ADR-0042, ADR-0043, ADR-0044, ADR-0046, ADR-0047, ADR-0048

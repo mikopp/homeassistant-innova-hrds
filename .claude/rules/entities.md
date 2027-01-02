@@ -26,11 +26,14 @@ Decision behind this: ADR-0002. Steps:
    `doc/references/MODBUS_REGISTERS.md`, same place and facts; `wiring_check.py`
    compares them, and the entity's range and values (ADR-0040).
 7. List the entity in `doc/entity-reference.md` by its English name as
-   `- **Name**: description (register) <a id="slug"></a>` with Available for / Remarks
+   `- **Name**: description ([PU01_Humidity_Setpoint](…)) <a id="slug"></a>`, the
+   register by its full name (ADR-0048), with Available for / Remarks
    ("Configuration entity" from step 5), under its device and platform
    heading; a diagnostic one under the device's `### Diagnostic` section
-   (ADR-0036); other docs link the name to it; installer parameters are the exception. Say why a new device
+   (ADR-0047); other docs link the name to it; installer parameters are the exception. Say why a new device
    exists.
+   If the entity has a text in `ENTITY_HINTS`, change it in the same commit, English and
+   German: it is the reference's description and remarks.
 8. Run `python3 tests/wiring_check.py`; if entities change, update the
    snapshots (`tests/CLAUDE.md`).
 

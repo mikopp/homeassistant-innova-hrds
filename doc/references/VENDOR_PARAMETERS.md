@@ -22,13 +22,13 @@ Read the unit before relying on a value here.
 | 9.3 / 9.4 | [with display](parameter-files/fw9.3/HRDS+30_CNU2_FW9.3.map), [without](parameter-files/fw9.3/HRDS+30_noDisplay_FW9.3.map) | [with display](parameter-files/fw9.3/HRDS+50_CNU2_FW9.3.map), [without](parameter-files/fw9.3/HRDS+50_noDisplay_FW9.3.map) |
 | 9.2 | [with display](parameter-files/fw9.2/HRDS+30_CNU2_FW9.2.map), [without](parameter-files/fw9.2/HRDS+30_noDisplay_FW9.2.map) | [with display](parameter-files/fw9.2/HRDS+50_CNU2_FW9.2.map), [without](parameter-files/fw9.2/HRDS+50_noDisplay_FW9.2.map) |
 
-* The 9.3 files are hej.luft's (November 2026) [FW], with [Pb01](MODBUS_REGISTERS.md#pb01) and, in the
-  HRDS+ 50 files, [PH19](MODBUS_REGISTERS.md#ph19) set to the values in the table below. The 9.2 files are made here from
+* The 9.3 files are hej.luft's (November 2026) [FW], with [Pb01_DelayOff_WaterValve](MODBUS_REGISTERS.md#pb01) and, in the
+  HRDS+ 50 files, [PH19_MinPPM_AirQuality](MODBUS_REGISTERS.md#ph19) set to the values in the table below. The 9.2 files are made here from
   them by setting [Pb01](MODBUS_REGISTERS.md#pb01) to 30 s, hej.luft's 9.2 value; nothing else differs between
   the two firmware versions. Every value of the 9.2 files with display is the same
   in hej.luft's full list for 9.2 of 2026-02-25 [FW]. Both versions use the same
   parameter definitions, so the 9.2 files should load on 9.2 [INFERRED].
-* "Without display" sets [PH01](MODBUS_REGISTERS.md#ph01) to Disabled and [HA00](MODBUS_REGISTERS.md#ha00) to None; otherwise the
+* "Without display" sets [PH01_Enable_OnOffByKey](MODBUS_REGISTERS.md#ph01) to Disabled and [HA00_TH_Probe_Source](MODBUS_REGISTERS.md#ha00) to None; otherwise the
   files with and without display are the same.
 * The files are for the EVCO Parameters Manager, which also needs hej.luft's
   parameter definitions (`Drv970AA09`). Both, and the firmware, come from
@@ -37,21 +37,21 @@ Read the unit before relying on a value here.
 ### The table of February 2026
 
 hej.luft's table "agreed on February 25, 2026" lists 14 parameters to correct on
-units that came with other values [VC]: PF01, PF03, PE04, PE07, PE22, Pb01, Pb02,
-Pb08, PS01, PA11, PA16, PH19, PU12 and PE32. For the HRDS+ 30 on firmware 9.2 its
+units that came with other values [VC]: [PF01_MinTimeOnFan](MODBUS_REGISTERS.md#pf01), [PF03_MinTimePostFan](MODBUS_REGISTERS.md#pf03), [PE04_TminFanCmp](MODBUS_REGISTERS.md#pe04), [PE07_CmpMod_MaxPerc](MODBUS_REGISTERS.md#pe07), [PE22_MaxPerc_CmpIntegration](MODBUS_REGISTERS.md#pe22), [Pb01_DelayOff_WaterValve](MODBUS_REGISTERS.md#pb01), [Pb02_ActiveTime_SniffingValve](MODBUS_REGISTERS.md#pb02),
+[Pb08_WaitTime_SniffingWaterValve](MODBUS_REGISTERS.md#pb08), [PS01_PreStartTime_RecircDamper](MODBUS_REGISTERS.md#ps01), [PA11_NumberEvents_WaterFlow](MODBUS_REGISTERS_UNUSED.md#pa11), [PA16_Delay_TemperatureAlarm](MODBUS_REGISTERS.md#pa16), [PH19_MinPPM_AirQuality](MODBUS_REGISTERS.md#ph19), [PU12_Evaporation_DeadZone](MODBUS_REGISTERS.md#pu12) and [PE32_MaxTime_UnderLevel1](MODBUS_REGISTERS.md#pe32). For the HRDS+ 30 on firmware 9.2 its
 values equal the parameter files above; they can be
 [loaded on their own](../parameter-backup.md#load-a-few-values). The table counts registers from
 1: its numbers are one higher than the addresses here. Size codes 15 and 16 in
-PH19 mean the same model, and hej.luft says to set 16 [VC].
+[PH19](MODBUS_REGISTERS.md#ph19) mean the same model, and hej.luft says to set 16 [VC].
 
 The table is an extract of hej.luft's full list of the same date, which names
 every parameter with its raw value, minimum and maximum [FW]. For an address
 use its *HEX* column: it equals the addresses here, while *Dec* counts from 1 and
-is wrong by more in four rows ([PF05](MODBUS_REGISTERS_UNUSED.md#pf05), [PF13](MODBUS_REGISTERS.md#pf13), [PF23](MODBUS_REGISTERS.md#pf23), [PU05](MODBUS_REGISTERS.md#pu05)). Its
-decimals do not prove a scale: [PF11](MODBUS_REGISTERS.md#pf11) is listed as 1.00 to 100.00 with a raw
+is wrong by more in four rows ([PF05_SupplyFan_ErrorProbe](MODBUS_REGISTERS_UNUSED.md#pf05), [PF13_TimeDZ_Integration](MODBUS_REGISTERS.md#pf13), [PF23_SupplyFan_ForcedByDI](MODBUS_REGISTERS.md#pf23), [PU05_ForceDehumInCooling](MODBUS_REGISTERS.md#pu05)). Its
+decimals do not prove a scale: [PF11_IncDecStepFans](MODBUS_REGISTERS.md#pf11) is listed as 1.00 to 100.00 with a raw
 value of 7. **Its values are hej.luft's for the HRDS+, but its minimum and maximum
 are the controller's, not limits for the HRDS+:** they follow the Modbus manual's, for
-example 0…100 % for [PE07](MODBUS_REGISTERS.md#pe07), and its temperature maxima are °F values (158 °F = 70 °C) [V#202].
+example 0…100 % for [PE07_CmpMod_MaxPerc](MODBUS_REGISTERS.md#pe07), and its temperature maxima are °F values (158 °F = 70 °C) [V#202].
 
 ## Firmware updates
 
@@ -84,19 +84,19 @@ With the integration, after the update:
 
 ## Sizes
 
-* The HRDS+ 30 and 50 differ only in [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22), the maximum compressor
-  output (55 % and 68 %), and in [PH19](MODBUS_REGISTERS.md#ph19), which hej.luft uses as size code
+* The HRDS+ 30 and 50 differ only in [PE07_CmpMod_MaxPerc](MODBUS_REGISTERS.md#pe07) / [PE22_MaxPerc_CmpIntegration](MODBUS_REGISTERS.md#pe22), the maximum compressor
+  output (55 % and 68 %), and in [PH19_MinPPM_AirQuality](MODBUS_REGISTERS.md#ph19), which hej.luft uses as size code
   (16 = HRDS+ 30, 18 = HRDS+ 50; the HRDS+ has no air-quality probe) [FW, VC].
 * There are no values for the HRDS with an on/off compressor [VC].
 
 ## Firmware 9.2 and 9.3 / 9.4
 
-* The intended 9.2 set is the 9.3 / 9.4 set with [Pb01](MODBUS_REGISTERS.md#pb01), the valve off delay, at
+* The intended 9.2 set is the 9.3 / 9.4 set with [Pb01_DelayOff_WaterValve](MODBUS_REGISTERS.md#pb01), the valve off delay, at
   30 s instead of 250 s [FW, VC]. Why, and a workaround for 9.2:
   [`UNIT_BEHAVIOUR.md` §1.3](UNIT_BEHAVIOUR.md#13-firmware-versions).
-* In every file [PH02](MODBUS_REGISTERS.md#ph02) is Disabled and [PH27](MODBUS_REGISTERS.md#ph27) / [PH28](MODBUS_REGISTERS.md#ph28) are Enabled: after loading
+* In every file [PH02_Enable_OnOffByBMS](MODBUS_REGISTERS.md#ph02) is Disabled and [PH27_Enable_IntegByBMS](MODBUS_REGISTERS.md#ph27) / [PH28_Enable_DehumByBMS](MODBUS_REGISTERS.md#ph28) are Enabled: after loading
   one, on/off over Modbus is off.
-* [PF27](MODBUS_REGISTERS.md#pf27) / [PF28](MODBUS_REGISTERS.md#pf28), the minimum fan speed, are 50 %; 30 % has been used at
+* [PF27_MinSpeedFan_Integ](MODBUS_REGISTERS.md#pf27) / [PF28_MinSpeedFan_Dehum](MODBUS_REGISTERS.md#pf28), the minimum fan speed, are 50 %; 30 % has been used at
   commissioning without problems [VC].
 
 ## Parameter definitions
@@ -109,7 +109,7 @@ files here are for revision `AA09` [FW].
 As seen in the [parameter files](#parameter-files):
 
 * XML-like text, ISO-8859-1, CRLF line ends, no checksum. It is not well-formed
-  XML: [PE14](MODBUS_REGISTERS_UNUSED.md#pe14) holds a bare `<`, so a standard XML
+  XML: [PE14_DefrostCountingType](MODBUS_REGISTERS_UNUSED.md#pe14) holds a bare `<`, so a standard XML
   parser refuses the file.
 * Header: `DATE`, `LANGUAGE`, `DEVICE` with `DRIVER` (`drv970AA09`) and `MODEL`
   (`50122_9_1`), `LISTMODE`. No firmware version.
@@ -134,6 +134,9 @@ As seen in the [parameter files](#parameter-files):
 Intended values as the Parameters Manager shows them. "(30)" / "(50)": HRDS+ 30 /
 HRDS+ 50. Run-time values (working hours, last maintenance, manual requests)
 are not parameters and not part of the files, so they are not listed.
+The names are the descriptions (`DESC`) in hej.luft's parameter files, as the
+Parameters Manager shows them, with the parameter's code in front where it has one.
+They are not register names: the full name is behind the link on the address.
 
 | Address | Parameter | FW 9.2 intended | FW 9.3 / 9.4 intended |
 |---------|-----------|-----------------|-----------------------|
@@ -508,7 +511,7 @@ are not parameters and not part of the files, so they are not listed.
 | [1913](MODBUS_REGISTERS.md#reg-1913) | [PT11](MODBUS_REGISTERS.md#pt11) Compressor percentage in test mode | 0 % | 0 % |
 | [1914](MODBUS_REGISTERS.md#reg-1914) | [PH35](MODBUS_REGISTERS.md#ph35) Summer/Winter icon type | Sun = summer | Sun = summer |
 
-¹ A unit can carry other values: [PE07](MODBUS_REGISTERS.md#pe07) / [PE22](MODBUS_REGISTERS.md#pe22) 50 % or 62 %, size code 15 or 17. The hardware is the same; the values shown here are the intended ones [VC].
+¹ A unit can carry other values: [PE07_CmpMod_MaxPerc](MODBUS_REGISTERS.md#pe07) / [PE22_MaxPerc_CmpIntegration](MODBUS_REGISTERS.md#pe22) 50 % or 62 %, size code 15 or 17. The hardware is the same; the values shown here are the intended ones [VC].
 
 ² Changed with firmware 9.2.
 
@@ -516,8 +519,8 @@ are not parameters and not part of the files, so they are not listed.
 
 ⁴ Why the value differs between the firmware versions: [`UNIT_BEHAVIOUR.md` §1.3](UNIT_BEHAVIOUR.md#13-firmware-versions).
 
-⁵ Without a CNU2 display: [PH01](MODBUS_REGISTERS.md#ph01) Disabled, [HA00](MODBUS_REGISTERS.md#ha00) None.
+⁵ Without a CNU2 display: [PH01_Enable_OnOffByKey](MODBUS_REGISTERS.md#ph01) Disabled, [HA00_TH_Probe_Source](MODBUS_REGISTERS.md#ha00) None.
 
-⁶ The scale is open: [MODBUS_REGISTERS.md](MODBUS_REGISTERS.md#pe24).
+⁶ The scale is open, see [`MODBUS_REGISTERS.md` §2](MODBUS_REGISTERS.md#2-addressing-and-data-types).
 
 [V#202]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_11#947813

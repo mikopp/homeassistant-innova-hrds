@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1040" viewBox="0 0 960 1040" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1060" viewBox="0 0 960 1060" role="img" aria-labelledby="title desc">
   <title id="title">Air and water paths in the three operating modes</title>
-  <desc id="desc">The same schematic three times. Air path: supply air from the ventilation unit (MVHR) mixes with recirculated room air, which on the R variant comes through the damper, filter and fan; the mixed air passes the evaporator, then the water register, then goes to the rooms. Water path: external valve V3V and pump PM, plate condenser, internal 3-way valve, return. 1. Dehumidify (DEU, summer): fan and compressor run, V3V is open and the pump runs, the internal valve is open, so the water flows through the condenser and then the register. The air is dried in the evaporator and reheated in the register; result: dry and slightly below room temperature. 2. Cool (INT in summer): fan and compressor run, the internal valve is closed, so the water flows through the condenser only and returns. The register has no flow; result: dry and cold. 3. Heat (INT in winter): the fan runs, the compressor is off, the internal valve is open, so the water flows through the condenser and the register; result: warmed only if the water is warm.</desc>
+  <desc id="desc">The same schematic three times. Air path: supply air from the ventilation unit (MVHR) mixes with recirculated room air, which on the R variant comes through the damper, filter and fan; the mixed air passes the evaporator, then the water register, then goes to the rooms. Water path: external valve V3V and pump PM, plate condenser, internal 3-way valve, return. 1. Dehumidify (DEU, summer): fan and compressor run, V3V is open and the pump runs, the internal valve is open, so the water flows through the condenser and then the register. The air is dried in the evaporator and reheated in the register; result: dry and slightly below room temperature. 2. Cool (INT in summer): fan and compressor run, the internal valve is closed, so the water flows through the condenser only and returns. The register has no flow; result: dry and cold. 3. Heat (INT in winter): the fan runs, the compressor is off, the internal valve is open, so the water flows through the condenser and the register; result: warmed only if the water is warm. Cooling is drawn with INT also raising DEU (PU05 = 1), and both summer modes with water not below PU08, the lowest water temperature for the compressor.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 14px; fill: #1f2933; }
     .h { font-size: 20px; font-weight: 600; }
@@ -26,7 +26,7 @@
     <pattern id="stop" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fdebd8"/><path d="M0 0V8" stroke="#a8480a" stroke-width="2.5"/></pattern>
     <pattern id="wait" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#ffffff"/><path d="M0 0V8" stroke="#8a949e" stroke-width="2"/></pattern>
   </defs>
-  <rect x="0.5" y="0.5" width="959" height="1039" rx="12" fill="#ffffff" stroke="#c9d1d9"/>
+  <rect x="0.5" y="0.5" width="959" height="1059" rx="12" fill="#ffffff" stroke="#c9d1d9"/>
   <text x="28" y="38" class="h">Air and water paths in the three operating modes</text>
   <!-- 1  Dehumidify: DEU request, summer -->
   <rect x="24" y="60" width="912" height="286" rx="10" class="card"/>
@@ -38,7 +38,7 @@
   <text x="44" y="162">from the MVHR</text>
   <text x="44" y="224">Room air</text>
   <text x="44" y="242">(R variant only)</text>
-  <path d="M150 228H385V162" class="air" marker-end="url(#air)"/>
+  <path d="M160 228H385V162" class="air" marker-end="url(#air)"/>
   <rect x="170" y="205" width="74" height="46" rx="6" class="on"/>
   <text x="207.0" y="224.0" class="m b">Damper</text>
   <text x="207.0" y="242.0" class="m">open</text>
@@ -50,19 +50,19 @@
   <rect x="412" y="116" width="102" height="64" rx="6" class="on"/>
   <text x="463.0" y="144.0" class="m b">Evaporator</text>
   <text x="463.0" y="162.0" class="m">cold</text>
-  <rect x="538" y="116" width="116" height="64" rx="6" class="on"/>
+  <rect x="532" y="116" width="128" height="64" rx="6" class="on"/>
   <text x="596.0" y="144.0" class="m b">Water register</text>
   <text x="596.0" y="162.0" class="m">reheats</text>
   <path d="M463 180V210" class="line"/>
   <path d="M463 246V275" class="line"/>
-  <rect x="405" y="210" width="116" height="36" rx="6" class="on"/>
+  <rect x="398" y="210" width="130" height="36" rx="6" class="on"/>
   <text x="463.0" y="233.0" class="m">Compressor on</text>
   <path d="M120 300H398" class="water" marker-end="url(#wat)"/>
   <text x="44" y="305">Water in</text>
-  <rect x="176" y="277" width="84" height="46" rx="6" class="on"/>
-  <text x="218.0" y="296.0" class="m b">V3V</text>
+  <rect x="168" y="277" width="100" height="46" rx="6" class="on"/>
+  <text x="218.0" y="296.0" class="m b">Valve V3V</text>
   <text x="218.0" y="314.0" class="m">open</text>
-  <rect x="282" y="277" width="80" height="46" rx="6" class="on"/>
+  <rect x="276" y="277" width="92" height="46" rx="6" class="on"/>
   <text x="322.0" y="296.0" class="m b">Pump PM</text>
   <text x="322.0" y="314.0" class="m">on</text>
   <path d="M514 300H548" class="water"/>
@@ -90,7 +90,7 @@
   <text x="44" y="462">from the MVHR</text>
   <text x="44" y="524">Room air</text>
   <text x="44" y="542">(R variant only)</text>
-  <path d="M150 528H385V462" class="air" marker-end="url(#air)"/>
+  <path d="M160 528H385V462" class="air" marker-end="url(#air)"/>
   <rect x="170" y="505" width="74" height="46" rx="6" class="on"/>
   <text x="207.0" y="524.0" class="m b">Damper</text>
   <text x="207.0" y="542.0" class="m">open</text>
@@ -102,19 +102,19 @@
   <rect x="412" y="416" width="102" height="64" rx="6" class="on"/>
   <text x="463.0" y="444.0" class="m b">Evaporator</text>
   <text x="463.0" y="462.0" class="m">cold</text>
-  <rect x="538" y="416" width="116" height="64" rx="6" class="off"/>
+  <rect x="532" y="416" width="128" height="64" rx="6" class="off"/>
   <text x="596.0" y="444.0" class="m b">Water register</text>
   <text x="596.0" y="462.0" class="m">no flow</text>
   <path d="M463 480V510" class="line"/>
   <path d="M463 546V575" class="line"/>
-  <rect x="405" y="510" width="116" height="36" rx="6" class="on"/>
+  <rect x="398" y="510" width="130" height="36" rx="6" class="on"/>
   <text x="463.0" y="533.0" class="m">Compressor on</text>
   <path d="M120 600H398" class="water" marker-end="url(#wat)"/>
   <text x="44" y="605">Water in</text>
-  <rect x="176" y="577" width="84" height="46" rx="6" class="on"/>
-  <text x="218.0" y="596.0" class="m b">V3V</text>
+  <rect x="168" y="577" width="100" height="46" rx="6" class="on"/>
+  <text x="218.0" y="596.0" class="m b">Valve V3V</text>
   <text x="218.0" y="614.0" class="m">open</text>
-  <rect x="282" y="577" width="80" height="46" rx="6" class="on"/>
+  <rect x="276" y="577" width="92" height="46" rx="6" class="on"/>
   <text x="322.0" y="596.0" class="m b">Pump PM</text>
   <text x="322.0" y="614.0" class="m">on</text>
   <path d="M514 600H548" class="water"/>
@@ -141,7 +141,7 @@
   <text x="44" y="762">from the MVHR</text>
   <text x="44" y="824">Room air</text>
   <text x="44" y="842">(R variant only)</text>
-  <path d="M150 828H385V762" class="air" marker-end="url(#air)"/>
+  <path d="M160 828H385V762" class="air" marker-end="url(#air)"/>
   <rect x="170" y="805" width="74" height="46" rx="6" class="on"/>
   <text x="207.0" y="824.0" class="m b">Damper</text>
   <text x="207.0" y="842.0" class="m">open</text>
@@ -153,19 +153,19 @@
   <rect x="412" y="716" width="102" height="64" rx="6" class="off"/>
   <text x="463.0" y="744.0" class="m b">Evaporator</text>
   <text x="463.0" y="762.0" class="m">inactive</text>
-  <rect x="538" y="716" width="116" height="64" rx="6" class="on"/>
+  <rect x="532" y="716" width="128" height="64" rx="6" class="on"/>
   <text x="596.0" y="744.0" class="m b">Water register</text>
   <text x="596.0" y="762.0" class="m">heats</text>
   <path d="M463 780V810" class="idle"/>
   <path d="M463 846V875" class="idle"/>
-  <rect x="405" y="810" width="116" height="36" rx="6" class="off"/>
+  <rect x="398" y="810" width="130" height="36" rx="6" class="off"/>
   <text x="463.0" y="833.0" class="m">Compressor off</text>
   <path d="M120 900H398" class="water" marker-end="url(#wat)"/>
   <text x="44" y="905">Water in</text>
-  <rect x="176" y="877" width="84" height="46" rx="6" class="on"/>
-  <text x="218.0" y="896.0" class="m b">V3V</text>
+  <rect x="168" y="877" width="100" height="46" rx="6" class="on"/>
+  <text x="218.0" y="896.0" class="m b">Valve V3V</text>
   <text x="218.0" y="914.0" class="m">open</text>
-  <rect x="282" y="877" width="80" height="46" rx="6" class="on"/>
+  <rect x="276" y="877" width="92" height="46" rx="6" class="on"/>
   <text x="322.0" y="896.0" class="m b">Pump PM</text>
   <text x="322.0" y="914.0" class="m">on</text>
   <path d="M514 900H548" class="water"/>
@@ -196,6 +196,7 @@
   <text x="614" y="972" class="s">refrigerant</text>
   <path d="M706 968H742" class="idle"/>
   <text x="750" y="972" class="s">pipe without flow</text>
-  <text x="28" y="1000" class="s">V3V and the pump are outside the unit; where they sit in the pipework depends on the hydraulic variant.</text>
-  <text x="28" y="1020" class="s">Cooling is drawn with PU05 = 1. Both summer modes are drawn with the water not below PU08 (colder water: no compressor).</text>
+  <text x="28" y="1000" class="s">MVHR: the ventilation system. Valve V3V and pump PM are outside the unit; their place in the pipework depends on the hydraulic variant.</text>
+  <text x="28" y="1020" class="s">Cooling is drawn with INT also raising DEU (PU05 = 1). Without that, INT alone does not start the compressor.</text>
+  <text x="28" y="1040" class="s">Both summer modes are drawn with water warm enough for the compressor. Below its lowest water temperature, PU08, it stays off.</text>
 </svg>

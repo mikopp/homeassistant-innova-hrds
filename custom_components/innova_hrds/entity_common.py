@@ -99,7 +99,10 @@ class HubBackedEntity(Entity):
 
 
 class HintedEntity(HubBackedEntity):
-    """An entity with a `hint` attribute in the user's language, if it has one."""
+    """An entity with its description as `hint` attribute, in the user's language."""
+
+    # The text never changes, so the recorder need not store it with every state.
+    _unrecorded_attributes = frozenset({"hint"})
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
