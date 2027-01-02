@@ -219,6 +219,19 @@ async def test_fixed_compressor_speeds_are_read_only(
     assert s.entity_id("sensor", key) is not None
 
 
+@pytest.mark.parametrize(
+    ("value", "word"), [(5, 500), (-5, 0x10000 - 500), (10, 1000), (0.11, 11)]
+)
+async def test_fan_potentiometer_offset_is_in_hundredths(
+    hass, sim, clock, entity_registry_enabled_by_default, value, word
+):
+    """PM88 counts 0.01 %: a unit took raw 11 and limits it to 1000 (#130)."""
+    s = await add_entry(hass, sim, installer_device=True)
+    await s.service("number", "set_value", "inst_pm88", value=value)
+    assert s.device.holding[1624] == word
+    assert float(s.state("number", "inst_pm88").state) == pytest.approx(value)
+
+
 async def test_reset_types_offer_only_automatic_and_manual(hass, sim):
     """0 = automatic, 1 = manual; up to 0.10.1 they also accepted 2 (#134)."""
     s = await add_entry(hass, sim, installer_device=True)
