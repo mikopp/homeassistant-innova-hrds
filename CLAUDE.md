@@ -40,10 +40,12 @@ Do not restate ADR content in this file.
 * The entity reference `doc/entity-reference.md` is the only list of entities
   and mirrors the devices (main / setup / installer). Change it in the same
   commit as any entity, group or device change; `wiring_check.py` fails on a
-  difference (ADR-0036).
+  difference (ADR-0047).
 * `MODBUS_REGISTERS.md` is the home of register facts, `translations/` of
   entity names; the copies that remain are compared by `wiring_check.py`
   (ADR-0040).
+* Documents name a register only by its full name, linked; what is about an
+  entity names and links the entity (ADR-0048, ADR-0047).
 * A bug in a released version gets an issue; its fix PR says `Fixes #N` and
   its CHANGELOG entry links the issue (ADR-0037).
 * Every issue has a type, Bug, Feature or Task; a label does not replace it.
@@ -114,7 +116,7 @@ Each topic has one home; link to it instead of repeating it (ADR-0027).
 | Which registers exist: addresses, encodings, values, menus and parameter groups (§3), installer parameters (§6 to §8) | [`doc/references/MODBUS_REGISTERS.md`](doc/references/MODBUS_REGISTERS.md); those the HRDS+ does not use: [`MODBUS_REGISTERS_UNUSED.md`](doc/references/MODBUS_REGISTERS_UNUSED.md), never an entity (ADR-0042) |
 | Source PDFs and how to search them, technical data, airflow estimate | [`doc/references/README.md`](doc/references/README.md) |
 | hej.luft's intended parameter values and files (`doc/references/parameter-files/`) per firmware and size; loading them after a firmware update | [`doc/references/VENDOR_PARAMETERS.md`](doc/references/VENDOR_PARAMETERS.md) |
-| Every entity, by device, and why each device exists | [`doc/entity-reference.md`](doc/entity-reference.md) (ADR-0036) |
+| Every entity, by device, and why each device exists | [`doc/entity-reference.md`](doc/entity-reference.md) (ADR-0047) |
 | Adding or changing an entity | `.claude/rules/entities.md` (loads with `const.py`) |
 | Value of the integration, overview and first setup for users | [`README.md`](README.md), kept short: first what it gives the user (whole unit, automation, guard rails), then only what a first setup needs; details go to the pages below; German version [`README.de.md`](README.de.md) (same sections, German entity names: change both together); screenshots in `doc/images/` |
 | User guide: Modbus gateway, form fields, devices, checklist, enables and gate, probes | [`doc/setup.md`](doc/setup.md) |
@@ -134,8 +136,9 @@ Each topic has one home; link to it instead of repeating it (ADR-0027).
 
 ### Looking up a register
 
-Docs and ADRs name registers by parameter code (`PH02`), short name
-(`Status_OnOff_byBMS`) or decimal address (`1105`). Do not read
+Docs name a register by its full name, as a link (`PH02_Enable_OnOffByBMS`,
+`Status_OnOff_byBMS`; ADR-0048); ADRs and code comments also by code (`PH02`) or
+decimal address (`1105`). Do not read
 `MODBUS_REGISTERS.md` whole; every register row carries an anchor, so grep:
 
 ```

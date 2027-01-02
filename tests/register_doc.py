@@ -19,6 +19,10 @@ UNUSED_DOC = ROOT / "doc/references/MODBUS_REGISTERS_UNUSED.md"
 # A parameter code as documents write it: PH02, Pb01, HCF1, PSd2, PSdM.
 CODE = r"(?:P[A-Z]\d\d|P[br]\d\d|H[A-D]\d\d|HCF\d|PSd[\dM])"
 
+# The name this project gives a row that has only a code in the manual, or its code
+# in brackets: HA01 (here `HA01_AI1_Allocation`).
+_HERE = re.compile(r" \(here (\w+)\)$")
+
 _HEADING = re.compile(r"^(#{2,3}) (\d+(?:\.\d+)?)\.? (.+?)\s*$")
 _ANCHOR = re.compile(r'<a id="([^"]+)"></a>')
 _NUMBER = r"(-?\d+(?:\.\d+)?)(?![\d.])"
@@ -55,11 +59,31 @@ class Register:
     )
     vendor_limits: tuple[float, float] | None = None  # hej.luft's for the HRDS+
     footnote: str | None = None  # "¹": HRDS+ range, "²": controller range
+    here: str | None = None  # our name, where the manual's does not start with the code
 
     @property
     def code(self) -> str | None:
         """Anchor of the parameter code in lower case ("pf28"), if it has one."""
         return next((a for a in self.anchors if not a.startswith("reg-")), None)
+
+    @property
+    def anchor(self) -> str:
+        """The anchor documents link to: the code's, else the address's."""
+        return self.code or f"reg-{self.address}"
+
+    @property
+    def full_name(self) -> str:
+        """The one name documents use (ADR-0048): "PH02_Enable_OnOffByBMS".
+
+        The low word of a 32-bit value stands for the value, without "(Low)".
+        """
+        name = self.here or self.name.split(" (also ")[0]
+        return name.removesuffix(" (Low)")
+
+    @property
+    def short_name(self) -> str | None:
+        """The code as documents write it: "PH02", "SEtC"."""
+        return self.full_name.split("_")[0] if self.code else None
 
     @property
     def factor(self) -> float | None:
@@ -106,8 +130,8 @@ def _enum(text: str) -> dict[int, str]:
 def _enums_elsewhere(text: str) -> dict[str, dict[int, str]]:
     """Enum values the page gives outside the row, by anchor (``f_p``: the modes)."""
     found: dict[str, dict[int, str]] = {}
-    # §1: | Baud rate | `9600` | `0x06EE` ([1774](#reg-1774)) — `0=1200,…` |
-    for anchor, rest in re.findall(r"^\|.*\(#(reg-\d+)\)\) — (.*)\|$", text, re.M):
+    # §1: | Baud rate | `9600` | `0x06EE` ([PH12_…](#ph12)) — `0=1200,…` |
+    for anchor, rest in re.findall(r"^\|.*\(#([\w-]+)\)\) — (.*)\|$", text, re.M):
         found[anchor] = _enum(rest)
     # §8.2: a table headed | [HA00](#ha00) value | Meaning | …
     # or for several, | [HA01](#ha01), [HA04](#ha04) to [HA07](#ha07) value | …
@@ -181,6 +205,8 @@ def _parse_page(text: str, page: str) -> list[Register]:
         if len(cells) != 7:
             raise ValueError(f"register row with {len(cells)} cells: {line[:80]}")
         name = _ANCHOR.sub("", cells[2]).replace("`", "")
+        here = _HERE.search(name)
+        name = _HERE.sub("", name)
         anchors = _ANCHOR.findall(cells[2])
         # The table around a row wins: it is complete where the row is not.
         values = {} if name.startswith("Packed") else _enum(f"{cells[5]} {cells[6]}")
@@ -205,6 +231,7 @@ def _parse_page(text: str, page: str) -> list[Register]:
                 meaning=cells[6],
                 page=page,
                 values=values,
+                here=here and here[1],
                 closed=run or bool(values and "Only " in cells[6]),
                 **_range_cell(cells[5]),
             )
@@ -235,11 +262,18 @@ def table_problems(rows: list[Register]) -> list[str]:
     seen: dict[object, int] = {}
     for row in rows:
         where = f"{row.address} {row.name}"
+        full = row.full_name
+        if not re.fullmatch(r"\w+( \(High\))?", full) or (
+            row.code and not full.lower().startswith(f"{row.code}_")
+        ):
+            problems.append(f"{where}: {full} is no full name")
+        if row.here and re.fullmatch(r"\w+_\w+", row.name.split(" (also ")[0]):
+            problems.append(f"{where}: the manual's name needs no other")
         if row.hex_address != row.address:
             problems.append(f"{where}: 0x{row.hex_address:04X} is {row.hex_address}")
         if f"reg-{row.address}" not in row.anchors:
             problems.append(f"{where}: no anchor reg-{row.address}")
-        for key in (row.address, *row.anchors):
+        for key in (row.address, *row.anchors, full):
             if key in seen:
                 problems.append(f"{where}: {key} is also at {seen[key]}")
             seen[key] = row.address
@@ -341,3 +375,97 @@ def citation_problems(text: str, rows: list[Register], own_page: str = "") -> li
         if anchors.get(code.lower()) != int(address):
             problems.append(f"{code} is {anchors.get(code.lower())}, not {address}")
     return problems
+
+
+# --------------------------------------------------------------------------
+# How documents name a register (ADR-0048)
+# --------------------------------------------------------------------------
+_FENCE = re.compile(r"^( *)```.*?^ *```[^\n]*$", re.S | re.M)
+_ITEM = re.compile(r"\s*(?:>\s*)*(?:[-*+]|\d+\.)\s")
+_ANY_LINK = re.compile(r"\[([^\[\]]*)\]\(([^)#\s]*)(?:#([\w-]+))?\)")
+ADDRESS_COLUMN = "| Address |"
+
+
+def blocks(text: str) -> list[tuple[str, bool]]:
+    """The paragraphs, list items and table rows, without code blocks.
+
+    With each whether it is a row of a table whose first column is the address.
+    """
+    found: list[tuple[str, bool]] = []
+    current: list[str] = []
+    addressed = False
+
+    def close() -> None:
+        if current:
+            found.append(("\n".join(current), False))
+            current.clear()
+
+    for line in _FENCE.sub("", text).splitlines():
+        row = line.lstrip("> ").startswith("|")
+        if row or line.startswith("#"):
+            close()
+            addressed = row and (addressed or line.startswith(ADDRESS_COLUMN))
+            found.append((line, addressed))
+            continue
+        addressed = False
+        if not line.strip("> ") or _ITEM.match(line):
+            close()
+        if line.strip("> "):
+            current.append(line)
+    close()
+    return found
+
+
+def naming_problems(
+    text: str, rows: list[Register], entity_names: list[str], own_page: str = ""
+) -> list[str]:
+    """Registers that ``text`` does not name as ADR-0048 says.
+
+    A link to a register shows its full name; within one paragraph, list item or
+    table row, the code alone is enough after that. A name or code is always a link,
+    except in an entity name and in the tables of the register pages (``own_page``).
+    """
+    by_anchor = {anchor: row for row in rows for anchor in row.anchors}
+    names = {name for row in rows for name in (row.full_name, row.short_name) if name}
+    names |= {row.name.split(" (")[0] for row in rows}
+    names = {name for name in names if not re.fullmatch("[A-Z][a-z]+", name)}  # words
+    bare = re.compile(rf"(?<![\w/-])(?:{_any_of(names)})(?!\w)")
+    entities = re.compile(rf"(\*{{1,2}})(?:{_any_of(entity_names)})\1")
+    problems = []
+    for block, addressed in blocks(text):
+        named = set()
+        for number, (shown, page, anchor) in enumerate(_ANY_LINK.findall(block)):
+            target = page.rsplit("/", 1)[-1] or own_page
+            row = by_anchor.get(anchor)
+            if row is None or target not in (REGISTER_DOC.name, UNUSED_DOC.name):
+                continue
+            if addressed and number == 0 and shown == str(row.address):
+                if f"[{row.full_name}](" not in block:
+                    problems.append(f"the row of {shown} lacks {row.full_name}")
+                continue
+            if anchor != row.anchor:
+                problems.append(f"[{shown}] links to #{anchor}, not #{row.anchor}")
+            if shown == row.full_name:
+                named.add(shown)
+            elif shown != row.short_name or row.full_name not in named:
+                problems.append(f"[{shown}] is not [{row.full_name}]")
+        # The register pages' own rows, and the address map, are where names live.
+        if not (own_page and re.match(r"\| (?:`0x|\d)", block)):
+            plain = _ANY_LINK.sub("", block)
+            addresses = {
+                str(by_anchor[anchor].address)
+                for _, _, anchor in _ANY_LINK.findall(block)
+                if anchor in by_anchor
+            }
+            problems += [  # a reader could not look it up in the link's text
+                f"{number} is the address of a register named here"
+                for number in re.findall(r"(?<![\w.,:/–-])\d{3,4}(?![\w.:–])", plain)
+                if number in addresses and not own_page
+            ]
+            rest = entities.sub("", plain)
+            problems += [f"{name} is not a link" for name in bare.findall(rest)]
+    return problems
+
+
+def _any_of(names) -> str:
+    return "|".join(re.escape(name) for name in sorted(names, key=len, reverse=True))

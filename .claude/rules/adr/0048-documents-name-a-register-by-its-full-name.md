@@ -1,0 +1,55 @@
+---
+status: accepted
+date: 2027-01-02
+decision-makers: mikopp
+topics: [docs, entities]
+paths:
+  - "doc/*.md"
+  - "doc/references/*.md"
+  - "plans/*.md"
+  - "README.md"
+  - "README.de.md"
+  - "CHANGELOG.md"
+  - "tests/register_doc.py"
+  - "tests/wiring_check.py"
+---
+
+# ADR-0048: Documents name a register by its full name, as a link
+
+## Decision
+
+- Every register MUST have exactly one full name, unique, in its row of
+  `MODBUS_REGISTERS.md` or its sub page (`Register.full_name` in
+  `tests/register_doc.py`): the Modbus manual's name without spelling variants
+  ("(also …)"). For a parameter it MUST start with the code:
+  `PH02_Enable_OnOffByBMS`. The low word of a 32-bit value stands for the value
+  and loses "(Low)".
+- Where the manual gives only a code, or a name without the code in front, the
+  row MUST add `` (here `HA01_AI1_Allocation`) ``: the code, then the manual's
+  name or the handbook's term. "here" marks a name that is not the
+  manufacturer's; such a name MUST NOT be presented as his.
+- `registers.py`, entity keys, unique ids, parameter files and scripts MUST keep
+  the manual's names; the full name is for documents and texts.
+- A document MUST name a register as a link with the full name as its text, to
+  the anchor of the code, else of the address:
+  `[Status_OnOff_byBMS](…#reg-1105)`. It MUST NOT use an address, and a name or
+  code MUST NOT stand without a link.
+- After the full name, the code alone (linked) MAY be used in the same
+  paragraph, list item or table row. A register without a code has no short form.
+- A table whose first column is `Address` keeps the linked address there; the
+  row MUST also give the full name.
+- Exempt: code blocks, entity names (ADR-0047), the register rows and the
+  address map of the register pages, diagrams, ranges of plain addresses, ADRs,
+  `CLAUDE.md`, code comments and released CHANGELOG sections.
+- What is about an entity MUST name the entity, not the register (ADR-0047).
+- `naming_problems` (`tests/wiring_check.py`) MUST fail on a wrong or missing
+  name, a name without a link, an address as link text, a link to another
+  anchor, and a plain address of a register the same paragraph names.
+
+## Why
+
+A reference was a code, an address or a name, linked or not. PH02, which only
+permits on/off over Modbus, stood as a link beside the unlinked request
+`Status_OnOff_byBMS`, and readers took PH02 for the request.
+
+Background, before changing or contradicting this: `doc/adr/accepted/0048-documents-name-a-register-by-its-full-name.md`

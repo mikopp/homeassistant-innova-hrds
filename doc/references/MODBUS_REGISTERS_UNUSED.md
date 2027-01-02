@@ -20,29 +20,29 @@ reason in the table below. "Not wired" describes the unit as delivered.
 
 | Missing hardware or function | Registers | Note |
 |---|---|---|
-| Return fan | [FRC](#frc), [FRE](#fre), [FRN](#frn), [PM02](#pm02), [PM22](#pm22), [PF02](#pf02), [PF29](#pf29), [PF30](#pf30), [PF32](#pf32), [PF33](#pf33), [PF34](#pf34), [509](#reg-509), [640](#reg-640), [1118](#reg-1118), [1120](#reg-1120), [1135](#reg-1135), [1136](#reg-1136), [1137](#reg-1137), [1138](#reg-1138) | The HRDS+ has one fan |
-| Air quality probe | [PM87](#pm87), [PF05](#pf05), [PF15](#pf15), [PF16](#pf16), [PF17](#pf17), [PF18](#pf18), [PF19](#pf19), [PH20](#ph20), [506](#reg-506), [1113](#reg-1113) | Only for units with an extract fan, which the HRDS+ does not have [V#202]. The reading [506](#reg-506) therefore has no entity either: it could only show unknown |
-| Heat exchanger | [Pr01](#pr01), [Pr02](#pr02), [Pr03](#pr03), [Pr04](#pr04), [Pr05](#pr05), [Pr06](#pr06), [Pr07](#pr07), [Pr08](#pr08), [Pr09](#pr09), [Pr10](#pr10), [PF20](#pf20), [PF21](#pf21), [PF22](#pf22), [PG04](#pg04), [1129](#reg-1129), [1130](#reg-1130), [1131](#reg-1131) | Not fitted |
-| Compressor defrost | [PM85](#pm85), [PF04](#pf04), [PE10](#pe10), [PE11](#pe11), [PE12](#pe12), [PE13](#pe13), [PE14](#pe14), [PE15](#pe15), [504](#reg-504), [1123](#reg-1123) | No active defrost [HB 6.3] |
-| Pressure probes | [PM89](#pm89), [PE17](#pe17), [PE18](#pe18), [PE19](#pe19), [PE20](#pe20), [PA33](#pa33), [PA34](#pa34), [PH21](#ph21), [PH22](#ph22), [PH24](#ph24), [PH25](#ph25), [508](#reg-508), [512](#reg-512) | The unit has pressure switches, no probes [HB 6.3] |
-| Exhaust air probe | [502](#reg-502), [PM83](#pm83) | Not fitted, and the handbook describes no way to add it [HB 6.7] |
-| Compressor discharge probe | [503](#reg-503), [PM84](#pm84), [PA37](#pa37), [PA38](#pa38), [PA39](#pa39), [PA40](#pa40), [PA41](#pa41) | Not fitted, and the handbook describes no way to add it: room temperature and humidity are the probes that can be added [HB 6.7] |
-| External air damper | [PS02](#ps02), [PS03](#ps03), [PS04](#ps04), [PS05](#ps05), [PS08](#ps08), [PS09](#ps09), [PA61](#pa61), [PA62](#pa62), [642](#reg-642), [1127](#reg-1127), [1128](#reg-1128) | Not fitted |
-| Free cooling with outdoor air | [PG03](#pg03), [PM81](#pm81), [PM91](#pm91), [PS06](#ps06), [PS07](#ps07), [500](#reg-500), [510](#reg-510), [1132](#reg-1132) | The function opens an air bypass by the outdoor temperature. The HRDS+ has neither the bypass nor the probe: the handbook greys both out and marks the outdoor temperature "N/A" [HB 5.2.4, 5.3]. No output is allocated to a bypass, so [PG03](#pg03) should have no effect even where a unit was shipped with it on [INFERRED]. Cooling with cold water and no compressor is something else: [UNIT_BEHAVIOUR §3.5](UNIT_BEHAVIOUR.md#35-summer-with-cold-water-no-compressor) |
-| Preheating | [Pb04](#pb04), [Pb05](#pb05), [Pb06](#pb06), [1133](#reg-1133) | Off as shipped (maximum time 0); not described in the handbook |
-| Air flow, water flow and filter switches | [PU04](#pu04), [PA06](#pa06), [PA07](#pa07), [PA08](#pa08), [PA09](#pa09), [PA10](#pa10), [PA11](#pa11), [PA12](#pa12), [PA13](#pa13), [PA14](#pa14), [PA15](#pa15) | Not wired; the handbook lists no alarm of theirs |
-| Fan tachometer and thermal switches | [PA23](#pa23), [PA24](#pa24), [PA25](#pa25), [PA26](#pa26), [PA27](#pa27), [PA28](#pa28), [PA29](#pa29) | Not wired |
-| Fire or smoke contact | [PA46](#pa46), [PA47](#pa47) | Not wired |
-| Compressor hours alarm | [PM03](#pm03), [PA02](#pa02) | Off as shipped; the hours themselves ([PM04](MODBUS_REGISTERS.md#pm04)) are counted |
-| Room air sniffing cycles | [PC01](#pc01), [PC02](#pc02), [PC03](#pc03), [PC04](#pc04) | Off as shipped; not described in the handbook |
-| Air-cooled condenser | [PE16](#pe16), [1125](#reg-1125) | The condenser is water-cooled |
-| Compressor step 2 | [PE31](#pe31) | Not used on the HRDS units [V#200]; not greyed out in the handbook |
-| Setpoints forced by a contact | [SDC](#sdc), [SDH](#sdh) | No such contact |
-| Controller LED | [PH23](#ph23) | — |
-| Expansion board | [PG05](#pg05), [HA10](#ha10), [HA11](#ha11), [HA12](#ha12), [HA13](#ha13), [HA14](#ha14), [HA15](#ha15), [HA16](#ha16), [HB05](#hb05), [HB06](#hb06), [HB07](#hb07), [HC05](#hc05), [HC06](#hc06), [HD07](#hd07), [HD08](#hd08), [HD09](#hd09), [HD10](#hd10), [HD11](#hd11) | Not supported on the HRDS+ |
-| Inputs of older displays | [HA08](#ha08), [HA09](#ha09), [HA17](#ha17), [HA18](#ha18) | Epj and Evj displays |
-| PWM outputs | [HCF1](#hcf1), [HCF2](#hcf2), [HCF3](#hcf3) | The unit drives fan and compressor with 0–10 V |
-| In no handbook list | [PA22](#pa22), [PE23](#pe23) | Also missing in hej.luft's parameter definitions `AA09`; read 0 on the reference unit |
+| Return fan | [FRC_ReturnFan_Comfort](#frc), [FRE_ReturnFan_Economy](#fre), [FRN_ReturnFan_Night](#frn), [PM02_ReturnFan_Hours](#pm02), [PM22_ReturnFan_Manual](#pm22), [PF02_TonOtherFan](#pf02), [PF29_MinSpeedReturnFan](#pf29), [PF30_MaxSpeedReturnFan](#pf30), [PF32_ReturnFan_ForcedByDI](#pf32), [PF33_ReturnFan_ErrorProbe](#pf33), [PF34_ReturnFan_PostSpeed](#pf34), [AI_RemoteReturn](#reg-509), [outAO_ReturnFan](#reg-640), [actRPMreturnFan](#reg-1118), [ReturnFan_Status](#reg-1120), [Return_AirQualityRequest](#reg-1135), [Return_ManualRequest](#reg-1136), [Return_TimeBandsRequest](#reg-1137), [Return_RemoteRequest](#reg-1138) | The HRDS+ has one fan |
+| Air quality probe | [PM87_Calibration_AirQualityProbe](#pm87), [PF05_SupplyFan_ErrorProbe](#pf05), [PF15_minSetpointAQ](#pf15), [PF16_maxSetpointAQ](#pf16), [PF17_SetpointAQ](#pf17), [PF18_DeadZoneAQ](#pf18), [PF19_TimeDZ_AQ](#pf19), [PH20_MaxPPM_AirQuality](#ph20), [AI_AirQuality](#reg-506), [Supply_AirQualityRequest](#reg-1113) | Only for units with an extract fan, which the HRDS+ does not have [V#202]. The reading [AI_AirQuality](#reg-506) therefore has no entity either: it could only show unknown |
+| Heat exchanger | [Pr01_SetpointDiff_Recover](#pr01), [Pr02_Diff_Recover](#pr02), [Pr03_SetPoint_RecoverDefrost](#pr03), [Pr04_DeadZone_DefrostRecover](#pr04), [Pr05_TimeByPass_Recover](#pr05), [Pr06_Setpoint_RecoverStop](#pr06), [Pr07_Diff_RecoverStop](#pr07), [Pr08_SpeedDefrost_RotaryHE](#pr08), [Pr09_TimeDefrost_RotaryHE](#pr09), [Pr10_PwmDefrost_RotaryHE](#pr10), [PF20_FanSpeed_PercDefrost](#pf20), [PF21_FanSpeed_TimeDefrost](#pf21), [PF22_DeltaReturnFan_Defrost](#pf22), [PG04_HeatExchangerType](#pg04), [Status_HeatExchanger](#reg-1129), [tempRecover](#reg-1130), [Efficiency_HeatExchanger](#reg-1131) | Not fitted |
+| Compressor defrost | [PM85_Calibration_CmpDefrostProbe](#pm85), [PF04_StopSupplyFanOnDefrost](#pf04), [PE10_DefrostTimeout](#pe10), [PE11_Setpoint_EndDefrost](#pe11), [PE12_DefrostMaxTime](#pe12), [PE13_DrippingTime](#pe13), [PE14_DefrostCountingType](#pe14), [PE15_SetpointDefrostCount](#pe15), [AI_TcmpDefrost](#reg-504), [DefrostStatus](#reg-1123) | No active defrost [HB 6.3] |
+| Pressure probes | [PM89_Calibration_HighPressureProbe](#pm89), [PE17_Setpoint_HPprealarm](#pe17), [PE18_Diff_HPprealarm](#pe18), [PE19_IncDecPerc_HPprealarm](#pe19), [PE20_TimeIncDec_HPprealarm](#pe20), [PA33_Setpoint_HPalarm](#pa33), [PA34_Diff_HPalarm](#pa34), [PH21_MinValHighPressure](#ph21), [PH22_MaxValHighPressure](#ph22), [PH24_MinValEvapPressure](#ph24), [PH25_MaxValEvapPressure](#ph25), [AI_HighPressure](#reg-508), [AI_EvaporationPressure](#reg-512) | The unit has pressure switches, no probes [HB 6.3] |
+| Exhaust air probe | [AI_Texhaust](#reg-502), [PM83_Calibration_ExhaustProbe](#pm83) | Not fitted, and the handbook describes no way to add it [HB 6.7] |
+| Compressor discharge probe | [AI_Tdischarge](#reg-503), [PM84_Calibration_DischargeProbe](#pm84), [PA37_Delay_DischargeHighTemp](#pa37), [PA38_Setpoint_DischargeHighTemp](#pa38), [PA39_Diff_DischargeHighTemp](#pa39), [PA40_NumberEvents_DischargeHighTemp](#pa40), [PA41_DischHighTemp_SignalType](#pa41) | Not fitted, and the handbook describes no way to add it: room temperature and humidity are the probes that can be added [HB 6.7] |
+| External air damper | [PS02_PreStartTime_ExtDamper](#ps02), [PS03_DelayOff_ExtDamper](#ps03), [PS04_MinExtDamperMod](#ps04), [PS05_MaxExtDamperMod](#ps05), [PS08_Perc_ExtDamperHighHum](#ps08), [PS09_Time_ExtDamperHighHumidity](#ps09), [PA61_ExtDamperLimit_Diff](#pa61), [PA62_MaxTime_DEU_ExtDampLimit](#pa62), [outAO_ExternalDamper](#reg-642), [ExtDamperModulating](#reg-1127), [ExtDamper_Status](#reg-1128) | Not fitted |
+| Free cooling with outdoor air | [PG03_EnableFreeCoolingHeating](#pg03), [PM81_Calibration_OutdoorProbe](#pm81), [PM91_Calibration_FreeCoolingProbe](#pm91), [PS06_SetpointFreeCoolingHeating](#ps06), [PS07_DiffFreeCoolingHeating](#ps07), [AI_Toutdoor](#reg-500), [AI_TfreeCooling](#reg-510), [Request_FreeCoolingHeating](#reg-1132) | The function opens an air bypass by the outdoor temperature. The HRDS+ has neither the bypass nor the probe: the handbook greys both out and marks the outdoor temperature "N/A" [HB 5.2.4, 5.3]. No output is allocated to a bypass, so [PG03](#pg03) should have no effect even where a unit was shipped with it on [INFERRED]. Cooling with cold water and no compressor is something else: [UNIT_BEHAVIOUR §3.5](UNIT_BEHAVIOUR.md#35-summer-with-cold-water-no-compressor) |
+| Preheating | [Pb04_Setpoint_Preheating](#pb04), [Pb05_Diff_Preheating](#pb05), [Pb06_MaxTime_Preheating](#pb06), [Preheating](#reg-1133) | Off as shipped (maximum time 0); not described in the handbook |
+| Air flow, water flow and filter switches | [PU04_EnableDehumNotFlow](#pu04), [PA06_StartupDelay_AirFlowAlarm](#pa06), [PA07_Delay_AirFlowAlarm](#pa07), [PA08_AirFlowAlarm_SignalType](#pa08), [PA09_StartupDelay_WaterFlowAlarm](#pa09), [PA10_Delay_WaterFlowAlarm](#pa10), [PA11_NumberEvents_WaterFlow](#pa11), [PA12_WaterFlowAlarm_SignalType](#pa12), [PA13_Delay_AirFilterAlarm](#pa13), [PA14_ResetType_AirFilterAlarm](#pa14), [PA15_AirFilterAlarm_SignalType](#pa15) | Not wired; the handbook lists no alarm of theirs |
+| Fan tachometer and thermal switches | [PA23_StartupDelay_TachoFan](#pa23), [PA24_Delay_TachoFan](#pa24), [PA25_MaxRPM_TachoFan](#pa25), [PA26_FansAlarm_SignalType](#pa26), [PA27_Delay_ThermalCmpAlarm](#pa27), [PA28_ResetType_ThermalCmpAlarm](#pa28), [PA29_ThermalCmpAlarm_SignalType](#pa29) | Not wired |
+| Fire or smoke contact | [PA46_Type_FireAlarm](#pa46), [PA47_FireSmokeAlarm_SignalType](#pa47) | Not wired |
+| Compressor hours alarm | [PM03_Limit_CmpHours](#pm03), [PA02_Enable_CmpHoursAlarm](#pa02) | Off as shipped; the hours themselves ([PM04_Cmp_Hours](MODBUS_REGISTERS.md#pm04)) are counted |
+| Room air sniffing cycles | [PC01_Enable_SniffingMode](#pc01), [PC02_WaitTime_Sniffing](#pc02), [PC03_ActiveTime_Sniffing](#pc03), [PC04_EnableBothFans_Sniffing](#pc04) | Off as shipped; not described in the handbook |
+| Air-cooled condenser | [PE16_SwitchTimeCondValve](#pe16), [outDO_AirCond](#reg-1125) | The condenser is water-cooled |
+| Compressor step 2 | [PE31_Time_Level2](#pe31) | Not used on the HRDS units [V#200]; not greyed out in the handbook |
+| Setpoints forced by a contact | [SDC_SetpointCold_DI](#sdc), [SDH_SetpointHot_DI](#sdh) | No such contact |
+| Controller LED | [PH23_Enable_EvcoLed](#ph23) | — |
+| Expansion board | [PG05_EnableExpansion](#pg05), [HA10_AI1_Expansion_Allocation](#ha10), [HA11_AI2_Expansion_Allocation](#ha11), [HA12_AI3_Expansion_Allocation](#ha12), [HA13_AI4_Expansion_Allocation](#ha13), [HA14_AI5_Expansion_Allocation](#ha14), [HA15_AI6_Expansion_Allocation](#ha15), [HA16_AI7_Expansion_Allocation](#ha16), [HB05_DI1_Expansion_Allocation](#hb05), [HB06_DI2_Expansion_Allocation](#hb06), [HB07_DI3_Expansion_Allocation](#hb07), [HC05_AO1_Expansion_Allocation](#hc05), [HC06_AO2_Expansion_Allocation](#hc06), [HD07_DO1_Expansion_Allocation](#hd07), [HD08_DO2_Expansion_Allocation](#hd08), [HD09_DO3_Expansion_Allocation](#hd09), [HD10_DO4_Expansion_Allocation](#hd10), [HD11_OpenCollector_Expansion_Allocation](#hd11) | Not supported on the HRDS+ |
+| Inputs of older displays | [HA08_AI1_Epj_Allocation](#ha08), [HA09_AI2_Epj_Allocation](#ha09), [HA17_AI1_Evj_Allocation](#ha17), [HA18_AI2_Evj_Allocation](#ha18) | Epj and Evj displays |
+| PWM outputs | [HCF1_SupplyFan_PWM_Frequency](#hcf1), [HCF2_ReturnFan_PWM_Frequency](#hcf2), [HCF3_Compressor_PWM_Frequency](#hcf3) | The unit drives fan and compressor with 0–10 V |
+| In no handbook list | [PA22_NumberEvents_HighHum](#pa22), [PE23_CmpMod_DiffIntegration](#pe23) | Also missing in hej.luft's parameter definitions `AA09`; read 0 on the reference unit |
 
 ## The registers
 
@@ -53,8 +53,8 @@ Columns, encodings and section numbers are those of
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0639` | 1593 | <a id="reg-1593"></a><a id="sdc"></a>`SDC_SetpointCold_DI` | R/W | INT16 ×0.1 °C | [PH07](MODBUS_REGISTERS.md#ph07)…[PH08](MODBUS_REGISTERS.md#ph08) | Cooling setpoint forced by a digital input |
-| `0x063A` | 1594 | <a id="reg-1594"></a><a id="sdh"></a>`SDH_SetpointHot_DI` | R/W | INT16 ×0.1 °C | [PH09](MODBUS_REGISTERS.md#ph09)…[PH10](MODBUS_REGISTERS.md#ph10) | Heating setpoint forced by a digital input |
+| `0x0639` | 1593 | <a id="reg-1593"></a><a id="sdc"></a>`SDC_SetpointCold_DI` | R/W | INT16 ×0.1 °C | [PH07_MinValue_SetpointCold](MODBUS_REGISTERS.md#ph07)…[PH08_MaxValue_SetpointCold](MODBUS_REGISTERS.md#ph08) | Cooling setpoint forced by a digital input |
+| `0x063A` | 1594 | <a id="reg-1594"></a><a id="sdh"></a>`SDH_SetpointHot_DI` | R/W | INT16 ×0.1 °C | [PH09_MinValue_SetpointHot](MODBUS_REGISTERS.md#ph09)…[PH10_MaxValue_SetpointHot](MODBUS_REGISTERS.md#ph10) | Heating setpoint forced by a digital input |
 | `0x0743` | 1859 | <a id="reg-1859"></a><a id="frc"></a>`FRC_ReturnFan_Comfort` | R/W | ×0.01 | 0–100 % | Comfort band return-fan setpoint |
 | `0x0744` | 1860 | <a id="reg-1860"></a><a id="fre"></a>`FRE_ReturnFan_Economy` | R/W | ×0.01 | 0–100 % | Economy band return-fan setpoint |
 | `0x0745` | 1861 | <a id="reg-1861"></a><a id="frn"></a>`FRN_ReturnFan_Night` | R/W | ×0.01 | 0–100 % | Night band return-fan setpoint |
@@ -101,9 +101,9 @@ Columns, encodings and section numbers are those of
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0646` | 1606 | <a id="reg-1606"></a><a id="pm02"></a>`PM02_ReturnFan_Hours (Low)` | R/W | ×1 | 0…99990 h | Return fan hours |
-| `0x0647` | 1607 | <a id="reg-1607"></a>`PM02_ReturnFan_Hours (High)` | R/W | — | — | High word of [PM02](#pm02) |
+| `0x0647` | 1607 | <a id="reg-1607"></a>`PM02_ReturnFan_Hours (High)` | R/W | — | — | High word of [PM02_ReturnFan_Hours](#pm02) |
 | `0x0648` | 1608 | <a id="pm03"></a><a id="reg-1608"></a>`PM03_Limit_CmpHours (Low)` | R/W | ×1 | 0…99990 h | Compressor hours alarm limit |
-| `0x0649` | 1609 | <a id="reg-1609"></a>`PM03_Limit_CmpHours (High)` | R/W | — | — | High word of [PM03](#pm03) |
+| `0x0649` | 1609 | <a id="reg-1609"></a>`PM03_Limit_CmpHours (High)` | R/W | — | — | High word of [PM03_Limit_CmpHours](#pm03) |
 | `0x0651` | 1617 | <a id="reg-1617"></a><a id="pm81"></a>`PM81_Calibration_OutdoorProbe` | R/W | ×0.1 | -10…10 °C | Outdoor temperature probe offset |
 | `0x0653` | 1619 | <a id="reg-1619"></a><a id="pm83"></a>`PM83_Calibration_ExhaustProbe` | R/W | ×0.1 | -10…10 °C | Exhaust temperature probe offset |
 | `0x0654` | 1620 | <a id="reg-1620"></a><a id="pm84"></a>`PM84_Calibration_DischargeProbe` | R/W | ×0.1 | -10…10 °C | Compressor discharge temperature probe offset |
@@ -159,7 +159,7 @@ Columns, encodings and section numbers are those of
 | `0x0691` | 1681 | <a id="reg-1681"></a><a id="pe19"></a>`PE19_IncDecPerc_HPprealarm` | R/W | ×0.01 | 0…100 % | Compressor step at high-pressure pre-alarm |
 | `0x0692` | 1682 | <a id="reg-1682"></a><a id="pe20"></a>`PE20_TimeIncDec_HPprealarm` | R/W | ×1 | 1…999 s | Step interval at high-pressure pre-alarm |
 | `0x0750` | 1872 | <a id="reg-1872"></a><a id="pe23"></a>`PE23_CmpMod_DiffIntegration` | R/W | ×0.1 | 0.1…36.0 | Modulating compressor integration differential. The 36 is probably °F (20 K) [INFERRED] |
-| `0x075E` | 1886 | <a id="pe31"></a><a id="reg-1886"></a>`PE31_Time_Level2` | R/W | ×1 | 0…255 s | Minimum time at step 2; not used on the HRDS+ (see [PE29](MODBUS_REGISTERS.md#pe29)) |
+| `0x075E` | 1886 | <a id="pe31"></a><a id="reg-1886"></a>`PE31_Time_Level2` | R/W | ×1 | 0…255 s | Minimum time at step 2; not used on the HRDS+ (see [PE29_Frequency_Level2](MODBUS_REGISTERS.md#pe29)) |
 
 ### 7.4 Water valves (Pb)
 
@@ -261,45 +261,45 @@ Columns, encodings and section numbers are those of
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0713` | 1811 | <a id="ha08"></a><a id="reg-1811"></a>HA08 | R/W | ×1 | 0…52 | AI1 Epj allocation |
-| `0x0714` | 1812 | <a id="reg-1812"></a><a id="ha09"></a>HA09 | R/W | ×1 | 0…52 | AI2 Epj allocation |
-| `0x0715` | 1813 | <a id="reg-1813"></a><a id="ha10"></a>HA10 | R/W | ×1 | 0…60 | AI1 expansion allocation |
-| `0x0716` | 1814 | <a id="reg-1814"></a><a id="ha11"></a>HA11 | R/W | ×1 | 0…60 | AI2 expansion allocation |
-| `0x0717` | 1815 | <a id="reg-1815"></a><a id="ha12"></a>HA12 | R/W | ×1 | 0…52 | AI3 expansion allocation |
-| `0x0718` | 1816 | <a id="reg-1816"></a><a id="ha13"></a>HA13 | R/W | ×1 | 0…52 | AI4 expansion allocation |
-| `0x0719` | 1817 | <a id="reg-1817"></a><a id="ha14"></a>HA14 | R/W | ×1 | 0…52 | AI5 expansion allocation |
-| `0x071A` | 1818 | <a id="reg-1818"></a><a id="ha15"></a>HA15 | R/W | ×1 | 0…52 | AI6 expansion allocation |
-| `0x071B` | 1819 | <a id="reg-1819"></a><a id="ha16"></a>HA16 | R/W | ×1 | 0…52 | AI7 expansion allocation |
-| `0x071C` | 1820 | <a id="reg-1820"></a><a id="ha17"></a>HA17 | R/W | ×1 | 0…52 | AI1 Evj allocation |
-| `0x071D` | 1821 | <a id="ha18"></a><a id="reg-1821"></a>HA18 | R/W | ×1 | 0…52 | AI2 Evj allocation |
+| `0x0713` | 1811 | <a id="ha08"></a><a id="reg-1811"></a>HA08 (here `HA08_AI1_Epj_Allocation`) | R/W | ×1 | 0…52 | AI1 Epj allocation |
+| `0x0714` | 1812 | <a id="reg-1812"></a><a id="ha09"></a>HA09 (here `HA09_AI2_Epj_Allocation`) | R/W | ×1 | 0…52 | AI2 Epj allocation |
+| `0x0715` | 1813 | <a id="reg-1813"></a><a id="ha10"></a>HA10 (here `HA10_AI1_Expansion_Allocation`) | R/W | ×1 | 0…60 | AI1 expansion allocation |
+| `0x0716` | 1814 | <a id="reg-1814"></a><a id="ha11"></a>HA11 (here `HA11_AI2_Expansion_Allocation`) | R/W | ×1 | 0…60 | AI2 expansion allocation |
+| `0x0717` | 1815 | <a id="reg-1815"></a><a id="ha12"></a>HA12 (here `HA12_AI3_Expansion_Allocation`) | R/W | ×1 | 0…52 | AI3 expansion allocation |
+| `0x0718` | 1816 | <a id="reg-1816"></a><a id="ha13"></a>HA13 (here `HA13_AI4_Expansion_Allocation`) | R/W | ×1 | 0…52 | AI4 expansion allocation |
+| `0x0719` | 1817 | <a id="reg-1817"></a><a id="ha14"></a>HA14 (here `HA14_AI5_Expansion_Allocation`) | R/W | ×1 | 0…52 | AI5 expansion allocation |
+| `0x071A` | 1818 | <a id="reg-1818"></a><a id="ha15"></a>HA15 (here `HA15_AI6_Expansion_Allocation`) | R/W | ×1 | 0…52 | AI6 expansion allocation |
+| `0x071B` | 1819 | <a id="reg-1819"></a><a id="ha16"></a>HA16 (here `HA16_AI7_Expansion_Allocation`) | R/W | ×1 | 0…52 | AI7 expansion allocation |
+| `0x071C` | 1820 | <a id="reg-1820"></a><a id="ha17"></a>HA17 (here `HA17_AI1_Evj_Allocation`) | R/W | ×1 | 0…52 | AI1 Evj allocation |
+| `0x071D` | 1821 | <a id="ha18"></a><a id="reg-1821"></a>HA18 (here `HA18_AI2_Evj_Allocation`) | R/W | ×1 | 0…52 | AI2 Evj allocation |
 
 ### 8.3 Digital inputs (HB)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0722` | 1826 | <a id="hb05"></a><a id="reg-1826"></a>HB05 | R/W | ×1 | 0…46 | DI1 expansion allocation |
-| `0x0723` | 1827 | <a id="reg-1827"></a><a id="hb06"></a>HB06 | R/W | ×1 | 0…46 | DI2 expansion allocation |
-| `0x0724` | 1828 | <a id="hb07"></a><a id="reg-1828"></a>HB07 | R/W | ×1 | 0…46 | DI3 expansion allocation |
+| `0x0722` | 1826 | <a id="hb05"></a><a id="reg-1826"></a>HB05 (here `HB05_DI1_Expansion_Allocation`) | R/W | ×1 | 0…46 | DI1 expansion allocation |
+| `0x0723` | 1827 | <a id="reg-1827"></a><a id="hb06"></a>HB06 (here `HB06_DI2_Expansion_Allocation`) | R/W | ×1 | 0…46 | DI2 expansion allocation |
+| `0x0724` | 1828 | <a id="hb07"></a><a id="reg-1828"></a>HB07 (here `HB07_DI3_Expansion_Allocation`) | R/W | ×1 | 0…46 | DI3 expansion allocation |
 
 ### 8.4 Analog outputs (HC)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0729` | 1833 | <a id="reg-1833"></a><a id="hc05"></a>HC05 | R/W | ×1 | 0…7 | AO1 expansion allocation |
-| `0x072A` | 1834 | <a id="reg-1834"></a><a id="hc06"></a>HC06 | R/W | ×1 | 0…7 | AO2 expansion allocation |
-| `0x072B` | 1835 | <a id="reg-1835"></a><a id="hcf1"></a>HCF1 | R/W | ×1 | 10…2000 Hz | Supply fan PWM frequency |
-| `0x072C` | 1836 | <a id="reg-1836"></a><a id="hcf2"></a>HCF2 | R/W | ×1 | 10…2000 Hz | Return fan PWM frequency |
-| `0x072D` | 1837 | <a id="reg-1837"></a><a id="hcf3"></a>HCF3 | R/W | ×1 | 10…2000 Hz | Compressor PWM frequency |
+| `0x0729` | 1833 | <a id="reg-1833"></a><a id="hc05"></a>HC05 (here `HC05_AO1_Expansion_Allocation`) | R/W | ×1 | 0…7 | AO1 expansion allocation |
+| `0x072A` | 1834 | <a id="reg-1834"></a><a id="hc06"></a>HC06 (here `HC06_AO2_Expansion_Allocation`) | R/W | ×1 | 0…7 | AO2 expansion allocation |
+| `0x072B` | 1835 | <a id="reg-1835"></a><a id="hcf1"></a>HCF1 (here `HCF1_SupplyFan_PWM_Frequency`) | R/W | ×1 | 10…2000 Hz | Supply fan PWM frequency |
+| `0x072C` | 1836 | <a id="reg-1836"></a><a id="hcf2"></a>HCF2 (here `HCF2_ReturnFan_PWM_Frequency`) | R/W | ×1 | 10…2000 Hz | Return fan PWM frequency |
+| `0x072D` | 1837 | <a id="reg-1837"></a><a id="hcf3"></a>HCF3 (here `HCF3_Compressor_PWM_Frequency`) | R/W | ×1 | 10…2000 Hz | Compressor PWM frequency |
 
 ### 8.5 Digital outputs (HD)
 
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
-| `0x0734` | 1844 | <a id="reg-1844"></a><a id="hd07"></a>HD07 | R/W | ×1 | 0…30 | DO1 expansion allocation |
-| `0x0735` | 1845 | <a id="reg-1845"></a><a id="hd08"></a>HD08 | R/W | ×1 | 0…30 | DO2 expansion allocation |
-| `0x0736` | 1846 | <a id="reg-1846"></a><a id="hd09"></a>HD09 | R/W | ×1 | 0…30 | DO3 expansion allocation |
-| `0x0737` | 1847 | <a id="reg-1847"></a><a id="hd10"></a>HD10 | R/W | ×1 | 0…30 | DO4 expansion allocation |
-| `0x0738` | 1848 | <a id="reg-1848"></a><a id="hd11"></a>HD11 | R/W | ×1 | 0…30 | Open-collector expansion allocation |
+| `0x0734` | 1844 | <a id="reg-1844"></a><a id="hd07"></a>HD07 (here `HD07_DO1_Expansion_Allocation`) | R/W | ×1 | 0…30 | DO1 expansion allocation |
+| `0x0735` | 1845 | <a id="reg-1845"></a><a id="hd08"></a>HD08 (here `HD08_DO2_Expansion_Allocation`) | R/W | ×1 | 0…30 | DO2 expansion allocation |
+| `0x0736` | 1846 | <a id="reg-1846"></a><a id="hd09"></a>HD09 (here `HD09_DO3_Expansion_Allocation`) | R/W | ×1 | 0…30 | DO3 expansion allocation |
+| `0x0737` | 1847 | <a id="reg-1847"></a><a id="hd10"></a>HD10 (here `HD10_DO4_Expansion_Allocation`) | R/W | ×1 | 0…30 | DO4 expansion allocation |
+| `0x0738` | 1848 | <a id="reg-1848"></a><a id="hd11"></a>HD11 (here `HD11_OpenCollector_Expansion_Allocation`) | R/W | ×1 | 0…30 | Open-collector expansion allocation |
 
 [V#198]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#947511
 [V#200]: https://www.energiesparhaus.at/forum-hrds-kwl-entfeuchtung-kuehlung-einbau-optimierung-parametrierung/83636_10#947520

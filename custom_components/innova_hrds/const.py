@@ -862,64 +862,104 @@ for _code, _kind, _on in INSTALLER_PARAMS:
         _props["RW"] = 0
     ENTITIES_DICT[installer_key(_code)] = _props
 
-# Guidance shown as the `hint` attribute of a setup switch or setting: when to
-# turn it on or off, what a value does. Home Assistant has no tooltip for
-# entities; the attribute is what the more-info dialog shows.
+# The description of an entity, shown as its `hint` attribute: Home Assistant has no
+# description or tooltip for entities, and the more-info dialog lists attributes.
+# English is the text of doc/entity-reference.md (description and remarks without
+# links), with the full register name; tests/wiring_check.py compares them (ADR-0047).
 # {key: (English, German)}
 ENTITY_HINTS: Dict[str, tuple[str, str]] = {
     C_ENABLE_ONOFF_DISPLAY: (
-        "Leave OFF without a CNU2 display: the unit would otherwise stay off "
-        "waiting for it. The integration keeps it off unless the display option is "
-        "ticked.",
-        "Ohne CNU2-Display AUS lassen: sonst bleibt das Gerät aus und wartet auf "
-        "das Display. Die Integration hält es aus, solange die Display-Option nicht "
-        "aktiv ist.",
+        "On/off by a wired display (PH01_Enable_OnOffByKey). Kept off while the "
+        "option 'A wired CNU2 display is connected' is off (the default); turning it "
+        "on by hand is undone on the next poll. Leave it off without a display: the "
+        "unit would otherwise stay off and wait for it. With a display fitted, 'off' "
+        "only stops the display from switching the unit off; it still raises its "
+        "automatic requests.",
+        "Ein/Aus über ein verdrahtetes Display (PH01_Enable_OnOffByKey). Bleibt aus, "
+        "solange die Option 'Ein verdrahtetes CNU2-Display ist angeschlossen' nicht "
+        "aktiv ist (Standard); von Hand eingeschaltet, wird es bei der nächsten "
+        "Abfrage zurückgesetzt. Ohne Display ausgeschaltet lassen: Sonst bleibt das "
+        "Gerät aus und wartet auf das Display. Mit Display verhindert 'Aus' nur, dass"
+        " das Display das Gerät ausschaltet; seine automatischen Anforderungen stellt"
+        " es weiterhin.",
     ),
     C_ENABLE_ONOFF_BMS: (
-        "Turn ON to switch the unit on and off from Home Assistant (climate Off, "
-        "turn on/off, 'Unit on/off request'). OFF: Home Assistant only shows "
-        "whether the unit runs; its own controls switch it.",
-        "AN, um das Gerät aus Home Assistant ein- und auszuschalten (Klima Aus, "
-        "Ein/Aus, 'Gerät Ein/Aus-Anforderung'). AUS: Home Assistant zeigt nur an, "
-        "ob das Gerät läuft; es wird über seine eigenen Bedienelemente geschaltet.",
+        "Lets Home Assistant switch the unit on and off (PH02_Enable_OnOffByBMS). "
+        "Yours to set; the integration never changes it. Turn it on to use 'Off', "
+        "'turn on' and 'turn off' of the climate entity and 'Unit on/off request'. "
+        "While it is off, Home Assistant only shows whether the unit runs; the unit's"
+        " own controls switch it.",
+        "Erlaubt Home Assistant, das Gerät ein- und auszuschalten "
+        "(PH02_Enable_OnOffByBMS). Ihre Entscheidung; die Integration ändert es nie. "
+        "Einschalten, um 'Aus', 'Einschalten' und 'Ausschalten' der Klima-Entität und"
+        " 'Gerät Ein/Aus-Anforderung' zu nutzen. Solange es aus ist, zeigt Home "
+        "Assistant nur an, ob das Gerät läuft; geschaltet wird es über seine eigenen "
+        "Bedienelemente.",
     ),
     C_ENABLE_DEHUM_BMS: (
-        "Turn ON to request dehumidifying from Home Assistant (climate Dry, "
-        "'Dehumidify request'). OFF: the unit ignores that request; Home Assistant only "
-        "shows what the unit does.",
-        "AN, um die Entfeuchtung aus Home Assistant anzufordern (Klima Entfeuchten, "
-        "'Entfeuchtungsanforderung'). AUS: das Gerät ignoriert diese Anforderung; Home "
-        "Assistant zeigt nur an, was das Gerät tut.",
+        "Lets Home Assistant request dehumidifying (PH28_Enable_DehumByBMS). Yours to"
+        " set; the integration never changes it. Turn it on to use 'Dry' of the "
+        "climate entity and 'Dehumidify request'. While it is off, the unit ignores "
+        "that request and Home Assistant only shows what the unit does.",
+        "Erlaubt Home Assistant, die Entfeuchtung anzufordern "
+        "(PH28_Enable_DehumByBMS). Ihre Entscheidung; die Integration ändert es nie. "
+        "Einschalten, um 'Entfeuchten' der Klima-Entität und "
+        "'Entfeuchtungsanforderung' zu nutzen. Solange es aus ist, ignoriert das "
+        "Gerät diese Anforderung, und Home Assistant zeigt nur an, was das Gerät tut.",
     ),
     C_ENABLE_INT_BMS: (
-        "Turn ON to request integration from Home Assistant: cooling in summer, "
-        "heating in winter (climate Cool/Heat, 'Integration request'). OFF: the "
-        "unit ignores that request; Home Assistant only shows what the unit does.",
-        "AN, um die Integration aus Home Assistant anzufordern: Kühlen im Sommer, "
-        "Heizen im Winter (Klima Kühlen/Heizen, 'Integrationsanforderung'). AUS: "
-        "das Gerät ignoriert diese Anforderung; Home Assistant zeigt nur an, was "
-        "das Gerät tut.",
+        "Lets Home Assistant request integration: cool in summer, heat in winter "
+        "(PH27_Enable_IntegByBMS). Yours to set; Home Assistant never changes it by "
+        "itself. Turn it on to use 'Cool' and 'Heat' of the climate entity and "
+        "'Integration request (cool in summer, heat in winter)'. While it is off, the"
+        " unit ignores that request and Home Assistant only shows what the unit does.",
+        "Erlaubt Home Assistant, die Integration anzufordern: im Sommer kühlen, im "
+        "Winter heizen (PH27_Enable_IntegByBMS). Ihre Entscheidung; Home Assistant "
+        "ändert es nie von selbst. Einschalten, um 'Kühlen' und 'Heizen' der "
+        "Klima-Entität und 'Integrationsanforderung (Sommer kühlen, Winter heizen)' "
+        "zu nutzen. Solange es aus ist, ignoriert das Gerät diese Anforderung, und "
+        "Home Assistant zeigt nur an, was das Gerät tut.",
     ),
     C_EVAPORATOR_PER_REQUEST: (
-        "Turn ON to let a dehumidify or cooling request from Home Assistant set "
-        "the evaporator temperature (PU11) to the value below. It then keeps the "
-        "last value set. OFF: Home Assistant does not change it with a request.",
-        "AN, damit eine Entfeuchtungs- oder Kühlanforderung aus Home Assistant die "
-        "Verdampfertemperatur (PU11) auf den Wert unten stellt. Sie behält dann "
-        "den zuletzt gesetzten Wert. AUS: Home Assistant ändert sie nicht mit "
-        "einer Anforderung.",
+        "Allows a dehumidify or cooling request from Home Assistant to set the "
+        "evaporator temperature (PU11_Evaporation_Setpoint) to the value of "
+        "'Evaporator temperature for dehumidifying' or 'Evaporator temperature for "
+        "cooling'. Off after installing; kept across restarts. The unit keeps the "
+        "last value set. While this is off, a request does not change the evaporator "
+        "temperature.",
+        "Erlaubt einer Entfeuchtungs- oder Kühlanforderung aus Home Assistant, die "
+        "Verdampfertemperatur (PU11_Evaporation_Setpoint) auf den Wert von "
+        "'Verdampfertemperatur zum Entfeuchten' oder 'Verdampfertemperatur zum "
+        "Kühlen' zu stellen. Nach der Installation aus; bleibt über Neustarts "
+        "erhalten. Das Gerät behält den zuletzt gesetzten Wert. Solange dies aus ist,"
+        " ändert eine Anforderung die Verdampfertemperatur nicht.",
     ),
     C_EVAPORATOR_DEHUMIDIFY: (
-        "From about 10 °C there is little or no drying; much below 6 °C the coils "
-        "can ice up.",
-        "Ab etwa 10 °C wird kaum oder gar nicht entfeuchtet; deutlich unter 6 °C "
-        "können die Register vereisen.",
+        "What a dehumidify request sets the evaporator (the cold coil that dries the "
+        "air) to, while 'Set evaporator temperature with requests (PU11)' is on; 5–10"
+        " °C, default 6 °C (PU11_Evaporation_Setpoint). From about 10 °C there is "
+        "little or no drying. Much below 6 °C the coils can ice up. Kept by Home "
+        "Assistant and across restarts; changing it writes nothing to the unit.",
+        "Darauf stellt eine Entfeuchtungsanforderung den Verdampfer (das kalte "
+        "Register, das die Luft trocknet), solange 'Verdampfertemperatur mit "
+        "Anforderung setzen (PU11)' eingeschaltet ist; 5–10 °C, Standard 6 °C "
+        "(PU11_Evaporation_Setpoint). Ab etwa 10 °C wird kaum oder gar nicht "
+        "entfeuchtet. Deutlich unter 6 °C können die Register vereisen. Home "
+        "Assistant speichert den Wert, auch über Neustarts; eine Änderung schreibt "
+        "nichts in das Gerät.",
     ),
     C_EVAPORATOR_COOLING: (
-        "Lower cools more, but the supply ducts can sweat, above all uninsulated "
-        "ones in humid rooms.",
-        "Tiefer kühlt stärker, aber die Zuluftkanäle können schwitzen, vor allem "
-        "ungedämmte in feuchten Räumen.",
+        "What a cooling request in summer sets the evaporator to, while 'Set "
+        "evaporator temperature with requests (PU11)' is on; 8–12 °C, default 11 °C "
+        "(PU11_Evaporation_Setpoint). A lower value cools more, but the supply ducts "
+        "can sweat, above all uninsulated ones in humid rooms. Kept by Home Assistant"
+        " and across restarts; changing it writes nothing to the unit.",
+        "Darauf stellt eine Kühlanforderung im Sommer den Verdampfer, solange "
+        "'Verdampfertemperatur mit Anforderung setzen (PU11)' eingeschaltet ist; 8–12"
+        " °C, Standard 11 °C (PU11_Evaporation_Setpoint). Ein tieferer Wert kühlt "
+        "stärker, aber die Zuluftkanäle können schwitzen, vor allem ungedämmte in "
+        "feuchten Räumen. Home Assistant speichert den Wert, auch über Neustarts; "
+        "eine Änderung schreibt nichts in das Gerät.",
     ),
 }
 

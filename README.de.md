@@ -227,7 +227,7 @@ Handbücher von hej.luft auf Deutsch.
 | wie sich das Gerät verhält: Start und Stopp, Sommer und Winter, Lüfter, Kompressor, Wasser, Alarme, und was an einem echten Gerät getestet wurde | [Unit behaviour](doc/references/UNIT_BEHAVIOUR.md) |
 | welche Luftmenge, Kühlleistung und Leistungsaufnahme es hat | [Technical data](doc/references/README.md#technical-data-airflow-capacity-power) |
 | welche Parameterwerte hej.luft vorsieht und wie man sie nach einem Firmware-Update lädt | [Vendor parameters](doc/references/VENDOR_PARAMETERS.md) |
-| was ein Modbus-Register oder Parametercode (etwa PH02) bedeutet | [Modbus registers](doc/references/MODBUS_REGISTERS.md) |
+| was ein Modbus-Register oder Parametercode (etwa [PH02_Enable_OnOffByBMS](doc/references/MODBUS_REGISTERS.md#ph02)) bedeutet | [Modbus registers](doc/references/MODBUS_REGISTERS.md) |
 | was der Hersteller sagt: Handbücher, Hydraulikpläne und Modbus-Anleitung (PDF) | [Source documents](doc/references/README.md#source-documents) |
 
 Die Handbücher sind © hej.luft / INNOVA S.r.l.

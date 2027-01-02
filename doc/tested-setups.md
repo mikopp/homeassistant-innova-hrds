@@ -25,9 +25,9 @@ in [`references/UNIT_EVIDENCE.md` §2](references/UNIT_EVIDENCE.md#2-test-log)
 |------|----------|--------|-------|
 | hej.luft **HRDS+ 30** `H R K DC` (part number `V08000002D`), headless | `V01.00.09.02` (9.2) [T1] | **Works** | The maintainer's unit (reference unit). Seen: identity and the whole register map read, the required settings and the first Modbus ON, OFF written over Modbus [T1 to T9, T14]; full dehumidify cycles with valve and pump, damper, fan and compressor read-backs, start and stop [T10 to T19]; the fan speed owned by the unit [T22 to T28]; the season switch both ways [T31, T45]; the on/off state kept across a power cycle [T30]. An integration (INT) cycle is not recorded yet |
 | HRDS+ 50 | — | Not tested | The unit cannot detect its size (the `model` option sets it). Only the airflow estimate differs |
-| Units without recirculation (non-`R`) | — | Not tested | No fan, damper or fan entities are created when the damper output ([1134](references/MODBUS_REGISTERS.md#reg-1134)) reads *disabled* |
-| Units without the integration function (no `DC`, [PG02](references/MODBUS_REGISTERS.md#pg02) = 0) | — | Not tested | *Cool* and *Heat* are not offered |
-| Unit with a CNU2 display | — | Not tested | The display and [HA00](references/MODBUS_REGISTERS.md#ha00) = 5/6 path, the headless sync skipped |
+| Units without recirculation (non-`R`) | — | Not tested | No fan, damper or fan entities are created when the damper output ([outDO_RecircDamper](references/MODBUS_REGISTERS.md#reg-1134)) reads *disabled* |
+| Units without the integration function (no `DC`, [PG02_EnableIntegration](references/MODBUS_REGISTERS.md#pg02) = 0) | — | Not tested | *Cool* and *Heat* are not offered |
+| Unit with a CNU2 display | — | Not tested | The display and [HA00_TH_Probe_Source](references/MODBUS_REGISTERS.md#ha00) = 5/6 path, the headless sync skipped |
 | Unit with external room probes | — | Not tested | Target humidity and temperature, climate *Auto* mode (CI only) |
 
 The firmware column is the revision the unit reports, shown as
@@ -56,7 +56,7 @@ as the HRDS+. How they differ from the hej.luft HRDS+:
 * **On/off compressor instead of an inverter.** It runs at one speed and
   switches on and off to hold the humidity instead of modulating, so the
   capacity is lower (about 22–40 L/day against 56 / 89 L/day), and the
-  inverter settings (compressor speed and ramps, PE24 to PE33) do not apply.
+  inverter settings (compressor speed and ramps, [PE24_RampSpeed_RPS](references/MODBUS_REGISTERS.md#pe24) to [PE33_EnableRPSControl](references/MODBUS_REGISTERS.md#pe33)) do not apply.
 * Refrigerant R134a instead of R410A.
 * The older CNU display panel instead of the CNU2.
 
@@ -77,7 +77,7 @@ with the diagnostic output, see [Add your setup](#add-your-setup).
 
 | Scenario | Status | Notes |
 |----------|--------|-------|
-| Headless ([PH01](references/MODBUS_REGISTERS.md#ph01) = 0, [HA00](references/MODBUS_REGISTERS.md#ha00) = 0), no display, no probes | **Works** | Home Assistant is the controller: requests over Modbus. First Modbus ON takes the unit out of *off by display* [T7]. Every setup-check issue cleared once the settings were made |
+| Headless ([PH01_Enable_OnOffByKey](references/MODBUS_REGISTERS.md#ph01) = 0, [HA00_TH_Probe_Source](references/MODBUS_REGISTERS.md#ha00) = 0), no display, no probes | **Works** | Home Assistant is the controller: requests over Modbus. First Modbus ON takes the unit out of *off by display* [T7]. Every setup-check issue cleared once the settings were made |
 | Modbus RTU (RS-485) to TCP gateway | **Works** | 10-register reads, as the integration uses, cover the map. A 120-register read once got no reply [T9]; a later one, with *Modbus Polling* off, was answered [T47]. Waveshare *RS232/485 TO WIFI ETH*: turn its *Modbus Polling* off, or reading is slow [T44]. Modbus unit id 1, the default |
 | Installed behind a Zehnder ComfoAir Q350 (MVHR) | Context | Where the reference unit is installed. Nothing about coupling to the MVHR is recorded |
 
@@ -98,9 +98,9 @@ handbook's variants 1 to 6 and the separate ground loop).
 
 | Mode | Status | Notes |
 |------|--------|-------|
-| Dehumidify (DEU) request over Modbus, summer | **Works** | Valve and pump, damper, fan and compressor start and stop in order, no alarm, the climate entity shows *Drying* [T11 to T19]. Seen on 0.9.4 at a stop: *Drying* changed to *Fan* when the request ended and to *Idle* when the compressor was off, while the fan could still be running on [T19, T36]. [*Supply fan running*](entity-reference.md#supply-fan-running) has not been through a run yet. The passive cold-water path (water below [PU08](references/MODBUS_REGISTERS.md#pu08), compressor off) is open |
+| Dehumidify (DEU) request over Modbus, summer | **Works** | Valve and pump, damper, fan and compressor start and stop in order, no alarm, the climate entity shows *Drying* [T11 to T19]. Seen on 0.9.4 at a stop: *Drying* changed to *Fan* when the request ended and to *Idle* when the compressor was off, while the fan could still be running on [T19, T36]. [*Supply fan running*](entity-reference.md#supply-fan-running) has not been through a run yet. The passive cold-water path (water below [PU08_SetpointOnlyWaterDehum](references/MODBUS_REGISTERS.md#pu08), compressor off) is open |
 | Integration (INT) request over Modbus, summer (cooling) | Not tested | |
-| Season switch without a display ([*Season*](entity-reference.md#season), [HB04](references/MODBUS_REGISTERS.md#hb04)) | **Works** | Both ways, with the unit off [T31, T45]. The select shows the new season a few seconds after the command, at the next read cycle |
+| Season switch without a display ([*Season*](entity-reference.md#season), [HB04_DI4_Configuration](references/MODBUS_REGISTERS.md#hb04)) | **Works** | Both ways, with the unit off [T31, T45]. The select shows the new season a few seconds after the command, at the next read cycle |
 | Fan speed | **Works** (read-only) | The unit sets the speed; a written speed has no effect, raising the band minimum raises it [T22 to T28] |
 | Winter integration (heating) | Not tested | Impossible on brine. Needs a warm heating circuit |
 | Automatic setpoint control (display or room probe), climate *Auto* | Not tested | Simulated display unit in CI only |

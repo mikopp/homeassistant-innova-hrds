@@ -31,9 +31,11 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 - **The source of a dehumidify request is now also shown when the unit's `DEU` or `INT` input is switched off.** The attribute `sources` of [*Dehumidify request active*](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/entity-reference.md#dehumidify-request-active) stayed unknown on such a unit ([#173](https://github.com/mikopp/homeassistant-innova-hrds/issues/173)).
 - **The fan potentiometer offset now sets the value you enter.** The number *PM88 Fan potentiometer offset* on the installer device wrote a hundredth of it: 5 % became 0.05 % ([#130](https://github.com/mikopp/homeassistant-innova-hrds/issues/130)).
   - If you have set it, check the value after updating. It now shows what the unit really uses.
+- **The description of a setup switch in Home Assistant is now the one in the documentation.** The attribute `hint` of the Modbus enables and the evaporator settings says what the entity does, when to turn it on, and the full name of its register in the Modbus manual. Dashboards that show the attribute show the new text.
 
 ### 📚 Documentation
 
+- **Every page now names a Modbus register by its full name,** linked to its row in the [register reference](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md), for example [PH02_Enable_OnOffByBMS](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/references/MODBUS_REGISTERS.md#ph02) instead of only its code or address. The permission for on/off over Modbus and the on/off request itself can no longer be confused.
 - **Slow reading with a Waveshare gateway has a simple fix.** [The setup page](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/setup.md#the-modbus-gateway) says which gateway function to turn off.
 - **A button in the README opens the setup form.** It takes you straight to it in your own Home Assistant once the integration is installed.
 - **You can now [request a feature](https://github.com/mikopp/homeassistant-innova-hrds/issues/new/choose) with its own form.** Every issue now also has a type: Bug, Feature or Task.
@@ -41,6 +43,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ### 🧪 Tests and CI
 
+- **The wiring check compares register names in all documents.** It fails on a wrong or unlinked name, on an address in its place, and when a description in Home Assistant differs from the entity reference.
 - **Three checks that could miss a mistake now find it.** They cover every platform of the integration, every command that proves a design decision, and every kind of Modbus write.
 - **Coding agents load only the rules of a design decision.** The background of each ADR is now in `doc/adr/accepted/` and read on demand; the ADR check also fails when a decision does not load for the code it is about.
 - **The tests check what the unit and the user see, not how the code stores it.** The simulated unit now follows the handbook and the logged runs for alarm AL03, cooling without a dehumidify request, cold summer water and a cold room; one test had confirmed the opposite of what a real unit did. New tests cover the brine guard's readings, winter operation on brine and the setup check.

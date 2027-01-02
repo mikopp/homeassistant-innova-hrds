@@ -5,8 +5,7 @@ Back to the [README](../README.md).
 ## Water circuit
 
 The unit switches its water circuit itself: relay K5 drives the external valve
-and, together with it, the pump output. The integration only shows it (*Water
-valve / pump output*) and never overrides it.
+and, together with it, the pump output. The integration only shows it ([*Water valve / pump output*](entity-reference.md#water-valve-pump-output)) and never overrides it.
 
 <img src="images/diagnostic.png" width="400" alt="Diagnostic section of the HRDS+ device with the water circuit check, water condenser valve and water valve / pump output">
 
@@ -16,9 +15,9 @@ The [*Water circuit check*](entity-reference.md#water-circuit-check) sensor
 | Issue | Meaning |
 |-------|---------|
 | `pump_off_while_compressor_runs` | Compressor on but valve and pump off: no water through the condenser |
-| `water_too_warm` | Summer: while circulating, the water is above [PC07](references/MODBUS_REGISTERS.md#pc07) (30 °C); alarm AL03 follows after [PA16](references/MODBUS_REGISTERS.md#pa16) |
-| `water_below_compressor_limit` | Summer: while circulating, the water is below [PU08](references/MODBUS_REGISTERS.md#pu08): the compressor will not start and the unit runs on the [passive cold-water path](using.md#operating-modes-in-summer). Expected with cold brine in early summer, not a fault |
-| `evaporator_above_target` | Possible problem, not proof of one: the evaporator stays warmer than it should while dehumidifying. The water flow **may** be too low, the water too warm, or the airflow too high for the unit ([commissioning check](references/UNIT_BEHAVIOUR.md#63-compressor)). Judged only without an integration request and with [PU11](references/MODBUS_REGISTERS.md#pu11) from 5.0 to 10.0 °C: after 10 minutes of compressor operation (and 10 minutes after PU11 changed), when the evaporator has been above 7.0 °C (or PU11 + [PU12](references/MODBUS_REGISTERS.md#pu12), if higher) for 2 minutes. PU11 and PU12 are read at setup, and PU11 again when Home Assistant writes it; after changing them on the unit itself, or after a failed PU11 write, reload the integration |
+| `water_too_warm` | Summer: while circulating, the water is above [PC07_SummerCommutationWater](references/MODBUS_REGISTERS.md#pc07) (30 °C); alarm AL03 follows after [PA16_Delay_TemperatureAlarm](references/MODBUS_REGISTERS.md#pa16) |
+| `water_below_compressor_limit` | Summer: while circulating, the water is below [PU08_SetpointOnlyWaterDehum](references/MODBUS_REGISTERS.md#pu08): the compressor will not start and the unit runs on the [passive cold-water path](using.md#operating-modes-in-summer). Expected with cold brine in early summer, not a fault |
+| `evaporator_above_target` | Possible problem, not proof of one: the evaporator stays warmer than it should while dehumidifying. The water flow **may** be too low, the water too warm, or the airflow too high for the unit ([commissioning check](references/UNIT_BEHAVIOUR.md#63-compressor)). Judged only without an integration request and with [PU11_Evaporation_Setpoint](references/MODBUS_REGISTERS.md#pu11) from 5.0 to 10.0 °C: after 10 minutes of compressor operation (and 10 minutes after [PU11](references/MODBUS_REGISTERS.md#pu11) changed), when the evaporator has been above 7.0 °C (or [PU11](references/MODBUS_REGISTERS.md#pu11) + [PU12_Evaporation_DeadZone](references/MODBUS_REGISTERS.md#pu12), if higher) for 2 minutes. [PU11](references/MODBUS_REGISTERS.md#pu11) and [PU12](references/MODBUS_REGISTERS.md#pu12) are read at setup, and [PU11](references/MODBUS_REGISTERS.md#pu11) again when Home Assistant writes it; after changing them on the unit itself, or after a failed [PU11](references/MODBUS_REGISTERS.md#pu11) write, reload the integration |
 | `high_water_temperature_alarm` / `low_water_temperature_alarm` / `antifreeze_alarm` | AL03 / AL04 / AL16 active |
 | `brine_unit_on_in_winter` | Brine circuit, winter, unit on. The anti-stagnation cycle pulses valve and pump and can blow short bursts of cold air; the handbook recommends switching the unit off in winter |
 | `brine_guard_blocking` | The [brine temperature guard](#brine-temperature-guard) currently refuses requests |
@@ -27,10 +26,10 @@ With **Water register connected to = Brine circuit** the handbook forbids
 heating and active winter dehumidifying, because the coil can freeze. The
 integration therefore refuses winter integration requests regardless of the
 heating option, and winter dehumidify requests unless a brine temperature guard
-is configured and passing. Without a guard, the setup check flags [PU02](references/MODBUS_REGISTERS.md#pu02) if it
-allows winter dehumidifying. The brine variants (handbook 4 to 6) switch an
-additional brine pump through the unit's PM output; that is what *Water valve /
-pump output* reflects. The maintainer's unit is wired as variant 6 (a branch
+is configured and passing. Without a guard, the setup check flags
+[*Winter dehumidification*](entity-reference.md#winter-dehumidification) if it is
+not *Disabled*. The brine variants (handbook 4 to 6) switch an
+additional brine pump through the unit's PM output; that is what [*Water valve / pump output*](entity-reference.md#water-valve-pump-output) reflects. The maintainer's unit is wired as variant 6 (a branch
 parallel to the heat pump), see [Tested units and installations](tested-setups.md).
 
 ## Supply air too cold while dehumidifying
@@ -80,9 +79,9 @@ Then:
   sensor that is unavailable, not numeric or not a temperature also blocks.
   Switching off is always allowed.
 * 8 °C stays above the unit's own frost alarm (AL16, which stops the fan) and
-  below [PU08](references/MODBUS_REGISTERS.md#pu08) (10 °C), so early-summer brine can still run the passive path.
+  below [PU08_SetpointOnlyWaterDehum](references/MODBUS_REGISTERS.md#pu08) (10 °C), so early-summer brine can still run the passive path.
 * On a brine circuit a passing guard is what permits **dehumidifying in
-  winter** (and only if [PU02](references/MODBUS_REGISTERS.md#pu02) allows it; the factory value is *Disabled*).
+  winter** (and only if [*Winter dehumidification*](entity-reference.md#winter-dehumidification) allows it; the factory value is *Disabled*).
   Without a guard it is always refused. Winter heating stays impossible on
   brine, guard or not.
 * [*Brine temperature guard*](entity-reference.md#brine-temperature-guard) (device class *problem*) is **on** while the guard

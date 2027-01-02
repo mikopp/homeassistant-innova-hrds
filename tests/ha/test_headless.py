@@ -79,8 +79,13 @@ async def test_headless_unit_stuck_off_by_display_says_how_to_start_it(setup, cl
 
 async def test_setup_switches_say_when_to_turn_them_off(setup):
     display = setup.state("switch", "enable_onoff_display").attributes["hint"]
-    assert display.startswith("Leave OFF without a CNU2 display")
+    assert display.startswith("On/off by a wired display (PH01_Enable_OnOffByKey).")
+    assert "Leave it off without a display" in display
     assert "hint" in setup.state("switch", "enable_integration_bms").attributes
+    entity = setup.hass.data["switch"].get_entity(
+        setup.state("switch", "enable_onoff_display").entity_id
+    )
+    assert "hint" in entity._unrecorded_attributes
     # Switches without guidance carry no empty attribute.
     assert "hint" not in setup.state("switch", "enable_time_programs").attributes
 
