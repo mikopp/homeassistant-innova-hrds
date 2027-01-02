@@ -30,9 +30,18 @@ Ask in this order and stop at the first yes:
 | #123 warn when the supply air gets too cold | Feature | a specific new check; only its limit is open |
 | #124 free cooling without the compressor | Task | may end as a how-to without code |
 | #122 brine may flow through the idle unit | Task | a check is proposed only if the suspicion is confirmed |
-| #140 confirm a scale that is already corrected | Task | only the confirmation is open |
+| #95 which parameter delays the compressor start | Task | an open question about the unit |
 
 The title does not decide: "Suspected" can be a Bug (#130) or a Task (#122).
+
+## When not to open one
+
+* **The answer changes nothing.** An open detail of a register that no entity,
+  guard, program or user guide uses is not an issue, even if a source
+  conflict or an unconfirmed scale is real. Example: #140, the scale of the
+  test mode values PT02, PT03, PT04 and PT11. Say so in the register page instead.
+* **It was closed as not planned.** Do not open it again, or reopen it, without
+  new evidence that it affects users. Ask the owner first.
 
 ## Labels
 
@@ -48,6 +57,7 @@ labels that exist.
         gh api "repos/mikopp/homeassistant-innova-hrds/issues?state=all&per_page=100&page=1" \
           --jq '.[] | select(.pull_request == null) | "#\(.number) \(.state) \(.title)"'
         → extend an open issue instead of adding a second one
+        → closed as not planned, or the answer changes nothing: stop (above)
 - [ ] 2. One subject per issue. A bug found while answering a question is its
         own issue
 - [ ] 3. Choose the type and labels (above)

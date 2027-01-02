@@ -562,7 +562,7 @@ REGISTERS: tuple[Register, ...] = tuple(Register(*row) for row in [
     (1795, "PH23_Enable_EvcoLed", "rw", 1, False, 0, 1, None),
     (1866, "PH24_MinValEvapPressure", "rw", 0.1, False, 1, 60, "bar"),
     (1867, "PH25_MaxValEvapPressure", "rw", 0.1, False, 1, 60, "bar"),
-    # --- §7.10 Test mode (PT) ---
+    # --- §7.10 Test mode (PT); scale of PT02-PT04, PT11 settled, see the page ---
     (1897, "PT01_Testmode_ability", "rw", 1, False, 0, 1, None),
     (1898, "PT02_Discharge_FanSpeed_Test", "rw", 1, False, 0, 100, "%"),
     (1899, "PT03_Return_FanSpeed_Test", "rw", 1, False, 0, 100, "%"),
