@@ -950,15 +950,6 @@
       "inst_pt01": {
         "name": "PT01 Testmodus aktiv"
       },
-      "inst_pt02": {
-        "name": "PT02 Zuluftgeschwindigkeit im Testmodus"
-      },
-      "inst_pt03": {
-        "name": "PT03 Abluftgeschwindigkeit im Testmodus"
-      },
-      "inst_pt04": {
-        "name": "PT04 Außenluftklappe im Testmodus"
-      },
       "installer_last_read": {
         "name": "Installateurparameter zuletzt gelesen"
       }

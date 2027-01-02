@@ -13,7 +13,8 @@ Parameters that already have an entity of their own (setup or configuration)
 are not repeated here. Parameters the HRDS+ does not use have no row (ADR-0042);
 they are in doc/references/MODBUS_REGISTERS_UNUSED.md. Registers above 1900 (PT05-PT11
 test relays, display backlight/LED/icon PH31-PH35) are left out: none of them is
-needed on the HRDS+ (ADR-0017). Deliberately left out altogether: passwords (PSd*),
+needed on the HRDS+ (ADR-0017). PT02 to PT04 only set outputs in test mode, which
+PT01 shows. Deliberately left out altogether: passwords (PSd*),
 PH15 "restore factory defaults" and PH18 "clear alarm history".
 
 Each row: (code, kind, enabled by default).
@@ -144,9 +145,6 @@ INSTALLER_PARAMS: list[tuple[str, str, bool]] = [
     ("PH26", "r", True),
     # --- §7.10 Test mode (PT); read-only: the unit's own outputs are not overridden ---
     ("PT01", "r", False),
-    ("PT02", "r", False),
-    ("PT03", "r", False),
-    ("PT04", "r", False),
     # --- §8.2 Analog inputs (HA); I/O allocation is read-only ---
     ("HA01", "r", True),
     ("HA04", "r", True),

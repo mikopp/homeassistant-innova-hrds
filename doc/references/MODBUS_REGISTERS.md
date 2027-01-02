@@ -824,16 +824,16 @@ Changing the Modbus link ([PH11](#ph11)–[PH14](#ph14)) cuts the connection ([�
 | Addr HEX | Addr DEC | Name / code | Access | Scale | Range / values | Meaning |
 |----------|----------|-------------|--------|-------|----------------|---------|
 | `0x0769` | 1897 | <a id="reg-1897"></a><a id="pt01"></a>`PT01_Testmode_ability` | R/W | ×1 | 0…1 [²](#range-controller) | Test mode enabled |
-| `0x076A` | 1898 | <a id="reg-1898"></a><a id="pt02"></a>`PT02_Discharge_FanSpeed_Test` | R/W | ×1 | 0…100 % [²](#range-controller) | Supply fan speed in test mode. Scale open: the sources print whole numbers, no unit has confirmed it ([#140](https://github.com/mikopp/homeassistant-innova-hrds/issues/140)) |
-| `0x076B` | 1899 | <a id="reg-1899"></a><a id="pt03"></a>`PT03_Return_FanSpeed_Test` | R/W | ×1 | 0…100 % [²](#range-controller) | Return fan speed in test mode. Scale open: the sources print whole numbers, no unit has confirmed it ([#140](https://github.com/mikopp/homeassistant-innova-hrds/issues/140)) |
-| `0x076C` | 1900 | <a id="reg-1900"></a><a id="pt04"></a>`PT04_ExtDamperPerc_Test` | R/W | ×1 | 0…100 % [²](#range-controller) | External damper in test mode. Scale open: the sources print whole numbers, no unit has confirmed it ([#140](https://github.com/mikopp/homeassistant-innova-hrds/issues/140)) |
+| `0x076A` | 1898 | <a id="reg-1898"></a><a id="pt02"></a>`PT02_Discharge_FanSpeed_Test` | R/W | ×1 | 0…100 % [²](#range-controller) | Supply fan speed in test mode. Scale from the sources, which print whole numbers; not confirmed on a unit |
+| `0x076B` | 1899 | <a id="reg-1899"></a><a id="pt03"></a>`PT03_Return_FanSpeed_Test` | R/W | ×1 | 0…100 % [²](#range-controller) | Return fan speed in test mode. Scale from the sources, which print whole numbers; not confirmed on a unit |
+| `0x076C` | 1900 | <a id="reg-1900"></a><a id="pt04"></a>`PT04_ExtDamperPerc_Test` | R/W | ×1 | 0…100 % [²](#range-controller) | External damper in test mode. Scale from the sources, which print whole numbers; not confirmed on a unit |
 | `0x076D` | 1901 | <a id="reg-1901"></a><a id="pt05"></a>`PT05_RecircDamper_RelayStatus_Test` | R/W | ×1 | 0…1 [²](#range-controller) | Recirculation damper relay in test mode |
 | `0x076E` | 1902 | <a id="reg-1902"></a><a id="pt06"></a>`PT06_SevAlarm_RelayStatus_Test` | R/W | ×1 | 0…1 [²](#range-controller) | Serious alarm relay in test mode |
 | `0x076F` | 1903 | <a id="reg-1903"></a><a id="pt07"></a>`PT07_FreeCoolHeat_RelayStatus_Test` | R/W | ×1 | 0…1 [²](#range-controller) | Free-cooling/heating bypass relay in test mode |
 | `0x0770` | 1904 | <a id="reg-1904"></a><a id="pt08"></a>`PT08_WaterCond_RelayStatus_Test` | R/W | ×1 | 0…1 [²](#range-controller) | Water condensation valve relay in test mode |
 | `0x0771` | 1905 | <a id="reg-1905"></a><a id="pt09"></a>`PT09_WaterFlow_RelayStatus_Test` | R/W | ×1 | 0…1 [²](#range-controller) | Water valve relay in test mode |
 | `0x0778` | 1912 | <a id="reg-1912"></a><a id="pt10"></a>`PT10_Cmp_RelayStatus_Test` | R/W | ×1 | 0…1 [²](#range-controller) | Compressor relay in test mode |
-| `0x0779` | 1913 | <a id="reg-1913"></a><a id="pt11"></a>`PT11_Cmp_Perc_Test` | R/W | ×1 | 0…100 % [²](#range-controller) | Compressor percentage in test mode. Scale open: the sources print whole numbers, no unit has confirmed it ([#140](https://github.com/mikopp/homeassistant-innova-hrds/issues/140)) |
+| `0x0779` | 1913 | <a id="reg-1913"></a><a id="pt11"></a>`PT11_Cmp_Perc_Test` | R/W | ×1 | 0…100 % [²](#range-controller) | Compressor percentage in test mode. Scale from the sources, which print whole numbers; not confirmed on a unit |
 
 ## 8. Manufacturer menu (level 4)
 

@@ -11,6 +11,11 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ## Unreleased
 
+### ⚠️ Breaking changes
+
+- **Three test mode sensors are gone from the installer device:** *PT02 Supply fan speed in test mode*, *PT03 Return fan speed in test mode* and *PT04 External damper in test mode*. They only matter to a technician who runs the unit's test mode, and were off by default. *PT01 Test mode enabled* stays.
+  - If a dashboard shows one of them, remove it there.
+
 ### ✨ Highlights
 
 - **New: Home Assistant can set the evaporator temperature to suit each request.** One value for drying, a higher one for cooling. It is off until you turn it on on the setup device ([how it works](https://github.com/mikopp/homeassistant-innova-hrds/blob/main/doc/using.md#evaporator-temperature-per-request), [#101](https://github.com/mikopp/homeassistant-innova-hrds/issues/101)).
