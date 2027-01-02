@@ -25,8 +25,9 @@ optimistic state would show numbers the unit never took.
 Writes exist only in the hub's `hub_writes.py` (`_write_registers`, `_sync_required_settings_locked`):
 
 ```sh
-test "$(grep -c 'write_register(' custom_components/innova_hrds/hub_writes.py)" -eq 2
-! grep -l 'write_register(' custom_components/innova_hrds/*.py | grep -v '/hub_writes.py$'
+writes='\.(execute|(write_|mask_write_|readwrite_)(register|coil)s?)\('
+test "$(grep -cE "$writes" custom_components/innova_hrds/hub_writes.py)" -eq 2
+! grep -lE "$writes" custom_components/innova_hrds/*.py | grep -v '/hub_writes.py$'
 ```
 
 ## More information

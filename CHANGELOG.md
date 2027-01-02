@@ -33,6 +33,7 @@ in this order, empty ones left out: `### ⚠️ Breaking changes`,
 
 ### 🧪 Tests and CI
 
+- **Three checks that could miss a mistake now find it.** They cover every platform of the integration, every command that proves a design decision, and every kind of Modbus write.
 - **Coding agents load only the rules of a design decision.** The background of each ADR is now in `doc/adr/accepted/` and read on demand; the ADR check also fails when a decision does not load for the code it is about.
 - **The tests check what the unit and the user see, not how the code stores it.** The simulated unit now follows the handbook and the logged runs for alarm AL03, cooling without a dehumidify request, cold summer water and a cold room; one test had confirmed the opposite of what a real unit did. New tests cover the brine guard's readings, winter operation on brine and the setup check.
 - **The code that talks to the unit is split into modules by topic.** Reading, writing, guards and checks each have their own file, and a check keeps the list of files for coding agents correct. Nothing changes in Home Assistant, except that debug log lines now name the module, for example `custom_components.innova_hrds.hub_polling`.

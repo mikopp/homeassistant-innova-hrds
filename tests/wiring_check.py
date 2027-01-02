@@ -916,6 +916,14 @@ def png_size(path: pathlib.Path) -> tuple[int, int]:
     return struct.unpack(">II", data[16:24])
 
 
+def declared_platforms(source: str) -> list[str]:
+    """The platforms ``FIRST_PLATFORMS`` and ``PLATFORMS`` of __init__.py name."""
+    lists = re.findall(
+        r"^(?:FIRST_)?PLATFORMS\b[^=\n]*= \[(.*?)\]", source, re.S | re.M
+    )
+    return re.findall(r"Platform\.(\w+)", "\n".join(lists))
+
+
 def defined_names(source: str) -> set[str]:
     """Functions, classes, methods and module-level names a module defines."""
     tree = ast.parse(source)
@@ -1161,8 +1169,12 @@ def main() -> int:
 
     print("== every declared platform has a module ==")
     source = (COMP / "__init__.py").read_text()
-    listed = re.search(r"PLATFORMS = \[(.*?)\]", source, re.S).group(1)
-    for platform in re.findall(r"Platform\.(\w+)", listed):
+    declared = declared_platforms(source)
+    check(
+        {name.lower() for name in declared} == set(REFERENCE_PLATFORMS.values()),
+        f"PLATFORMS names every platform that has entities, and no other ({declared})",
+    )
+    for platform in declared:
         check(
             (COMP / f"{platform.lower()}.py").exists(),
             f"{platform.lower()}.py exists for Platform.{platform}",

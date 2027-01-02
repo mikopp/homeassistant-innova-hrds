@@ -174,6 +174,29 @@ def test_rules_have_a_size_limit(repo):
     assert any("rules of" in f for f in check())
 
 
+@pytest.mark.parametrize(
+    ("block", "passes"),
+    [
+        ("! grep -q 99 {limits}\ntrue\n", True),
+        ("! grep -q 10 {limits}\n", False),
+        ("! grep -q 10 {limits}\ntrue\n", False),
+        ("! grep 10 {limits} |\n  grep -q MAX\ntrue\n", False),
+        ("! grep -q \\\n  10 {limits}  # why\ntrue\n", False),
+        # Nothing to search is no proof.
+        ("! grep -q 99 gone.py\ntrue\n", False),
+    ],
+)
+def test_each_confirmation_command_can_fail(divided, block, passes):
+    path = background(divided)
+    shell = f"```sh\n{block.format(limits=LIMITS)}```\n"
+    path.write_text(path.read_text() + "\n" + shell)
+    adr_check.FAILURES.clear()
+    adrs = adr_check.load_adrs()
+    for adr in adrs.values():
+        adr_check.check_adr(adr, adrs, [HUB, LIMITS], run=True)
+    assert (adr_check.FAILURES == []) is passes, adr_check.FAILURES
+
+
 def test_paths_must_cover_a_symbol_the_decision_names(divided, monkeypatch):
     path = rules(divided)
     path.write_text(path.read_text().replace("`_read_blocks`", "`C_MAX_BLOCK`"))

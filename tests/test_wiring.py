@@ -92,6 +92,15 @@ def test_a_register_that_differs_from_the_page_is_found(name, change, problem):
     assert any(problem in found for found in problems), problems
 
 
+def test_every_declared_platform_is_found():
+    source = (
+        "FIRST_PLATFORMS = [Platform.NUMBER]\n"
+        "PLATFORMS = [\n    *FIRST_PLATFORMS,\n    Platform.SENSOR,\n"
+        "    Platform.SWITCH,\n]\n"
+    )
+    assert wiring_check.declared_platforms(source) == ["NUMBER", "SENSOR", "SWITCH"]
+
+
 CODE_MAP = """
 ## Code map
 
