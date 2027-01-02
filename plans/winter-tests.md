@@ -6,14 +6,14 @@ brine can freeze the register ([`UNIT_BEHAVIOUR.md` §3.7](../doc/references/UNI
 Every test here works without one, and all but step 10 with the unit OFF.
 
 **What it gives the integration:** two open issues answered, the guards and the
-season switch confirmed on hardware, possibly faster polling. Left out: tests
+season switch confirmed on hardware. Left out: tests
 that only concern registers the integration does not use, and everything that
 needs a request (it stays in [`todo.md`](todo.md), [`fan-speed-tests.md`](fan-speed-tests.md) and the issues).
 
 ## Status
 
-2027-01-02: steps 1, 3 and 5 done. Step 2 looked at in the history, not settled: the branch's
-shut-off valve is closed. Next: step 2's open points, then step 4.
+2027-01-02: steps 1 and 3 to 5 done. Step 2 looked at in the history, not settled: the branch's
+shut-off valve is closed. Next: step 2's open points, then step 6.
 
 The commands were tried against the simulated unit only.
 
@@ -84,19 +84,11 @@ threshold.
 2027-01-02: works both ways, the unit is back in winter (T45). Showing the chosen season
 at once: [#163](https://github.com/mikopp/homeassistant-innova-hrds/issues/163).
 
-### 4. [TODO] Largest block the gateway answers (`todo.md` §7)
+### 4. [DONE] Largest block the gateway answers
 
-Reads only, integration disabled. All registers of the range are documented.
-
-1. `rh 1499 10`, then with 16, 32, 64, 84, 100 and 120 instead of 10. Each twice.
-2. Note the largest size that answers both times, and whether larger ones time out
-   or return an error.
-
-The 120-register read that failed ([T9](../doc/references/UNIT_EVIDENCE.md#t9)) was made before *Modbus Polling* was turned off on
-the gateway ([T44](../doc/references/UNIT_EVIDENCE.md#t44)). Hypothesis: that was the cause.
-
-*Use:* `C_MAX_BLOCK` in `hub_const.py`. Other gateways may allow less, so a higher
-cap relies on the hub halving a block that is not answered.
+2027-01-02: 10, 64, 100 and 120 registers all answered, each twice, with *Modbus Polling*
+off on the gateway (T47). `C_MAX_BLOCK` stays at 10: a higher cap saves only about 3 of 30
+requests per poll, and other gateways may allow less.
 
 ### 5. [DONE] Scale of PM88
 
@@ -196,12 +188,11 @@ running. **Switch off at once** if the water (501) falls below 3 °C or AL16 app
 
 ### 11. [TODO] Record the results
 
-A `T` row per test in `UNIT_EVIDENCE.md` §2, from T47; then:
+A `T` row per test in `UNIT_EVIDENCE.md` §2, from T48; then:
 
 | Step | Homes |
 |---|---|
 | 2, 10.3 | the issue; `UNIT_BEHAVIOUR.md` §2.3 and §6.6 |
-| 4 | `tested-setups.md` (gateway), `todo.md` |
 | 6, 9, 10.2 | `UNIT_BEHAVIOUR.md` §4.1 and §4.3 |
 | 7, 9 | `MODBUS_REGISTERS.md` (257), `entity-reference.md` |
 | 8 | `parameter-backup.md`, both places that say a restore is untested |
