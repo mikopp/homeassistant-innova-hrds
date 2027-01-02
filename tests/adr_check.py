@@ -313,6 +313,15 @@ def repo_files() -> list[str]:
     return result.stdout.split()
 
 
+def confirmation_script(block: str) -> str:
+    """The block, with every ``! command`` able to fail it.
+
+    ``bash -e`` ignores a negated command unless it is the last one.
+    """
+    command = r"^!(?:.*(?:\\|\|)\n)*.*$"  # goes on after a backslash or a pipe
+    return re.sub(command, r"{ \g<0>\n} || exit 1", block, flags=re.M)
+
+
 def check_adr(adr: Adr, adrs: dict[str, Adr], files: list[str], run: bool) -> None:
     name = adr.path.name
     for key in ("status", "date", "decision-makers"):
@@ -402,12 +411,13 @@ def check_adr(adr: Adr, adrs: dict[str, Adr], files: list[str], run: bool) -> No
     if run and adr.status == "accepted":  # a proposal's check may not hold yet
         for block in re.findall(r"```sh\n(.*?)```", confirmation, re.S):
             result = subprocess.run(
-                ["bash", "-euo", "pipefail", "-c", block],
+                ["bash", "-euo", "pipefail", "-c", confirmation_script(block)],
                 cwd=ROOT,
                 capture_output=True,
                 text=True,
             )
-            if result.returncode:
+            # A message, such as grep's "No such file", means that it checked nothing.
+            if result.returncode or result.stderr:
                 fail(
                     f"{name}: confirmation command failed:\n"
                     f"{block}{result.stdout}{result.stderr}"

@@ -43,7 +43,7 @@ INT requests and no register switches it by itself (§9.2–9.3), so a read-only
 
 ```sh
 test ! -e custom_components/innova_hrds/fan.py
-! grep -n "Platform.FAN," custom_components/innova_hrds/__init__.py
+! grep -nE '^ *Platform\.FAN,$' custom_components/innova_hrds/__init__.py
 ! grep -n "write_entity_value(C_FAN_MANUAL" custom_components/innova_hrds/*.py
 ```
 
