@@ -171,6 +171,10 @@ power-cycle the unit and compare again with a dry run.
   on again as described under
   [Firmware updates](references/VENDOR_PARAMETERS.md#firmware-updates). Your own
   backup brings back the enables you had.
+* **The unit can start during the restore.** An OFF from Home Assistant holds
+  a unit without a display only while that enable is on
+  ([UNIT_BEHAVIOUR §4.1](references/UNIT_BEHAVIOUR.md#41-on--off)). To keep it off, open the
+  remote on/off contact, if your installer has wired a switch to it.
 * **Passwords are in clear text** in files made with `--include-passwords`. Do
   not attach such a file to an issue. On Linux and macOS only your own user can
   read it; a copy may lose that protection.
