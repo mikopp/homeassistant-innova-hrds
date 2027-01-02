@@ -33,7 +33,7 @@ the status is the unit's own word and the only truth about on or off.
 
 ```sh
 grep -q 'FAN_RUNNING_STATUSES = frozenset({"on", "wait_off"})' custom_components/innova_hrds/const.py
-grep -q "in FAN_RUNNING_STATUSES" custom_components/innova_hrds/__init__.py
+grep -q "in FAN_RUNNING_STATUSES" custom_components/innova_hrds/hub_readings.py
 ! grep -rn "_FAN_STOPPED\|in (\"off\", \"disabled\", \"alarm\")" custom_components/innova_hrds/
 ```
 

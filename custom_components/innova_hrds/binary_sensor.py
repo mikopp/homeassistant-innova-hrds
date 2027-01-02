@@ -9,7 +9,6 @@ from homeassistant.components.binary_sensor import BinarySensorEntity
 
 from .const import (
     BINARYSENSOR_TYPES,
-    BRINE_GUARD_MAX_AGE_HOURS,
     C_AUTO_HEATING,
     C_BRINE_GUARD,
     C_DEHUM_REQUEST,
@@ -21,6 +20,7 @@ from .const import (
     MyBinarySensorEntityDescription,
 )
 from .entity_common import HubBackedEntity, setup_platform_from_types
+from .hub_const import BRINE_GUARD_MAX_AGE_HOURS
 from .installer_params import installer_key
 
 _LOGGER = logging.getLogger(__name__)

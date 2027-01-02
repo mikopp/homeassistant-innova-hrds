@@ -7,6 +7,7 @@ paths:
   - "custom_components/innova_hrds/const.py"
   - "custom_components/innova_hrds/entity_common.py"
   - "custom_components/innova_hrds/__init__.py"
+  - "custom_components/innova_hrds/hub_{checks,const}.py"
 ---
 
 # ADR-0016: Setup lives in the integration, on a linked setup device

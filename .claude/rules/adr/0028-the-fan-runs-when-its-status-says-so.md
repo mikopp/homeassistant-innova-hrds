@@ -4,7 +4,7 @@ date: 2026-10-23
 decision-makers: mikopp
 topics: [fan, state]
 paths:
-  - "custom_components/innova_hrds/{__init__,const,climate}.py"
+  - "custom_components/innova_hrds/{const,climate,hub_readings}.py"
 ---
 
 # ADR-0028: The fan runs when its status says so: On or the run-on Wait OFF

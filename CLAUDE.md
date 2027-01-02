@@ -62,11 +62,19 @@ Do not restate ADR content in this file.
 | File | Role |
 |---|---|
 | `registers.py` | Every register of the unit (address, access, scale, range, enum values), shared with `scripts/`; no Home Assistant import |
-| `const.py` | `ENTITIES_DICT` (every entity's register), `init()` classification into typed dicts, key groups (`SETUP_KEYS`, `CONFIG_KEYS`, `DIAGNOSTIC_KEYS`, `FAN_KEYS`, `OPERATIONAL_KEYS`, `PENDING_KEYS`, `MODBUS_ENABLE_FOR`), option names and defaults |
-| `__init__.py` | Setup/unload, registry migrations, and `HrdsModbusHub`: poll (`_do_read_cycle`, `_read_blocks`), decode (`_decode_all`), headless sync, derived state (`active_season`, `int_effect`, `auto_capable`, `is_heating`, `is_cooling`, setup and water issues, `_compute_derived`), guards (`check_write_allowed`), writes (`write_entity_value`, `_write_registers`), pending requests, brine guard |
+| `const.py` | `ENTITIES_DICT` (every entity's register), `init()` classification into typed dicts, key groups (`SETUP_KEYS`, `CONFIG_KEYS`, `DIAGNOSTIC_KEYS`, `FAN_KEYS`), option names and defaults |
+| `__init__.py` | Setup/unload, registry migrations, `PLATFORMS` |
+| `hub.py` | `HrdsModbusHub`: constructor with every shared attribute, listeners, close. One class built from the mixins in the `hub_*.py` modules below; put new hub logic in the module of its topic |
+| `hub_polling.py` | Poll (`_do_read_cycle`, `_read_blocks`, `_build_blocks`), decode (`_decode_all`), installer read |
+| `hub_writes.py` | Writes (`write_entity_value`, `_write_registers`), pending requests, headless sync, evaporator setpoint (PU11) with a request |
+| `hub_guards.py` | `check_write_allowed`, request guards, brine guard, operation gate |
+| `hub_state.py` | What the unit does, from the read-back: `active_season`, `int_effect`, `auto_capable`, `is_heating`, `is_cooling`, request sources |
+| `hub_readings.py` | Hidden and unfed entities (`update_hidden_keys`), computed values (`_compute_derived`) |
+| `hub_checks.py` | Setup check and water check issues |
+| `hub_const.py` | Limits, key groups and texts only the hub's rules are about (`OPERATIONAL_KEYS`, `PENDING_KEYS`, `MODBUS_ENABLE_FOR`, `HEADLESS_SETTINGS`, `SETUP_ISSUE_TEXTS`, block sizes); imports from `const.py`, never the reverse |
 | `entity_common.py` | `HubBackedEntity` (availability, hub callback), `setup_platform_from_types`, device infos |
 | `climate.py` | Composite entity (not one register) |
-| `sensor.py` … `button.py` | Generic platforms built from the typed dicts |
+| `sensor.py`, `binary_sensor.py`, `switch.py`, `select.py`, `number.py`, `button.py` | Generic platforms built from the typed dicts |
 | `identity.py` | FC 43 + register fingerprint check |
 | `config_flow.py` | Config and options flows (host, port, unit id, model, options) |
 | `installer_params.py` | Installer-menu rows (`inst_<code>` keys), in the register page's sections |

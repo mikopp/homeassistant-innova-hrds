@@ -4,9 +4,9 @@ date: 2026-10-23
 decision-makers: mikopp
 topics: [requests]
 paths:
-  - "custom_components/innova_hrds/__init__.py"
+  - "custom_components/innova_hrds/hub.py"
+  - "custom_components/innova_hrds/hub_{const,guards,writes}.py"
   - "custom_components/innova_hrds/{switch,climate}.py"
-  - "custom_components/innova_hrds/const.py"
 ---
 
 # ADR-0012: Operational requests need the user's go-ahead

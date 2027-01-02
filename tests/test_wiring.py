@@ -92,6 +92,45 @@ def test_a_register_that_differs_from_the_page_is_found(name, change, problem):
     assert any(problem in found for found in problems), problems
 
 
+CODE_MAP = """
+## Code map
+
+| File | Role |
+|---|---|
+| `hub.py` | `Hub`, `LIMIT`; see `hub_*.py` and `read()` |
+| `switch.py`, `select.py` | Platforms |
+
+## Next
+| `gone.py` | not in the map |
+"""
+MODULES = {
+    "hub.py": "LIMIT: int = 1\nclass Hub:\n    def read(self): ...\n",
+    "switch.py": "",
+    "select.py": "",
+}
+
+
+def test_code_map_that_matches_has_no_problem():
+    assert wiring_check.code_map_problems(CODE_MAP, MODULES) == []
+
+
+@pytest.mark.parametrize(
+    ("modules", "problem"),
+    [
+        ({"hub_new.py": ""}, "hub_new.py is not listed"),
+        # Still called there, but moved to another module.
+        (
+            {"hub.py": "LIMIT = 1\nclass Hub:\n    x = read()\n"},
+            "read is not defined in hub.py",
+        ),
+        ({"select.py": None}, "select.py does not exist"),
+    ],
+)
+def test_code_map_problems_are_found(modules, problem):
+    changed = {k: v for k, v in (MODULES | modules).items() if v is not None}
+    assert wiring_check.code_map_problems(CODE_MAP, changed) == [problem]
+
+
 def test_unit_page_problems_are_found():
     """A cited test needs a row, and a row names a tested unit (ADR-0043)."""
     evidence = (

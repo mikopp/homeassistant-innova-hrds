@@ -67,8 +67,8 @@ if TYPE_CHECKING:
     from custom_components.innova_hrds.registers import Register
 
 
-def _load_integration() -> tuple[Any, Any]:
-    """The integration's const.py and identity.py, without Home Assistant.
+def _load_integration() -> tuple[Any, Any, Any]:
+    """The integration's const.py, hub_const.py and identity.py, without Home Assistant.
 
     The stubs of ``tests/wiring_check.py`` stand in for it during the import
     only; afterwards ``sys.modules`` is as it was.
@@ -79,8 +79,11 @@ def _load_integration() -> tuple[Any, Any]:
         sys.modules.update(
             {k: v for k, v in before.items() if k.split(".")[0] == "pymodbus"}
         )
-        const = wiring_check.load_const()
-        return const, importlib.import_module("innova_hrds.identity")
+        return (
+            wiring_check.load_const(),
+            wiring_check.load_hub_const(),
+            importlib.import_module("innova_hrds.identity"),
+        )
     finally:
         for name in set(sys.modules) - set(before):
             if name.split(".")[0] in ("homeassistant", "innova_hrds"):
@@ -88,7 +91,7 @@ def _load_integration() -> tuple[Any, Any]:
         sys.modules.update(before)
 
 
-const, identity = _load_integration()
+const, hub_const, identity = _load_integration()
 
 FORMAT, VERSION = "hrds-parameters", 1
 DRIVER = "drv970AA09"
@@ -238,7 +241,7 @@ def build_blocks(rows: Iterable[Register]) -> list[list[Register]]:
             if (
                 row.address == before.address + before.words
                 and row.access == before.access
-                and row.address + row.words - first.address <= const.C_MAX_BLOCK
+                and row.address + row.words - first.address <= hub_const.C_MAX_BLOCK
             ):
                 blocks[-1].append(row)
                 continue

@@ -5,6 +5,8 @@ decision-makers: mikopp
 topics: [modbus-writes, requests]
 paths:
   - "custom_components/innova_hrds/__init__.py"
+  - "custom_components/innova_hrds/hub.py"
+  - "custom_components/innova_hrds/hub_writes.py"
   - "custom_components/innova_hrds/const.py"
   - "custom_components/innova_hrds/{switch,number,climate,entity_common}.py"
 ---

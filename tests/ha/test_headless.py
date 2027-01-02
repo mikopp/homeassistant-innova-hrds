@@ -10,7 +10,8 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from custom_components.innova_hrds.const import DOMAIN, PENDING_RECHECK_SECONDS
+from custom_components.innova_hrds.const import DOMAIN
+from custom_components.innova_hrds.hub_const import PENDING_RECHECK_SECONDS
 from tests.sim import registers as R
 
 from .conftest import (

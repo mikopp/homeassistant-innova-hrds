@@ -22,11 +22,11 @@ optimistic state would show numbers the unit never took.
 - `tests/e2e/test_service_surface.py::test_rejected_write_is_a_home_assistant_error`
 - `tests/ha/test_fan.py::test_no_optimistic_update_before_poll`
 
-Writes exist only in the hub (`_write_registers`, `_sync_required_settings_locked`):
+Writes exist only in the hub's `hub_writes.py` (`_write_registers`, `_sync_required_settings_locked`):
 
 ```sh
-test "$(grep -c 'write_register(' custom_components/innova_hrds/__init__.py)" -eq 2
-! grep -l 'write_register(' custom_components/innova_hrds/*.py | grep -v '/__init__.py$'
+test "$(grep -c 'write_register(' custom_components/innova_hrds/hub_writes.py)" -eq 2
+! grep -l 'write_register(' custom_components/innova_hrds/*.py | grep -v '/hub_writes.py$'
 ```
 
 ## More information

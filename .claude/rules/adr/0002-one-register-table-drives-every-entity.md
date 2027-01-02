@@ -8,6 +8,7 @@ paths:
   - "custom_components/innova_hrds/entity_common.py"
   - "custom_components/innova_hrds/{sensor,binary_sensor,switch,number,select,button}.py"
   - "custom_components/innova_hrds/__init__.py"
+  - "custom_components/innova_hrds/hub_readings.py"
 ---
 
 # ADR-0002: One register table drives every entity

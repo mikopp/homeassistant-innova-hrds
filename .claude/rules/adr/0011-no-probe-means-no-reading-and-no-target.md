@@ -4,9 +4,8 @@ date: 2026-10-19
 decision-makers: mikopp
 topics: [state, climate]
 paths:
-  - "custom_components/innova_hrds/__init__.py"
+  - "custom_components/innova_hrds/hub_{const,polling,readings}.py"
   - "custom_components/innova_hrds/climate.py"
-  - "custom_components/innova_hrds/const.py"
 ---
 
 # ADR-0011: No probe means no reading and no target

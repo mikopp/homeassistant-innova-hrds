@@ -18,6 +18,8 @@ things that have actually broken before:
   holding register with FC 04 can fail the entire block
 * every key of hej.luft's parameter files names one register, with a
   value it allows (``scripts/hrds_registers.py``, ADR-0039)
+* the code map in ``CLAUDE.md`` lists every module of the integration, and each
+  name it gives is defined in that module: agents pick the file to open by it
 
 Run with:  python3 tests/wiring_check.py
            python3 tests/wiring_check.py --registers   # only the registers
@@ -26,6 +28,7 @@ Run with:  python3 tests/wiring_check.py
 from __future__ import annotations
 
 import argparse
+import ast
 import enum
 import importlib.util
 import json
@@ -236,6 +239,11 @@ def load_const() -> types.ModuleType:
     sys.modules["innova_hrds.const"] = module
     spec.loader.exec_module(module)
     return module
+
+
+def load_hub_const() -> types.ModuleType:
+    """Load hub_const.py; call load_const() first, as it imports from const.py."""
+    return importlib.import_module("innova_hrds.hub_const")
 
 
 # --------------------------------------------------------------------------
@@ -908,8 +916,59 @@ def png_size(path: pathlib.Path) -> tuple[int, int]:
     return struct.unpack(">II", data[16:24])
 
 
+def defined_names(source: str) -> set[str]:
+    """Functions, classes, methods and module-level names a module defines."""
+    tree = ast.parse(source)
+    names = {
+        node.name
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+    }
+    for node in tree.body:
+        targets = getattr(node, "targets", [getattr(node, "target", None)])
+        names |= {t.id for t in targets if isinstance(t, ast.Name)}
+    return names
+
+
+def code_map_problems(text: str, modules: dict[str, str]) -> list[str]:
+    """Where the code map differs from the modules, {file name: source}.
+
+    A name in the role column counts when it is alone in its backticks, such as
+    ``PLATFORMS`` or ``init()``; file names and patterns do not.
+    """
+    section = text.partition("\n## Code map\n")[2].partition("\n## ")[0]
+    listed: set[str] = set()
+    problems = []
+    for files, role in re.findall(r"^\| (`.+?) \| (.+) \|$", section, re.M):
+        names = re.findall(r"`([\w/.]+\.py)`", files)
+        listed |= set(names)
+        defined = set().union(*(defined_names(modules.get(n, "")) for n in names))
+        problems += [
+            f"{name} is not defined in {', '.join(names)}"
+            for name in re.findall(r"`(\w+)(?:\(\))?`", role)
+            if name not in defined
+        ]
+    problems += [f"{name} does not exist" for name in sorted(listed - modules.keys())]
+    problems += [f"{name} is not listed" for name in sorted(modules.keys() - listed)]
+    return problems
+
+
+def check_code_map() -> None:
+    print("== the code map in CLAUDE.md matches the code ==")
+    text = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    paths = {path.name: path for path in COMP.glob("*.py")}
+    paths |= {  # listed by path; which of these to list is a choice
+        name: ROOT / name
+        for name in re.findall(r"^\| `((?:scripts|tests)/\w+\.py)`", text, re.M)
+        if (ROOT / name).exists()
+    }
+    modules = {name: path.read_text(encoding="utf-8") for name, path in paths.items()}
+    problems = code_map_problems(text, modules)
+    check(not problems, f"each module is listed with names it defines ({problems})")
+
+
 def build_blocks(addresses, foreign, max_gap, max_block):
-    """Mirror of ``_build_blocks`` in __init__.py, for the block-span check."""
+    """Mirror of ``_build_blocks`` in hub_polling.py, for the block-span check."""
     addresses = sorted(set(addresses))
     blocks = []
     start = prev = addresses[0]
@@ -942,6 +1001,7 @@ def main() -> int:
     args = parser.parse_args()
     install_stubs()
     const = load_const()
+    hub_const = load_hub_const()
     if args.registers:
         check_registers(const)
         check_parameter_files()
@@ -961,8 +1021,8 @@ def main() -> int:
 
     print("== setup issue texts ==")
     check(
-        len(const.SETUP_ISSUE_TEXTS) == 16
-        and all(all(t) for t in const.SETUP_ISSUE_TEXTS.values()),
+        len(hub_const.SETUP_ISSUE_TEXTS) == 16
+        and all(all(t) for t in hub_const.SETUP_ISSUE_TEXTS.values()),
         "every setup issue slug has an English and a German text",
     )
     print("== entity hints ==")
@@ -994,7 +1054,7 @@ def main() -> int:
         "no entity claims PG01 means 'has recirculation'",
     )
     check("machine_type" not in const.ENTITIES_DICT, "PG01 has no entity")
-    for key, (decoded, raw) in const.HEADLESS_SETTINGS.items():
+    for key, (decoded, raw) in hub_const.HEADLESS_SETTINGS.items():
         props = const.ENTITIES_DICT[key]
         if const.is_entity_select(props):
             actual = const.get_entity_select(props).get(raw)
@@ -1009,15 +1069,16 @@ def main() -> int:
             f"headless setting {key} is writable",
         )
     check(
-        {"enable_onoff_display", "probe_source"} <= set(const.HEADLESS_SETTINGS),
+        {"enable_onoff_display", "probe_source"} <= set(hub_const.HEADLESS_SETTINGS),
         "headless mode asserts PH01 and HA00",
     )
     check(
-        const.is_probe_sentinel(0x8004) and const.is_probe_sentinel(0x7FFA),
+        hub_const.is_probe_sentinel(0x8004) and hub_const.is_probe_sentinel(0x7FFA),
         "observed unwired-probe words (0x8004, 0x7FFA) are sentinels",
     )
     check(
-        not const.is_probe_sentinel(0xFFF6) and not const.is_probe_sentinel(215),
+        not hub_const.is_probe_sentinel(0xFFF6)
+        and not hub_const.is_probe_sentinel(215),
         "a real reading (-1.0 degC, 21.5 degC) is not a sentinel",
     )
     for lang in ("en", "de"):
@@ -1050,7 +1111,7 @@ def main() -> int:
             )
 
     print("== installer menu stays out of the regular poll ==")
-    hub_source = (COMP / "__init__.py").read_text()
+    hub_source = (COMP / "hub.py").read_text()
     check(
         "frozenset(ENTITIES_DICT) - INSTALLER_KEYS" in hub_source,
         "the poll reads every key except the installer menu",
@@ -1107,6 +1168,8 @@ def main() -> int:
             f"{platform.lower()}.py exists for Platform.{platform}",
         )
 
+    check_code_map()
+
     print("== translations cover every entity ==")
     for lang in ("en", "de"):
         entity = json.loads((COMP / f"translations/{lang}.json").read_text())["entity"]
@@ -1136,7 +1199,7 @@ def main() -> int:
         for p in const.ENTITIES_DICT.values()
         if p["RT"] == const.C_REG_TYPE_HOLDING_REGISTERS
     }
-    blocks = build_blocks(inputs, holdings, const.C_MAX_GAP, const.C_MAX_BLOCK)
+    blocks = build_blocks(inputs, holdings, hub_const.C_MAX_GAP, hub_const.C_MAX_BLOCK)
     bad = [b for b in blocks if any(a in holdings for a in range(b[0], b[0] + b[1]))]
     check(not bad, f"no input block spans a holding register (offenders: {bad})")
     print(f"   input blocks: {blocks}")
@@ -1163,11 +1226,11 @@ def main() -> int:
         "the operation gate switch exists and lives on the setup device",
     )
     check(
-        all(k in const.ENTITIES_DICT for k in const.OPERATIONAL_KEYS),
+        all(k in const.ENTITIES_DICT for k in hub_const.OPERATIONAL_KEYS),
         "every gated key is a register-backed entity",
     )
     check(
-        not (set(const.OPERATIONAL_KEYS) & const.SETUP_KEYS),
+        not (set(hub_const.OPERATIONAL_KEYS) & const.SETUP_KEYS),
         "gated request entities stay on the main device",
     )
     for lang in ("en", "de"):
@@ -1216,7 +1279,7 @@ def main() -> int:
         const.is_entity_readonly(const.ENTITIES_DICT[const.C_WATER_VALVE_PUMP]),
         "water valve / pump output is read-only (the unit drives it)",
     )
-    hub_src = (COMP / "__init__.py").read_text(encoding="utf-8")
+    hub_src = (COMP / "hub_guards.py").read_text(encoding="utf-8")
     check(
         "self._check_request_allowed(entity_key, raw)" in hub_src,
         "every write passes the winter-heating / brine guard",
