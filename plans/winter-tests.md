@@ -12,8 +12,8 @@ needs a request (it stays in [`todo.md`](todo.md), [`fan-speed-tests.md`](fan-sp
 
 ## Status
 
-2027-01-02: steps 1 and 3 to 6 done. Step 2 looked at in the history, not settled: the branch's
-shut-off valve is closed. Next: step 2's open points, then step 7.
+2027-01-02: steps 1 and 3 to 7 done. Step 2 looked at in the history, not settled: the branch's
+shut-off valve is closed. Next: step 2's open points, then step 8.
 
 The commands were tried against the simulated unit only.
 
@@ -104,19 +104,11 @@ without a check: [#169](https://github.com/mikopp/homeassistant-innova-hrds/issu
 [1105](../doc/references/MODBUS_REGISTERS.md#reg-1105) keeps what is written while PH02 is 0. Whether such an ON is ignored
 cannot be seen this way, because the unit is on already.
 
-### 7. [TODO] What does an unused DEU or INT input read? (`todo.md` §7)
+### 7. [DONE] What does an unused DEU or INT input read?
 
-Integration disabled, unit OFF. Taking the function away from an input raises no request.
-
-1. `rh 1809 2` (expected 6 and 8) and `ri 257`.
-2. `w 1809 0`, `w 1810 0`, wait 10 s, `ri 257`.
-3. `w 1809 6`, `w 1810 8`, `rh 1809 2`, `ri 257`: as in 1.
-
-DEU is `(value >> 4) & 3`, INT is `(value >> 6) & 3`. In the factory dump both read 0 and the
-unused inputs read 2 (257 = 43521). Hypothesis: both read 2 in step 2.
-
-*Use:* if so, `sources` of [*Dehumidify request active*](../doc/entity-reference.md#dehumidify-request-active) stays unknown on a unit without
-these inputs, and `_contact_closed` in `hub_state.py` should read 2 as "not closed".
+2027-01-02: **2**, for both, and 0 again once their functions are back (T49). [HA06](../doc/references/MODBUS_REGISTERS.md#ha06) and
+[HA07](../doc/references/MODBUS_REGISTERS.md#ha07) are restored to 6 and 8. The integration took 2 as "not read":
+[#173](https://github.com/mikopp/homeassistant-innova-hrds/issues/173).
 
 ### 8. [TODO] `hrds_parameters.py restore --apply` (`todo.md` §7)
 
@@ -178,13 +170,12 @@ running. **Switch off at once** if the water (501) falls below 3 °C or AL16 app
 
 ### 11. [TODO] Record the results
 
-A `T` row per test in `UNIT_EVIDENCE.md` §2, from T49; then:
+A `T` row per test in `UNIT_EVIDENCE.md` §2, from T50; then:
 
 | Step | Homes |
 |---|---|
 | 2, 10.3 | the issue; `UNIT_BEHAVIOUR.md` §2.3 and §6.6 |
-| 9 | `UNIT_BEHAVIOUR.md` §4.1 |
-| 7, 9 | `MODBUS_REGISTERS.md` (257), `entity-reference.md` |
+| 9 | `UNIT_BEHAVIOUR.md` §4.1; `MODBUS_REGISTERS.md` (257); `entity-reference.md` |
 | 8 | `parameter-backup.md`, both places that say a restore is untested |
 
 Code changes follow in their own PRs: ADR-0037 for a bug, [#163](https://github.com/mikopp/homeassistant-innova-hrds/issues/163) for
