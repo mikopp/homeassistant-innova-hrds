@@ -10,12 +10,11 @@ Tags (`[HB 6.2]`, `[MB p.7]`, `T23`) are explained in §0 of that file.
 
 ## Status
 
-2026-12-26: no test run yet; the results start at T42. Owner approval of the
+2026-12-26: no test run yet; the results get the next free T numbers. Owner approval of the
 test runs is not recorded.
 
 * All tests need summer and a request run by the owner. The unit has been in
-  winter since 2026-10-30, and the switch back to summer is itself untested
-  ([`winter-tests.md`](winter-tests.md) step 3).
+  winter since 2026-10-30; the switch back to summer works (T45).
 * Blocked on hardware: E (room probe), D (0–10 V source), J (relay contact).
 * Next, summer 2027: G, B, J0, A and F in one or two dehumidify runs. G
   decides whether a speed control through the band is worth proposing (step 10).
