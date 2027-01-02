@@ -12,8 +12,8 @@ needs a request (it stays in [`todo.md`](todo.md), [`fan-speed-tests.md`](fan-sp
 
 ## Status
 
-2027-01-02: written, nothing run yet. Waits for the owner's approval. Next: step 1,
-then step 2, which needs nothing but the Home Assistant history.
+2027-01-02: steps 1 and 3 done. Step 2 looked at in the history, not settled: the branch's
+shut-off valve is closed. Next: step 2's open points, then step 4.
 
 The commands were tried against the simulated unit only.
 
@@ -48,14 +48,12 @@ server failure" means refused. Both are results, a time-out is not: try again.
 
 ## Steps
 
-### 1. [TODO] Prepare
+### 1. [DONE] Prepare
 
-1. `ri 1104` must read 0, 1 or 2 (OFF), `rh 1139 2` must read 0 and 0. Otherwise
-   stop.
-2. Turn [*Allow operational requests*](../doc/entity-reference.md#allow-operational-requests) off.
-3. `python3 scripts/hrds_parameters.py $HOST --port $PORT backup before.json`
+2027-01-02: unit OFF (1104 = 2), no request, [*Allow operational requests*](../doc/entity-reference.md#allow-operational-requests) off; 353
+parameters saved to `before.json` in the repository folder (not committed), which step 8 needs.
 
-### 2. [TODO] Does brine flow through the idle unit? ([#122](https://github.com/mikopp/homeassistant-innova-hrds/issues/122))
+### 2. [IN_PROGRESS] Does brine flow through the idle unit? ([#122](https://github.com/mikopp/homeassistant-innova-hrds/issues/122))
 
 Reads only, unit OFF, integration on. Method and result tables are in the issue.
 
@@ -69,19 +67,20 @@ Reads only, unit OFF, integration on. Method and result tables are in the issue.
 **If 501 falls with every heat pump run,** close **one** shut-off valve of the
 branch, and skip step 10 until it is open again.
 
+2027-01-02: one shut-off valve of the branch is closed, so data since then cannot show
+flow. From 8 to 14 November 2026 the water stayed about 22.4 to 23.2 °C through heat
+pump runs, apart from sharp dips with colder supply air. Hypotheses: the valve was
+still open then, and the dips are the unit itself running; if both hold, there is no
+noticeable flow. Open: when the valve was closed, and what ran at the dips. No brine
+temperatures were found in Home Assistant.
+
 *Use:* decides whether the [*Water circuit check*](../doc/entity-reference.md#water-circuit-check) gets `flow_while_pump_off`, and its
 threshold.
 
-### 3. [TODO] Season back to summer (`todo.md` §6)
+### 3. [DONE] Season back to summer
 
-Unit OFF, integration on.
-
-1. Set [*Season*](../doc/entity-reference.md#season) to *Summer* and note the time. Note when [*Season*](../doc/entity-reference.md#season) and
-   [*Operating mode (season)*](../doc/entity-reference.md#operating-mode-season) show it.
-2. Set it **back to *Winter***, note the times again, and check both read winter.
-
-*Use:* the switch every headless user needs in spring. The times decide whether
-[*Season*](../doc/entity-reference.md#season) should show the command until confirmed (`todo.md` §9, ADR-0024).
+2027-01-02: works both ways, the unit is back in winter (T45). Showing the chosen season
+at once: [#163](https://github.com/mikopp/homeassistant-innova-hrds/issues/163).
 
 ### 4. [TODO] Largest block the gateway answers (`todo.md` §7)
 
@@ -186,7 +185,7 @@ Modbus OFF against a closed contact is already seen ([T14](../doc/references/UNI
 
 ### 10. [TODO] Short time in standby (`todo.md` §1, [#124](https://github.com/mikopp/homeassistant-innova-hrds/issues/124))
 
-**Optional.** Needs steps 2 and 6. Each switch-on pumps brine through the unit for about
+**Optional.** Needs steps 2 and 6. Skip it while the branch's shut-off valve is closed. Each switch-on pumps brine through the unit for about
 1.5 minutes ([T13](../doc/references/UNIT_EVIDENCE.md#t13)); the handbook advises OFF in winter on brine. Only with the
 brine supply at 5 °C or more (a margin chosen here, not from a source) and the MVHR
 running. **Switch off at once** if the water (501) falls below 3 °C or AL16 appears.
@@ -208,19 +207,18 @@ running. **Switch off at once** if the water (501) falls below 3 °C or AL16 app
 
 ### 11. [TODO] Record the results
 
-A `T` row per test in `UNIT_EVIDENCE.md` §2, from T45; then:
+A `T` row per test in `UNIT_EVIDENCE.md` §2, from T46; then:
 
 | Step | Homes |
 |---|---|
 | 2, 5, 10.3 | the issue; `UNIT_BEHAVIOUR.md` §2.3 and §6.6 |
-| 3 | `UNIT_BEHAVIOUR.md` §4.2, `tested-setups.md` (*Season switch*), `fan-speed-tests.md` Status |
 | 4 | `tested-setups.md` (gateway), `todo.md` |
 | 5 | `MODBUS_REGISTERS.md` and `registers.py`, with the fix of #130 |
 | 6, 9, 10.2 | `UNIT_BEHAVIOUR.md` §4.1 and §4.3 |
 | 7, 9 | `MODBUS_REGISTERS.md` (257), `entity-reference.md` |
 | 8 | `parameter-backup.md`, both places that say a restore is untested |
 
-Code changes follow in their own PRs: ADR-0037 for a bug, ADR-0006 and ADR-0024 for
+Code changes follow in their own PRs: ADR-0037 for a bug, [#163](https://github.com/mikopp/homeassistant-innova-hrds/issues/163) for
 the season, ADR-0015 for the water check.
 
 12. [TODO] Close: per the new-plan skill. What was not run goes back to `todo.md`.
